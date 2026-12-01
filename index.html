@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Allenamenti a casa: schede, cardio e kcal. Funziona offline e tiene i dati sul tuo telefono."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f1eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#110f0d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <title>TanaFit</title>
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <script src="%BASE_URL%theme.js"></script>
+    <style>
+      /* First paint, before the app has loaded: the ground color and the mark. */
+      html {
+        background: #f6f1eb;
+        color-scheme: light dark;
+      }
+      .boot {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) {
+          background: #110f0d;
+        }
+      }
+      html[data-theme='dark'] {
+        background: #110f0d;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot">
+        <svg width="56" height="56" viewBox="0 0 30 30" role="img" aria-label="TanaFit">
+          <rect width="30" height="30" rx="9" fill="#FF6A2B" />
+          <path
+            d="M7 24.5 V15 A8 8 0 0 1 23 15 V24.5"
+            fill="none"
+            stroke="#1A0E07"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M10.5 19.5 H19.5 M10.5 16.5 V22.5 M19.5 16.5 V22.5"
+            fill="none"
+            stroke="#1A0E07"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

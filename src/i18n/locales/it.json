@@ -1,0 +1,975 @@
+{
+  "app": {
+    "name": "TanaFit",
+    "tagline": "Pianificatore di allenamenti in casa e calcolatore dei carichi"
+  },
+  "nav": {
+    "label": "Sezioni",
+    "plan": "Piano",
+    "progress": "Progressi",
+    "exercises": "Esercizi",
+    "body": "Corpo",
+    "settings": "Impostazioni",
+    "openSettings": "Apri le impostazioni"
+  },
+  "common": {
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "save": "Salva",
+    "delete": "Elimina",
+    "back": "Indietro",
+    "open": "Apri",
+    "undo": "Annulla",
+    "restore": "Ripristina",
+    "loading": "Caricamento…",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "comingSoon": "Questa schermata è in arrivo.",
+    "quote": "«{{text}}»",
+    "andMore": "e altri {{count}}",
+    "or": "oppure"
+  },
+  "units": {
+    "kg": "{{value}} kg",
+    "cm": "{{value}} cm",
+    "seconds": "{{value}} s",
+    "minutes": "{{value}} min",
+    "percent": "{{value}}%",
+    "reps_one": "{{count}} ripetizione",
+    "reps_other": "{{count}} ripetizioni",
+    "sets_one": "{{count}} serie",
+    "sets_other": "{{count}} serie",
+    "days_one": "{{count}} giorno",
+    "days_other": "{{count}} giorni",
+    "weeks_one": "{{count}} settimana",
+    "weeks_other": "{{count}} settimane",
+    "exercises_one": "{{count}} esercizio",
+    "exercises_other": "{{count}} esercizi"
+  },
+  "muscles": {
+    "chest": {
+      "name": "petto",
+      "about": "Il grande pettorale. Avvicina le braccia davanti al corpo: distensioni, piegamenti, aperture."
+    },
+    "shoulders": {
+      "name": "spalle",
+      "about": "I deltoidi: fascio anteriore, laterale e posteriore. Lento avanti, alzate laterali e alzate da posizione china."
+    },
+    "traps": {
+      "name": "trapezi",
+      "about": "Parte alta della schiena e collo. Alzano e avvicinano le scapole: scrollate, tirate al mento."
+    },
+    "neck": {
+      "name": "collo",
+      "about": "I muscoli del collo sostengono la testa e proteggono le vertebre cervicali. Allenali con movimenti fluidi, senza strappi."
+    },
+    "biceps": {
+      "name": "bicipiti",
+      "about": "Il muscolo a due capi della parte anteriore del braccio. Piega il gomito: curl, trazioni a presa supina."
+    },
+    "triceps": {
+      "name": "tricipiti",
+      "about": "Il muscolo a tre capi della parte posteriore del braccio, circa due terzi della sua massa. Distende il gomito: distensioni a presa stretta, dip, french press."
+    },
+    "forearms": {
+      "name": "avambracci",
+      "about": "I muscoli dell'avambraccio governano la presa. Lavorano in quasi ogni tirata e negli esercizi per i polsi."
+    },
+    "abs": {
+      "name": "addominali",
+      "about": "Il retto dell'addome e gli obliqui. Flettono e ruotano il busto e lo tengono rigido nel plank."
+    },
+    "lats": {
+      "name": "dorsali",
+      "about": "I muscoli più larghi della schiena, quelli che danno la forma a V. Portano le braccia verso il basso e verso il corpo: trazioni, rematori."
+    },
+    "middle_back": {
+      "name": "parte media della schiena",
+      "about": "I romboidi e la parte media dei trapezi. Avvicinano le scapole: rematori da posizione china, aperture inverse."
+    },
+    "lower_back": {
+      "name": "zona lombare",
+      "about": "Gli erettori spinali. Mantengono la schiena dritta negli stacchi, nei good morning e nelle estensioni lombari."
+    },
+    "glutes": {
+      "name": "glutei",
+      "about": "Il grande gluteo, il muscolo più forte del corpo. Estende l'anca: ponti, squat, affondi."
+    },
+    "abductors": {
+      "name": "abduttori",
+      "about": "Il medio gluteo e gli abduttori dell'anca. Stabilizzano bacino e ginocchia e portano la gamba di lato."
+    },
+    "adductors": {
+      "name": "adduttori",
+      "about": "L'interno coscia. Avvicinano le gambe e aiutano negli squat e negli affondi."
+    },
+    "quads": {
+      "name": "quadricipiti",
+      "about": "La parte anteriore della coscia. Distende il ginocchio: squat, affondi, step-up."
+    },
+    "hamstrings": {
+      "name": "femorali",
+      "about": "La parte posteriore della coscia. Piega il ginocchio ed estende l'anca: stacchi rumeni, ponti."
+    },
+    "calves": {
+      "name": "polpacci",
+      "about": "Il gastrocnemio e il soleo. Calf raise, salti, camminata."
+    }
+  },
+  "equipment": {
+    "none": "nessun attrezzo",
+    "db": {
+      "name": "Manubri",
+      "inline": "manubri"
+    },
+    "bench": {
+      "name": "Panca",
+      "inline": "panca"
+    },
+    "bb": {
+      "name": "Bilanciere",
+      "inline": "bilanciere"
+    },
+    "rack": {
+      "name": "Rack per squat",
+      "inline": "rack per squat"
+    },
+    "ez": {
+      "name": "Bilanciere EZ",
+      "inline": "bilanciere EZ"
+    },
+    "kb": {
+      "name": "Kettlebell",
+      "inline": "kettlebell"
+    },
+    "bar": {
+      "name": "Sbarra per trazioni",
+      "inline": "sbarra per trazioni"
+    },
+    "dip": {
+      "name": "Parallele per dip",
+      "inline": "parallele per dip"
+    },
+    "bands": {
+      "name": "Elastici di resistenza",
+      "inline": "elastici"
+    },
+    "box": {
+      "name": "Cassa, sedia o gradino",
+      "inline": "cassa o sedia"
+    },
+    "ball": {
+      "name": "Palla da ginnastica",
+      "inline": "palla da ginnastica"
+    },
+    "medball": {
+      "name": "Palla medica",
+      "inline": "palla medica"
+    }
+  },
+  "sex": {
+    "male": "Uomo",
+    "female": "Donna"
+  },
+  "level": {
+    "beginner": {
+      "name": "Principiante",
+      "hint": "meno di 6 mesi"
+    },
+    "intermediate": {
+      "name": "Intermedio",
+      "hint": "da 6 mesi a 2 anni"
+    },
+    "advanced": {
+      "name": "Avanzato",
+      "hint": "più di 2 anni"
+    }
+  },
+  "goal": {
+    "hypertrophy": "Aumento muscolare",
+    "strength": "Forza",
+    "endurance": "Resistenza e definizione"
+  },
+  "difficulty": {
+    "beginner": "principiante",
+    "intermediate": "intermedio",
+    "expert": "avanzato"
+  },
+  "templates": {
+    "FA": {
+      "name": "Total body A",
+      "focus": "Focus su squat e distensioni per il petto"
+    },
+    "FB": {
+      "name": "Total body B",
+      "focus": "Focus su stacco e lento avanti"
+    },
+    "FC": {
+      "name": "Total body C",
+      "focus": "Focus su affondi e distensioni per il petto"
+    },
+    "UA": {
+      "name": "Parte alta A",
+      "focus": "Focus su distensioni per il petto e rematori"
+    },
+    "UB": {
+      "name": "Parte alta B",
+      "focus": "Focus su lento avanti e trazioni"
+    },
+    "LA": {
+      "name": "Parte bassa A",
+      "focus": "Focus su squat"
+    },
+    "LB": {
+      "name": "Parte bassa B",
+      "focus": "Focus su stacco"
+    },
+    "PA": {
+      "name": "Spinta A",
+      "focus": "Focus sul petto"
+    },
+    "PB": {
+      "name": "Spinta B",
+      "focus": "Focus sulle spalle"
+    },
+    "QA": {
+      "name": "Tirata A",
+      "focus": "Focus sui dorsali"
+    },
+    "QB": {
+      "name": "Tirata B",
+      "focus": "Focus sui rematori"
+    },
+    "GA": {
+      "name": "Gambe A",
+      "focus": "Focus su squat"
+    },
+    "GB": {
+      "name": "Gambe B",
+      "focus": "Focus su stacco"
+    }
+  },
+  "phase": {
+    "intro": "Introduzione",
+    "working": "Lavoro",
+    "peak": "Picco",
+    "deload": "Scarico"
+  },
+  "rating": {
+    "easy": {
+      "name": "Facile",
+      "hint": "ne avrei fatte almeno 3 in più"
+    },
+    "ok": {
+      "name": "Come previsto",
+      "hint": "sforzo come da piano"
+    },
+    "hard": {
+      "name": "Dura",
+      "hint": "al limite"
+    },
+    "fail": {
+      "name": "Non riuscita",
+      "hint": "meno ripetizioni"
+    }
+  },
+  "notes": {
+    "lightestTooHeavy": "Anche il peso più leggero è un po' pesante: fai meno ripetizioni e sali gradualmente.",
+    "notEnoughWeight": "Il peso non basta per le ripetizioni previste: rallenta la fase di discesa a 3 secondi.",
+    "bigStep": "Il salto di peso è grande: per ora meno ripetizioni del solito, torneranno la settimana prossima.",
+    "tooManyReps": "Sono molte ripetizioni: passa a una variante più difficile oppure rallenta, 3 secondi in discesa."
+  },
+  "shell": {
+    "skip": "Vai al contenuto",
+    "savedLocally": "Salvato su questo dispositivo",
+    "notSaved": "La memoria non è disponibile: le modifiche andranno perse alla chiusura della pagina.",
+    "saveFailed": "Non è stato possibile salvare l'ultima modifica.",
+    "updateReady": "È pronta una nuova versione di TanaFit.",
+    "reload": "Ricarica"
+  },
+  "loadError": {
+    "title": "Non è stato possibile leggere i tuoi dati salvati",
+    "body": "Non è stato modificato né cancellato nulla. Puoi ricominciare con un profilo pulito, ma così i dati salvati su questo dispositivo vengono cancellati.",
+    "details": "Dettagli: {{message}}",
+    "reset": "Cancella i dati e ricomincia",
+    "confirm": "Sì, cancella tutto"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Chiaro",
+    "dark": "Scuro"
+  },
+  "settings": {
+    "info": {
+      "title": "Info e crediti",
+      "privacy": "I tuoi dati restano su questo telefono. TanaFit non traccia nulla e non invia nulla in rete.",
+      "medical": "Non è un consiglio medico: in caso di dubbi chiedi a un medico.",
+      "credits": "Crediti",
+      "homebody": "Homebody, di Khoren Markosyan (licenza MIT): la base dell'app.",
+      "exercises": "free-exercise-db (Unlicense): esercizi, foto e istruzioni.",
+      "compendium": "Compendium of Physical Activities: Herrmann SD, et al. 2024 Adult Compendium of Physical Activities. J Sport Health Sci. 2024;13(1):6-12.",
+      "compendiumSite": "Sito del Compendium"
+    },
+    "appearance": "Aspetto",
+    "intro": "Ogni modifica ricostruisce subito il piano. I pesi che hai cambiato a mano e gli esercizi sostituiti restano.",
+    "profile": {
+      "title": "Profilo",
+      "age": "Età",
+      "height": "Altezza, cm",
+      "weight": "Peso attuale, kg",
+      "sex": "Sesso",
+      "level": "Esperienza con l'allenamento coi pesi",
+      "goal": "Obiettivo"
+    },
+    "scale": {
+      "title": "Carico complessivo",
+      "about": "Alza o abbassa in un colpo solo i pesi di lavoro di tutti gli esercizi. Il calcolatore sceglie nuovi pesi in base ai tuoi attrezzi e ricalcola le ripetizioni. Gli esercizi in cui hai inserito tu il peso o le ripetizioni seguono i tuoi numeri e non cambiano.",
+      "label": "Pesi rispetto al calcolo",
+      "quick": "Regolazione rapida",
+      "reset": "100%"
+    },
+    "schedule": {
+      "title": "Programma",
+      "days": "Giorni di allenamento",
+      "perWeek_one": "{{count}} giorno a settimana",
+      "perWeek_other": "{{count}} giorni a settimana",
+      "minutes": "Durata di una sessione",
+      "start": "Inizio del piano",
+      "length": "Durata",
+      "deload": "Settimana di scarico",
+      "deloadOn": "Ogni 4ª settimana",
+      "deloadOff": "Nessuno scarico",
+      "mode": "Schede",
+      "modeAuto": "Generala per me",
+      "modeCustom": "Creo la mia",
+      "editPlan": "Modifica le mie schede"
+    },
+    "equipment": {
+      "title": "Attrezzi a casa",
+      "about": "Il piano viene ricostruito subito: gli esercizi che richiedono attrezzi che non hai vengono sostituiti con altri che puoi fare, e i pesi vengono ricalcolati.",
+      "list": "Cosa hai",
+      "dbList": "Manubri: pesi disponibili (per manubrio), kg",
+      "kbList": "Kettlebell: pesi disponibili, kg",
+      "listHint": "Separa i pesi con spazi o punto e virgola, per esempio 2,5; 5; 7,5. Il calcolatore sceglie solo pesi di questa lista.",
+      "bar": "Bilanciere, kg",
+      "step": "Passo del peso, kg",
+      "max": "Massimo, kg",
+      "added": "Aggiunto: {{item}}.",
+      "removed": "Rimosso: {{item}}.",
+      "rebuilt": "Il piano è stato ricostruito.",
+      "newExercises": "Nuovi esercizi: {{list}}.",
+      "goneExercises": "Non più nel piano: {{list}}.",
+      "recalculated": "I pesi sono stati ricalcolati.",
+      "unchanged": "Gli esercizi del piano non sono cambiati.",
+      "unchangedAdded": "Gli esercizi del piano non sono cambiati: quelli già presenti vanno meglio, ma le nuove opzioni sono disponibili per le sostituzioni e nella libreria."
+    },
+    "about": "Esercizi, foto e istruzioni arrivano dal database aperto Free Exercise DB (Unlicense). Il calcolo usa la formula di Epley per il massimale stimato (1RM), prescrive lo sforzo come ripetizioni in riserva (RIR) e fa progredire il carico ogni settimana in base al tuo livello. TanaFit non è un consiglio medico.",
+    "excluded": {
+      "title": "Esercizi esclusi",
+      "about": "Non vengono usati in nessun allenamento. Premi su uno per rimetterlo.",
+      "restore": "Ripristina {{name}}"
+    }
+  },
+  "plan": {
+    "sample": {
+      "title": "Questo è un piano di esempio.",
+      "body": "Peso corporeo 80 kg, manubri fino a 24 kg, tre sessioni da 45 minuti a settimana. Inserisci i tuoi dati e il piano verrà ricalcolato.",
+      "cta": "Inserisci i miei dati"
+    },
+    "empty": "Scegli almeno un giorno di allenamento nelle impostazioni per costruire un piano.",
+    "hero": {
+      "today": "Oggi",
+      "next": "Prossima sessione",
+      "week": "settimana {{week}}",
+      "about": "circa {{minutes}} min",
+      "rir_one": "{{count}} ripetizione in riserva",
+      "rir_other": "{{count}} ripetizioni in riserva",
+      "deload": "scarico",
+      "start": "Inizia l'allenamento",
+      "resume": "Continua l'allenamento",
+      "rirChip": "RIR {{rir}}",
+      "more": "+{{count}}",
+      "exercises_one": "esercizio",
+      "exercises_other": "esercizi",
+      "workingSets_one": "serie di lavoro",
+      "workingSets_other": "serie di lavoro",
+      "minutes": "{{minutes}}′",
+      "withRest": "con il recupero"
+    },
+    "blockDone": {
+      "title": "Blocco completato",
+      "body": "Hai spuntato tutte le sessioni. Premi «Inizia il blocco successivo» in fondo alla pagina: il nuovo piano riparte dai pesi che hai raggiunto."
+    },
+    "week": "Settimana {{week}}",
+    "phaseRir": "{{phase}} · {{rir}} in riserva",
+    "phaseDeload": "{{phase}} · meno serie, pesi più leggeri",
+    "session": {
+      "about": "~{{minutes}} min",
+      "partial": "{{done}} serie su {{total}}",
+      "markDone": "Segna «{{name}}» del {{date}} come fatta",
+      "missed": "saltata",
+      "unfinished": "non finita",
+      "skipped": "saltata",
+      "moved": "spostata"
+    },
+    "nextBlock": {
+      "title": "Blocco successivo",
+      "ended": "Questo blocco è finito.",
+      "pending": "Premi il pulsante quando finisci questo blocco.",
+      "body": "Un nuovo piano di {{weeks}} partirà il primo lunedì dopo il {{date}} e continuerà dai pesi che hai raggiunto, comprese le tue modifiche. Il carico complessivo torna al 100%, calcolato sui nuovi pesi.",
+      "start": "Inizia il blocco successivo",
+      "confirm": "Sì, inizia il blocco {{block}}"
+    },
+    "volume": {
+      "title": "Il carico di questa settimana",
+      "map": "Mappa muscolare →",
+      "about": "Serie di lavoro per muscolo; il lavoro secondario vale mezza serie. La zona evidenziata è {{min}}–{{max}} serie, l'intervallo ottimale per l'obiettivo «{{goal}}»."
+    },
+    "blockCard": {
+      "title": "Blocco {{block}} · {{weeks}}",
+      "done": "{{done}} / {{total}} fatte",
+      "weekLabel": "Settimana {{week}}, {{phase}}: {{done}} sessioni su {{total}} fatte"
+    },
+    "weekStrip": {
+      "label": "Questa settimana",
+      "session": "{{date}}: {{name}}",
+      "rest": "{{date}}: giorno di riposo"
+    },
+    "allSessions": "Tutte le sessioni",
+    "emptyCustom": "Non hai ancora nessuna scheda: crea il tuo primo giorno di allenamento.",
+    "editCustom": "Le mie schede"
+  },
+  "exercise": {
+    "compound": "multiarticolare",
+    "isolation": "isolamento",
+    "setsReps": "{{sets}} × {{reps}}",
+    "setsSeconds": "{{sets}} × {{seconds}} s",
+    "pairLoad": "2 × {{weight}} kg",
+    "load": "{{weight}} kg",
+    "perHand": {
+      "db": "un manubrio per mano",
+      "kb": "una kettlebell per mano"
+    },
+    "single": {
+      "db": "un manubrio",
+      "kb": "una kettlebell"
+    },
+    "perSide": "per lato",
+    "photoShows": {
+      "kb": "Le foto mostrano una kettlebell e tu hai un manubrio: il movimento e la tecnica sono gli stessi.",
+      "db": "Le foto mostrano un manubrio e tu hai una kettlebell: il movimento e la tecnica sono gli stessi."
+    },
+    "photo": {
+      "open": "Apri le foto di «{{name}}» a schermo intero",
+      "start": "Inizio",
+      "end": "Fine",
+      "startAlt": "Inizio del movimento",
+      "endAlt": "Fine del movimento",
+      "play": "Anima",
+      "pause": "Pausa"
+    },
+    "instructions": "Tecnica",
+    "source": "{{name}} · istruzioni dal database aperto Free Exercise DB"
+  },
+  "session": {
+    "back": "Torna al piano",
+    "doneMark": "fatta",
+    "workingSets_one": "{{count}} serie di lavoro",
+    "workingSets_other": "{{count}} serie di lavoro",
+    "rir": {
+      "title_one": "{{count}} ripetizione in riserva.",
+      "title_other": "{{count}} ripetizioni in riserva.",
+      "body": "Il peso è scelto in modo che, dopo l'ultima ripetizione, ne potresti fare ancora {{count}}. Se è stato più facile o più duro, inserisci qui sotto i numeri reali.",
+      "deloadTitle": "Scarico.",
+      "deloadBody": "Meno serie e circa il 90% del peso calcolato. Chiudi ogni serie con 4 ripetizioni in riserva: articolazioni e sistema nervoso recuperano prima del blocco successivo."
+    },
+    "warmup": "Riscaldati per 5 minuti: salta la corda o marcia sul posto, fai dei cerchi con le articolazioni, poi 10 squat e 10 piegamenti sulle braccia con le mani in rialzo.",
+    "card": {
+      "position": "{{index}} · {{kind}}",
+      "rest": "Recupero {{time}}",
+      "reserve": "RIR {{count}}",
+      "e1rm": "≈1RM {{weight}} kg",
+      "e1rmPerHand": "≈1RM {{weight}} kg per mano",
+      "e1rmHelp": "Cos'è?",
+      "limitReps": "limite ≈{{value}} ripetizioni",
+      "limitSeconds": "limite ≈{{value}} s",
+      "edited": "modificato da te",
+      "rated": "valutazione applicata",
+      "warmupSets": "Serie di riscaldamento: {{sets}}",
+      "warmupSet": "{{weight}} kg × {{reps}}",
+      "warmupSetPair": "2 × {{weight}} kg × {{reps}}",
+      "explain": "≈1RM è il massimale stimato: il peso più alto che potresti sollevare una volta sola in questo esercizio con una buona tecnica{{perHand}}. Non devi mai testarlo. Si calcola con la formula di Epley a partire dal peso, dalle ripetizioni e dalle ripetizioni in riserva: peso × (1 + (ripetizioni + riserva) / 30). Oggi: {{weight}} × (1 + ({{reps}} + {{rir}}) / 30) ≈ {{result}} kg. Questo numero mostra la tua forza che cresce anche quando pesi e ripetizioni cambiano, e il calcolatore lo usa per scegliere i pesi delle prossime sessioni.",
+      "explainPerHand": " (qui per mano)"
+    },
+    "plates": {
+      "label": "Dischi per ogni lato",
+      "barOnly": "solo bilanciere, {{bar}} kg",
+      "loading": "bilanciere {{bar}} kg + {{plates}} per lato"
+    },
+    "edit": {
+      "weight": "Peso, kg",
+      "weightPerHand": "Peso per mano, kg",
+      "reps": "Ripetizioni",
+      "seconds": "Secondi",
+      "restore": "Ripristina il calcolo",
+      "hint": "Cambia il peso o le ripetizioni in base a quello che fai: tutte le sessioni successive di questo esercizio vengono ricalcolate."
+    },
+    "swap": {
+      "random": "Cambia",
+      "none": "Nessuna alternativa",
+      "done": "{{from}} sostituito in ogni sessione {{session}}. I pesi sono stati ricalcolati.",
+      "details": "Tecnica e sostituzione",
+      "choose": "Sostituisci in questa scheda",
+      "auto": "Automatico",
+      "exclude": "Togli da tutti gli allenamenti",
+      "excludeHint": "Per gli esercizi scomodi o che fanno male. Puoi rimetterli nelle impostazioni.",
+      "randomLabel_one": "Sostituisci con un altro esercizio, {{count}} opzione",
+      "randomLabel_other": "Sostituisci con un altro esercizio, {{count}} opzioni"
+    },
+    "missing": "Questa sessione non è più nel piano.",
+    "summary": "Settimana {{week}} · {{phase}} · {{sets}}",
+    "sets": {
+      "label": "Serie",
+      "hint": "Spunta una serie appena la finisci: parte il timer del recupero.",
+      "done": "Serie {{n}}, fatta",
+      "current": "Serie {{n}}, in corso",
+      "upcoming": "Serie {{n}}"
+    },
+    "rate": {
+      "label": "Com'è andata?",
+      "hint": "Il calcolatore adatta i tuoi prossimi carichi."
+    },
+    "nextTime": "Prossima volta, {{date}}: {{dose}}",
+    "failHint": "Se hai mancato diverse ripetizioni, scrivi nel campo qui sotto quante ne hai fatte davvero.",
+    "progress": {
+      "set": "Serie {{current}} di {{total}}",
+      "allDone": "Tutte le {{total}} serie fatte",
+      "ring": "{{percent}}% delle serie fatte"
+    },
+    "finish": {
+      "markDone": "Segna come fatta",
+      "marked": "Segnata come fatta"
+    },
+    "timer": {
+      "label": "Timer del recupero",
+      "sameExercise": "Recupero · poi serie {{n}} di {{total}}",
+      "nextExercise": "Prossimo: {{name}}",
+      "nextSet": "serie {{n}} di {{total}} · {{dose}}",
+      "minus": "−15 s",
+      "plus": "+15 s",
+      "minusLabel": "15 secondi in meno",
+      "plusLabel": "15 secondi in più",
+      "skip": "Salta",
+      "go": "Via",
+      "ok": "OK"
+    }
+  },
+  "phaseShort": {
+    "intro": "Intro",
+    "working": "Lavoro",
+    "peak": "Picco",
+    "deload": "Scarico"
+  },
+  "missed": {
+    "titlePlan": "Hai saltato {{name}} del {{date}}.",
+    "titleSession": "Questa sessione era prevista per il {{date}}.",
+    "moveRest": "Puoi farla oggi: le sessioni rimanenti ({{count}}) si spostano in avanti di {{days}}, e l'ordine e la progressione restano uguali.",
+    "moveLast": "Puoi farla oggi: il piano si allunga di quei giorni.",
+    "skipHint": "Oppure saltala e il piano prosegue senza.",
+    "doToday": "Falla oggi",
+    "skip": "Salta",
+    "open": "Apri",
+    "skippedTitle": "Questa sessione è stata saltata.",
+    "skippedBody": "Non conta nel piano. Se alla fine l'hai fatta, ripristinala e spunta le serie.",
+    "restore": "Ripristina"
+  },
+  "progress": {
+    "subtitle": "Massimale stimato, blocco {{block}}",
+    "intro": "Serie, ripetizioni e carico di ogni esercizio su tutto il piano. La linea continua è quello che hai fatto, quella tratteggiata è quello che il piano prevede. Premi su una data per aprire quella sessione.",
+    "explainTitle": "Cos'è l'≈1RM?",
+    "explainBody": "È il massimale stimato: il peso più alto che potresti sollevare una volta sola in un esercizio con una buona tecnica. Non devi mai testarlo; si calcola con la formula di Epley:",
+    "explainFormula": "1RM ≈ peso × (1 + (ripetizioni + ripetizioni in riserva) / 30)",
+    "explainExample": "Per esempio, 20 kg per 10 ripetizioni con 2 in riserva: 20 × (1 + 12 / 30) = 28 kg. Per gli esercizi con due manubri si conta per mano.",
+    "explainWhy": "Pesi e ripetizioni cambiano da una sessione all'altra, e l'1RM li trasforma in un unico numero per la forza. Se l'1RM cresce, stai diventando più forte. Il calcolatore lo usa per scegliere peso e ripetizioni di ogni sessione successiva. Gli esercizi senza peso mostrano invece un limite: le ripetizioni o i secondi che potresti fare fino al cedimento.",
+    "empty": "Nel piano non ci sono ancora esercizi.",
+    "unit": {
+      "weighted": "kg ≈1RM",
+      "reps": "rip. max",
+      "timed": "s max"
+    },
+    "perHand": "per mano",
+    "edited": "con le tue modifiche",
+    "legend": {
+      "done": "fatto",
+      "plan": "piano"
+    },
+    "today": "oggi",
+    "chartLabel": "Progressi di {{name}}",
+    "summary": {
+      "sessions": "Sessioni: {{count}}",
+      "last": "Ultima: {{value}}",
+      "best": "Migliore: {{value}}"
+    },
+    "result": {
+      "weighted": "{{load}} × {{reps}}",
+      "reps": "{{count}} ripetizioni",
+      "timed": "{{seconds}} s"
+    },
+    "table": {
+      "caption": "Sessioni di {{name}}",
+      "date": "Data",
+      "sets": "Serie",
+      "load": "Carico",
+      "e1rm": "≈1RM",
+      "limit": "Limite",
+      "deload": "scarico"
+    },
+    "show": "Mostra i progressi di {{name}}",
+    "sessionDetails": "Progressi e piano per {{weeks}}"
+  },
+  "map": {
+    "intro": {
+      "overview": "Tocca un muscolo per vedere cosa fa e quali esercizi lo allenano.",
+      "done": "Come hai caricato i muscoli negli allenamenti finiti. Più la zona è calda, più serie di lavoro a settimana.",
+      "plan": "Come il tuo piano attuale carica i muscoli in una settimana normale."
+    },
+    "mode": {
+      "label": "Modalità della mappa",
+      "overview": "Panoramica",
+      "done": "Fatto",
+      "plan": "Piano"
+    },
+    "period": {
+      "0": "Sempre",
+      "7": "7 giorni",
+      "30": "30 giorni",
+      "label": "Periodo"
+    },
+    "front": "Davanti",
+    "back": "Dietro",
+    "frontLabel": "Mappa muscolare, vista frontale",
+    "backLabel": "Mappa muscolare, vista posteriore",
+    "zone": "{{muscle}}: {{tier}}",
+    "zonePlain": "{{muscle}}",
+    "tiers": {
+      "0": "nessuno",
+      "1": "leggero",
+      "2": "in crescita",
+      "3": "ottimale",
+      "4": "eccessivo"
+    },
+    "legend": "Legenda del carico",
+    "norm": "Obiettivo «{{goal}}»: {{min}}–{{max}} serie a settimana per un muscolo grande, meno per quelli piccoli. Il lavoro secondario vale mezza serie.",
+    "noHistory": "In questo periodo non ci sono ancora esercizi finiti: spunta le serie durante un allenamento e la mappa si accende.",
+    "workouts_one": "{{count}} allenamento",
+    "workouts_other": "{{count}} allenamenti",
+    "exercises": {
+      "all": "Tutti gli esercizi",
+      "muscle": "Esercizi per {{muscle}}"
+    },
+    "regularWeek": "una settimana normale",
+    "ranked": {
+      "plan": "Serie a settimana nel piano",
+      "done7": "Serie negli ultimi 7 giorni",
+      "done30": "Serie a settimana, media degli ultimi 30 giorni",
+      "done0": "Serie a settimana, media di sempre"
+    },
+    "detail": {
+      "label": "{{muscle}}: dettagli",
+      "sets7": "serie · 7 giorni",
+      "sets30": "serie · 30 giorni",
+      "planned": "previste a settimana",
+      "target": "obiettivo settimanale",
+      "since": "dall'ultimo allenamento",
+      "never": "—",
+      "today": "oggi",
+      "days": "{{count}} g",
+      "recovering": "Questo muscolo sta ancora recuperando: concedigli 48 ore prima della prossima sessione dura.",
+      "notInPlan": "Il tuo piano non ha lavoro diretto per questo muscolo. Puoi cambiare un esercizio in un allenamento sotto «Tecnica e sostituzione».",
+      "exercises_one": "{{count}} esercizio: {{muscle}}",
+      "exercises_other": "{{count}} esercizi: {{muscle}}",
+      "browse": "Mostra ↓",
+      "close": "Chiudi {{muscle}}"
+    }
+  },
+  "library": {
+    "count_one": "{{count}} esercizio",
+    "count_other": "{{count}} esercizi",
+    "search": "Cerca per nome, muscolo o attrezzo",
+    "searchLabel": "Cerca esercizi",
+    "filter": {
+      "label": "Mostra",
+      "all": "Tutti",
+      "owned": "I miei attrezzi",
+      "plan": "Nel piano"
+    },
+    "density": {
+      "label": "Densità",
+      "compact": "Elenco compatto",
+      "grid": "Griglia",
+      "cards": "Schede dettagliate"
+    },
+    "muscles": "Filtra per muscolo",
+    "tags": {
+      "inPlan": "Nel piano",
+      "excluded": "Escluso",
+      "noGear": "Senza attrezzi",
+      "needs": "Serve: {{gear}}",
+      "assists": "Secondario"
+    },
+    "empty": "Non è stato trovato nulla. Prova un'altra ricerca o un altro filtro.",
+    "open": "Apri le foto di {{name}}",
+    "detail": {
+      "primary": "Muscoli principali",
+      "secondary": "Muscoli secondari",
+      "equipment": "Attrezzi",
+      "type": "Tipo",
+      "difficulty": "Difficoltà",
+      "next": "Prossima sessione",
+      "capacityWeighted": "≈1RM adesso",
+      "capacityOther": "Limite adesso",
+      "weighted": "con peso, segue l'≈1RM",
+      "reps": "a ripetizioni",
+      "timed": "tenuta a tempo",
+      "compound": "multiarticolare",
+      "isolation": "isolamento",
+      "steps_one": "Tecnica · {{count}} passo",
+      "steps_other": "Tecnica · {{count}} passi",
+      "exclude": "Non proporre",
+      "restore": "Rimetti nel piano"
+    }
+  },
+  "body": {
+    "log": "Registra",
+    "closeForm": "Chiudi",
+    "intro": "Pesati e misurati una volta a settimana, la mattina prima di mangiare, negli stessi punti. Il peso alla data di inizio del piano determina i carichi di partenza.",
+    "form": {
+      "title": "Aggiungi una misura",
+      "date": "Data",
+      "weight": "Peso, kg",
+      "neck": "Collo, cm",
+      "chest": "Petto, cm",
+      "waist": "Vita, cm",
+      "hips": "Fianchi, cm",
+      "arm": "Braccio, cm",
+      "thigh": "Coscia, cm",
+      "save": "Salva",
+      "hint": "Compila solo quello che hai misurato. Usa un metro senza stringerlo: vita all'altezza dell'ombelico, collo sotto la laringe, fianchi nel punto più largo dei glutei, braccio e coscia nel punto più largo. Il grasso corporeo si stima con la formula della Marina USA da altezza, collo e vita; la precisione è di circa ±3–4%.",
+      "hintFemale": "Compila solo quello che hai misurato. Usa un metro senza stringerlo: vita all'altezza dell'ombelico, collo sotto la laringe, fianchi nel punto più largo dei glutei, braccio e coscia nel punto più largo. Il grasso corporeo si stima con la formula della Marina USA da altezza, collo, vita e fianchi; la precisione è di circa ±3–4%."
+    },
+    "metric": {
+      "label": "Misura",
+      "kg": "Peso",
+      "bf": "Grasso corporeo",
+      "neck": "Collo",
+      "chest": "Petto",
+      "waist": "Vita",
+      "hips": "Fianchi",
+      "arm": "Braccio",
+      "thigh": "Coscia"
+    },
+    "noWeight": "Nessun peso registrato",
+    "since": "{{change}} · {{days}}",
+    "chartLabel": "{{metric}} nel tempo",
+    "needTwo": "Il grafico richiede almeno due registrazioni.",
+    "navy": "stima della Marina USA",
+    "bmi": "IMC",
+    "bmiCategory": {
+      "under": "sottopeso",
+      "normal": "normopeso",
+      "over": "sovrappeso",
+      "high": "obesità"
+    },
+    "journal": {
+      "title": "Diario",
+      "empty": "Ancora nessuna misura.",
+      "delete": "Elimina la registrazione del {{date}}",
+      "fat": "grasso {{value}}%"
+    },
+    "unit": {
+      "kg": "kg",
+      "cm": "cm",
+      "bf": "%"
+    }
+  },
+  "photos": {
+    "title": "Foto dei progressi",
+    "titlePose": "Foto dei progressi · {{pose}}",
+    "about": "Scattane una ogni 2–4 settimane con la stessa luce, la stessa posa e gli stessi vestiti. Le foto restano solo su questo dispositivo.",
+    "pose": {
+      "label": "Posa",
+      "front": "Frontale",
+      "side": "Laterale",
+      "back": "Di schiena"
+    },
+    "date": "Data",
+    "add": "Aggiungi una foto",
+    "saving": "Salvataggio della foto…",
+    "loading": "Caricamento delle foto…",
+    "errorLoad": "Non è stato possibile caricare le foto. Ricarica la pagina.",
+    "errorSave": "Non è stato possibile salvare la foto. Prova con un altro file (JPEG o PNG).",
+    "errorSpace": "Su questo dispositivo non c'è più spazio per le foto.",
+    "empty": "La tua foto",
+    "apart": "a {{days}} di distanza",
+    "first": "Prima foto",
+    "second": "Seconda foto",
+    "alt": "Foto {{pose}}, {{date}}",
+    "open": "Apri la foto del {{date}}",
+    "delta": {
+      "weight": "peso {{change}}",
+      "waist": "vita {{change}}"
+    },
+    "delete": "Elimina la foto",
+    "confirmDelete": "Eliminare davvero? Premi ancora",
+    "deleteFailed": "Non è stato possibile eliminare"
+  },
+  "backup": {
+    "title": "Backup",
+    "about": "Un unico file con tutto: profilo, piano, modifiche, risultati, misure e foto. Usalo per spostare i dati su un altro dispositivo o per ripristinarli.",
+    "export": "Salva un file di backup",
+    "import": "Carica da un file",
+    "exported": "Backup salvato.",
+    "exportFailed": "Non è stato possibile salvare il backup. Riprova.",
+    "invalid": "Questo non è un file di backup di TanaFit.",
+    "tooNew": "Questo backup è stato fatto da una versione più recente di TanaFit. Aggiorna l'app e riprova.",
+    "previewTitle": "Ripristinare il backup del {{date}}?",
+    "previewUnknownDate": "una data sconosciuta",
+    "previewBody": "Contiene {{sessions}}, {{measurements}} e {{photos}}. I tuoi dati attuali verranno sostituiti; le foto del backup si aggiungono a quelle che hai.",
+    "sessions_one": "{{count}} sessione finita",
+    "sessions_other": "{{count}} sessioni finite",
+    "measurements_one": "{{count}} misura",
+    "measurements_other": "{{count}} misure",
+    "photos_one": "{{count}} foto",
+    "photos_other": "{{count}} foto",
+    "confirm": "Sì, ripristina",
+    "restored": "I tuoi dati sono stati ripristinati.",
+    "restoreFailed": "Non è stato possibile ripristinare il backup. Non è stato modificato nulla.",
+    "reminder": {
+      "cta": "Salva il backup ora",
+      "body": "I tuoi dati stanno solo su questo telefono e un iPhone può cancellarli. Salva un file di backup in File/iCloud oppure mandalo a te stesso su Signal (Note a me stesso)."
+    },
+    "newPhone": "Ho già TanaFit su un altro telefono: ripristina backup"
+  },
+  "reset": {
+    "title": "Azzeramento",
+    "counts": "Sessioni modificate: {{edits}}. Esercizi sostituiti: {{swaps}}. Capacità riportate dai blocchi precedenti: {{carried}}. Sessioni finite: {{done}}.",
+    "about": "L'azzeramento toglie le tue modifiche, le sostituzioni e le capacità riportate, e riporta il carico complessivo al 100%. Tutto viene ricalcolato dal tuo profilo. Le sessioni finite restano.",
+    "action": "Ripristina il calcolo automatico",
+    "confirm": "Sì, azzera",
+    "eraseAbout": "La cancellazione elimina tutto quello che è salvato su questo dispositivo, compresi risultati, misure e foto. Salva prima un backup se pensi di volerli riavere.",
+    "erase": "Cancella tutti i dati",
+    "eraseConfirm": "Sì, cancella tutto"
+  },
+  "workout": {
+    "start": "Inizia allenamento",
+    "finish": "Concludi allenamento",
+    "cancel": "Scarta allenamento",
+    "busy": "Hai già un altro allenamento in corso.",
+    "elapsed": "Tempo trascorso",
+    "inProgress": "Allenamento in corso",
+    "resume": "Torna all'allenamento",
+    "finishDialog": {
+      "title": "Com'è andata?",
+      "rpe": "Fatica percepita, da 1 a 10 (facoltativa)",
+      "minutes": "Durata (minuti)",
+      "km": "Distanza (km, facoltativa)",
+      "save": "Salva",
+      "weightInvite": "Il tuo peso manca o è vecchio di più di due mesi. Aggiornalo per una stima delle kcal più giusta.",
+      "weight": "Peso (kg)"
+    },
+    "cardio": {
+      "title": "Cardio",
+      "back": "Torna al piano",
+      "activity": "Attività",
+      "run": "Corsa",
+      "bike": "Cyclette",
+      "treadmill": "Tapis roulant",
+      "manual": "Aggiungine una a mano",
+      "date": "Data",
+      "add": "Aggiungi",
+      "saved": "Salvato: {{minutes}} min",
+      "savedKm": "{{km}} km",
+      "savedPace": "{{pace}} min/km · {{kmh}} km/h",
+      "savedKcal": "circa {{kcal}} kcal (stima)"
+    }
+  },
+  "editor": {
+    "title": "Le mie schede",
+    "intro": "Crea un giorno per ogni giorno della settimana in cui ti alleni. Gli esercizi sono quelli che puoi fare con i tuoi attrezzi.",
+    "freeDay": "Riposo",
+    "edit": "Modifica",
+    "create": "Crea",
+    "exercises_one": "{{count}} esercizio",
+    "exercises_other": "{{count}} esercizi",
+    "dayName": "Nome del giorno",
+    "search": "Cerca un esercizio",
+    "noResults": "Nessun esercizio trovato.",
+    "add": "Aggiungi esercizio",
+    "sets": "Serie",
+    "repsMin": "Ripetizioni min",
+    "repsMax": "Ripetizioni max",
+    "rest": "Recupero (s)",
+    "up": "Sposta su {{name}}",
+    "down": "Sposta giù {{name}}",
+    "remove": "Rimuovi {{name}}"
+  },
+  "social": {
+    "tellDen": "Avvisa la tana",
+    "sheet": {
+      "title": "Messaggio per la tana",
+      "name": "Il tuo nome nei messaggi",
+      "nameHint": "Compare nel testo, ad esempio \"Anna è entrata in tana\". Resta su questo telefono.",
+      "continue": "Continua",
+      "send": "Invia",
+      "regenerate": "Rigenera",
+      "skip": "Salta",
+      "manual": "Non riesco ad aprire Signal da qui. Seleziona il testo qui sopra, copialo e incollalo nella chat."
+    },
+    "weekly": {
+      "title": "Riepilogo della settimana.",
+      "body": "Racconta alla tana com'è andata la settimana.",
+      "cta": "Prepara il messaggio"
+    },
+    "panel": {
+      "title": "Messaggi per la tana",
+      "about": "Testi scherzosi da mandare su Signal. Scegli come inviarli: l'app non manda mai nulla da sola.",
+      "mode": "Invio",
+      "modeShare": "Condividi",
+      "modeChat": "Chat preferita",
+      "link": "Link della chat Signal",
+      "linkHint": "In Signal: apri la chat, tocca il nome in alto e copia il link di invito. Se non è presente, usa \"Condividi\".",
+      "linkInvalid": "Il link deve iniziare con https://signal.me/ oppure https://signal.group/"
+    },
+    "announce": {
+      "title": "Annuncia l'allenamento",
+      "date": "Giorno",
+      "time": "Ora",
+      "what": "Cosa farò (facoltativo)",
+      "reminder": "Promemoria nel calendario",
+      "minutesBefore": "{{count}} min prima",
+      "go": "Annuncia",
+      "calendar": "Aggiungi al calendario",
+      "today": "oggi",
+      "tomorrow": "domani",
+      "event": "Allenamento",
+      "eventWhat": "Allenamento: {{what}}",
+      "open": "Annuncia"
+    }
+  },
+  "consistency": {
+    "title": "Costanza",
+    "streak": "Serie di settimane",
+    "weeks_one": "{{count}} settimana",
+    "weeks_other": "{{count}} settimane",
+    "perWeek": "Allenamenti a settimana",
+    "calendar": "Ultimi 6 mesi",
+    "calendarLabel_one": "{{count}} allenamento negli ultimi 6 mesi",
+    "calendarLabel_other": "{{count}} allenamenti negli ultimi 6 mesi",
+    "minutes": "Minuti per allenamento",
+    "kcal": "Kcal per allenamento",
+    "rpe": "Fatica percepita (1-10)",
+    "chartLabel": "{{name}} nel tempo",
+    "hint": "Una settimana conta se ti alleni almeno una volta, da lunedì a domenica."
+  }
+}

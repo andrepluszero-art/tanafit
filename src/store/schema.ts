@@ -1,0 +1,195 @@
+/**
+ * Schemas of everything TanaFit persists. Stored data and imported backups
+ * are validated against them before they reach the store.
+ */
+import { z } from 'zod';
+
+import { EquipmentIdSchema } from '@/data/schema';
+import { isIsoDate } from '@/engine/dates';
+
+/** Version of the state document. Bump it together with a migration. */
+export const STATE_VERSION = 2;
+
+const IsoDateSchema = z.string().refine(isIsoDate, 'Expected a date as YYYY-MM-DD');
+const positive = z.number().positive().finite();
+
+export const ProfileSchema = z.object({
+  sex: z.enum(['male', 'female']),
+  age: z.number().min(10).max(110),
+  heightCm: z.number().min(100).max(250),
+  level: z.enum(['beginner', 'intermediate', 'advanced']),
+  goal: z.enum(['hypertrophy', 'strength', 'endurance']),
+});
+
+export const ScheduleSchema = z.object({
+  days: z.array(z.int().min(0).max(6)).max(7),
+  minutes: z.number().min(10).max(240),
+  start: IsoDateSchema,
+  weeks: z.int().min(1).max(52),
+  deload: z.boolean(),
+});
+
+const BarConfigSchema = z.object({
+  bar: z.number().min(0).finite(),
+  step: z.number().min(0).finite(),
+  max: z.number().min(0).finite(),
+});
+
+export const EquipmentConfigSchema = z.object({
+  db: z.array(positive),
+  kb: z.array(positive),
+  bb: BarConfigSchema,
+  ez: BarConfigSchema,
+});
+
+export const RatingSchema = z.enum(['easy', 'ok', 'hard', 'fail']);
+
+export const OverrideSchema = z.object({
+  weight: positive.optional(),
+  reps: positive.optional(),
+  rating: RatingSchema.optional(),
+});
+
+export const BodyWeightSchema = z.object({ date: IsoDateSchema, kg: positive });
+
+/** Girth measurements in centimetres. Every field is optional. */
+export const GIRTHS = ['neck', 'chest', 'waist', 'hips', 'arm', 'thigh'] as const;
+
+export const MeasurementSchema = z.object({
+  date: IsoDateSchema,
+  neck: positive.optional(),
+  chest: positive.optional(),
+  waist: positive.optional(),
+  hips: positive.optional(),
+  arm: positive.optional(),
+  thigh: positive.optional(),
+});
+
+/** Only Signal invitation links are accepted, so a backup or a typo cannot plant another URL. */
+export function isAllowedChatLink(url: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return protocol === 'https:' && (hostname === 'signal.me' || hostname === 'signal.group');
+  } catch {
+    return false;
+  }
+}
+
+const ActivitySchema = z.enum(['run', 'bike', 'treadmill']);
+const KindSchema = z.enum(['strength', 'cardio']);
+
+export const CustomItemSchema = z.object({
+  exerciseId: z.string().min(1),
+  sets: z.int().min(1).max(10),
+  repsMin: z.int().min(1).max(100),
+  repsMax: z.int().min(1).max(100),
+  rest: z.int().min(0).max(600),
+});
+
+export const CustomDaySchema = z.object({
+  weekday: z.int().min(0).max(6),
+  name: z.string().trim().min(1).max(40),
+  items: z.array(CustomItemSchema),
+});
+
+const FlagsSchema = z.record(z.string(), z.literal(true));
+
+export const AppStateSchema = z.object({
+  version: z.literal(STATE_VERSION),
+  /** False while the app still shows the sample profile. */
+  setupDone: z.boolean(),
+  profile: ProfileSchema,
+  schedule: ScheduleSchema,
+  loadScale: z.number().min(0.1).max(3),
+  equipment: z.partialRecord(EquipmentIdSchema, z.boolean()),
+  equipmentConfig: EquipmentConfigSchema,
+  bodyWeights: z.array(BodyWeightSchema),
+  measurements: z.array(MeasurementSchema),
+  /** Exercise chosen for a template slot, by slot key (`FA|0`). */
+  swaps: z.record(z.string(), z.string()),
+  /** Edits and ratings, by `<exerciseId>|<sessionId>`. */
+  overrides: z.record(z.string(), OverrideSchema),
+  excluded: FlagsSchema,
+  /** Capacities carried over from the previous block, by exercise id. */
+  carried: z.record(z.string(), positive),
+  shifts: z.array(z.object({ at: IsoDateSchema, days: z.int() })),
+  /** Finished sessions, by session id. */
+  done: FlagsSchema,
+  /** Sessions the user decided to skip, by session id. */
+  skipped: FlagsSchema,
+  /** Number of the current training block, starting at 1. */
+  block: z.int().min(1),
+  planMode: z.enum(['auto', 'custom']),
+  /** At most one day per weekday. */
+  customPlan: z.array(CustomDaySchema),
+  social: z.object({
+    displayName: z.string().max(30),
+    shareMode: z.enum(['share', 'chat']),
+    chatLink: z.string().refine(isAllowedChatLink).nullable(),
+    recent: z.record(z.string(), z.array(z.int())),
+    lastWeeklyFor: IsoDateSchema.nullable(),
+  }),
+  lastBackupAt: z.number().nullable(),
+  /** The workout in progress, so reopening the app resumes it. */
+  active: z
+    .object({
+      kind: KindSchema,
+      sessionId: IsoDateSchema.optional(),
+      activity: ActivitySchema.optional(),
+      startedAt: z.number(),
+    })
+    .nullable(),
+});
+
+/** A finished strength or cardio workout. */
+export const WorkoutLogSchema = z.object({
+  /** `s:<sessionId>` for strength, `c:<startedAt ms>` for cardio. */
+  id: z.string().min(1),
+  kind: KindSchema,
+  /** Local date the workout started. */
+  date: IsoDateSchema,
+  startedAt: z.number(),
+  minutes: z.number().positive(),
+  sessionId: IsoDateSchema.optional(),
+  activity: ActivitySchema.optional(),
+  km: z.number().positive().optional(),
+  rpe: z.int().min(1).max(10).nullable(),
+  kcal: z.int().nonnegative().nullable(),
+  label: z.string().optional(),
+});
+
+export const HistoryEntrySchema = z.object({
+  sessionId: IsoDateSchema,
+  exerciseId: z.string().min(1),
+  date: IsoDateSchema,
+  weight: positive.nullable(),
+  reps: positive,
+  sets: z.int().positive(),
+  capacity: positive,
+  rating: RatingSchema.nullable(),
+});
+
+/** Ticked sets of one session: exercise id → one flag per set. */
+export const SetLogSchema = z.object({
+  sessionId: IsoDateSchema,
+  sets: z.record(z.string(), z.array(z.boolean())),
+});
+
+export const POSES = ['front', 'side', 'back'] as const;
+
+export const PhotoSchema = z.object({
+  id: z.string().min(1),
+  date: IsoDateSchema,
+  pose: z.enum(POSES),
+  /** The compressed image as a data URL. */
+  image: z.string().startsWith('data:image/'),
+  createdAt: z.number(),
+});
+
+export type AppState = z.infer<typeof AppStateSchema>;
+export type WorkoutLog = z.infer<typeof WorkoutLogSchema>;
+export type Measurement = z.infer<typeof MeasurementSchema>;
+export type Girth = (typeof GIRTHS)[number];
+export type SetLog = z.infer<typeof SetLogSchema>;
+export type Pose = (typeof POSES)[number];
+export type Photo = z.infer<typeof PhotoSchema>;

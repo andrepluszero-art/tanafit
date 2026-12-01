@@ -1,0 +1,6 @@
+.clock {
+  font-family: var(--font-mono);
+  font-size: var(--display-s);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
