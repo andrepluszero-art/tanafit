@@ -10,7 +10,8 @@
     "exercises": "Exercises",
     "body": "Body",
     "settings": "Settings",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "closeSettings": "Close settings"
   },
   "common": {
     "cancel": "Cancel",

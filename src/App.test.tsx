@@ -41,10 +41,7 @@ describe('App shell', () => {
     render(<App />);
     go({ name: 'settings' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open settings' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    expect(screen.getByRole('link', { name: 'Close settings' })).toHaveAttribute('href', '#/plan');
     const nav = screen.getByRole('navigation', { name: 'Sections' });
     expect(within(nav).queryByRole('link', { current: 'page' })).not.toBeInTheDocument();
 
@@ -52,6 +49,21 @@ describe('App shell', () => {
     expect(within(nav).getByRole('link', { name: 'Exercises' })).toHaveAttribute(
       'aria-current',
       'page',
+    );
+  });
+
+  it('closes settings back to the screen that opened them', async () => {
+    render(<App />);
+    go({ name: 'progress' });
+    go({ name: 'settings' });
+    expect(await screen.findByRole('link', { name: 'Close settings' })).toHaveAttribute(
+      'href',
+      '#/progress',
+    );
+    go({ name: 'schede' });
+    expect(await screen.findByRole('link', { name: 'Close settings' })).toHaveAttribute(
+      'href',
+      '#/progress',
     );
   });
 

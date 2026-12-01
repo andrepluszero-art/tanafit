@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Banner } from '@/components/Banner';
@@ -36,6 +36,11 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
   const immersive = route.name === 'session';
   useScrollReset(route);
   useFrameTicker();
+  // Settings act like an overlay: the header button closes them back to where the user was.
+  const inSettings = route.name === 'settings' || route.name === 'schede';
+  const [backHref, setBackHref] = useState(routeHref({ name: 'plan' }));
+  const currentHref = routeHref(route);
+  if (!inSettings && backHref !== currentHref) setBackHref(currentHref);
 
   return (
     <>
@@ -60,11 +65,10 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
             <div className={styles.meta}>
               <time dateTime={today}>{format.date(today)}</time>
               <IconLink
-                href={routeHref({ name: 'settings' })}
-                label={t('nav.openSettings')}
-                aria-current={route.name === 'settings' ? 'page' : undefined}
+                href={inSettings ? backHref : routeHref({ name: 'settings' })}
+                label={t(inSettings ? 'nav.closeSettings' : 'nav.openSettings')}
               >
-                <Icon name="settings" />
+                <Icon name={inSettings ? 'close' : 'settings'} />
               </IconLink>
             </div>
           </header>

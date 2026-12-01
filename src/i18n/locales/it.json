@@ -10,7 +10,8 @@
     "exercises": "Esercizi",
     "body": "Corpo",
     "settings": "Impostazioni",
-    "openSettings": "Apri le impostazioni"
+    "openSettings": "Apri le impostazioni",
+    "closeSettings": "Chiudi le impostazioni"
   },
   "common": {
     "cancel": "Annulla",
