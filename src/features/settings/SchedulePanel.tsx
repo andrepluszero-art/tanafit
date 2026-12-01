@@ -7,7 +7,7 @@ import { Fieldset } from '@/components/Fieldset';
 import { Grid } from '@/components/Grid';
 import { Section } from '@/components/Section';
 import { Segmented } from '@/components/Segmented';
-import { isIsoDate } from '@/engine';
+import { FOCUS_GROUPS, type FocusGroup, isIsoDate, MAX_FOCUS } from '@/engine';
 import { useFormat } from '@/i18n/useFormat';
 import { routeHref } from '@/lib/router';
 import { actions, PLAN_WEEKS, SESSION_MINUTES, useAppStore } from '@/store';
@@ -17,6 +17,7 @@ export function SchedulePanel() {
   const format = useFormat();
   const schedule = useAppStore((store) => store.state.schedule);
   const planMode = useAppStore((store) => store.state.planMode);
+  const focus = useAppStore((store) => store.state.focus);
   const weekdays = format.weekdays();
 
   return (
@@ -35,6 +36,25 @@ export function SchedulePanel() {
         <ButtonLink href={routeHref({ name: 'schede' })}>
           {t('settings.schedule.editPlan')}
         </ButtonLink>
+      )}
+      {planMode === 'auto' && (
+        <Fieldset legend={t('settings.schedule.focus')}>
+          <Grid>
+            {(Object.keys(FOCUS_GROUPS) as FocusGroup[]).map((group) => (
+              <CheckChip
+                key={group}
+                checked={focus.includes(group)}
+                disabled={!focus.includes(group) && focus.length >= MAX_FOCUS}
+                onChange={(on) =>
+                  actions.setFocus(on ? [...focus, group] : focus.filter((g) => g !== group))
+                }
+              >
+                {t(`settings.schedule.focusGroups.${group}`)}
+              </CheckChip>
+            ))}
+          </Grid>
+          <p>{t('settings.schedule.focusHint', { count: MAX_FOCUS })}</p>
+        </Fieldset>
       )}
       <Fieldset
         legend={`${t('settings.schedule.days')} · ${t('settings.schedule.perWeek', { count: schedule.days.length })}`}

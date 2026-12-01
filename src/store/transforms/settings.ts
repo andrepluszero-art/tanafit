@@ -1,5 +1,5 @@
 import type { EquipmentId } from '@/data';
-import type { CustomDay, EquipmentConfig, IsoDate, Profile, Schedule } from '@/engine';
+import type { CustomDay, EquipmentConfig, FocusGroup, IsoDate, Profile, Schedule } from '@/engine';
 
 import type { AppState } from '../schema';
 import type { Patch, Snapshot } from '../types';
@@ -56,6 +56,10 @@ export function toggleTrainingDay({ state }: Snapshot, day: number): Patch {
 
 export function setSessionMinutes({ state }: Snapshot, minutes: number): Patch {
   return personal(state, { schedule: { ...state.schedule, minutes } });
+}
+
+export function setFocus({ state }: Snapshot, focus: FocusGroup[]): Patch {
+  return personal(state, { focus });
 }
 
 /** Start date, length and deload only move the plan; they do not end the sample mode. */

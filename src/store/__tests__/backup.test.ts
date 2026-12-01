@@ -28,7 +28,7 @@ const IMAGE = 'data:image/jpeg;base64,AAAA';
 
 /** Puts some of everything into the store. */
 async function fill() {
-  applyPatch((s) => ({ state: { ...s.state, setupDone: true, loadScale: 0.9 } }));
+  applyPatch((s) => ({ state: { ...s.state, setupDone: true, loadScale: 0.9, focus: ['chest'] } }));
   applyPatch((s) => toggleSet(s, '2026-10-19', 'Goblet_Squat', 0));
   applyPatch((s) => toggleSessionDone(s, '2026-10-21'));
   applyPatch((s) => ({ workouts: [...s.workouts, WORKOUT] }));
@@ -75,6 +75,7 @@ describe('backup files', () => {
 
     const after = useAppStore.getState();
     expect(after.state).toEqual(before.state);
+    expect(after.state.focus).toEqual(['chest']);
     expect(after.history).toEqual(before.history);
     expect(after.setLogs).toEqual(before.setLogs);
     expect(after.workouts).toEqual([WORKOUT]);

@@ -4,6 +4,7 @@ import {
   BLOCK_WITH_DELOAD,
   BLOCK_WITHOUT_DELOAD,
   DELOAD_RIR,
+  FOCUS_GROUPS,
   GOALS,
   PATTERN_FALLBACKS,
   SPLITS,
@@ -126,11 +127,12 @@ export function fillTemplate(
 
 /**
  * Fits a template into the time budget: decides how many of the picked
- * exercises are kept and how many sets each gets.
+ * exercises are kept and how many sets each gets. Exercises whose primary
+ * muscle is in a favored group are kept first and get extra sets first.
  */
 export function fitToTime(
   picks: readonly SlotPick[],
-  input: Pick<EngineInput, 'profile' | 'schedule'>,
+  input: Pick<EngineInput, 'profile' | 'schedule' | 'focus'>,
   catalog: Catalog,
 ): TemplatePlan {
   const goal = input.profile.goal;
@@ -140,6 +142,8 @@ export function fitToTime(
     if (!exercise) throw new Error(`Unknown exercise id "${pick.exerciseId}"`);
     return exercise;
   });
+  const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
+  const isFocus = exercises.map((e) => e.primary.some((m) => favored.has(m)));
   const sets = picks.map(() => 0);
   const firstHeavy = exercises.findIndex((e) => e.type === 'weighted' && e.compound);
 
@@ -160,8 +164,12 @@ export function fitToTime(
     TIMING.minExercises,
     Math.min(TIMING.maxExercises, Math.floor(input.schedule.minutes / TIMING.minutesPerExercise)),
   );
+  const order = picks
+    .map((_, i) => i)
+    .sort((a, b) => Number(isFocus[b]) - Number(isFocus[a]) || a - b);
   let count = 0;
-  for (let i = 0; i < picks.length && count < maxExercises; i++) {
+  for (const i of order) {
+    if (count >= maxExercises) break;
     sets[i] = 2;
     if (cost() > budget) {
       sets[i] = 0;
@@ -169,17 +177,23 @@ export function fitToTime(
     }
     count++;
   }
-  if (count === 0 && picks.length > 0) sets[0] = 2;
+  if (count === 0 && picks.length > 0) sets[order[0] ?? 0] = 2;
 
-  // 2. Spend the remaining time on a third set, then a fourth for compounds.
+  // 2. Spend the remaining time on a third set, then a fourth for compounds and favored muscles.
   const byImportance = picks
     .map((_, i) => i)
-    .sort((a, b) => Number(exercises[b]?.compound) - Number(exercises[a]?.compound) || a - b);
+    .sort(
+      (a, b) =>
+        Number(isFocus[b]) - Number(isFocus[a]) ||
+        Number(exercises[b]?.compound) - Number(exercises[a]?.compound) ||
+        a - b,
+    );
   for (const target of [3, 4]) {
     for (const i of byImportance) {
       const current = sets[i] ?? 0;
       if (current === 0 || current >= target) continue;
-      if (target === 4 && (!exercises[i]?.compound || goal === 'endurance')) continue;
+      if (target === 4 && (!(exercises[i]?.compound || isFocus[i]) || goal === 'endurance'))
+        continue;
       sets[i] = current + 1;
       if (cost() > budget) sets[i] = current;
     }

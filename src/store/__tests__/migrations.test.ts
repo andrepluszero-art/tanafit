@@ -96,6 +96,19 @@ describe('v1 to v2', () => {
   });
 });
 
+describe('v2 to v3', () => {
+  it('adds an empty list of muscles to favor', () => {
+    const { focus, ...v2 } = sample;
+    expect(focus).toEqual([]);
+    expect(migrateState({ ...v2, version: 2 })).toEqual(sample);
+  });
+
+  it('rejects more than three muscle groups', () => {
+    const four = ['chest', 'back', 'abs', 'legs'];
+    expect(() => migrateState({ ...sample, focus: four })).toThrow(/focus/);
+  });
+});
+
 describe('isAllowedChatLink', () => {
   it.each([
     ['https://signal.me/#p/+390000000000', true],

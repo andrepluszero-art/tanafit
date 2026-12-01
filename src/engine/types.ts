@@ -83,6 +83,10 @@ export type SlotKey = `${TemplateId}|${number}`;
 /** Identifies an exercise in a session: `<exerciseId>|<sessionId>`. */
 export type OverrideKey = `${string}|${IsoDate}`;
 
+/** A group of muscles the user can ask to favor in the generated plan. */
+export type FocusGroup =
+  'chest' | 'back' | 'shoulders' | 'arms' | 'abs' | 'glutes' | 'legs' | 'calves';
+
 /** Everything the engine needs to know about the user. */
 export type EngineInput = {
   profile: Profile;
@@ -103,6 +107,8 @@ export type EngineInput = {
   /** `custom`: the training days and exercises come from `customPlan`. */
   planMode: 'auto' | 'custom';
   customPlan: CustomDay[];
+  /** Muscle groups the generated plan favors, at most three. */
+  focus: FocusGroup[];
 };
 
 export type Catalog = {

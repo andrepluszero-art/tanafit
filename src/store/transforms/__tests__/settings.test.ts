@@ -86,6 +86,14 @@ describe('schedule', () => {
   });
 });
 
+describe('focus', () => {
+  it('stores the muscles to favor and ends the sample mode', () => {
+    const next = apply(sample, settings.setFocus(sample, ['chest', 'back'])).state;
+    expect(next.focus).toEqual(['chest', 'back']);
+    expect(next.setupDone).toBe(true);
+  });
+});
+
 describe('equipment', () => {
   it('toggles an item on and off', () => {
     const on = apply(own, settings.toggleEquipment(own, 'kb'));

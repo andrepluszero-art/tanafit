@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { i18n } from '@/i18n';
-import { actions, createBackup, useAppStore } from '@/store';
+import { actions, createBackup, derivePlan, useAppStore } from '@/store';
 
 import { SettingsScreen } from './SettingsScreen';
 
@@ -94,6 +94,27 @@ describe('SettingsScreen: overall load', () => {
       'aria-pressed',
       'true',
     );
+  });
+});
+
+describe('SettingsScreen: muscles to favor', () => {
+  it('allows three groups and disables the others, then updates the volume', async () => {
+    render(<SettingsScreen />);
+    const schedule = section('Schedule');
+    expect(state().focus).toEqual([]);
+    const before = derivePlan(state()).volume.chest ?? 0;
+    for (const name of ['Chest', 'Back', 'Abs'])
+      await userEvent.click(within(schedule).getByRole('checkbox', { name }));
+    expect(state().focus).toEqual(['chest', 'back', 'abs']);
+    expect(within(schedule).getByRole('checkbox', { name: 'Legs' })).toBeDisabled();
+    expect(within(schedule).getByRole('checkbox', { name: 'Chest' })).toBeEnabled();
+    expect(derivePlan(state()).volume.chest ?? 0).toBeGreaterThan(before);
+  });
+
+  it('is hidden with a personal plan', async () => {
+    render(<SettingsScreen />);
+    await userEvent.click(screen.getByRole('radio', { name: 'I make my own' }));
+    expect(within(section('Schedule')).queryByRole('checkbox', { name: 'Chest' })).toBeNull();
   });
 });
 

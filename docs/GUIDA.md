@@ -44,6 +44,7 @@ Non serve un pulsante "rigenera": il piano si ricalcola da solo ogni volta che c
 - **Più o meno esercizi per sessione**: cambia la **Durata di una sessione**. L'app mette prima gli
   esercizi più importanti (gambe, spinte, tirate) e aggiunge addominali, braccia e polpacci solo se
   c'è tempo: con 35 minuti gli addominali di solito restano fuori, con 45 minuti entrano.
+- **Più serie per certi muscoli**: in **Programma** scegli fino a 3 **Muscoli da privilegiare**: ricevono più serie e hanno la precedenza quando il tempo è poco.
 - **Un esercizio non ti piace**: durante la sessione apri **Tecnica e sostituzione** → sostituiscilo,
   oppure toglilo da tutti gli allenamenti.
 - **Pesi troppo facili o troppo pesanti**: usa **Com'è andata?** dopo ogni esercizio, oppure modifica

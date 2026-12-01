@@ -40,6 +40,7 @@ export function createSampleState(today: IsoDate): AppState {
     block: 1,
     planMode: 'auto',
     customPlan: [],
+    focus: [],
     social: {
       displayName: '',
       shareMode: 'share',

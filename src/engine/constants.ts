@@ -1,6 +1,6 @@
 import type { MuscleId, PatternId } from '@/data/schema';
 
-import type { AutoTemplateId, Goal, Level, Rating, RepRange } from './types';
+import type { AutoTemplateId, FocusGroup, Goal, Level, Rating, RepRange } from './types';
 
 /**
  * Training level.
@@ -53,6 +53,21 @@ export const GOALS: Record<
     weeklySets: [10, 20],
   },
 };
+
+/** The muscles of each group the user can favor. An exercise counts when one is a primary mover. */
+export const FOCUS_GROUPS: Record<FocusGroup, readonly MuscleId[]> = {
+  chest: ['chest'],
+  back: ['lats', 'middle_back', 'lower_back', 'traps'],
+  shoulders: ['shoulders'],
+  arms: ['biceps', 'triceps', 'forearms'],
+  abs: ['abs'],
+  glutes: ['glutes', 'abductors'],
+  legs: ['quads', 'hamstrings', 'adductors'],
+  calves: ['calves'],
+};
+
+/** Most groups that can be favored at once. */
+export const MAX_FOCUS = 3;
 
 /** Patterns that train the lower body. They use different sex factors. */
 export const LOWER_BODY_PATTERNS: ReadonlySet<PatternId> = new Set([

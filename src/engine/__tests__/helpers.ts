@@ -27,6 +27,7 @@ export function makeInput(patch: Partial<EngineInput> = {}): EngineInput {
     shifts: [],
     planMode: 'auto',
     customPlan: [],
+    focus: [],
     ...patch,
   };
 }
@@ -52,7 +53,10 @@ export type Scenario = { name: string; input: EngineInput };
  * Inputs of the parity scenarios. The matching `*.golden.json` files hold the
  * values the original prototype engine produced for them; see fixtures/README.md.
  */
-export const scenarios = JSON.parse(scenariosJson) as Scenario[];
+export const scenarios = (JSON.parse(scenariosJson) as Scenario[]).map((s) => ({
+  ...s,
+  input: { ...s.input, focus: [] },
+}));
 
 /** Rounds like the golden files do, so floats compare exactly. */
 export function round6(value: number): number {

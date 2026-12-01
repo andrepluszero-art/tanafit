@@ -12,7 +12,8 @@ import {
   restSeconds,
   setSeconds,
 } from '../plan';
-import type { AutoTemplateId as TemplateId, Goal, Plan } from '../types';
+import type { AutoTemplateId as TemplateId, FocusGroup, Goal, Plan } from '../types';
+import { weeklyVolume } from '../volume';
 import planGoldenJson from './fixtures/plan.golden.json?raw';
 import { ALL_EQUIPMENT, catalog, makeInput, scenarios } from './helpers';
 
@@ -302,8 +303,14 @@ describe('fillTemplate', () => {
 });
 
 describe('fitToTime', () => {
-  const fit = (minutes: number, goal: Goal = 'hypertrophy', template: TemplateId = 'FA') => {
+  const fit = (
+    minutes: number,
+    goal: Goal = 'hypertrophy',
+    template: TemplateId = 'FA',
+    focus: FocusGroup[] = [],
+  ) => {
     const input = makeInput({
+      focus,
       profile: { ...makeInput().profile, goal },
       schedule: { ...makeInput().schedule, minutes },
       equipment: ALL_EQUIPMENT,
@@ -345,6 +352,46 @@ describe('fitToTime', () => {
     const plan = fit(1);
     expect(plan.items).toHaveLength(1);
     expect(plan.items[0]?.sets).toBe(2);
+  });
+
+  describe('with muscles to favor', () => {
+    const has = (plan: ReturnType<typeof fit>, pattern: string) =>
+      plan.items.some((i) => i.pattern === pattern);
+
+    it('keeps the abs exercise at 35 minutes only when abs are favored', () => {
+      expect(has(fit(35), 'core')).toBe(false);
+      expect(has(fit(35, 'hypertrophy', 'FA', ['abs']), 'core')).toBe(true);
+    });
+
+    it('keeps the order of the exercises in the output', () => {
+      const keys = fit(35, 'hypertrophy', 'FA', ['abs']).items.map((i) =>
+        Number(i.key.split('|')[1]),
+      );
+      expect(keys).toEqual([...keys].sort((a, b) => a - b));
+    });
+
+    it('gives a favored isolation exercise a fourth set, and not an unfavored one', () => {
+      const sets = (plan: ReturnType<typeof fit>, pattern: string) =>
+        plan.items.find((i) => i.pattern === pattern)?.sets;
+      expect(sets(fit(120), 'biceps')).toBe(3);
+      expect(sets(fit(120, 'hypertrophy', 'FA', ['arms']), 'biceps')).toBe(4);
+      expect(sets(fit(120, 'hypertrophy', 'FA', ['arms']), 'calves')).toBe(3);
+    });
+
+    it('adds weekly biceps sets within the time budget', () => {
+      const biceps = (focus: FocusGroup[]) => {
+        const input = makeInput({
+          focus,
+          equipment: { db: true, box: true, bar: true },
+          equipmentConfig: { ...makeInput().equipmentConfig, db: [3, 10] },
+        });
+        const plan = buildPlan(input, catalog);
+        const minutes = Math.max(...plan.sessions.map((s) => s.minutes));
+        return { sets: weeklyVolume(plan, catalog).biceps ?? 0, minutes };
+      };
+      expect(biceps(['arms']).sets).toBeGreaterThan(biceps([]).sets);
+      expect(biceps(['arms']).minutes).toBeLessThanOrEqual(45);
+    });
   });
 
   it('returns an empty plan for an empty template', () => {

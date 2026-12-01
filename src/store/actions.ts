@@ -24,6 +24,7 @@ export const actions = {
   nudgeLoadScale: bind(settings.nudgeLoadScale),
   toggleTrainingDay: bind(settings.toggleTrainingDay),
   setSessionMinutes: bind(settings.setSessionMinutes),
+  setFocus: bind(settings.setFocus),
   setPlanShape: bind(settings.setPlanShape),
   toggleEquipment: bind(settings.toggleEquipment),
   setEquipmentConfig: bind(settings.setEquipmentConfig),

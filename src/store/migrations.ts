@@ -25,6 +25,7 @@ const MIGRATIONS: Record<number, Migration> = {
     lastBackupAt: null,
     active: null,
   }),
+  2: (document) => ({ ...document, focus: [] }),
 };
 
 export class StateFormatError extends Error {

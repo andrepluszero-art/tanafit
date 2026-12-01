@@ -343,7 +343,19 @@
       "mode": "Plan",
       "modeAuto": "Generate it for me",
       "modeCustom": "I make my own",
-      "editPlan": "Edit my plans"
+      "editPlan": "Edit my plans",
+      "focus": "Muscles to favor",
+      "focusHint": "Up to {{count}}. They get more sets and keep their place when time is short.",
+      "focusGroups": {
+        "chest": "Chest",
+        "back": "Back",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "abs": "Abs",
+        "glutes": "Glutes",
+        "legs": "Legs",
+        "calves": "Calves"
+      }
     },
     "equipment": {
       "title": "Equipment at home",

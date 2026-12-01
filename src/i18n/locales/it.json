@@ -343,7 +343,19 @@
       "mode": "Schede",
       "modeAuto": "Generala per me",
       "modeCustom": "Creo la mia",
-      "editPlan": "Modifica le mie schede"
+      "editPlan": "Modifica le mie schede",
+      "focus": "Muscoli da privilegiare",
+      "focusHint": "Fino a {{count}}. Ricevono più serie e hanno la precedenza quando il tempo è poco.",
+      "focusGroups": {
+        "chest": "Petto",
+        "back": "Schiena",
+        "shoulders": "Spalle",
+        "arms": "Braccia",
+        "abs": "Addominali",
+        "glutes": "Glutei",
+        "legs": "Gambe",
+        "calves": "Polpacci"
+      }
     },
     "equipment": {
       "title": "Attrezzi a casa",

@@ -5,10 +5,11 @@
 import { z } from 'zod';
 
 import { EquipmentIdSchema } from '@/data/schema';
+import { MAX_FOCUS } from '@/engine/constants';
 import { isIsoDate } from '@/engine/dates';
 
 /** Version of the state document. Bump it together with a migration. */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 const IsoDateSchema = z.string().refine(isIsoDate, 'Expected a date as YYYY-MM-DD');
 const positive = z.number().positive().finite();
@@ -92,6 +93,17 @@ export const CustomDaySchema = z.object({
   items: z.array(CustomItemSchema),
 });
 
+export const FocusGroupSchema = z.enum([
+  'chest',
+  'back',
+  'shoulders',
+  'arms',
+  'abs',
+  'glutes',
+  'legs',
+  'calves',
+]);
+
 const FlagsSchema = z.record(z.string(), z.literal(true));
 
 export const AppStateSchema = z.object({
@@ -122,6 +134,8 @@ export const AppStateSchema = z.object({
   planMode: z.enum(['auto', 'custom']),
   /** At most one day per weekday. */
   customPlan: z.array(CustomDaySchema),
+  /** Muscle groups the generated plan favors. */
+  focus: z.array(FocusGroupSchema).max(MAX_FOCUS),
   social: z.object({
     displayName: z.string().max(30),
     shareMode: z.enum(['share', 'chat']),

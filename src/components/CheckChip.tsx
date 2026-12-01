@@ -10,17 +10,26 @@ type Props = {
   children: ReactNode;
   /** Shows a check box mark next to the label. */
   marker?: boolean;
+  disabled?: boolean;
   className?: string;
 };
 
 /** An on/off choice presented as a chip. It is a native checkbox underneath. */
-export function CheckChip({ checked, onChange, children, marker = false, className }: Props) {
+export function CheckChip({
+  checked,
+  onChange,
+  children,
+  marker = false,
+  disabled = false,
+  className,
+}: Props) {
   return (
     <label className={cx(styles.chip, className)}>
       <input
         type="checkbox"
         className={styles.input}
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
       <span className={cx(styles.label, marker && styles.withMarker)}>{children}</span>
