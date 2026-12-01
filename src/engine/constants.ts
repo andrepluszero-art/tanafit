@@ -66,6 +66,33 @@ export const FOCUS_GROUPS: Record<FocusGroup, readonly MuscleId[]> = {
   calves: ['calves'],
 };
 
+/** Movement patterns that train each favorable group. */
+export const FOCUS_PATTERNS: Record<FocusGroup, readonly PatternId[]> = {
+  chest: ['push_horizontal', 'chest_fly'],
+  back: ['pull_horizontal', 'pull_vertical'],
+  shoulders: ['push_vertical', 'delts'],
+  arms: ['biceps', 'triceps'],
+  abs: ['core'],
+  glutes: ['glute'],
+  legs: ['squat', 'lunge', 'hinge'],
+  calves: ['calves'],
+};
+
+/**
+ * Minor slots that give way to a favored group, in order, with the group
+ * they belong to (a favored group keeps its own slot).
+ */
+export const FOCUS_REPLACEABLE: readonly (readonly [PatternId, FocusGroup])[] = [
+  ['calves', 'calves'],
+  ['delts', 'shoulders'],
+  ['rear_delts', 'shoulders'],
+  ['traps', 'back'],
+  ['forearms', 'arms'],
+  ['biceps', 'arms'],
+  ['triceps', 'arms'],
+  ['chest_fly', 'chest'],
+];
+
 /** Most groups that can be favored at once. */
 export const MAX_FOCUS = 3;
 

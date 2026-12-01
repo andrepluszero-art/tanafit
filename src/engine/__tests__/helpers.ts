@@ -62,3 +62,16 @@ export const scenarios = (JSON.parse(scenariosJson) as Scenario[]).map((s) => ({
 export function round6(value: number): number {
   return Math.round(value * 1e6) / 1e6;
 }
+
+/** A real home setup: 3/10 kg dumbbells, a box and a pull-up bar, three 45-minute days. */
+export function andreaInput(focus: EngineInput['focus']): EngineInput {
+  const base = makeInput();
+  return makeInput({
+    focus,
+    profile: { sex: 'male', age: 22, heightCm: 183, level: 'beginner', goal: 'hypertrophy' },
+    schedule: { ...base.schedule, days: [0, 1, 6], minutes: 45 },
+    equipment: { db: true, box: true, bar: true },
+    equipmentConfig: { ...base.equipmentConfig, db: [3, 10] },
+    bodyWeights: [{ date: '2026-10-11', kg: 75 }],
+  });
+}

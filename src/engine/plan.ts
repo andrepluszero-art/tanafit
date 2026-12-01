@@ -1,10 +1,12 @@
-import type { Exercise, PatternId } from '@/data/schema';
+import type { Exercise, MuscleId, PatternId } from '@/data/schema';
 
 import {
   BLOCK_WITH_DELOAD,
   BLOCK_WITHOUT_DELOAD,
   DELOAD_RIR,
   FOCUS_GROUPS,
+  FOCUS_PATTERNS,
+  FOCUS_REPLACEABLE,
   GOALS,
   PATTERN_FALLBACKS,
   SPLITS,
@@ -55,39 +57,61 @@ export function setSeconds(exercise: Exercise, reps: number): number {
 
 /**
  * Exercises that can fill a pattern with the owned equipment, in order of
- * preference: weighted ones first, then dataset order.
+ * preference: those whose primary muscle is favored, then weighted ones,
+ * then dataset order.
  */
 export function candidates(
   pattern: PatternId,
   owned: OwnedEquipment,
   pool: readonly Exercise[],
+  favored: ReadonlySet<MuscleId> = new Set(),
 ): Exercise[] {
-  const fitting = pool.filter((e) => e.patterns.includes(pattern) && hasEquipment(e, owned));
-  return [
-    ...fitting.filter((e) => e.type === 'weighted'),
-    ...fitting.filter((e) => e.type !== 'weighted'),
-  ];
+  const rank = (e: Exercise) => Number(!isFavored(e, favored)) * 2 + Number(e.type !== 'weighted');
+  return pool
+    .filter((e) => e.patterns.includes(pattern) && hasEquipment(e, owned))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+function isFavored(exercise: Exercise, favored: ReadonlySet<MuscleId>): boolean {
+  return exercise.primary.some((m) => favored.has(m));
 }
 
 /** Picks one exercise per slot of a template. Slots nothing fits are dropped. */
 export function fillTemplate(
   template: AutoTemplateId,
-  input: Pick<EngineInput, 'equipment' | 'swaps' | 'excluded'>,
+  input: Pick<EngineInput, 'equipment' | 'swaps' | 'excluded' | 'focus'>,
   catalog: Catalog,
 ): SlotPick[] {
   const pool = catalog.list.filter((e) => !input.excluded[e.id]);
   const { slots, variant } = TEMPLATES[template];
   const used = new Set<string>();
   const picks: SlotPick[] = [];
+  const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
+  const focusPatterns = input.focus.flatMap((group) => FOCUS_PATTERNS[group]);
+  // One minor slot per session goes to a favored group, rotating with the day.
+  const replaced = FOCUS_REPLACEABLE.map(([pattern, group]) =>
+    input.focus.includes(group) ? -1 : slots.indexOf(pattern),
+  ).find((i) => i >= 0);
 
   slots.forEach((slot, index) => {
     const key = slotKey(template, index);
     let pattern = slot;
-    let options = candidates(pattern, input.equipment, pool);
+    let options = candidates(pattern, input.equipment, pool, favored);
+    if (index === replaced) {
+      for (let k = 0; k < focusPatterns.length; k++) {
+        const next = focusPatterns[(variant + k) % focusPatterns.length];
+        const found = next && candidates(next, input.equipment, pool, favored);
+        if (found?.some((e) => !used.has(e.id)) && next) {
+          pattern = next;
+          options = found;
+          break;
+        }
+      }
+    }
     const fallback = PATTERN_FALLBACKS[pattern];
     if (options.length === 0 && fallback) {
       pattern = fallback;
-      options = candidates(pattern, input.equipment, pool);
+      options = candidates(pattern, input.equipment, pool, favored);
     }
     if (options.length === 0) return;
 
@@ -113,7 +137,9 @@ export function fillTemplate(
       const best = preferred[0];
       if (!best) return;
       // Rotate among the top three of the best kind so A/B/C days differ.
-      const rotation = preferred.filter((e) => e.type === best.type).slice(0, 3);
+      const rotation = preferred
+        .filter((e) => e.type === best.type && isFavored(e, favored) === isFavored(best, favored))
+        .slice(0, 3);
       pick = rotation[variant % rotation.length];
     }
 

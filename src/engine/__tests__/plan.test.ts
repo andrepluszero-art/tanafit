@@ -15,7 +15,7 @@ import {
 import type { AutoTemplateId as TemplateId, FocusGroup, Goal, Plan } from '../types';
 import { weeklyVolume } from '../volume';
 import planGoldenJson from './fixtures/plan.golden.json?raw';
-import { ALL_EQUIPMENT, catalog, makeInput, scenarios } from './helpers';
+import { ALL_EQUIPMENT, andreaInput, catalog, makeInput, scenarios } from './helpers';
 
 type GoldenPlan = {
   split: string[];
@@ -302,6 +302,58 @@ describe('fillTemplate', () => {
   });
 });
 
+describe('muscles to favor: choice of exercises', () => {
+  const plan = (focus: FocusGroup[]) => buildPlan(andreaInput(focus), catalog);
+  const fillFA = (patch = {}) => fillTemplate('FA', makeInput(patch), catalog);
+
+  it('reaches the weekly sets the favored muscles need within 45 minutes', () => {
+    const p = plan(['chest', 'back']);
+    const volume = weeklyVolume(p, catalog);
+    expect(volume.chest ?? 0).toBeGreaterThanOrEqual(8);
+    expect(volume.lats ?? 0).toBeGreaterThanOrEqual(9);
+    for (const s of p.sessions) expect(s.minutes).toBeLessThanOrEqual(45);
+  });
+
+  it('picks an exercise with the chest as primary for push_horizontal', () => {
+    const pick = fillFA({ equipment: ALL_EQUIPMENT, focus: ['chest'] }).find(
+      (i) => i.pattern === 'push_horizontal',
+    );
+    expect(requireExercise(pick?.exerciseId ?? '').primary).toContain('chest');
+  });
+
+  it('turns a calves slot into a pattern of the favored group', () => {
+    const calves = (focus: FocusGroup[]) =>
+      fillFA({ equipment: ALL_EQUIPMENT, focus }).find((i) => i.key === 'FA|7')?.pattern;
+    expect(calves([])).toBe('calves');
+    expect(['push_horizontal', 'chest_fly']).toContain(calves(['chest']));
+    expect(calves(['calves'])).toBe('calves');
+  });
+
+  it('keeps the slot when no feasible exercise trains the favored group', () => {
+    const patterns = (patch = {}) =>
+      fillFA({ equipment: { box: true }, ...patch }).map((i) => i.pattern);
+    expect(patterns({ focus: ['back'] })).toEqual(patterns());
+  });
+
+  it('keeps a manual swap saved on a replaced slot', () => {
+    const swap = candidates('chest_fly', ALL_EQUIPMENT, catalog.list)[0];
+    const picks = fillFA({
+      equipment: ALL_EQUIPMENT,
+      focus: ['chest'],
+      swaps: { 'FA|7': swap?.id ?? '' },
+    });
+    expect(picks.find((i) => i.key === 'FA|7')?.exerciseId).toBe(swap?.id);
+  });
+
+  it('plans the abs and keeps every session within the time', () => {
+    const p = plan(['abs']);
+    for (const s of p.sessions) expect(s.minutes).toBeLessThanOrEqual(45);
+    expect(weeklyVolume(p, catalog).abs ?? 0).toBeGreaterThan(
+      weeklyVolume(plan([]), catalog).abs ?? 0,
+    );
+  });
+});
+
 describe('fitToTime', () => {
   const fit = (
     minutes: number,
@@ -375,7 +427,7 @@ describe('fitToTime', () => {
         plan.items.find((i) => i.pattern === pattern)?.sets;
       expect(sets(fit(120), 'biceps')).toBe(3);
       expect(sets(fit(120, 'hypertrophy', 'FA', ['arms']), 'biceps')).toBe(4);
-      expect(sets(fit(120, 'hypertrophy', 'FA', ['arms']), 'calves')).toBe(3);
+      expect(sets(fit(120, 'hypertrophy', 'FA', ['arms']), 'core')).toBe(3);
     });
 
     it('adds weekly biceps sets within the time budget', () => {
