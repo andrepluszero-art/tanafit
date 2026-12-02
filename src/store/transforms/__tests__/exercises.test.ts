@@ -10,8 +10,10 @@ import {
   restoreCalculation,
   restoreExercise,
   swapExercise,
+  swapToEasier,
 } from '../exercises';
 import { toggleSessionDone } from '../sessions';
+import { logSet } from '../tracking';
 
 const base = createIntermediateSnapshot('2026-10-14');
 const first = derivePlan(base.state).plan.sessions[0]!;
@@ -106,5 +108,89 @@ describe('edits', () => {
       editPrescription(base, 'Goblet_Squat', first.id, { weight: 20, reps: 10 }),
     );
     expect(edited.history).toBe(base.history);
+  });
+});
+
+describe('easier variant after 0 reps (dated swap)', () => {
+  const sessions = derivePlan(base.state).plan.sessions;
+  const squatSessions = sessions.filter((s) =>
+    s.items.some((i) => i.exerciseId === 'Goblet_Squat'),
+  );
+  const [a, b, c] = squatSessions as [typeof first, typeof first, typeof first];
+  const idsOf = (snapshot: Snapshot, id: string) =>
+    derivePlan(snapshot.state)
+      .plan.sessions.find((s) => s.id === id)!
+      .items.map((i) => i.exerciseId);
+
+  it('applies from the session on and leaves the past sessions as recorded', () => {
+    expect(squatSessions.length).toBeGreaterThanOrEqual(3);
+    const failed = apply(base, logSet(base, b.id, 'Goblet_Squat', 0, 0));
+    const s = apply(failed, swapToEasier(failed, b.id, 'Goblet_Squat', 'Bodyweight_Squat'));
+    expect(s.state.easierSwaps).toEqual([
+      { exerciseId: 'Goblet_Squat', easierId: 'Bodyweight_Squat', from: b.id },
+    ]);
+    expect(idsOf(s, a.id)).toContain('Goblet_Squat');
+    expect(idsOf(s, a.id)).not.toContain('Bodyweight_Squat');
+    expect(idsOf(s, b.id)).toContain('Bodyweight_Squat');
+    expect(idsOf(s, b.id)).not.toContain('Goblet_Squat');
+    expect(idsOf(s, c.id)).toContain('Bodyweight_Squat');
+    // The session before is exactly what it was without the swap.
+    expect(derivePlan(s.state).plan.sessions.find((x) => x.id === a.id)).toEqual(
+      derivePlan(base.state).plan.sessions.find((x) => x.id === a.id),
+    );
+    // The 0 counts for nothing: no set, no edit, no history for the original.
+    expect(s.setLogs[b.id]?.Goblet_Squat).toBeUndefined();
+    expect(s.state.overrides[`Goblet_Squat|${b.id}`]).toBeUndefined();
+    expect(s.history.some((e) => e.exerciseId === 'Goblet_Squat')).toBe(false);
+  });
+
+  it('ends when the easier variant reached range.max in all sets for 2 sessions in a row', () => {
+    let s = apply(base, swapToEasier(base, a.id, 'Goblet_Squat', 'Bodyweight_Squat'));
+    const doSession = (id: string, value: (max: number) => number) => {
+      for (const item of derivePlan(s.state).plan.sessions.find((x) => x.id === id)!.items)
+        for (let i = 0; i < item.sets; i++)
+          s = apply(s, logSet(s, id, item.exerciseId, i, value(item.reps.max)));
+    };
+    doSession(a.id, (max) => max);
+    expect(s.state.easierSwaps?.[0]?.until).toBeUndefined(); // one session is not enough
+    doSession(b.id, (max) => max);
+    expect(s.state.easierSwaps?.[0]?.until).toBe(b.id);
+    expect(idsOf(s, c.id)).toContain('Goblet_Squat');
+    expect(idsOf(s, c.id)).not.toContain('Bodyweight_Squat');
+    expect(idsOf(s, b.id)).toContain('Bodyweight_Squat'); // the past stays as it was
+    const back = derivePlan(s.state).plan.sessions.find((x) => x.id === c.id)!;
+    expect(back.notices).toContainEqual({
+      kind: 'restored',
+      exerciseId: 'Goblet_Squat',
+      replacedBy: 'Bodyweight_Squat',
+    });
+    const squat = back.items.find((i) => i.exerciseId === 'Goblet_Squat')!;
+    expect(squat.prescription).toMatchObject({ reps: squat.reps.min });
+  });
+
+  it('does not end when one set stayed under the maximum', () => {
+    let s = apply(base, swapToEasier(base, a.id, 'Goblet_Squat', 'Bodyweight_Squat'));
+    for (const id of [a.id, b.id])
+      for (const item of derivePlan(s.state).plan.sessions.find((x) => x.id === id)!.items)
+        for (let i = 0; i < item.sets; i++)
+          s = apply(
+            s,
+            logSet(s, id, item.exerciseId, i, i === 0 ? item.reps.max - 1 : item.reps.max),
+          );
+    expect(s.state.easierSwaps?.[0]?.until).toBeUndefined();
+  });
+
+  it('needs 3 sessions in a row for 14-17 year olds', () => {
+    const teen: Snapshot = {
+      ...base,
+      state: { ...base.state, profile: { ...base.state.profile, age: 16 } },
+    };
+    let s = apply(teen, swapToEasier(teen, a.id, 'Goblet_Squat', 'Bodyweight_Squat'));
+    for (const id of [a.id, b.id, c.id]) {
+      for (const item of derivePlan(s.state).plan.sessions.find((x) => x.id === id)!.items)
+        for (let i = 0; i < item.sets; i++)
+          s = apply(s, logSet(s, id, item.exerciseId, i, item.reps.max));
+      expect(s.state.easierSwaps?.[0]?.until).toBe(id === c.id ? c.id : undefined);
+    }
   });
 });

@@ -17,6 +17,7 @@ import { changesForNext, HARD_CUT, shouldDropSet } from './setFeedback';
 import type {
   Capacity,
   Catalog,
+  EasierSwap,
   EndFeedback,
   EngineInput,
   LoadedItem,
@@ -33,7 +34,7 @@ import type {
 } from './types';
 
 /** stima (spec v2 §7.1): the longest hold prescribed, the same cap as the set counter (60 s). */
-const MAX_HOLD_SECONDS = 60;
+export const MAX_HOLD_SECONDS = 60;
 
 /**
  * Estimated one-rep max from a set, using the Epley formula extended with
@@ -147,6 +148,23 @@ function easierVariant(
   return candidates(pattern, input.equipment, pool, new Set(), { level: 1 })[0];
 }
 
+/** The next easier variant of a bodyweight exercise's chain, when it is doable and free. */
+function chainEasier(
+  exercise: Exercise,
+  taken: ReadonlySet<string>,
+  input: EngineInput,
+  catalog: Catalog,
+): Exercise | undefined {
+  const easier = catalog.byId.get(exercise.progression?.easier ?? '');
+  return easier &&
+    !taken.has(easier.id) &&
+    !input.excluded[easier.id] &&
+    easier.partner !== 'required' &&
+    hasEquipment(easier, input.equipment)
+    ? easier
+    : undefined;
+}
+
 /**
  * Calculates the prescription of every exercise in every session.
  *
@@ -164,6 +182,8 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
   const results: Record<string, SetResult[]> = {};
   // Exercises that first appeared after a level-up: they start low, like a first appearance.
   const fresh = new Set<string>();
+  // Easier-variant swaps whose original exercise is already back (it restarts at range.min, once).
+  const restored = new Set<EasierSwap>();
   const teen = isTeen(input.profile.age);
   const sessionsNeeded = teen ? PROGRESSION.sessionsMinor : PROGRESSION.sessions;
   // Feedback waiting for the next session actually done (a skipped one does not use it up).
@@ -277,6 +297,9 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         // variant of its chain, never below range.min either (there is nothing easier to go to).
         const floor = easiest ? item.reps.min : 1;
         const reps = Math.max(floor, 1, Math.min(start, planned, item.reps.max));
+        // Not the easiest variant and the estimate (deload left out) is under range.min: an easier one (spec v2 §6.4).
+        const tooHard =
+          !easiest && !applied && start === Infinity && Math.round(current - rir) < item.reps.min;
 
         if (applied) {
           const done = applied.reps ?? reps;
@@ -292,6 +315,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           prescription = { type: 'reps', reps, capacity: current, edited: false };
           if (!session.deload && start === Infinity && planned > item.reps.max)
             prescription.note = 'tooEasy';
+          if (tooHard) prescription.note = 'useEasierVariant';
         }
       } else {
         const planned = (current * holdShare(rir, 0.5, session.deload)) / 5;
@@ -319,6 +343,13 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         } else {
           record(seconds, seconds);
           prescription = { type: 'timed', seconds, capacity: current, edited: false };
+          // Not the easiest variant and the hold (deload left out) is under the minimum: an easier one.
+          if (
+            !easiest &&
+            start === Infinity &&
+            Math.round((current * holdShare(rir, 0.5, false)) / 5) * 5 < TIMED_MIN_SECONDS
+          )
+            prescription.note = 'useEasierVariant';
         }
       }
 
@@ -374,15 +405,34 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       const original = catalog.byId.get(item.exerciseId);
       if (!original) throw new Error(`Unknown exercise id "${item.exerciseId}"`);
       let exercise = original;
+      const back = input.easierSwaps?.find(
+        (w) =>
+          w.until !== undefined &&
+          w.exerciseId === original.id &&
+          session.id > w.until &&
+          !restored.has(w),
+      );
+      if (back) {
+        // The original is back after the easier variant: a fresh start at range.min, like after a level-up.
+        restored.add(back);
+        capacity[original.id] = {
+          value: baselineCapacity(original, input),
+          week: 0,
+          source: 'auto',
+        };
+        fresh.add(original.id);
+        notices.push({ kind: 'restored', exerciseId: original.id, replacedBy: back.easierId });
+      }
       let prescription = build(exercise, item);
-      if (prescription.note === 'useEasierVariant') {
+      if (prescription.note === 'useEasierVariant' && prescription.type === 'weighted') {
         // Too heavy even with the lightest weight: an easier variant, else another exercise of the zone, else none.
         const lightest = prescription.type === 'weighted' ? (prescription.options[0] ?? 0) : 0;
         const easier = easierVariant(exercise, item.pattern, taken, input, catalog);
         if (easier) {
           taken.add(easier.id);
           const attempt = build(easier, item);
-          if (attempt.note === 'useEasierVariant') taken.delete(easier.id);
+          if (attempt.note === 'useEasierVariant' && attempt.type === 'weighted')
+            taken.delete(easier.id);
           else {
             exercise = easier;
             prescription = attempt;
@@ -405,6 +455,29 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           replacedBy: exercise.id,
           weight: lightest,
         });
+      }
+
+      if (prescription.note === 'useEasierVariant' && prescription.type !== 'weighted') {
+        // A bodyweight variant below its range: down its chain while the estimate is under the minimum.
+        const start = exercise;
+        let step = exercise;
+        for (let easier = chainEasier(step, taken, input, catalog); easier;) {
+          taken.add(easier.id);
+          exercise = easier;
+          prescription = build(easier, item);
+          if (prescription.note !== 'useEasierVariant') break;
+          if (step !== start && step !== original) taken.delete(step.id);
+          step = easier;
+          easier = chainEasier(step, taken, input, catalog);
+        }
+        // The note was only the signal to look for an easier variant.
+        if (prescription.note === 'useEasierVariant') delete prescription.note;
+        if (exercise !== start) {
+          // A weighted exercise that was replaced and then went down the chain: one notice, the final exercise.
+          const earlier = notices.find((n) => n.kind === 'replaced' && n.replacedBy === start.id);
+          if (earlier) earlier.replacedBy = exercise.id;
+          else notices.push({ kind: 'easier', exerciseId: start.id, replacedBy: exercise.id });
+        }
       }
 
       if (

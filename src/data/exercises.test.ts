@@ -97,6 +97,17 @@ describe('progression chains', () => {
   });
 });
 
+describe('pull chain', () => {
+  it('goes Towel_Row, Inverted_Row, Chin-Up, Pullups', () => {
+    const chain = ['Towel_Row', 'Inverted_Row', 'Chin-Up', 'Pullups'];
+    chain.forEach((id, i) => {
+      const progression = requireExercise(id).progression;
+      expect(progression?.easier, id).toBe(chain[i - 1]);
+      expect(progression?.harder, id).toBe(chain[i + 1]);
+    });
+  });
+});
+
 describe('level-0 exercises', () => {
   const photos = Object.keys(import.meta.glob('../../public/exercises/*/*.webp'));
   const ids = ['Wall_Push-Up', 'Knee_Push-Up', 'Chair_Sit_To_Stand', 'Knee_Plank', 'Towel_Row'];

@@ -20,6 +20,7 @@ function bind<Args extends unknown[]>(transform: (snapshot: Snapshot, ...args: A
  */
 export const actions = {
   setProfile: bind(settings.setProfile),
+  setSex: bind(settings.setSex),
   setBodyWeight: bind(settings.setBodyWeight),
   setLoadScale: bind(settings.setLoadScale),
   nudgeLoadScale: bind(settings.nudgeLoadScale),
@@ -48,6 +49,7 @@ export const actions = {
   unskipSession: bind(sessions.unskipSession),
 
   swapExercise: bind(exercises.swapExercise),
+  swapToEasier: bind(exercises.swapToEasier),
   excludeExercise: bind(exercises.excludeExercise),
   restoreExercise: bind(exercises.restoreExercise),
   editPrescription: bind(exercises.editPrescription),
@@ -62,6 +64,7 @@ export const actions = {
   startWorkout: bind(workouts.startWorkout),
   finishWorkout: bind(workouts.finishWorkout),
   cancelWorkout: bind(workouts.cancelWorkout),
+  discardWorkout: bind(workouts.discardWorkout),
   logCardio: bind(workouts.logCardio),
 
   setSocial: bind(social.setSocial),

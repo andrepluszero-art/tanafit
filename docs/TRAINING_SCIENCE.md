@@ -573,3 +573,34 @@ troppo pesante per ora."
 - Golden `loads.golden.json` rigenerato: cambia solo lo scenario "load scale 80 %
   with carried capacities", dove la tenuta del Plank passa da 70-85 s a 60 s
   per il tetto sopra.
+
+### Correzioni dopo la prova sul telefono (fase 1)
+
+- Domanda di gravidanza solo se il sesso è femminile (6 domande per gli uomini,
+  7 per le donne; la numerazione segue).
+- Una variante a corpo libero che ha una più facile nella catena (`progression.easier`)
+  e la cui stima è sotto `range.min` (per le tenute: sotto 15 s; la settimana di
+  scarico non conta) viene sostituita dalla più facile, e così via lungo la
+  catena, come per gli esercizi con pesi; avviso `easier` nella sessione. Se la
+  più facile non è fattibile (attrezzi, esclusa, già nella sessione) resta
+  quella. La variante più facile della catena resta a `range.min`. Nessun numero
+  nuovo: usa i minimi esistenti.
+- Catena della tirata: `Towel_Row` → `Inverted_Row` → `Chin-Up` → `Pullups`.
+  `Band_Assisted_Pull-Up` (dopo `Scapular_Pull-Up`) non ha più `harder`: la
+  catena è lineare e reciproca. Non cambiano `LEVEL_CHAIN` né `levelUp`.
+- Il passaggio alla variante più facile scelto dopo 0 ripetizioni vale dalla
+  sessione corrente in poi (`easierSwaps: { exerciseId, easierId, from, until? }`),
+  le sessioni passate restano come registrate. L'originale torna dalla sessione
+  dopo `until`, a `range.min` (come dopo una salita di livello), quando la variante
+  più facile ha raggiunto `range.max` in tutte le serie in 2 sessioni consecutive
+  (3 per 14-17 anni; per una tenuta: 60 s, il tetto del contatore, stima).
+  Avviso `restored` quando torna.
+- Cambiando il sesso nel profilo i livelli si ricalcolano dal test salvato; una
+  zona già salita per progressione tiene il più alto; valgono dal giorno dopo.
+- "Scarta" cancella anche le serie già registrate di quella sessione
+  (`discardWorkout`).
+- Golden `loads.golden.json` rigenerato (script temporaneo con lo stesso
+  `encode`, verificato prima sul motore vecchio: riproduce il file
+  byte per byte). Cambiano 8 scenari, perché le stime iniziali a corpo libero
+  sotto `range.min` ora passano alla variante più facile (per esempio
+  `Single_Leg_Glute_Bridge` → `Butt_Lift_Bridge`, `Chin-Up` → `Inverted_Row`).

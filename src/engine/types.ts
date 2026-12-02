@@ -109,6 +109,13 @@ export type OverrideKey = `${string}|${IsoDate}`;
 export type FocusGroup =
   'chest' | 'back' | 'shoulders' | 'arms' | 'abs' | 'glutes' | 'legs' | 'calves';
 
+/**
+ * An easier variant used instead of `exerciseId` from the session `from` on (chosen after 0 reps).
+ * Sessions before `from` keep the original. `until` is the last session with the easier one: the
+ * original comes back after it (the easier one reached the range maximum in all sets in a row).
+ */
+export type EasierSwap = { exerciseId: string; easierId: string; from: IsoDate; until?: IsoDate };
+
 /** Everything the engine needs to know about the user. */
 export type EngineInput = {
   profile: Profile;
@@ -120,6 +127,8 @@ export type EngineInput = {
   bodyWeights: BodyWeightEntry[];
   /** Exercise chosen by the user for a template slot. */
   swaps: Partial<Record<SlotKey, string>>;
+  /** Easier variants in use from a session on; the plan before them stays as it was. */
+  easierSwaps?: EasierSwap[];
   overrides: Partial<Record<OverrideKey, Override>>;
   /** Exercises that must never appear in a plan. */
   excluded: Partial<Record<string, true>>;
@@ -251,16 +260,18 @@ export type LoadedItem = PlanItem & { prescription: Prescription; change?: NextS
 
 /**
  * An exercise of the plan that was replaced or removed because even the
- * lightest available weight is too heavy for the rep range. `weight` is that
- * lightest weight in kg (per hand for pairs).
+ * lightest available weight is too heavy for the rep range (`weight` is that
+ * lightest weight in kg, per hand for pairs); `easier`: a bodyweight variant
+ * swapped for the easier one of its chain because the estimate is below the
+ * range; `restored`: the original exercise is back after an easier-variant swap.
  */
 export type SessionNotice = {
-  kind: 'replaced' | 'dropped';
+  kind: 'replaced' | 'dropped' | 'easier' | 'restored';
   /** The exercise that was in the plan. */
   exerciseId: string;
   /** The exercise used instead (only when `kind` is "replaced"). */
   replacedBy?: string;
-  weight: number;
+  weight?: number;
 };
 
 export type LoadedSession = Omit<Session, 'items'> & {

@@ -483,7 +483,9 @@
     "warmup": "Warm up for 5 minutes: skip rope or march on the spot, circle your joints, then do 10 squats and 10 incline push-ups.",
     "notice": {
       "replaced": "{{name}} replaced by {{other}}: the lightest weight, {{kg}} kg, is too heavy for now.",
-      "dropped": "{{name}} removed: the lightest weight, {{kg}} kg, is too heavy for now."
+      "dropped": "{{name}} removed: the lightest weight, {{kg}} kg, is too heavy for now.",
+      "easier": "{{name}} replaced by {{other}}: your estimate is below the minimum reps, so you start from the easier variant.",
+      "restored": "{{name}} is back: you reached the maximum reps on {{other}}. Start again from the minimum."
     },
     "card": {
       "position": "{{index}} · {{kind}}",
@@ -949,6 +951,9 @@
       "staleBody": "It has been open for more than 12 hours. You can save it as it is or discard it.",
       "saveAsIs": "Save it as it is",
       "discard": "Discard",
+      "discardTitle": "Discard the workout?",
+      "discardBody": "The sets already done will be deleted.",
+      "discardConfirm": "Discard the workout",
       "failedTitle": "0 reps: it happens",
       "failedBody": "You can try an easier variant or skip this exercise.",
       "easier": "Easier variant: {{name}}",

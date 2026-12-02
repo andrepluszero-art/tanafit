@@ -25,6 +25,7 @@ import type {
   CustomDay,
   EngineInput,
   Goal,
+  IsoDate,
   OwnedEquipment,
   Plan,
   RepRange,
@@ -364,6 +365,35 @@ function customTemplate(
 }
 
 /**
+ * The slot with its easier variant when the user chose one for a session on (see `EasierSwap`):
+ * only from that session on, until the original comes back. Kept as it was when the easier one
+ * is already in the session or cannot be done.
+ */
+function easierSwapped<T extends { exerciseId: string }>(
+  item: T,
+  sessionId: IsoDate,
+  items: readonly { exerciseId: string }[],
+  input: Pick<EngineInput, 'easierSwaps' | 'equipment' | 'excluded'>,
+  catalog: Catalog,
+): T {
+  const swap = input.easierSwaps?.find(
+    (w) =>
+      w.exerciseId === item.exerciseId &&
+      sessionId >= w.from &&
+      (w.until === undefined || sessionId <= w.until),
+  );
+  const easier = swap && catalog.byId.get(swap.easierId);
+  if (
+    !easier ||
+    input.excluded[easier.id] ||
+    !hasEquipment(easier, input.equipment) ||
+    items.some((other) => other.exerciseId === easier.id)
+  )
+    return item;
+  return { ...item, exerciseId: easier.id };
+}
+
+/**
  * Builds the whole plan: one session per training day for the length of the
  * schedule, rotating through the templates of the split. With a personal plan
  * the training days and exercises are the user's own.
@@ -435,7 +465,8 @@ export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
       deload,
       rir: typeof phase === 'number' ? phase : DELOAD_RIR,
       minutes: templatePlan.minutes,
-      items: templatePlan.items.map((item) => {
+      items: templatePlan.items.map((planned) => {
+        const item = easierSwapped(planned, id, templatePlan.items, input, catalog);
         const exercise = catalog.byId.get(item.exerciseId);
         if (!exercise) throw new Error(`Unknown exercise id "${item.exerciseId}"`);
         const mine = own[template];

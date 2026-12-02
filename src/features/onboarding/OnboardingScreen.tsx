@@ -13,7 +13,7 @@ import { navigate, type OnboardingStep } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
 import { actions, needsMinorAck, useAppStore } from '@/store';
 
-import { SAFETY_QUESTIONS, TESTS } from './constants';
+import { safetyQuestions, TESTS } from './constants';
 import styles from './Onboarding.module.css';
 import { TestStep, type TestValue } from './TestStep';
 
@@ -73,11 +73,12 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
     setStep(needsMinorAck(current) ? { k: 'minor' } : { k: 'safety', i: 0 });
   };
 
+  const questions = safetyQuestions(profile.sex);
   const answer = (i: number, yes: boolean) => {
     if (yes) {
       actions.saveSafety(true, today);
       setStep({ k: 'flagged' });
-    } else if (i < SAFETY_QUESTIONS.length - 1) {
+    } else if (i < questions.length - 1) {
       setStep({ k: 'safety', i: i + 1 });
     } else {
       actions.saveSafety(false, today);
@@ -189,9 +190,9 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
         <Page>
           <ScreenTitle
             title={t('onboarding.safety.title')}
-            intro={t('onboarding.safety.progress', { n: i + 1, total: SAFETY_QUESTIONS.length })}
+            intro={t('onboarding.safety.progress', { n: i + 1, total: questions.length })}
           />
-          <h2>{t(`onboarding.safety.q.${SAFETY_QUESTIONS[i] ?? 'doctor'}`)}</h2>
+          <h2>{t(`onboarding.safety.q.${questions[i] ?? 'doctor'}`)}</h2>
           <div className={styles.actions}>
             <Button onClick={() => answer(i, true)}>{t('onboarding.safety.yes')}</Button>
             <Button onClick={() => answer(i, false)}>{t('onboarding.safety.no')}</Button>
@@ -230,9 +231,7 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
             sex={profile.sex}
             onResult={(value) => testResult(i, value)}
           />
-          {backButton(
-            i === 0 ? { k: 'safety', i: SAFETY_QUESTIONS.length - 1 } : { k: 'test', i: i - 1 },
-          )}
+          {backButton(i === 0 ? { k: 'safety', i: questions.length - 1 } : { k: 'test', i: i - 1 })}
         </Page>
       );
     }

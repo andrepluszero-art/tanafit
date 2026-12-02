@@ -38,7 +38,7 @@ async function answerSafety(answers: ('Yes' | 'No')[]) {
   for (const answer of answers) await click(answer);
 }
 
-const ALL_NO = Array<'No'>(7).fill('No');
+const ALL_NO = Array<'No'>(6).fill('No');
 
 describe('first launch', () => {
   it('sends a fresh install to the welcome with the fixed sentence', () => {
@@ -80,7 +80,7 @@ describe('first launch', () => {
     await enterAge('30');
     await click('Next');
     expect(state().profile.age).toBe(30);
-    expect(screen.getByText('Question 1 of 7')).toBeVisible();
+    expect(screen.getByText('Question 1 of 6')).toBeVisible();
   });
 
   it('does not skip the safety questions when asked for the test directly', () => {
@@ -89,7 +89,7 @@ describe('first launch', () => {
     }));
     navigate({ name: 'benvenuto', step: 'test' }, { replace: true });
     render(<App />);
-    expect(screen.getByText('Question 1 of 7')).toBeVisible();
+    expect(screen.getByText('Question 1 of 6')).toBeVisible();
     expect(state().fitnessTest).toBeNull();
   });
 
@@ -101,23 +101,50 @@ describe('first launch', () => {
     expect(state().minorAck).toBeNull();
     await click('A parent is with me');
     expect(state().minorAck).toBe(TEST_TODAY);
-    expect(screen.getByText('Question 1 of 7')).toBeVisible();
+    expect(screen.getByText('Question 1 of 6')).toBeVisible();
   });
 
-  it('shows the 7 questions one per screen, with Back', async () => {
+  it('shows the 6 questions one per screen, with Back', async () => {
     render(<App />);
     await enterAge('30');
     await click('Next');
-    for (let n = 1; n <= 7; n++) {
-      expect(screen.getByText(`Question ${n} of 7`)).toBeVisible();
+    for (let n = 1; n <= 6; n++) {
+      expect(screen.getByText(`Question ${n} of 6`)).toBeVisible();
       if (n === 2) {
         await click('Back');
-        expect(screen.getByText('Question 1 of 7')).toBeVisible();
+        expect(screen.getByText('Question 1 of 6')).toBeVisible();
         await click('No');
       }
       await click('No');
     }
     expect(state().safety).toEqual({ flagged: false, date: TEST_TODAY });
+    expect(screen.getByText('Test 1 of 4')).toBeVisible();
+  });
+
+  it('asks the pregnancy question only to women: 7 questions, numbered correctly', async () => {
+    render(<App />);
+    await enterAge('30');
+    await userEvent.click(screen.getByRole('radio', { name: 'Female' }));
+    await click('Next');
+    for (let n = 1; n <= 7; n++) {
+      expect(screen.getByText(`Question ${n} of 7`)).toBeVisible();
+      const pregnancy = /pregnant/i.test(
+        screen.getByRole('heading', { level: 2 }).textContent ?? '',
+      );
+      expect(pregnancy).toBe(n === 6);
+      await click('No');
+    }
+    expect(state().safety).toEqual({ flagged: false, date: TEST_TODAY });
+  });
+
+  it('never asks the pregnancy question to a man', async () => {
+    render(<App />);
+    await enterAge('30');
+    await click('Next');
+    for (let n = 1; n <= 6; n++) {
+      expect(screen.getByRole('heading', { level: 2 }).textContent).not.toMatch(/pregnant/i);
+      await click('No');
+    }
     expect(screen.getByText('Test 1 of 4')).toBeVisible();
   });
 
@@ -139,7 +166,7 @@ describe('first launch', () => {
     ).toBeVisible();
 
     await click('Redo the questions');
-    expect(screen.getByText('Question 1 of 7')).toBeVisible();
+    expect(screen.getByText('Question 1 of 6')).toBeVisible();
     await answerSafety(ALL_NO);
     expect(state().safety?.flagged).toBe(false);
   });

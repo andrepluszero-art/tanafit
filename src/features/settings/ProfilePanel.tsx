@@ -65,7 +65,7 @@ export function ProfilePanel() {
         legend={t('settings.profile.sex')}
         showLegend
         value={profile.sex}
-        onChange={(sex) => actions.setProfile({ sex })}
+        onChange={(sex) => actions.setSex(sex, today)}
         options={SEXES.map((value) => ({ value, label: t(`sex.${value}`) }))}
       />
       <Stack gap={1} as="section" aria-label={t('settings.profile.levels')}>

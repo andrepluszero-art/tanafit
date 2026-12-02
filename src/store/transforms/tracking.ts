@@ -12,7 +12,7 @@ import { derivePlan } from '../derived';
 import type { AppState } from '../schema';
 import { completedSets } from '../selectors';
 import type { Patch, SetLogs, Snapshot } from '../types';
-import { recordSession, withLevelUp } from './sessions';
+import { recordSession, withLevelUp, withSwapReturn } from './sessions';
 import { rateStrengthWorkout } from './workouts';
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
@@ -133,7 +133,11 @@ export function logSet(
     };
     const recorded = recordSession(history, after, nextLogs, skipped);
     return {
-      state: withLevelUp(nextState, recorded, sessionId),
+      state: withLevelUp(
+        withSwapReturn(nextState, recorded, nextLogs, sessionId),
+        recorded,
+        sessionId,
+      ),
       setLogs: nextLogs,
       history: recorded,
     };

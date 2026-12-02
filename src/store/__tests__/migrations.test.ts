@@ -24,6 +24,19 @@ describe('migrateState', () => {
     expect(migrateState({ ...sample, somethingElse: 1 })).toEqual(sample);
   });
 
+  it('keeps data without easier swaps valid and accepts the dated swaps (still version 4)', () => {
+    expect(STATE_VERSION).toBe(4);
+    expect(sample.easierSwaps).toBeUndefined();
+    const swaps = [
+      { exerciseId: 'Pushups', easierId: 'Knee_Push-Up', from: '2026-10-19', until: '2026-10-26' },
+      { exerciseId: 'Plank', easierId: 'Knee_Plank', from: '2026-10-28' },
+    ];
+    expect(migrateState({ ...sample, easierSwaps: swaps }).easierSwaps).toEqual(swaps);
+    expect(() => migrateState({ ...sample, easierSwaps: [{ exerciseId: 'Pushups' }] })).toThrow(
+      StateFormatError,
+    );
+  });
+
   it.each([
     ['null', null],
     ['a string', 'state'],

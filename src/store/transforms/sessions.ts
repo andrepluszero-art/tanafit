@@ -4,10 +4,13 @@ import {
   type HistoryEntry,
   historyEntry,
   type IsoDate,
+  isTeen,
   levelsAt,
   levelUp,
   type LoadedSession,
+  MAX_HOLD_SECONDS,
   nextBlock,
+  PROGRESSION,
   type Zone,
 } from '@/engine';
 
@@ -74,6 +77,44 @@ export function withLevelUp(
   };
 }
 
+/**
+ * Ends the easier-variant swaps that earned it after a session was recorded: when the easier variant
+ * reached the range maximum in all of its sets in each of its last 2 sessions in a row (3 for 14-17;
+ * for a hold, the 60 s of the counter), the original comes back from the next session. Sessions
+ * without a logged set (`assumed`) never count.
+ */
+export function withSwapReturn(
+  state: AppState,
+  history: readonly HistoryEntry[],
+  setLogs: SetLogs,
+  sessionId: IsoDate,
+): AppState {
+  const swaps = state.easierSwaps;
+  if (!swaps?.some((w) => w.until === undefined)) return state;
+  const needed = isTeen(state.profile.age) ? PROGRESSION.sessionsMinor : PROGRESSION.sessions;
+  const sessions = derivePlan(state).plan.sessions;
+  const ended = swaps.map((w) => {
+    if (w.until !== undefined) return w;
+    const last = history
+      .filter((e) => e.exerciseId === w.easierId && e.sessionId >= w.from && !e.assumed)
+      .sort((a, b) => (a.sessionId < b.sessionId ? -1 : 1))
+      .slice(-needed);
+    const atMax = (e: HistoryEntry): boolean => {
+      const item = sessions
+        .find((s) => s.id === e.sessionId)
+        ?.items.find((i) => i.exerciseId === w.easierId);
+      const logs = setLogs[e.sessionId]?.[w.easierId];
+      if (!item || !logs) return false;
+      const max = item.prescription.type === 'timed' ? MAX_HOLD_SECONDS : item.reps.max;
+      return (
+        logs.length >= item.sets && logs.slice(0, item.sets).every((n) => n !== null && n >= max)
+      );
+    };
+    return last.length === needed && last.every(atMax) ? { ...w, until: sessionId } : w;
+  });
+  return ended.some((w, i) => w !== swaps[i]) ? { ...state, easierSwaps: ended } : state;
+}
+
 function findSession(state: AppState, sessionId: IsoDate): LoadedSession | undefined {
   return derivePlan(state).plan.sessions.find((session) => session.id === sessionId);
 }
@@ -92,7 +133,8 @@ export function completeSession(
   const session = findSession(next, sessionId);
   if (!session) return {};
   const recorded = recordSession(history, session, setLogs, skipped);
-  return { state: withLevelUp(next, recorded, sessionId), history: recorded };
+  const swapped = withSwapReturn(next, recorded, setLogs, sessionId);
+  return { state: withLevelUp(swapped, recorded, sessionId), history: recorded };
 }
 
 /** Marks a session as done (recording its results) or takes that back. */
@@ -114,7 +156,8 @@ export function toggleSessionDone(
   };
   const session = findSession(next, sessionId);
   const recorded = session ? recordSession(history, session, setLogs) : history;
-  return { state: withLevelUp(next, recorded, sessionId), history: recorded };
+  const swapped = withSwapReturn(next, recorded, setLogs, sessionId);
+  return { state: withLevelUp(swapped, recorded, sessionId), history: recorded };
 }
 
 /**

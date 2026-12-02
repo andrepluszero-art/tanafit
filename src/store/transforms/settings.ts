@@ -1,5 +1,18 @@
 import type { EquipmentId } from '@/data';
-import type { CustomDay, EquipmentConfig, FocusGroup, IsoDate, Profile, Schedule } from '@/engine';
+import {
+  addDays,
+  type CustomDay,
+  type EquipmentConfig,
+  type FocusGroup,
+  type IsoDate,
+  levelsAt,
+  levelsFromTest,
+  type Profile,
+  type Schedule,
+  type Sex,
+  type Zone,
+  type ZoneLevel,
+} from '@/engine';
 
 import type { AppState } from '../schema';
 import type { Patch, Snapshot } from '../types';
@@ -23,6 +36,33 @@ function personal(state: AppState, changes: Partial<AppState>): Patch {
 
 export function setProfile({ state }: Snapshot, changes: Partial<Profile>): Patch {
   return personal(state, { profile: { ...state.profile, ...changes } });
+}
+
+/**
+ * Changes the sex. The thresholds of the initial test depend on it, so the levels are recomputed from
+ * the saved test results with the new sex; a zone that had already risen above what the test gave
+ * (by progression) keeps the higher level. Like a level-up, the new levels start the day after:
+ * sessions already planned stay as they are.
+ */
+export function setSex({ state }: Snapshot, sex: Sex, today: IsoDate): Patch {
+  const { profile, fitnessTest } = state;
+  if (sex === profile.sex) return {};
+  const changed = { ...profile, sex };
+  if (fitnessTest === null) return personal(state, { profile: changed });
+
+  const current = levelsAt(profile, '9999-12-31');
+  const before = levelsFromTest(fitnessTest, profile.sex, profile.age);
+  const after = levelsFromTest(fitnessTest, sex, profile.age);
+  const levels = Object.fromEntries(
+    (Object.keys(after) as Zone[]).map((zone) => [
+      zone,
+      current[zone] > before[zone] ? Math.max(current[zone], after[zone]) : after[zone],
+    ]),
+  ) as Record<Zone, ZoneLevel>;
+  if ((Object.keys(levels) as Zone[]).every((zone) => levels[zone] === current[zone]))
+    return personal(state, { profile: changed });
+  const levelHistory = [...(profile.levelHistory ?? []), { from: addDays(today, 1), levels }];
+  return personal(state, { profile: { ...changed, levelHistory } });
 }
 
 /**

@@ -161,6 +161,20 @@ export const AppStateSchema = z.object({
   measurements: z.array(MeasurementSchema),
   /** Exercise chosen for a template slot, by slot key (`FA|0`). */
   swaps: z.record(z.string(), z.string()),
+  /**
+   * Easier variants chosen after 0 reps, in use from a session on (optional: older data has none).
+   * `until` is the last session with the easier one; the original is back after it.
+   */
+  easierSwaps: z
+    .array(
+      z.object({
+        exerciseId: z.string().min(1),
+        easierId: z.string().min(1),
+        from: IsoDateSchema,
+        until: IsoDateSchema.optional(),
+      }),
+    )
+    .optional(),
   /** Edits and ratings, by `<exerciseId>|<sessionId>`. */
   overrides: z.record(z.string(), OverrideSchema),
   excluded: FlagsSchema,

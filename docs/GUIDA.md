@@ -19,13 +19,16 @@ cancellati.
 1. All'inizio l'app chiede **età** e **sesso**. L'età è obbligatoria: senza non c'è piano.
    Sotto i 14 anni serve la conferma di un adulto e il piano è solo a corpo libero.
 2. Poi alcune **domande di sicurezza** (dolore al petto, svenimenti, cuore o pressione, ossa e
-   articolazioni, gravidanza, limiti dati dal medico). Se rispondi **sì** a una, il piano non
+   articolazioni, gravidanza solo se hai indicato il sesso femminile, limiti dati dal medico). Se rispondi **sì** a una, il piano non
    parte: puoi **Rifare le domande** quando vuoi. TanaFit non sostituisce il parere di un medico.
 3. Poi il **test iniziale**, circa 5 minuti: piegamenti (al muro, sulle ginocchia o a terra),
    alzate dalla sedia in 30 secondi, ponte glutei, plank. Fermati se la tecnica peggiora o senti
    dolore, mai a sfinimento. Puoi saltare una prova: quella zona parte dal livello più facile.
 4. Dal test l'app ricava un **livello per ogni zona** (spinta, tirata, gambe, posteriore, tronco).
-   Lo vedi nel Profilo, dove puoi **Rifare il test** o **Rifare le domande di sicurezza**.
+   Lo vedi nel Profilo, dove puoi **Rifare il test** o **Rifare le domande di sicurezza**. Se cambi
+   il **sesso** nel Profilo, i livelli si ricalcolano dal test già fatto (se una zona è già salita
+   con gli allenamenti, tiene il livello più alto); valgono dal giorno dopo, le sessioni già
+   pianificate non cambiano.
 5. Nelle **Impostazioni** inserisci altezza, obiettivo, peso, giorni di allenamento, durata di una
    sessione e attrezzi che hai in casa (con i pesi dei manubri).
 6. Alla voce **Schede** scegli:
@@ -40,7 +43,9 @@ Le ripetizioni non superano mai il massimo del range, nemmeno a corpo libero: se
 diventa facile, resta al massimo e l'app ti avvisa; per fare di più sali di livello. Sulla
 variante più facile non scendono mai sotto il minimo. Se anche il peso più leggero che hai è troppo
 pesante, l'esercizio viene sostituito con un altro della stessa zona o, se non c'è, tolto: lo
-vedi scritto nella sessione e prima dell'allenamento.
+vedi scritto nella sessione e prima dell'allenamento. Lo stesso vale per un esercizio a corpo
+libero che ha una variante più facile (per esempio piegamenti a terra → sulle ginocchia) quando la
+tua stima è sotto le ripetizioni minime: parti dalla variante più facile.
 
 A fine blocco (4 settimane), e comunque dopo 6 settimane dal test, l'app propone **Vuoi rifare il
 test?**. È solo un promemoria: puoi rispondere **Non ora**.
@@ -50,10 +55,16 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
 1. Nella schermata **Piano** trovi in alto la sessione di **Oggi**: tocca **Inizia**.
 2. Compare l'avviso **Fai qualche minuto di riscaldamento**: toccando **Ho fatto, inizia** parte
    il cronometro. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
-   puoi salvare l'allenamento com'è o scartarlo.
+   puoi salvare l'allenamento com'è o scartarlo. **Scarta** chiede conferma ("Le serie già fatte
+   verranno cancellate."): le serie di quella sessione non contano per i progressi.
 3. Si va **un esercizio per schermata**: nome, "Serie 2 di 3", ripetizioni e peso, "Dopo: ...".
    - Finita la serie tocca **Fatte tutte**: se hai fatto meno o più, correggi con **+** e **-**.
      Parte da solo il recupero, con segnale.
+   - Se in una serie fai **0 ripetizioni**, puoi passare alla **variante più facile** (vale da
+     questa sessione in poi, le sessioni passate restano come sono) oppure saltare l'esercizio.
+     La variante originale torna da sola quando con quella più facile arrivi al massimo delle
+     ripetizioni in tutte le serie per 2 sessioni di fila (3 tra i 14 e i 17 anni): riparte dal minimo e
+     l'app te lo dice.
    - Gli esercizi a tempo hanno un conto alla rovescia con un suono a 3-2-1 e allo zero.
    - **Precedente** e **Successivo** per spostarti, **Esci** (con conferma) per fermarti.
 4. Se in una serie fai meno di quanto previsto (80 % o meno), le serie dopo si abbassano.

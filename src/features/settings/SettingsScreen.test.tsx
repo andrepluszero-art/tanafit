@@ -77,6 +77,37 @@ describe('SettingsScreen: profile', () => {
   });
 });
 
+describe('SettingsScreen: changing sex after the test', () => {
+  it('recomputes the levels from the saved test, for the next day on', async () => {
+    // 10 push-ups on the floor: level 1 for a man, level 2 for a woman.
+    useAppStore.setState((s) => ({
+      state: {
+        ...s.state,
+        fitnessTest: {
+          date: '2026-10-01',
+          push: { variant: 'floor', reps: 10 },
+          chairStand: null,
+          bridge: null,
+          plank: null,
+        },
+        profile: {
+          ...s.state.profile,
+          sex: 'male',
+          age: 30,
+          levels: { ...s.state.profile.levels, push: 1 },
+        },
+      },
+    }));
+    render(<SettingsScreen />);
+    const levels = within(section('Profile')).getByRole('region', { name: 'Level by zone' });
+    expect(within(levels).getByText(/^Push: Beginner$/)).toBeVisible();
+    await userEvent.click(screen.getByRole('radio', { name: 'Female' }));
+    expect(within(levels).getByText(/^Push: Intermediate$/)).toBeVisible();
+    expect(state().profile.levelHistory).toHaveLength(1);
+    expect(state().profile.levels.push).toBe(1); // today's levels are not rewritten
+  });
+});
+
 describe('SettingsScreen: overall load', () => {
   it('nudges the scale and resets it to 100 %', async () => {
     render(<SettingsScreen />);

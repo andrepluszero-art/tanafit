@@ -5,8 +5,10 @@ import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
 import { derivePlan } from '../../derived';
 import type { Snapshot } from '../../types';
+import { logSet } from '../tracking';
 import {
   cancelWorkout,
+  discardWorkout,
   FEEDBACK_RPE,
   finishWorkout,
   logCardio,
@@ -165,5 +167,59 @@ describe('rateStrengthWorkout', () => {
 
   it('does nothing without a saved workout', () => {
     expect(rateStrengthWorkout(base, first.id, 'ok')).toEqual({});
+  });
+});
+
+describe('discardWorkout', () => {
+  const second = derivePlan(base.state).plan.sessions[1]!;
+
+  it('drops the clock and every set, edit and history entry of the session, nothing else', () => {
+    let s = started();
+    // Two sets of one exercise (an override from the first) and a full exercise (a history entry).
+    const squat = first.items[0]!;
+    s = apply(s, logSet(s, first.id, squat.exerciseId, 0, 1));
+    for (let i = 0; i < squat.sets; i++) s = apply(s, logSet(s, first.id, squat.exerciseId, i, 1));
+    const other = second.items[0]!;
+    s = apply(s, logSet(s, second.id, other.exerciseId, 0, 1));
+    expect(s.setLogs[first.id]).toBeDefined();
+    expect(Object.keys(s.state.overrides).some((k) => k.endsWith(first.id))).toBe(true);
+    expect(s.history.some((e) => e.sessionId === first.id)).toBe(true);
+
+    const after = apply(s, discardWorkout(s, first.id));
+    expect(after.state.active).toBeNull();
+    expect(after.setLogs[first.id]).toBeUndefined();
+    expect(Object.keys(after.state.overrides).filter((k) => k.endsWith(first.id))).toEqual([]);
+    expect(after.history.filter((e) => e.sessionId === first.id)).toEqual([]);
+    // Another session is untouched, and no workout is saved.
+    expect(after.setLogs[second.id]).toEqual(s.setLogs[second.id]);
+    expect(after.state.overrides).toEqual(
+      Object.fromEntries(Object.entries(s.state.overrides).filter(([k]) => !k.endsWith(first.id))),
+    );
+    expect(after.workouts).toEqual(s.workouts);
+    expect(after.state.done).toEqual(s.state.done);
+  });
+
+  it('leaves nothing for progression: the plan is the same as before the workout', () => {
+    let s = started();
+    const squat = first.items[0]!;
+    for (let i = 0; i < squat.sets; i++) s = apply(s, logSet(s, first.id, squat.exerciseId, i, 0));
+    const after = apply(s, discardWorkout(s, first.id));
+    expect(derivePlan(after.state).plan.sessions).toEqual(derivePlan(base.state).plan.sessions);
+  });
+
+  it('also takes back the easier-variant swap made in that session', () => {
+    const s = apply(started(), {
+      state: {
+        ...started().state,
+        easierSwaps: [
+          { exerciseId: 'Goblet_Squat', easierId: 'Bodyweight_Squat', from: first.id },
+          { exerciseId: 'Pushups', easierId: 'Knee_Push-Up', from: second.id },
+        ],
+      },
+    });
+    const after = apply(s, discardWorkout(s, first.id));
+    expect(after.state.easierSwaps).toEqual([
+      { exerciseId: 'Pushups', easierId: 'Knee_Push-Up', from: second.id },
+    ]);
   });
 });

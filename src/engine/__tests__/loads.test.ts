@@ -315,12 +315,6 @@ describe('computeLoads: progression', () => {
     for (const item of items) expect(item.prescription).toMatchObject({ reps: item.reps.min });
   });
 
-  it('keeps the estimate on a variant that has an easier one: no forced minimum', () => {
-    // Pushups have Knee_Push-Up below them: 2 reps stay 2, the rule is for the easiest variant only.
-    const loaded = load(makeInput({ equipment: {}, carried: { Pushups: 2 } }));
-    expect(rx(loaded, 'Pushups')).toMatchObject({ reps: 1 });
-  });
-
   it('keeps "easy" from pushing bodyweight reps above the range maximum', () => {
     const carried = Object.fromEntries(
       catalog.list.filter((e) => e.type === 'reps').map((e) => [e.id, 60]),
@@ -357,6 +351,130 @@ describe('computeLoads: progression', () => {
     const plan = buildPlan(makeInput(), catalog);
     plan.sessions[0]!.items[0]!.exerciseId = 'Nope';
     expect(() => computeLoads(plan, makeInput(), catalog)).toThrow(/Unknown exercise/);
+  });
+});
+
+describe('computeLoads: bodyweight variants below the range (spec v2 6.4)', () => {
+  const noKit = makeInput({ equipment: {} });
+  const ids = (loaded: LoadedPlan) =>
+    new Set(loaded.sessions.flatMap((s) => s.items.map((i) => i.exerciseId)));
+
+  it('switches a variant with an easier one to it when the estimate is below range.min', () => {
+    const loaded = load({ ...noKit, carried: { Pushups: 2 } });
+    expect(ids(loaded)).not.toContain('Pushups');
+    expect(ids(loaded)).toContain('Knee_Push-Up');
+    const notice = loaded.sessions.flatMap((s) => s.notices ?? []).find((n) => n.kind === 'easier');
+    expect(notice).toMatchObject({ exerciseId: 'Pushups', replacedBy: 'Knee_Push-Up' });
+  });
+
+  it('goes down the chain until the estimate fits', () => {
+    const loaded = load({
+      ...noKit,
+      equipment: { box: true },
+      carried: { Pushups: 2, 'Knee_Push-Up': 2 },
+    });
+    expect(ids(loaded)).not.toContain('Pushups');
+    expect(ids(loaded)).not.toContain('Knee_Push-Up');
+    expect(ids(loaded)).toContain('Incline_Push-Up');
+  });
+
+  it('does the same for holds', () => {
+    const loaded = load({ ...noKit, carried: { Plank: 10 } });
+    expect(ids(loaded)).not.toContain('Plank');
+    expect(ids(loaded)).toContain('Knee_Plank');
+  });
+
+  it('keeps the variant while the estimate reaches the minimum', () => {
+    const loaded = load({ ...noKit, carried: { Pushups: 30 } });
+    expect(ids(loaded)).toContain('Pushups');
+    expect(
+      loaded.sessions
+        .flatMap((s) => s.notices ?? [])
+        .filter((n) => n.kind === 'easier' && n.exerciseId === 'Pushups'),
+    ).toEqual([]);
+  });
+
+  it('keeps the easiest variant at range.min: nothing easier to go to', () => {
+    const loaded = load({ ...noKit, carried: { 'Wall_Push-Up': 1, Chair_Sit_To_Stand: 1 } });
+    expect(
+      loaded.sessions.flatMap((s) => s.items).filter((i) => i.exerciseId === 'Chair_Sit_To_Stand'),
+    ).toSatisfy((items: LoadedItem[]) =>
+      items.every((i) => i.prescription.type === 'reps' && i.prescription.reps >= i.reps.min),
+    );
+  });
+
+  it('links chin-ups into the pull chain: Chin-Up gives way to Inverted_Row', () => {
+    const base = makeInput({
+      equipment: { bar: true },
+      carried: { 'Chin-Up': 1, Inverted_Row: 30 },
+    });
+    const loaded = load(base);
+    expect(ids(loaded)).not.toContain('Chin-Up');
+    expect(ids(loaded)).toContain('Inverted_Row');
+    expect(loaded.sessions.flatMap((s) => s.notices ?? [])).toContainEqual({
+      kind: 'easier',
+      exerciseId: 'Chin-Up',
+      replacedBy: 'Inverted_Row',
+    });
+  });
+});
+
+describe('computeLoads: easier variant chosen after 0 reps', () => {
+  const base = makeInput({ equipment: {}, carried: { Pushups: 30, 'Knee_Push-Up': 30 } });
+  const withPushups = (input: EngineInput) =>
+    load(input).sessions.filter((s) => s.items.some((i) => i.exerciseId === 'Pushups'));
+  const [first, second, third] = withPushups(base).map((s) => s.id) as [string, string, string];
+
+  it('applies the easier variant from its session on and leaves the past as it was', () => {
+    const swapped = load({
+      ...base,
+      easierSwaps: [{ exerciseId: 'Pushups', easierId: 'Knee_Push-Up', from: second }],
+    });
+    const has = (id: string, exerciseId: string) =>
+      swapped.sessions.find((s) => s.id === id)!.items.some((i) => i.exerciseId === exerciseId);
+    expect(has(first, 'Pushups')).toBe(true);
+    expect(has(second, 'Pushups')).toBe(false);
+    expect(has(second, 'Knee_Push-Up')).toBe(true);
+    expect(has(third, 'Knee_Push-Up')).toBe(true);
+    // The session before is exactly the plan without any swap.
+    expect(swapped.sessions.find((s) => s.id === first)).toEqual(
+      load(base).sessions.find((s) => s.id === first),
+    );
+  });
+
+  it('brings the original back after "until", at range.min, with a notice once', () => {
+    const input: EngineInput = {
+      ...base,
+      easierSwaps: [
+        { exerciseId: 'Pushups', easierId: 'Knee_Push-Up', from: first, until: second },
+      ],
+    };
+    const loaded = load(input);
+    const pushups = loaded.sessions.filter((s) => s.items.some((i) => i.exerciseId === 'Pushups'));
+    expect(pushups[0]!.id).toBe(third);
+    const item = pushups[0]!.items.find((i) => i.exerciseId === 'Pushups')!;
+    expect(item.prescription).toMatchObject({ reps: item.reps.min });
+    const plain = load(base).sessions.find((s) => s.id === third)!;
+    expect(plain.items.find((i) => i.exerciseId === 'Pushups')!.prescription).toMatchObject({
+      reps: item.reps.max,
+    });
+    const notices = loaded.sessions
+      .flatMap((s) => s.notices ?? [])
+      .filter((n) => n.kind === 'restored');
+    expect(notices).toEqual([
+      { kind: 'restored', exerciseId: 'Pushups', replacedBy: 'Knee_Push-Up' },
+    ]);
+    expect(pushups[0]!.notices?.some((n) => n.kind === 'restored')).toBe(true);
+  });
+
+  it('keeps the easier variant when it is already in the session', () => {
+    const loaded = load({
+      ...base,
+      easierSwaps: [{ exerciseId: 'Pushups', easierId: 'Pushups', from: first }],
+    });
+    expect(withPushups({ ...base }).length).toBe(
+      loaded.sessions.filter((s) => s.items.some((i) => i.exerciseId === 'Pushups')).length,
+    );
   });
 });
 
@@ -622,6 +740,8 @@ describe('computeLoads: no automatic growth and prudent starts', () => {
       session.items.forEach((item) => {
         const original = plan.sessions[s]!.items.find((i) => i.key === item.key)!;
         if (item.exerciseId === original.exerciseId) return;
+        // A bodyweight variant that went down its chain is not a replacement for a heavy weight.
+        if (catalog.byId.get(original.exerciseId)!.type !== 'weighted') return;
         replaced++;
         const exercise = catalog.byId.get(item.exerciseId)!;
         expect(catalog.byId.get(original.exerciseId)!.type).toBe('weighted');

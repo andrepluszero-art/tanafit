@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { FitnessTestResult } from '@/engine';
+import { addDays, levelsAt, levelsFromTest } from '@/engine';
 import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
 import { derivePlan } from '../../derived';
@@ -15,6 +17,84 @@ const own: Snapshot = { ...sample, state: { ...sample.state, setupDone: true } }
 function apply(snapshot: Snapshot, patch: Partial<Snapshot>): Snapshot {
   return { ...snapshot, ...patch };
 }
+
+describe('sex change', () => {
+  const test: FitnessTestResult = {
+    date: '2026-10-01',
+    push: { variant: 'floor', reps: 10 },
+    chairStand: 13,
+    bridge: 8,
+    plank: { variant: 'floor', seconds: 20 },
+  };
+  const withTest = (
+    sex: 'male' | 'female',
+    age = 30,
+    history?: Snapshot['state']['profile']['levelHistory'],
+  ): Snapshot => ({
+    ...own,
+    state: {
+      ...own.state,
+      fitnessTest: test,
+      profile: {
+        ...own.state.profile,
+        sex,
+        age,
+        levels: levelsFromTest(test, sex, age),
+        ...(history && { levelHistory: history }),
+      },
+    },
+  });
+  const tomorrow = addDays(today, 1);
+  const change = (snapshot: Snapshot, sex: 'male' | 'female') =>
+    apply(snapshot, settings.setSex(snapshot, sex, today)).state.profile;
+
+  it('recomputes the levels from the saved test with the new sex, from the next day', () => {
+    const male = withTest('male');
+    const profile = change(male, 'female');
+    expect(profile.sex).toBe('female');
+    const expected = levelsFromTest(test, 'female', 30);
+    expect(expected).not.toEqual(male.state.profile.levels); // the test says something else for a woman
+    expect(profile.levelHistory).toEqual([{ from: tomorrow, levels: expected }]);
+    // Today and the sessions already planned keep the old levels.
+    expect(levelsAt(profile, today)).toEqual(male.state.profile.levels);
+    expect(levelsAt(profile, tomorrow)).toEqual(expected);
+  });
+
+  it('lowers a level that came from the test, but keeps one that had risen by progression', () => {
+    // A woman: push L2 from the test. Her legs had risen from the test's level 1 to 2 by progression.
+    const female = withTest('female', 30, [
+      { from: '2026-10-10', levels: { ...levelsFromTest(test, 'female', 30), legs: 2 } },
+    ]);
+    const profile = change(female, 'male');
+    const levels = levelsAt(profile, tomorrow);
+    expect(levels.push).toBe(levelsFromTest(test, 'male', 30).push); // lowered: it was the test's
+    expect(levelsFromTest(test, 'male', 30).push).toBeLessThan(
+      levelsFromTest(test, 'female', 30).push,
+    );
+    expect(levels.legs).toBe(2); // the higher of the new (0) and the one reached
+  });
+
+  it('applies the minor caps', () => {
+    const profile = change(withTest('male', 12), 'female');
+    for (const level of Object.values(levelsAt(profile, tomorrow)))
+      expect(level).toBeLessThanOrEqual(1);
+  });
+
+  it('changes only the sex without a test, or when the levels do not change', () => {
+    const noTest = apply(own, settings.setSex(own, 'female', today)).state;
+    expect(noTest.profile.sex).toBe('female');
+    expect(noTest.profile.levelHistory).toBeUndefined();
+    const same = {
+      ...withTest('male'),
+      state: {
+        ...withTest('male').state,
+        fitnessTest: { ...test, push: null, chairStand: null, bridge: null, plank: null },
+      },
+    };
+    expect(change(same, 'female').levelHistory).toBeUndefined();
+    expect(settings.setSex(own, own.state.profile.sex, today)).toEqual({});
+  });
+});
 
 describe('profile', () => {
   it('merges changes and ends the sample mode', () => {

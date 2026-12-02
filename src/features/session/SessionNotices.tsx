@@ -27,7 +27,7 @@ export function SessionNotices({
         const params = {
           name: text.name(exercise),
           other: other ? text.name(other) : '',
-          kg: format.number(notice.weight),
+          kg: format.number(notice.weight ?? 0),
         };
         return (
           <Banner

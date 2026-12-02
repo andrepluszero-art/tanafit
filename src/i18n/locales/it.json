@@ -483,7 +483,9 @@
     "warmup": "Riscaldati per 5 minuti: salta la corda o marcia sul posto, fai dei cerchi con le articolazioni, poi 10 squat e 10 piegamenti sulle braccia con le mani in rialzo.",
     "notice": {
       "replaced": "{{name}} sostituito da {{other}}: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
-      "dropped": "{{name}} tolto: il peso più leggero, {{kg}} kg, è troppo pesante per ora."
+      "dropped": "{{name}} tolto: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
+      "easier": "{{name}} sostituito da {{other}}: la tua stima è sotto le ripetizioni minime, quindi parti dalla variante più facile.",
+      "restored": "{{name}} è tornato: hai raggiunto le ripetizioni massime con {{other}}. Riparti dal minimo."
     },
     "card": {
       "position": "{{index}} · {{kind}}",
@@ -949,6 +951,9 @@
       "staleBody": "È aperto da più di 12 ore. Puoi salvarlo com'è o scartarlo.",
       "saveAsIs": "Salvalo com'è",
       "discard": "Scarta",
+      "discardTitle": "Scartare l'allenamento?",
+      "discardBody": "Le serie già fatte verranno cancellate.",
+      "discardConfirm": "Scarta l'allenamento",
       "failedTitle": "0 ripetizioni: capita",
       "failedBody": "Puoi provare una variante più facile oppure saltare questo esercizio.",
       "easier": "Variante più facile: {{name}}",

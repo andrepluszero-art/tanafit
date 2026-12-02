@@ -1344,7 +1344,8 @@
     "secondary": ["lats"],
     "level": "beginner",
     "progression": {
-      "easier": "Towel_Row"
+      "easier": "Towel_Row",
+      "harder": "Chin-Up"
     },
     "instructions": {
       "en": [
@@ -1409,7 +1410,7 @@
     "secondary": ["biceps", "middle_back"],
     "level": "beginner",
     "progression": {
-      "easier": "Band_Assisted_Pull-Up"
+      "easier": "Chin-Up"
     },
     "instructions": {
       "en": [
@@ -1443,6 +1444,10 @@
     "primary": ["lats"],
     "secondary": ["biceps", "forearms", "middle_back"],
     "level": "beginner",
+    "progression": {
+      "easier": "Inverted_Row",
+      "harder": "Pullups"
+    },
     "instructions": {
       "en": [
         "Grab the pull-up bar with the palms facing your torso and a grip closer than the shoulder width.",
@@ -1476,8 +1481,7 @@
     "secondary": ["abs", "forearms", "middle_back"],
     "level": "beginner",
     "progression": {
-      "easier": "Scapular_Pull-Up",
-      "harder": "Pullups"
+      "easier": "Scapular_Pull-Up"
     },
     "instructions": {
       "en": [

@@ -26,6 +26,28 @@ export function cancelWorkout({ state }: Snapshot): Patch {
   return { state: { ...state, active: null } };
 }
 
+/**
+ * Throws a started workout away: the clock, and everything logged for the session (sets, the edits
+ * and ratings they produced, history entries, an easier-variant swap made in it), so that none of it
+ * counts for progression or levels.
+ */
+export function discardWorkout({ state, history, setLogs }: Snapshot, sessionId: IsoDate): Patch {
+  const { [sessionId]: _dropped, ...logs } = setLogs;
+  const swaps = state.easierSwaps?.filter((w) => w.from !== sessionId);
+  return {
+    state: {
+      ...state,
+      active: null,
+      overrides: Object.fromEntries(
+        Object.entries(state.overrides).filter(([key]) => !key.endsWith(`|${sessionId}`)),
+      ),
+      ...(swaps && { easierSwaps: swaps }),
+    },
+    setLogs: logs,
+    history: history.filter((entry) => entry.sessionId !== sessionId),
+  };
+}
+
 /** An unrated workout counts as moderate. */
 function kcalFor(
   s: Snapshot,

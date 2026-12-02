@@ -25,6 +25,22 @@ describe('SessionNotices', () => {
     expect(dropped).toHaveTextContent(/removed.*24 kg.*too heavy/);
   });
 
+  it('says when a bodyweight variant gave way to an easier one, and when the original is back', () => {
+    render(
+      <SessionNotices
+        session={{
+          notices: [
+            { kind: 'easier', exerciseId: 'Pushups', replacedBy: 'Knee_Push-Up' },
+            { kind: 'restored', exerciseId: 'Pushups', replacedBy: 'Knee_Push-Up' },
+          ],
+        }}
+      />,
+    );
+    const [easier, restored] = screen.getAllByRole('status');
+    expect(easier).toHaveTextContent(/Push-Up replaced by .*Knee.*below the minimum reps/i);
+    expect(restored).toHaveTextContent(/is back.*maximum reps.*minimum/i);
+  });
+
   it('shows nothing without notices', () => {
     const { container } = render(<SessionNotices session={{}} />);
     expect(container).toBeEmptyDOMElement();

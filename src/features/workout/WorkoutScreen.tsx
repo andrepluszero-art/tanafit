@@ -133,6 +133,7 @@ function Workout({
   const [skipped, setSkipped] = useState<readonly string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
 
   const item = session.items[pos.ex];
   const exercise = item && CATALOG.byId.get(item.exerciseId);
@@ -221,13 +222,7 @@ function Workout({
             >
               {t('workout.run.saveAsIs')}
             </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                actions.cancelWorkout();
-                navigate({ name: 'plan' });
-              }}
-            >
+            <Button variant="danger" onClick={() => setDiscarding(true)}>
               {t('workout.run.discard')}
             </Button>
           </>
@@ -240,6 +235,24 @@ function Workout({
               {t('workout.run.exit')}
             </Button>
           </>
+        )}
+        {discarding && (
+          <Dialog title={t('workout.run.discardTitle')} onClose={() => setDiscarding(false)}>
+            <div className={styles.screen}>
+              <p className={styles.dose}>{t('workout.run.discardBody')}</p>
+              <Button
+                variant="danger"
+                className={styles.main}
+                onClick={() => {
+                  actions.discardWorkout(session.id);
+                  navigate({ name: 'plan' });
+                }}
+              >
+                {t('workout.run.discardConfirm')}
+              </Button>
+              <Button onClick={() => setDiscarding(false)}>{t('common.cancel')}</Button>
+            </div>
+          </Dialog>
         )}
       </div>
     );
@@ -356,7 +369,7 @@ function Workout({
               <Button
                 variant="primary"
                 onClick={() => {
-                  actions.swapExercise(item.key, easier.id);
+                  actions.swapToEasier(session.id, item.exerciseId, easier.id);
                   setNotice(null);
                   setPos({ ex: pos.ex, set: 0 });
                   setPhase('work');

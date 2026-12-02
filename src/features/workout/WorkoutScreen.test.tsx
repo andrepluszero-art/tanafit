@@ -132,6 +132,21 @@ describe('WorkoutScreen: logging a set', () => {
     expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
   });
 
+  it('offers the easier variant after 0 reps, from this session on only', () => {
+    begin();
+    for (let i = 0; i < 6; i++) click('One less');
+    click('Log 0');
+    click(/^Easier variant/);
+    expect(state().easierSwaps).toEqual([
+      { exerciseId: 'Goblet_Squat', easierId: 'Bodyweight_Squat', from: FIRST },
+    ]);
+    expect(state().swaps).toEqual({});
+    // The 0 is dropped with the original, and the workout goes on with the easier variant.
+    expect(logs()?.Goblet_Squat).toBeUndefined();
+    expect(screen.getByRole('heading', { name: 'Bodyweight Squat' })).toBeVisible();
+    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+  });
+
   it('corrects the last set and recomputes what follows', () => {
     begin();
     click('All done (6)');
@@ -251,14 +266,24 @@ describe('WorkoutScreen: reopening', () => {
     expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 45 });
   });
 
-  it('after 12 hours "Discard" drops the workout and keeps the sets already logged', () => {
+  it('after 12 hours "Discard" asks first, then drops the workout and the sets already logged', () => {
     actions.startWorkout({ kind: 'strength', sessionId: FIRST }, Date.now() - 13 * 3_600_000);
-    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, null, null] } } });
+    actions.logSet(FIRST, 'Goblet_Squat', 0, 3);
+    expect(logs()?.Goblet_Squat).toEqual([3, null, null]);
+    expect(state().overrides[`Goblet_Squat|${FIRST}`]).toBeDefined();
     render(<WorkoutScreen sessionId={FIRST} />);
     click('Discard');
+    expect(screen.getByText('The sets already done will be deleted.')).toBeVisible();
+    // Not yet: asking can be cancelled.
+    click('Cancel');
+    expect(state().active).not.toBeNull();
+    expect(logs()?.Goblet_Squat).toEqual([3, null, null]);
+    click('Discard');
+    click('Discard the workout');
     expect(state().active).toBeNull();
     expect(useAppStore.getState().workouts).toEqual([]);
-    expect(logs()?.Goblet_Squat).toEqual([6, null, null]);
+    expect(logs()).toBeUndefined();
+    expect(state().overrides[`Goblet_Squat|${FIRST}`]).toBeUndefined();
     expect(window.location.hash).toBe('#/plan');
   });
 });
