@@ -2,8 +2,8 @@ import type { HistoryEntry } from '@/engine';
 
 import type { AppState, WorkoutLog } from './schema';
 
-/** Ticked sets: session id → exercise id → one flag per set. */
-export type SetLogs = Record<string, Record<string, boolean[]>>;
+/** Sets of the active person: session id → exercise id → reps or seconds done per set, null = not done. */
+export type SetLogs = Record<string, Record<string, (number | null)[]>>;
 
 /** Everything the store holds that is persisted (photos are loaded separately). */
 export type Snapshot = {

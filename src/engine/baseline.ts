@@ -1,6 +1,13 @@
 import type { Exercise } from '@/data/schema';
 
-import { AGE, DEFAULT_BODY_WEIGHT, FEMALE_FACTORS, LEVELS, LOWER_BODY_PATTERNS } from './constants';
+import {
+  AGE,
+  DEFAULT_BODY_WEIGHT,
+  FEMALE_FACTORS,
+  legacyLevel,
+  LEVELS,
+  LOWER_BODY_PATTERNS,
+} from './constants';
 import type { EngineInput } from './types';
 
 type BaselineInput = Pick<EngineInput, 'profile' | 'schedule' | 'bodyWeights'>;
@@ -29,17 +36,21 @@ export function ageFactor(age: number): number {
  */
 export function baselineCapacity(exercise: Exercise, input: BaselineInput): number {
   const { profile } = input;
-  const level = LEVELS[profile.level];
+  const level = LEVELS[legacyLevel(profile.levels)];
   const region = exercise.patterns.some((p) => LOWER_BODY_PATTERNS.has(p)) ? 'lower' : 'upper';
 
   if (exercise.type === 'weighted') {
     const sex = profile.sex === 'female' ? FEMALE_FACTORS.weighted[region] : 1;
     return (
-      exercise.baseline * bodyWeightAtStart(input) * level.strength * sex * ageFactor(profile.age)
+      exercise.baseline *
+      bodyWeightAtStart(input) *
+      level.strength *
+      sex *
+      ageFactor(profile.age ?? 0)
     );
   }
 
   const sex = profile.sex === 'female' ? FEMALE_FACTORS.bodyweight[region] : 1;
   const floor = exercise.type === 'timed' ? 15 : 2;
-  return Math.max(floor, exercise.baseline * level.endurance * sex * ageFactor(profile.age));
+  return Math.max(floor, exercise.baseline * level.endurance * sex * ageFactor(profile.age ?? 0));
 }

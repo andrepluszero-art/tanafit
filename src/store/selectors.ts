@@ -71,14 +71,14 @@ export function nextSession<S extends SessionRef>(
   return sessions.find((session) => session.date >= today && !isFinished(state, session.id));
 }
 
-/** Number of ticked sets of an exercise in a session, capped at its planned sets. */
+/** Number of done sets of an exercise in a session, capped at its planned sets. */
 export function completedSets(
   setLogs: SetLogs,
   sessionId: string,
   item: Pick<LoadedItem, 'exerciseId' | 'sets'>,
 ): number {
   const ticks = setLogs[sessionId]?.[item.exerciseId] ?? [];
-  return Math.min(item.sets, ticks.filter(Boolean).length);
+  return Math.min(item.sets, ticks.filter((reps) => reps !== null).length);
 }
 
 /** Ticked and planned sets of a whole session. */

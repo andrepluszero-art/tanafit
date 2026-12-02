@@ -9,16 +9,25 @@ import { MAX_FOCUS } from '@/engine/constants';
 import { isIsoDate } from '@/engine/dates';
 
 /** Version of the state document. Bump it together with a migration. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 const IsoDateSchema = z.string().refine(isIsoDate, 'Expected a date as YYYY-MM-DD');
 const positive = z.number().positive().finite();
 
+const ZoneLevelSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
+
 export const ProfileSchema = z.object({
   sex: z.enum(['male', 'female']),
-  age: z.number().min(10).max(110),
+  /** Null until the user says it; the plan is not generated without it (Task 1.3). */
+  age: z.number().min(10).max(110).nullable(),
   heightCm: z.number().min(100).max(250),
-  level: z.enum(['beginner', 'intermediate', 'advanced']),
+  levels: z.object({
+    push: ZoneLevelSchema,
+    pull: ZoneLevelSchema,
+    legs: ZoneLevelSchema,
+    posterior: ZoneLevelSchema,
+    core: ZoneLevelSchema,
+  }),
   goal: z.enum(['hypertrophy', 'strength', 'endurance']),
 });
 
@@ -106,8 +115,26 @@ export const FocusGroupSchema = z.enum([
 
 const FlagsSchema = z.record(z.string(), z.literal(true));
 
+const count = z.number().min(0).max(1000);
+
+export const FitnessTestSchema = z.object({
+  date: IsoDateSchema,
+  push: z.object({ variant: z.enum(['wall', 'knees', 'floor']), reps: count }).nullable(),
+  chairStand: count.nullable(),
+  bridge: count.nullable(),
+  plank: z.object({ variant: z.enum(['knees', 'floor']), seconds: count }).nullable(),
+});
+
 export const AppStateSchema = z.object({
   version: z.literal(STATE_VERSION),
+  /** The person this state belongs to; the other rows of the database carry the same id. */
+  personId: z.string().min(1),
+  name: z.string().max(30),
+  fitnessTest: FitnessTestSchema.nullable(),
+  /** Answer to the safety questions; `flagged` blocks the plan. */
+  safety: z.object({ flagged: z.boolean(), date: IsoDateSchema }).nullable(),
+  /** Date a parent confirmed for a minor. */
+  minorAck: IsoDateSchema.nullable(),
   /** False while the app still shows the sample profile. */
   setupDone: z.boolean(),
   profile: ProfileSchema,
@@ -183,10 +210,10 @@ export const HistoryEntrySchema = z.object({
   rating: RatingSchema.nullable(),
 });
 
-/** Ticked sets of one session: exercise id → one flag per set. */
+/** Sets of one session: exercise id → reps (or seconds) done per set, null = not done. */
 export const SetLogSchema = z.object({
   sessionId: IsoDateSchema,
-  sets: z.record(z.string(), z.array(z.boolean())),
+  sets: z.record(z.string(), z.array(z.number().min(0).nullable())),
 });
 
 export const POSES = ['front', 'side', 'back'] as const;

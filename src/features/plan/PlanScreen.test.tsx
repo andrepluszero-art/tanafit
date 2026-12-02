@@ -78,7 +78,7 @@ describe('PlanScreen', () => {
   });
 
   it('offers to continue a session that was started', () => {
-    useAppStore.setState({ setLogs: { '2026-10-19': { Goblet_Squat: [true] } } });
+    useAppStore.setState({ setLogs: { '2026-10-19': { Goblet_Squat: [10] } } });
     render(<PlanScreen />);
     expect(screen.getByRole('link', { name: 'Continue workout' })).toBeInTheDocument();
   });
@@ -146,7 +146,7 @@ describe('PlanScreen', () => {
   });
 
   it('shows how far a started session is', () => {
-    useAppStore.setState({ setLogs: { '2026-10-19': { Goblet_Squat: [true, true] } } });
+    useAppStore.setState({ setLogs: { '2026-10-19': { Goblet_Squat: [10, 10] } } });
     render(<PlanScreen />);
     expect(screen.getAllByRole('link', { name: /Full body A/ })[0]).toHaveTextContent(
       '2 of 17 sets · 6 exercises',

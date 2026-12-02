@@ -7,11 +7,27 @@ export type Sex = 'male' | 'female';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Goal = 'hypertrophy' | 'strength' | 'endurance';
 
+export type Zone = 'push' | 'pull' | 'legs' | 'posterior' | 'core';
+export type ZoneLevel = 0 | 1 | 2 | 3;
+export type PushVariant = 'wall' | 'knees' | 'floor';
+export type PlankVariant = 'knees' | 'floor';
+export type EndFeedback = 'easy' | 'ok' | 'hard';
+
+/** Result of the initial fitness test; a test not done is `null`. */
+export type FitnessTestResult = {
+  date: IsoDate;
+  push: { variant: PushVariant; reps: number } | null;
+  chairStand: number | null;
+  bridge: number | null;
+  plank: { variant: PlankVariant; seconds: number } | null;
+};
+
 export type Profile = {
   sex: Sex;
-  age: number;
+  /** Null until the user says it. */
+  age: number | null;
   heightCm: number;
-  level: Level;
+  levels: Record<Zone, ZoneLevel>;
   goal: Goal;
 };
 

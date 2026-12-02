@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createSampleSnapshot } from '../../defaults';
+import { createIntermediateSnapshot } from '@/test/intermediateSample';
+
 import { derivePlan } from '../../derived';
 import {
   completedSets,
@@ -23,7 +24,7 @@ import {
 
 // Wednesday; the sample plan starts on Monday 2026-10-19.
 const today = '2026-10-14';
-const base = createSampleSnapshot(today);
+const base = createIntermediateSnapshot(today);
 const sessions = derivePlan(base.state).plan.sessions;
 const first = sessions[0]!;
 
@@ -50,7 +51,7 @@ describe('toggleSessionDone', () => {
   });
 
   it('records the ticked sets where some were ticked', () => {
-    const ticked = { ...base, setLogs: { [first.id]: { Goblet_Squat: [true, false, true] } } };
+    const ticked = { ...base, setLogs: { [first.id]: { Goblet_Squat: [10, null, 10] } } };
     const next = apply(ticked, toggleSessionDone(ticked, first.id));
     const sets = Object.fromEntries(next.history.map((e) => [e.exerciseId, e.sets]));
     expect(sets.Goblet_Squat).toBe(2);
@@ -82,7 +83,7 @@ describe('toggleSessionDone', () => {
 describe('recordSession', () => {
   it('replaces the earlier record of the same session', () => {
     const once = recordSession([], first, {});
-    const twice = recordSession(once, first, { [first.id]: { Goblet_Squat: [true] } });
+    const twice = recordSession(once, first, { [first.id]: { Goblet_Squat: [10] } });
     expect(twice).toHaveLength(first.items.length);
     expect(twice.find((e) => e.exerciseId === 'Goblet_Squat')?.sets).toBe(1);
   });
@@ -160,7 +161,7 @@ describe('session selectors', () => {
   it('counts ticked sets, never more than planned', () => {
     const squat = first.items[0]!;
     const logs = {
-      [first.id]: { Goblet_Squat: [true, true, true, true, true], Plank: [false, true] },
+      [first.id]: { Goblet_Squat: [10, 10, 10, 10, 10], Plank: [null, 10] },
     };
     expect(completedSets(logs, first.id, squat)).toBe(3);
     expect(completedSets({}, first.id, squat)).toBe(0);

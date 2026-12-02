@@ -4,8 +4,10 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
 import { i18n, initI18n } from '@/i18n';
-import { initStore, resetPhotos } from '@/store';
+import { initStore, resetPhotos, useAppStore } from '@/store';
 import { createMemoryPersistence } from '@/store/persistence';
+
+import { createIntermediateSnapshot } from './intermediateSample';
 
 // Lazy screens can take over 1 s to load on a cold Windows run.
 configure({ asyncUtilTimeout: 5000 });
@@ -27,6 +29,8 @@ beforeEach(async () => {
   if (i18n.language !== 'en') await i18n.changeLanguage('en');
   // Every test starts from a fresh first launch: the sample profile, kept in memory.
   await initStore({ persistence: createMemoryPersistence(), today: TEST_TODAY });
+  // Older tests expect an intermediate profile; see intermediateSample.ts.
+  useAppStore.setState(createIntermediateSnapshot(TEST_TODAY));
   resetPhotos();
 });
 

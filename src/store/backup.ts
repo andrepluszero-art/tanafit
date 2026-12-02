@@ -9,11 +9,13 @@ import { HistoryEntrySchema, PhotoSchema, SetLogSchema, WorkoutLogSchema } from 
 import { flushStore, getPersistence, restoreData, useAppStore } from './store';
 
 /** Version of the backup file layout (not of the state inside it). */
-export const BACKUP_FORMAT = 2;
+export const BACKUP_FORMAT = 3;
 
 const BackupSchema = z.object({
   app: z.literal('tanafit'),
   format: z.literal(BACKUP_FORMAT),
+  /** The person the rows belong to (the rows themselves carry no id). */
+  personId: z.string().min(1),
   exportedAt: z.string(),
   /** Validated and migrated separately, because it may be an older version. */
   state: z.unknown(),
@@ -32,12 +34,18 @@ export type ParsedBackup = {
   summary: { sessions: number; measurements: number; photos: number };
 };
 
-export type BackupErrorReason = 'invalid' | 'tooNew';
+export type BackupErrorReason = 'invalid' | 'tooNew' | 'oldVersion';
 
 export class BackupError extends Error {
   override name = 'BackupError';
   constructor(readonly reason: BackupErrorReason) {
-    super(reason === 'tooNew' ? 'The backup is from a newer app version' : 'Not a backup file');
+    super(
+      {
+        tooNew: 'The backup is from a newer app version',
+        oldVersion: 'The backup is from a previous app version',
+        invalid: 'Not a backup file',
+      }[reason],
+    );
   }
 }
 
@@ -52,6 +60,7 @@ export async function createBackup(now: Date = new Date()): Promise<BackupFile> 
   return {
     app: 'tanafit',
     format: BACKUP_FORMAT,
+    personId: state.personId,
     exportedAt: now.toISOString(),
     state,
     history,
@@ -87,9 +96,15 @@ export function parseBackup(text: string): ParsedBackup {
   if (!parsed.success) {
     const format = (raw as { app?: unknown; format?: unknown } | null)?.format;
     const fromTanaFit = (raw as { app?: unknown } | null)?.app === 'tanafit';
-    throw new BackupError(
-      fromTanaFit && typeof format === 'number' && format > BACKUP_FORMAT ? 'tooNew' : 'invalid',
-    );
+    const reason =
+      !fromTanaFit || typeof format !== 'number'
+        ? 'invalid'
+        : format > BACKUP_FORMAT
+          ? 'tooNew'
+          : format < BACKUP_FORMAT
+            ? 'oldVersion'
+            : 'invalid';
+    throw new BackupError(reason);
   }
 
   let state;
@@ -97,7 +112,8 @@ export function parseBackup(text: string): ParsedBackup {
     state = migrateState(parsed.data.state);
   } catch (error) {
     const newer = error instanceof StateFormatError && error.message.includes('newer version');
-    throw new BackupError(newer ? 'tooNew' : 'invalid');
+    const old = error instanceof StateFormatError && error.message.includes('previous version');
+    throw new BackupError(newer ? 'tooNew' : old ? 'oldVersion' : 'invalid');
   }
 
   const data: FullData = {

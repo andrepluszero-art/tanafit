@@ -10,6 +10,7 @@ import { StateFormatError } from '../migrations';
 import {
   createDexiePersistence,
   createMemoryPersistence,
+  createMemoryTables,
   fromSetLogs,
   type Persistence,
   toSetLogs,
@@ -100,12 +101,12 @@ describe.each(implementations)('%s persistence', (_name, create) => {
   it('stores set logs per session', async () => {
     const persistence = create();
     await persistence.saveState(state);
-    await persistence.putSetLog({ sessionId: '2026-10-12', sets: { Plank: [true] } });
-    await persistence.putSetLog({ sessionId: '2026-10-12', sets: { Plank: [true, true] } });
-    await persistence.putSetLog({ sessionId: '2026-10-14', sets: { Pushups: [true, false] } });
+    await persistence.putSetLog({ sessionId: '2026-10-12', sets: { Plank: [10] } });
+    await persistence.putSetLog({ sessionId: '2026-10-12', sets: { Plank: [10, 10] } });
+    await persistence.putSetLog({ sessionId: '2026-10-14', sets: { Pushups: [10, null] } });
     await persistence.deleteSetLog('2026-10-14');
 
-    expect((await persistence.load())?.setLogs).toEqual({ '2026-10-12': { Plank: [true, true] } });
+    expect((await persistence.load())?.setLogs).toEqual({ '2026-10-12': { Plank: [10, 10] } });
   });
 
   it('stores photos separately from the snapshot', async () => {
@@ -121,14 +122,14 @@ describe.each(implementations)('%s persistence', (_name, create) => {
     const persistence = create();
     await persistence.saveState(state);
     await persistence.putHistory([entry('Plank', '2026-10-12')]);
-    await persistence.putSetLog({ sessionId: '2026-10-12', sets: { Plank: [true] } });
+    await persistence.putSetLog({ sessionId: '2026-10-12', sets: { Plank: [10] } });
     await persistence.putPhoto(photo('kept'));
     await persistence.putWorkout(workout('c:1'));
 
     await persistence.restore({
       state: { ...state, block: 3 },
       history: [entry('Pushups', '2026-10-19')],
-      setLogs: { '2026-10-19': { Pushups: [true] } },
+      setLogs: { '2026-10-19': { Pushups: [10] } },
       workouts: [workout('c:2')],
       photos: [photo('imported')],
     });
@@ -137,7 +138,7 @@ describe.each(implementations)('%s persistence', (_name, create) => {
     expect(loaded?.state.block).toBe(3);
     expect(loaded?.history.map((e) => e.exerciseId)).toEqual(['Pushups']);
     expect(loaded?.workouts.map((w) => w.id)).toEqual(['c:2']);
-    expect(loaded?.setLogs).toEqual({ '2026-10-19': { Pushups: [true] } });
+    expect(loaded?.setLogs).toEqual({ '2026-10-19': { Pushups: [10] } });
     expect((await persistence.listPhotos()).map((p) => p.id).sort()).toEqual(['imported', 'kept']);
   });
 
@@ -163,21 +164,101 @@ describe('IndexedDB persistence', () => {
     const db = new TanafitDb(`tanafit-test-${counter++}`);
     databases.push(db);
     const persistence = createDexiePersistence(db);
+    const mine = { personId: 'me' };
     await persistence.saveState(state);
     await db.history.bulkPut([
-      entry('Plank', '2026-10-12'),
-      { ...entry('Pushups', '2026-10-12'), sets: 'three' } as never,
+      { ...entry('Plank', '2026-10-12'), ...mine },
+      { ...entry('Pushups', '2026-10-12'), ...mine, sets: 'three' } as never,
     ]);
-    await db.photos.bulkPut([photo('ok'), { ...photo('bad'), image: 'not-a-data-url' }]);
+    await db.photos.bulkPut([
+      { ...photo('ok'), ...mine },
+      { ...photo('bad'), ...mine, image: 'not-a-data-url' },
+    ]);
 
     expect((await persistence.load())?.history.map((e) => e.exerciseId)).toEqual(['Plank']);
     expect((await persistence.listPhotos()).map((p) => p.id)).toEqual(['ok']);
   });
 });
 
+describe('per person', () => {
+  const sharedMemory = createMemoryTables();
+  const dexieDb = () => {
+    const db = new TanafitDb(`tanafit-test-${counter++}`);
+    databases.push(db);
+    return db;
+  };
+  const pairs: [string, () => [Persistence, Persistence]][] = [
+    [
+      'memory',
+      () => [
+        createMemoryPersistence(undefined, 'me', sharedMemory),
+        createMemoryPersistence(undefined, 'p2', sharedMemory),
+      ],
+    ],
+    [
+      'IndexedDB',
+      () => {
+        const db = dexieDb();
+        return [createDexiePersistence(db, 'me'), createDexiePersistence(db, 'p2')];
+      },
+    ],
+  ];
+
+  async function fillBoth(a: Persistence, b: Persistence) {
+    for (const [p, id] of [
+      [a, 'a'],
+      [b, 'b'],
+    ] as const) {
+      await p.saveState({ ...state, personId: p === a ? 'me' : 'p2' });
+      await p.putHistory([entry('Plank', '2026-10-12', id === 'a' ? 10 : 20)]);
+      await p.putSetLog({ sessionId: '2026-10-12', sets: { Plank: [id === 'a' ? 5 : 6] } });
+      await p.putWorkout(workout(id));
+      await p.putPhoto(photo(id));
+    }
+  }
+
+  it.each(pairs)('%s: two people do not see each other rows', async (_n, make) => {
+    const [a, b] = make();
+    await fillBoth(a, b);
+    const [la, lb] = await Promise.all([a.load(), b.load()]);
+    expect(la?.history.map((e) => e.capacity)).toEqual([10]);
+    expect(lb?.history.map((e) => e.capacity)).toEqual([20]);
+    expect(la?.setLogs).toEqual({ '2026-10-12': { Plank: [5] } });
+    expect(lb?.setLogs).toEqual({ '2026-10-12': { Plank: [6] } });
+    expect(la?.workouts.map((w) => w.id)).toEqual(['a']);
+    expect(lb?.workouts.map((w) => w.id)).toEqual(['b']);
+    expect((await a.listPhotos()).map((p) => p.id)).toEqual(['a']);
+    expect((await b.listPhotos()).map((p) => p.id)).toEqual(['b']);
+  });
+
+  it.each(pairs)('%s: restore and clear of one person leave the other intact', async (_n, make) => {
+    const [a, b] = make();
+    await fillBoth(a, b);
+    await a.restore({
+      state,
+      history: [],
+      setLogs: {},
+      workouts: [],
+      photos: [photo('a2')],
+    });
+    let lb = await b.load();
+    expect(lb?.history).toHaveLength(1);
+    expect(lb?.workouts).toHaveLength(1);
+    expect(Object.keys(lb?.setLogs ?? {})).toHaveLength(1);
+    expect((await a.listPhotos()).map((p) => p.id).sort()).toEqual(['a', 'a2']);
+
+    await a.clear();
+    expect(await a.load()).toBeNull();
+    expect(await a.listPhotos()).toEqual([]);
+    lb = await b.load();
+    expect(lb?.history).toHaveLength(1);
+    expect((await b.listPhotos()).map((p) => p.id)).toEqual(['b']);
+  });
+});
+
 describe('set log conversion', () => {
   it('round-trips between rows and the in-memory map', () => {
-    const logs = { '2026-10-12': { Plank: [true, false] }, '2026-10-14': {} };
+    const logs = { '2026-10-12': { Plank: [10, null] }, '2026-10-14': {} };
     expect(toSetLogs(fromSetLogs(logs))).toEqual(logs);
   });
 });

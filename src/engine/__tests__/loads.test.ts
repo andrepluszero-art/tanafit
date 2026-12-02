@@ -15,7 +15,7 @@ import {
 import { buildPlan } from '../plan';
 import type { EngineInput, LoadedItem, LoadedPlan, Override, Prescription } from '../types';
 import loadsGoldenJson from './fixtures/loads.golden.json?raw';
-import { ALL_EQUIPMENT, catalog, makeInput, round6, scenarios } from './helpers';
+import { ALL_EQUIPMENT, catalog, levelsOf, makeInput, round6, scenarios } from './helpers';
 
 type GoldenLoads = {
   capacity: Record<string, [value: number, week: number, source: string]>;
@@ -172,10 +172,14 @@ describe('baseline', () => {
   });
 
   it('scales with the training level', () => {
-    expect(baselineCapacity(squat, input({ level: 'beginner' }))).toBeCloseTo(0.45 * 80 * 0.55);
-    expect(baselineCapacity(squat, input({ level: 'advanced' }))).toBeCloseTo(0.45 * 80 * 1.35);
-    expect(baselineCapacity(pushup, input({ level: 'beginner' }))).toBe(11);
-    expect(baselineCapacity(pushup, input({ level: 'advanced' }))).toBe(33);
+    expect(baselineCapacity(squat, input({ levels: levelsOf('beginner') }))).toBeCloseTo(
+      0.45 * 80 * 0.55,
+    );
+    expect(baselineCapacity(squat, input({ levels: levelsOf('advanced') }))).toBeCloseTo(
+      0.45 * 80 * 1.35,
+    );
+    expect(baselineCapacity(pushup, input({ levels: levelsOf('beginner') }))).toBe(11);
+    expect(baselineCapacity(pushup, input({ levels: levelsOf('advanced') }))).toBe(33);
   });
 
   it('applies separate sex factors to the upper and lower body', () => {
@@ -195,7 +199,7 @@ describe('baseline', () => {
   });
 
   it('never drops below 2 reps or 15 seconds', () => {
-    const weak = input({ sex: 'female', age: 90, level: 'beginner' });
+    const weak = input({ sex: 'female', age: 90, levels: levelsOf('beginner') });
     expect(baselineCapacity(requireExercise('Pullups'), weak)).toBe(2);
     expect(baselineCapacity(requireExercise('Isometric_Neck_Exercise_-_Sides'), weak)).toBe(15);
   });
@@ -229,7 +233,9 @@ describe('computeLoads: progression', () => {
     const weekly = [0, 1, 2, 3].map((n) => rx(loaded, 'Goblet_Squat', n).capacity);
     weekly.forEach((value, week) => expect(value).toBeCloseTo(36 * 1.015 ** week));
 
-    const beginner = load(makeInput({ profile: { ...makeInput().profile, level: 'beginner' } }));
+    const beginner = load(
+      makeInput({ profile: { ...makeInput().profile, levels: levelsOf('beginner') } }),
+    );
     const first = rx(beginner, 'Goblet_Squat').capacity;
     expect(rx(beginner, 'Goblet_Squat', 1).capacity).toBeCloseTo(first * 1.03);
   });
@@ -275,7 +281,13 @@ describe('computeLoads: progression', () => {
     expect(plank).toMatchObject({ type: 'timed', seconds: 55 }); // 75 × (1 − 3 × 0.08) = 57
     const weak = load(
       makeInput({
-        profile: { sex: 'female', age: 90, heightCm: 160, level: 'beginner', goal: 'hypertrophy' },
+        profile: {
+          sex: 'female',
+          age: 90,
+          heightCm: 160,
+          levels: levelsOf('beginner'),
+          goal: 'hypertrophy',
+        },
       }),
     );
     const hold = weak.sessions.flatMap((s) => s.items).find((i) => i.prescription.type === 'timed');

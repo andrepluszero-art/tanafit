@@ -319,7 +319,7 @@ describe('SessionScreen: tracking sets', () => {
 
     expect(set('Set 1, done')).toHaveAttribute('aria-pressed', 'true');
     expect(set('Set 2, current')).toBeInTheDocument();
-    expect(useAppStore.getState().setLogs[FIRST]).toEqual({ Goblet_Squat: [true, false, false] });
+    expect(useAppStore.getState().setLogs[FIRST]).toEqual({ Goblet_Squat: [12, null, null] });
     expect(screen.getByText('Set 2 of 17')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '6% of sets done' })).toBeInTheDocument();
 
@@ -380,7 +380,7 @@ describe('SessionScreen: tracking sets', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Skip' }));
     await userEvent.click(set('Set 1, done'));
 
-    expect(useAppStore.getState().setLogs[FIRST]?.Goblet_Squat).toEqual([false, false, false]);
+    expect(useAppStore.getState().setLogs[FIRST]?.Goblet_Squat).toEqual([null, null, null]);
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
   });
 
@@ -391,10 +391,10 @@ describe('SessionScreen: tracking sets', () => {
         'One-Arm_Dumbbell_Row',
         'Stiff-Legged_Dumbbell_Deadlift',
         'Standing_Dumbbell_Press',
-      ].map((exercise) => [exercise, [true, true, true]]),
+      ].map((exercise) => [exercise, [10, 10, 10]]),
     );
     useAppStore.setState({
-      setLogs: { [FIRST]: { ...all, Goblet_Squat: [true, true, true], Plank: [true, false] } },
+      setLogs: { [FIRST]: { ...all, Goblet_Squat: [10, 10, 10], Plank: [10, null] } },
     });
     render(<SessionScreen sessionId={FIRST} />);
     await userEvent.click(within(card('Plank')).getByRole('button', { name: 'Set 2, current' }));

@@ -24,6 +24,8 @@ export type StoreState = Snapshot & {
   loadError: string | null;
   /** True after a write to storage failed. */
   saveFailed: boolean;
+  /** True when the data of the previous version was deleted at this startup. Not saved. */
+  v1Reset: boolean;
 };
 
 export const useAppStore = create<StoreState>(() => ({
@@ -32,6 +34,7 @@ export const useAppStore = create<StoreState>(() => ({
   storage: 'memory',
   loadError: null,
   saveFailed: false,
+  v1Reset: false,
 }));
 
 let persistence: Persistence = createMemoryPersistence();
@@ -140,11 +143,13 @@ function persistChanges(previous: Snapshot, next: Snapshot): void {
 export async function initStore(options: {
   persistence: Persistence;
   today: IsoDate;
+  /** Whether the previous version's database was just deleted. */
+  v1Reset?: boolean;
 }): Promise<void> {
   await writes;
   stateSaveQueued = false;
   persistence = options.persistence;
-  const base = { loadError: null, saveFailed: false } as const;
+  const base = { loadError: null, saveFailed: false, v1Reset: options.v1Reset ?? false } as const;
 
   try {
     const stored = await persistence.load();

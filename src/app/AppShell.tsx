@@ -30,6 +30,7 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
   const route = useRoute();
   const storage = useAppStore((store) => store.storage);
   const saveFailed = useAppStore((store) => store.saveFailed);
+  const v1Reset = useAppStore((store) => store.v1Reset);
   const today = useToday();
   const format = useFormat();
   // During a workout the chrome steps back: no header, no tab bar.
@@ -75,6 +76,11 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
         )}
         <UpdatePrompt />
         {storage === 'memory' && <Banner role="alert">{t('shell.notSaved')}</Banner>}
+        {v1Reset && (
+          <Banner role="status" tone="info">
+            {t('shell.v1Reset')}
+          </Banner>
+        )}
         {saveFailed && (
           <Banner role="alert" tone="danger">
             {t('shell.saveFailed')}

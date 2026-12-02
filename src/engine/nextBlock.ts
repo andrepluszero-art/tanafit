@@ -1,4 +1,4 @@
-import { LEVELS } from './constants';
+import { legacyLevel, LEVELS } from './constants';
 import { addDays, mondayOnOrAfter } from './dates';
 import type { Catalog, EngineInput, IsoDate, LoadedPlan } from './types';
 
@@ -22,7 +22,7 @@ export function nextBlock(
   catalog: Catalog,
   today: IsoDate,
 ): NextBlock {
-  const level = LEVELS[input.profile.level];
+  const level = LEVELS[legacyLevel(input.profile.levels)];
   const carried: Partial<Record<string, number>> = { ...input.carried };
 
   for (const [id, capacity] of Object.entries(loaded.capacity)) {

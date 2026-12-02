@@ -172,20 +172,6 @@
     "male": "Uomo",
     "female": "Donna"
   },
-  "level": {
-    "beginner": {
-      "name": "Principiante",
-      "hint": "meno di 6 mesi"
-    },
-    "intermediate": {
-      "name": "Intermedio",
-      "hint": "da 6 mesi a 2 anni"
-    },
-    "advanced": {
-      "name": "Avanzato",
-      "hint": "più di 2 anni"
-    }
-  },
   "goal": {
     "hypertrophy": "Aumento muscolare",
     "strength": "Forza",
@@ -286,7 +272,8 @@
     "notSaved": "La memoria non è disponibile: le modifiche andranno perse alla chiusura della pagina.",
     "saveFailed": "Non è stato possibile salvare l'ultima modifica.",
     "updateReady": "È pronta una nuova versione di TanaFit.",
-    "reload": "Ricarica"
+    "reload": "Ricarica",
+    "v1Reset": "Abbiamo azzerato i dati della versione precedente (comprese le foto)."
   },
   "loadError": {
     "title": "Non è stato possibile leggere i tuoi dati salvati",
@@ -320,7 +307,6 @@
       "height": "Altezza, cm",
       "weight": "Peso attuale, kg",
       "sex": "Sesso",
-      "level": "Esperienza con l'allenamento coi pesi",
       "goal": "Obiettivo"
     },
     "scale": {
@@ -846,6 +832,7 @@
     "exportFailed": "Non è stato possibile salvare il backup. Riprova.",
     "invalid": "Questo non è un file di backup di TanaFit.",
     "tooNew": "Questo backup è stato fatto da una versione più recente di TanaFit. Aggiorna l'app e riprova.",
+    "oldVersion": "Backup della versione precedente: non si può importare.",
     "previewTitle": "Ripristinare il backup del {{date}}?",
     "previewUnknownDate": "una data sconosciuta",
     "previewBody": "Contiene {{sessions}}, {{measurements}} e {{photos}}. I tuoi dati attuali verranno sostituiti; le foto del backup si aggiungono a quelle che hai.",

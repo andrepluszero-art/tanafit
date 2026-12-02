@@ -1,5 +1,5 @@
 import { baselineCapacity } from './baseline';
-import { DELOAD_LOAD, LEVELS, RATING_RIR } from './constants';
+import { DELOAD_LOAD, legacyLevel, LEVELS, RATING_RIR } from './constants';
 import { availableWeights } from './equipment';
 import type {
   Capacity,
@@ -102,7 +102,7 @@ export function overrideKey(exerciseId: string, sessionId: string): OverrideKey 
  * session follows from there.
  */
 export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): LoadedPlan {
-  const level = LEVELS[input.profile.level];
+  const level = LEVELS[legacyLevel(input.profile.levels)];
   const capacity: Record<string, Capacity> = {};
 
   const sessions = plan.sessions.map((session): LoadedSession => {

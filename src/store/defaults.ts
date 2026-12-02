@@ -12,7 +12,18 @@ export function createSampleState(today: IsoDate): AppState {
   return {
     version: STATE_VERSION,
     setupDone: false,
-    profile: { sex: 'male', age: 30, heightCm: 178, level: 'intermediate', goal: 'hypertrophy' },
+    personId: 'me',
+    name: '',
+    fitnessTest: null,
+    safety: null,
+    minorAck: null,
+    profile: {
+      sex: 'male',
+      age: null,
+      heightCm: 178,
+      levels: { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 },
+      goal: 'hypertrophy',
+    },
     schedule: {
       days: [0, 2, 4],
       minutes: 45,

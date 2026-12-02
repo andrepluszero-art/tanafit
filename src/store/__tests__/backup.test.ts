@@ -46,13 +46,14 @@ describe('backup files', () => {
     const backup = await createBackup(new Date('2026-10-14T10:00:00Z'));
     expect(backup).toMatchObject({
       app: 'tanafit',
-      format: BACKUP_FORMAT,
+      format: 3,
+      personId: 'me',
       exportedAt: '2026-10-14T10:00:00.000Z',
     });
     expect((backup.state as { loadScale: number }).loadScale).toBe(0.9);
     expect(backup.history).toHaveLength(6);
     expect(backup.setLogs).toEqual([
-      { sessionId: '2026-10-19', sets: { Goblet_Squat: [true, false, false] } },
+      { sessionId: '2026-10-19', sets: { Goblet_Squat: [expect.any(Number), null, null] } },
     ]);
     expect(backup.photos).toHaveLength(1);
     expect(backup.workouts).toEqual([WORKOUT]);
@@ -90,9 +91,10 @@ describe('backup files', () => {
       'a backup with a broken state',
       JSON.stringify({
         app: 'tanafit',
-        format: 2,
+        format: 3,
+        personId: 'me',
         exportedAt: 'x',
-        state: { version: 2 },
+        state: { version: 4 },
         history: [],
         setLogs: [],
         photos: [],
@@ -102,7 +104,8 @@ describe('backup files', () => {
       'a backup with a broken history row',
       JSON.stringify({
         app: 'tanafit',
-        format: 2,
+        format: 3,
+        personId: 'me',
         exportedAt: 'x',
         state: {},
         history: [{ sets: 'three' }],
@@ -122,11 +125,18 @@ describe('backup files', () => {
   it('rejects old formats and other apps without touching the data', async () => {
     const backup = await createBackup();
     const before = useAppStore.getState().state;
-    for (const patch of [{ format: 1 }, { app: 'homebody' }]) {
-      expect(() => parseBackup(JSON.stringify({ ...backup, ...patch }))).toThrow(
-        expect.objectContaining({ reason: 'invalid' }),
+    expect(() => parseBackup(JSON.stringify({ ...backup, app: 'homebody' }))).toThrow(
+      expect.objectContaining({ reason: 'invalid' }),
+    );
+    for (const format of [1, 2]) {
+      expect(() => parseBackup(JSON.stringify({ ...backup, format }))).toThrow(
+        expect.objectContaining({ reason: 'oldVersion' }),
       );
     }
+    const oldState = { ...backup, state: { ...(backup.state as object), version: 3 } };
+    expect(() => parseBackup(JSON.stringify(oldState))).toThrow(
+      expect.objectContaining({ reason: 'oldVersion' }),
+    );
     expect(useAppStore.getState().state).toBe(before);
   });
 

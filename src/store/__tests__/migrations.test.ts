@@ -80,27 +80,15 @@ describe('upgradeDocument', () => {
   });
 });
 
-describe('v1 to v2', () => {
-  it('adds the defaults of the new settings', () => {
-    const { planMode, customPlan, social, lastBackupAt, active, ...v1 } = sample;
-    void [planMode, customPlan, social, lastBackupAt, active];
-    const migrated = migrateState({ ...v1, version: 1 });
-    expect(migrated).toEqual(sample);
-    expect(migrated.social).toEqual({
-      displayName: '',
-      shareMode: 'share',
-      chatLink: null,
-      recent: {},
-      lastWeeklyFor: null,
-    });
+describe('old state versions', () => {
+  it.each([1, 2, 3])('rejects version %i as data of the previous version', (version) => {
+    expect(() => migrateState({ ...sample, version })).toThrow(StateFormatError);
+    expect(() => migrateState({ ...sample, version })).toThrow(/previous version/);
   });
-});
 
-describe('v2 to v3', () => {
-  it('adds an empty list of muscles to favor', () => {
-    const { focus, ...v2 } = sample;
-    expect(focus).toEqual([]);
-    expect(migrateState({ ...v2, version: 2 })).toEqual(sample);
+  it('accepts version 4 and rejects version 5 as newer', () => {
+    expect(migrateState({ ...sample, version: 4 })).toEqual(sample);
+    expect(() => migrateState({ ...sample, version: 5 })).toThrow(/newer version/);
   });
 
   it('rejects more than three muscle groups', () => {

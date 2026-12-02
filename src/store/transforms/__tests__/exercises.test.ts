@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createSampleSnapshot } from '../../defaults';
+import { createIntermediateSnapshot } from '@/test/intermediateSample';
+
 import { derivePlan } from '../../derived';
 import type { Snapshot } from '../../types';
 import {
@@ -12,7 +13,7 @@ import {
 } from '../exercises';
 import { toggleSessionDone } from '../sessions';
 
-const base = createSampleSnapshot('2026-10-14');
+const base = createIntermediateSnapshot('2026-10-14');
 const first = derivePlan(base.state).plan.sessions[0]!;
 
 function apply(snapshot: Snapshot, patch: Partial<Snapshot>): Snapshot {

@@ -12,16 +12,22 @@ import { toIsoDate } from './engine';
 import { initI18n } from './i18n';
 import { applyTheme, getTheme } from './lib/theme';
 import { flushStore, initStore } from './store';
-import { TanafitDb } from './store/db';
+import { resetV1Database, TanafitDb } from './store/db';
 import { createDexiePersistence } from './store/persistence';
 
 initI18n();
 applyTheme(getTheme());
 
-void initStore({
-  persistence: createDexiePersistence(new TanafitDb()),
-  today: toIsoDate(new Date()),
-});
+// Version 1 data is dropped; without IndexedDB there is nothing to drop and initStore falls back to memory.
+void resetV1Database()
+  .catch(() => false)
+  .then((v1Reset) =>
+    initStore({
+      persistence: createDexiePersistence(new TanafitDb()),
+      today: toIsoDate(new Date()),
+      v1Reset,
+    }),
+  );
 
 // Make sure the last edits are written before the page goes away.
 window.addEventListener('pagehide', () => void flushStore());

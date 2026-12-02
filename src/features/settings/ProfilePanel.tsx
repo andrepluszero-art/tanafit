@@ -5,12 +5,11 @@ import { Grid } from '@/components/Grid';
 import { NumberInput } from '@/components/NumberInput';
 import { Section } from '@/components/Section';
 import { Segmented } from '@/components/Segmented';
-import type { Goal, Level, Sex } from '@/engine';
+import type { Goal, Sex } from '@/engine';
 import { useToday } from '@/lib/useToday';
 import { actions, latestBodyWeight, useAppStore } from '@/store';
 
 const SEXES: readonly Sex[] = ['male', 'female'];
-const LEVELS: readonly Level[] = ['beginner', 'intermediate', 'advanced'];
 const GOALS: readonly Goal[] = ['hypertrophy', 'strength', 'endurance'];
 
 export function ProfilePanel() {
@@ -63,17 +62,6 @@ export function ProfilePanel() {
         value={profile.sex}
         onChange={(sex) => actions.setProfile({ sex })}
         options={SEXES.map((value) => ({ value, label: t(`sex.${value}`) }))}
-      />
-      <Segmented
-        legend={t('settings.profile.level')}
-        showLegend
-        value={profile.level}
-        onChange={(level) => actions.setProfile({ level })}
-        options={LEVELS.map((value) => ({
-          value,
-          label: t(`level.${value}.name`),
-          hint: t(`level.${value}.hint`),
-        }))}
       />
       <Segmented
         legend={t('settings.profile.goal')}

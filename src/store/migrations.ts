@@ -8,25 +8,10 @@ export type Migration = (document: Document) => Document;
 /**
  * Migrations, keyed by the version they upgrade *from*. To change the state
  * format: bump `STATE_VERSION`, add a migration from the previous version
- * here and cover it with a test.
+ * here and cover it with a test. Versions before 4 (TanaFit v1) have none:
+ * their data is not read.
  */
-const MIGRATIONS: Record<number, Migration> = {
-  1: (document) => ({
-    ...document,
-    planMode: 'auto',
-    customPlan: [],
-    social: {
-      displayName: '',
-      shareMode: 'share',
-      chatLink: null,
-      recent: {},
-      lastWeeklyFor: null,
-    },
-    lastBackupAt: null,
-    active: null,
-  }),
-  2: (document) => ({ ...document, focus: [] }),
-};
+const MIGRATIONS: Record<number, Migration> = {};
 
 export class StateFormatError extends Error {
   override name = 'StateFormatError';
@@ -59,7 +44,10 @@ export function upgradeDocument(
 
   while (version < target) {
     const migrate = migrations[version];
-    if (!migrate) throw new StateFormatError(`No migration from state format ${version}`);
+    if (!migrate)
+      throw new StateFormatError(
+        `No migration from state format ${version}: the data was saved by a previous version of the app`,
+      );
     version += 1;
     document = { ...migrate(document), version };
   }

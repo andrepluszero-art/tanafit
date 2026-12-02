@@ -79,13 +79,13 @@ describe('initStore', () => {
     const persistence = createMemoryPersistence({
       state: stored,
       history: [entry('Plank', '2026-10-05')],
-      setLogs: { '2026-10-05': { Plank: [true, true] } },
+      setLogs: { '2026-10-05': { Plank: [10, 10] } },
     });
     await initStore({ persistence, today });
 
     expect(get().state).toEqual(stored);
     expect(get().history).toHaveLength(1);
-    expect(get().setLogs['2026-10-05']).toEqual({ Plank: [true, true] });
+    expect(get().setLogs['2026-10-05']).toEqual({ Plank: [10, 10] });
   });
 
   it('writes workouts row by row', async () => {
@@ -137,7 +137,7 @@ describe('applyPatch', () => {
       createMemoryPersistence({
         state: stored,
         history: [entry('Plank', '2026-10-05'), entry('Pushups', '2026-10-05')],
-        setLogs: { '2026-10-05': { Plank: [true] }, '2026-10-07': { Pushups: [true] } },
+        setLogs: { '2026-10-05': { Plank: [10] }, '2026-10-07': { Pushups: [10] } },
       }),
     );
     await initStore({ persistence, today });
@@ -175,14 +175,14 @@ describe('applyPatch', () => {
 
   it('writes and deletes set logs per session', async () => {
     applyPatch((s) => ({
-      setLogs: { '2026-10-05': s.setLogs['2026-10-05']!, '2026-10-12': { Plank: [true, false] } },
+      setLogs: { '2026-10-05': s.setLogs['2026-10-05']!, '2026-10-12': { Plank: [10, null] } },
     }));
 
     await flushStore();
     expect(persistence.putSetLog).toHaveBeenCalledTimes(1);
     expect(persistence.putSetLog).toHaveBeenCalledWith({
       sessionId: '2026-10-12',
-      sets: { Plank: [true, false] },
+      sets: { Plank: [10, null] },
     });
     expect(persistence.deleteSetLog).toHaveBeenCalledWith('2026-10-07');
   });
@@ -220,7 +220,7 @@ describe('replacing data', () => {
     const data = {
       state: { ...stored, block: 9 },
       history: [entry('Plank', '2026-10-12')],
-      setLogs: { '2026-10-12': { Plank: [true] } },
+      setLogs: { '2026-10-12': { Plank: [10] } },
       workouts: [WORKOUT],
       photos: [],
     };

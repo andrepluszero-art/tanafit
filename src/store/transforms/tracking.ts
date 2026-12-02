@@ -44,16 +44,23 @@ export function toggleSet(
 
   const ticks = Array.from(
     { length: item.sets },
-    (_, i) => !!setLogs[sessionId]?.[exerciseId]?.[i],
+    (_, i) => setLogs[sessionId]?.[exerciseId]?.[i] ?? null,
   );
-  ticks[index] = !ticks[index];
+  const { prescription } = item;
+  // Ticking a set records what was planned; unticking forgets it.
+  ticks[index] =
+    ticks[index] === null
+      ? prescription.type === 'timed'
+        ? prescription.seconds
+        : prescription.reps
+      : null;
   const nextLogs: SetLogs = {
     ...setLogs,
     [sessionId]: { ...setLogs[sessionId], [exerciseId]: ticks },
   };
   const count = completedSets(nextLogs, sessionId, item);
 
-  if (!ticks[index]) {
+  if (ticks[index] === null) {
     const recorded = history.some((e) => e.sessionId === sessionId && e.exerciseId === exerciseId);
     return {
       setLogs: nextLogs,

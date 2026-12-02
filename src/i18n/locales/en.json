@@ -172,20 +172,6 @@
     "male": "Male",
     "female": "Female"
   },
-  "level": {
-    "beginner": {
-      "name": "Beginner",
-      "hint": "under 6 months"
-    },
-    "intermediate": {
-      "name": "Intermediate",
-      "hint": "6 months to 2 years"
-    },
-    "advanced": {
-      "name": "Advanced",
-      "hint": "2+ years"
-    }
-  },
   "goal": {
     "hypertrophy": "Muscle gain",
     "strength": "Strength",
@@ -286,7 +272,8 @@
     "notSaved": "Storage is unavailable: changes will be lost when you close the page.",
     "saveFailed": "The last change could not be saved.",
     "updateReady": "A new version of TanaFit is ready.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "v1Reset": "We reset the data of the previous version (photos included)."
   },
   "loadError": {
     "title": "Your saved data could not be read",
@@ -320,7 +307,6 @@
       "height": "Height, cm",
       "weight": "Current weight, kg",
       "sex": "Sex",
-      "level": "Strength training experience",
       "goal": "Goal"
     },
     "scale": {
@@ -846,6 +832,7 @@
     "exportFailed": "The backup could not be saved. Try again.",
     "invalid": "This is not a TanaFit backup file.",
     "tooNew": "This backup was made by a newer version of TanaFit. Update the app and try again.",
+    "oldVersion": "Backup from the previous version: it cannot be imported.",
     "previewTitle": "Restore the backup from {{date}}?",
     "previewUnknownDate": "an unknown date",
     "previewBody": "It contains {{sessions}}, {{measurements}} and {{photos}}. Your current data will be replaced; photos from the backup are added to the ones you have.",

@@ -1,6 +1,15 @@
 import type { MuscleId, PatternId } from '@/data/schema';
 
-import type { AutoTemplateId, FocusGroup, Goal, Level, Rating, RepRange } from './types';
+import type {
+  AutoTemplateId,
+  FocusGroup,
+  Goal,
+  Level,
+  Rating,
+  RepRange,
+  Zone,
+  ZoneLevel,
+} from './types';
 
 /**
  * Training level.
@@ -16,6 +25,12 @@ export const LEVELS: Record<
   intermediate: { strength: 1.0, endurance: 1.0, weeklyGain: 0.015, weeklyGainReps: 0.035 },
   advanced: { strength: 1.35, endurance: 1.5, weeklyGain: 0.0075, weeklyGainReps: 0.02 },
 };
+
+/** Temporary bridge to the three-level tables: the lowest zone decides. Removed in Task 1.4. */
+export function legacyLevel(levels: Record<Zone, ZoneLevel>): Level {
+  const lowest = Math.min(...Object.values(levels));
+  return lowest <= 1 ? 'beginner' : lowest === 2 ? 'intermediate' : 'advanced';
+}
 
 /**
  * Training goal: rep ranges and rest for compound and isolation exercises,

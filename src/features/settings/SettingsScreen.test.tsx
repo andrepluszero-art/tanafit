@@ -14,11 +14,10 @@ describe('SettingsScreen: profile', () => {
   it('shows the sample profile', () => {
     render(<SettingsScreen />);
     const profile = section('Profile');
-    expect(within(profile).getByLabelText('Age')).toHaveValue('30');
+    expect(within(profile).getByLabelText('Age')).toHaveValue('');
     expect(within(profile).getByLabelText('Height, cm')).toHaveValue('178');
     expect(within(profile).getByLabelText('Current weight, kg')).toHaveValue('80');
     expect(within(profile).getByRole('radio', { name: 'Male' })).toBeChecked();
-    expect(within(profile).getByRole('radio', { name: /Intermediate/ })).toBeChecked();
     expect(within(profile).getByRole('radio', { name: 'Muscle gain' })).toBeChecked();
   });
 
@@ -27,7 +26,7 @@ describe('SettingsScreen: profile', () => {
     const age = screen.getByLabelText('Age');
     await userEvent.clear(age);
     await userEvent.type(age, '41');
-    expect(state().profile.age).toBe(30); // not yet committed
+    expect(state().profile.age).toBeNull(); // not yet committed
     await userEvent.tab();
     expect(state().profile.age).toBe(41);
     expect(state().setupDone).toBe(true);
@@ -64,12 +63,11 @@ describe('SettingsScreen: profile', () => {
     expect(state().profile.heightCm).toBe(178);
   });
 
-  it('changes sex, level and goal', async () => {
+  it('changes sex and goal', async () => {
     render(<SettingsScreen />);
     await userEvent.click(screen.getByRole('radio', { name: 'Female' }));
-    await userEvent.click(screen.getByRole('radio', { name: /Beginner/ }));
     await userEvent.click(screen.getByRole('radio', { name: 'Strength' }));
-    expect(state().profile).toMatchObject({ sex: 'female', level: 'beginner', goal: 'strength' });
+    expect(state().profile).toMatchObject({ sex: 'female', goal: 'strength' });
   });
 });
 
@@ -342,6 +340,6 @@ describe('SettingsScreen: reset', () => {
     await userEvent.click(within(reset).getByRole('button', { name: 'Erase all data' }));
     await userEvent.click(within(reset).getByRole('button', { name: 'Yes, erase everything' }));
     await waitFor(() => expect(state().setupDone).toBe(false));
-    expect(state().profile.age).toBe(30);
+    expect(state().profile.age).toBeNull();
   });
 });
