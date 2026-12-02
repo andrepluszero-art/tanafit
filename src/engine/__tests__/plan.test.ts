@@ -598,6 +598,25 @@ describe('buildPlan: levels, minors and gates', () => {
       expect(requireExercise(item.exerciseId).type).not.toBe('weighted');
   });
 
+  it('gives 14-17 year olds no weighted exercise with fewer than 8 reps', () => {
+    const base = makeInput();
+    for (const goal of ['hypertrophy', 'strength', 'endurance'] as const) {
+      const plan = buildPlan(
+        makeInput({ equipment: ALL_EQUIPMENT, profile: { ...base.profile, age: 16, goal } }),
+        catalog,
+      );
+      const weighted = plan.sessions
+        .flatMap((s) => s.items)
+        .filter((i) => requireExercise(i.exerciseId).type === 'weighted');
+      expect(weighted.length).toBeGreaterThan(0);
+      for (const item of weighted) {
+        expect(item.reps.min).toBeGreaterThanOrEqual(8);
+        expect(item.reps.target).toBeGreaterThanOrEqual(item.reps.min);
+        expect(item.reps.max).toBeGreaterThanOrEqual(item.reps.target);
+      }
+    }
+  });
+
   it('builds no sessions without age or when the safety check flagged', () => {
     const base = makeInput();
     const noAge = makeInput({ profile: { ...base.profile, age: null } });

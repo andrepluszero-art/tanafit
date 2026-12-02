@@ -16,7 +16,7 @@ describe('ProgressScreen', () => {
 
     const card = screen.getByRole('region', { name: 'Dumbbell Goblet Squat' });
     expect(card).toHaveTextContent('quads');
-    expect(card).toHaveTextContent('36');
+    expect(card).toHaveTextContent('20');
     expect(card).toHaveTextContent('kg ≈1RM');
   });
 
@@ -33,10 +33,10 @@ describe('ProgressScreen', () => {
     const rows = within(table).getAllByRole('row');
     expect(rows.map((row) => row.textContent)).toEqual([
       'DateSetsLoad≈1RM',
-      'Oct 193 × 1224 kg36',
-      'Oct 263 × 1424 kg36.5',
-      'Nov 23 × 1524 kg37',
-      'Nov 9 · deload2 × 824 kg37.5',
+      'Oct 193 × 62 kg20',
+      'Oct 263 × 62 kg20',
+      'Nov 23 × 62 kg20',
+      'Nov 9 · deload2 × 62 kg20',
     ]);
     expect(rows[1]).toHaveAttribute('aria-current', 'true');
     expect(within(table).getByRole('link', { name: 'Oct 26' })).toHaveAttribute(
@@ -50,12 +50,12 @@ describe('ProgressScreen', () => {
     const rows = screen.getAllByRole('button', { name: /^Show the progress of/ });
     expect(rows).toHaveLength(15);
     expect(rows[0]).toHaveTextContent('Dumbbell Bench Press');
-    expect(rows[0]).toHaveTextContent('30.5');
+    expect(rows[0]).toHaveTextContent('16.5');
 
     await userEvent.click(rows[0]!);
     const card = screen.getByRole('region', { name: 'Dumbbell Bench Press' });
     expect(card).toHaveTextContent('chest · per hand');
-    expect(card).toHaveTextContent('2 × 22 kg');
+    expect(card).toHaveTextContent('2 × 2 kg');
     expect(screen.queryByRole('region', { name: 'Dumbbell Goblet Squat' })).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Show the progress of Dumbbell Goblet Squat' }),
@@ -66,7 +66,7 @@ describe('ProgressScreen', () => {
     render(<ProgressScreen />);
     await userEvent.click(screen.getByRole('button', { name: 'Show the progress of Plank' }));
     const card = screen.getByRole('region', { name: 'Plank' });
-    expect(card).toHaveTextContent('75');
+    expect(card).toHaveTextContent('38');
     expect(card).toHaveTextContent('s max');
     expect(
       within(card)
@@ -82,10 +82,9 @@ describe('ProgressScreen', () => {
     render(<ProgressScreen />);
 
     const card = screen.getByRole('region', { name: 'Dumbbell Goblet Squat' });
-    expect(card).toHaveTextContent('Sessions: 2 · Last: 24 kg × 18 · Best: 24 kg × 18');
-    expect(card).toHaveTextContent('+11%');
-    expect(card).toHaveTextContent('your edits applied');
-    expect(card).toHaveTextContent('40'); // 24 × (1 + 20 / 30)
+    // 24 × 18 would raise the 20 kg estimate, but one session is not enough ("2 per 2"): it stays.
+    expect(card).toHaveTextContent('Sessions: 2 · Last: 24 kg × 18 · Best: 2 kg × 6');
+    expect(card).toHaveTextContent('0%');
   });
 
   it('explains the estimated one-rep max', () => {

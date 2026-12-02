@@ -32,10 +32,10 @@ describe('historyEntry', () => {
       sessionId: '2026-10-12',
       exerciseId: 'Goblet_Squat',
       date: '2026-10-13',
-      weight: 24,
-      reps: 12,
+      weight: 2,
+      reps: 6,
       sets: 3,
-      capacity: 37.6,
+      capacity: 19.8,
       rating: 'easy',
     });
   });
@@ -43,16 +43,16 @@ describe('historyEntry', () => {
   it('records seconds for timed exercises and no weight', () => {
     expect(historyEntry(session, item('Plank'), 1)).toMatchObject({
       weight: null,
-      reps: 55,
+      reps: 30,
       sets: 1,
-      capacity: 75,
+      capacity: 37.5,
       rating: null,
     });
   });
 
   it('rounds the capacity to two decimals', () => {
     const press = historyEntry(session, item('Dumbbell_Bench_Press'), 2);
-    expect(press?.capacity).toBe(30.4);
+    expect(press?.capacity).toBe(16.72);
   });
 
   it('records nothing when no set was completed', () => {

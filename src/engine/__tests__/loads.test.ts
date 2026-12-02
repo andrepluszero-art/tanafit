@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { requireExercise } from '@/data';
-import type { Exercise } from '@/data/schema';
 
 import { ageFactor, baselineCapacity, bodyWeightAtStart } from '../baseline';
-import { legacyLevel } from '../constants';
 import {
   computeLoads,
   e1rm,
@@ -12,6 +10,7 @@ import {
   nextOccurrence,
   overrideKey,
   pickLoad,
+  progressDecision,
   repsAt,
 } from '../loads';
 import { buildPlan } from '../plan';
@@ -129,23 +128,14 @@ describe('pickLoad', () => {
     });
   });
 
-  it('caps the reps it prescribes at 30', () => {
-    expect(pickLoad(100, range, 0, [10]).reps).toBe(30);
-  });
-
-  it('falls back to the lightest weight when everything is too heavy', () => {
-    expect(pickLoad(10, range, 3, [12, 20, 30])).toEqual({
-      weight: 12,
-      reps: 1,
-      note: 'lightestTooHeavy',
-    });
-  });
-
   it('penalises going under the range more than going over it', () => {
-    // 4 reps (2 under) scores 14, 13 reps (3 over) scores 13.
+    // 4 reps (2 under) scores 14, 13 reps (3 over) scores 13: the light one wins, held at the maximum.
     const light = 40 / (1 + 13 / 30);
     const heavy = 40 / (1 + 4 / 30);
-    expect(pickLoad(40, range, 0, [light, heavy]).reps).toBe(13);
+    expect(pickLoad(40, range, 0, [light, heavy])).toMatchObject({
+      weight: light,
+      note: 'notEnoughWeight',
+    });
   });
 });
 
@@ -167,33 +157,29 @@ describe('baseline', () => {
   const input = (profile = {}, bodyWeights = [{ date: '2026-10-11', kg: 80 }]) =>
     makeInput({ profile: { ...makeInput().profile, ...profile }, bodyWeights });
 
-  // computeLoads still scales the baseline with the v1 level until Task 1.4.
-  const legacyBaseline = (e: Exercise, i: EngineInput) =>
-    baselineCapacity(e, i, legacyLevel(i.profile.levels));
-
-  it('is ratio × body weight for an intermediate man', () => {
-    expect(legacyBaseline(squat, input())).toBeCloseTo(0.45 * 80);
-    expect(legacyBaseline(pushup, input())).toBe(22);
-    expect(legacyBaseline(plank, input())).toBe(75);
+  // Without a test result everyone starts from the beginner formula (strength 0.55, endurance 0.5).
+  it('is ratio × body weight × the beginner factor', () => {
+    expect(baselineCapacity(squat, input())).toBeCloseTo(0.45 * 80 * 0.55);
+    expect(baselineCapacity(pushup, input())).toBe(11);
+    expect(baselineCapacity(plank, input())).toBe(37.5);
   });
 
-  it('scales with the training level', () => {
-    expect(legacyBaseline(squat, input({ levels: levelsOf('beginner') }))).toBeCloseTo(
-      0.45 * 80 * 0.55,
+  it('does not depend on the zone levels', () => {
+    const levels = (level: 'beginner' | 'advanced') => input({ levels: levelsOf(level) });
+    expect(baselineCapacity(squat, levels('advanced'))).toBe(
+      baselineCapacity(squat, levels('beginner')),
     );
-    expect(legacyBaseline(squat, input({ levels: levelsOf('advanced') }))).toBeCloseTo(
-      0.45 * 80 * 1.35,
-    );
-    expect(legacyBaseline(pushup, input({ levels: levelsOf('beginner') }))).toBe(11);
-    expect(legacyBaseline(pushup, input({ levels: levelsOf('advanced') }))).toBe(33);
+    expect(baselineCapacity(pushup, levels('advanced'))).toBe(11);
   });
 
   it('applies separate sex factors to the upper and lower body', () => {
     const woman = input({ sex: 'female' });
-    expect(legacyBaseline(squat, woman)).toBeCloseTo(0.45 * 80 * 0.72);
-    expect(legacyBaseline(press, woman)).toBeCloseTo(0.38 * 80 * 0.55);
-    expect(legacyBaseline(pushup, woman)).toBeCloseTo(22 * 0.6);
-    expect(legacyBaseline(requireExercise('Bodyweight_Squat'), woman)).toBeCloseTo(30 * 0.9);
+    expect(baselineCapacity(squat, woman)).toBeCloseTo(0.45 * 80 * 0.55 * 0.72);
+    expect(baselineCapacity(press, woman)).toBeCloseTo(0.38 * 80 * 0.55 * 0.55);
+    expect(baselineCapacity(pushup, woman)).toBeCloseTo(11 * 0.6);
+    expect(baselineCapacity(requireExercise('Bodyweight_Squat'), woman)).toBeCloseTo(
+      30 * 0.5 * 0.9,
+    );
   });
 
   it('declines with age after 40, down to 70 %', () => {
@@ -201,13 +187,13 @@ describe('baseline', () => {
     expect(ageFactor(40)).toBe(1);
     expect(ageFactor(50)).toBeCloseTo(0.92);
     expect(ageFactor(90)).toBe(0.7);
-    expect(legacyBaseline(squat, input({ age: 50 }))).toBeCloseTo(0.45 * 80 * 0.92);
+    expect(baselineCapacity(squat, input({ age: 50 }))).toBeCloseTo(0.45 * 80 * 0.55 * 0.92);
   });
 
   it('never drops below 2 reps or 15 seconds', () => {
-    const weak = input({ sex: 'female', age: 90, levels: levelsOf('beginner') });
-    expect(legacyBaseline(requireExercise('Pullups'), weak)).toBe(2);
-    expect(legacyBaseline(requireExercise('Isometric_Neck_Exercise_-_Sides'), weak)).toBe(15);
+    const weak = input({ sex: 'female', age: 90 });
+    expect(baselineCapacity(requireExercise('Pullups'), weak)).toBe(2);
+    expect(baselineCapacity(requireExercise('Isometric_Neck_Exercise_-_Sides'), weak)).toBe(15);
   });
 
   it('uses the body weight logged at the plan start', () => {
@@ -246,34 +232,15 @@ describe('baseline', () => {
 describe('computeLoads: progression', () => {
   it('starts every exercise from its baseline', () => {
     const loaded = load(makeInput());
-    expect(rx(loaded, 'Goblet_Squat').capacity).toBeCloseTo(36);
-    expect(loaded.capacity.Goblet_Squat).toEqual({ value: 36, week: 0, source: 'auto' });
-  });
-
-  it('grows the estimate every week at the rate of the level', () => {
-    const loaded = load(makeInput());
-    const weekly = [0, 1, 2, 3].map((n) => rx(loaded, 'Goblet_Squat', n).capacity);
-    weekly.forEach((value, week) => expect(value).toBeCloseTo(36 * 1.015 ** week));
-
-    const beginner = load(
-      makeInput({ profile: { ...makeInput().profile, levels: levelsOf('beginner') } }),
-    );
-    // At level 1 the squat slot is bodyweight, which grows at the reps rate.
-    const first = rx(beginner, 'Bodyweight_Squat').capacity;
-    expect(rx(beginner, 'Bodyweight_Squat', 1).capacity).toBeCloseTo(first * 1.06);
-  });
-
-  it('grows bodyweight and timed exercises faster than weighted ones', () => {
-    const loaded = load(makeInput());
-    expect(rxInWeek(loaded, 'Plank', 1).capacity).toBeCloseTo(75 * 1.035);
-    expect(rxInWeek(loaded, 'Plank', 2).capacity).toBeCloseTo(75 * 1.035 ** 2);
+    expect(rx(loaded, 'Goblet_Squat').capacity).toBeCloseTo(19.8);
+    expect(loaded.capacity.Goblet_Squat).toEqual({ value: 19.8, week: 0, source: 'auto' });
   });
 
   it('prescribes fewer reps in reserve as the block advances', () => {
     const loaded = load(makeInput({ equipment: {} }));
     const pushups = [0, 1, 2].map((week) => rxInWeek(loaded, 'Pushups', week));
-    // 22 max reps: 22 − 3, then 22 × 1.035 − 2, then 22 × 1.035² − 1.
-    expect(pushups.map((p) => p.type === 'reps' && p.reps)).toEqual([19, 21, 23]);
+    // 11 max reps and no growth: 11 − 3, 11 − 2, 11 − 1.
+    expect(pushups.map((p) => p.type === 'reps' && p.reps)).toEqual([8, 9, 10]);
   });
 
   it('lightens the deload week', () => {
@@ -282,12 +249,11 @@ describe('computeLoads: progression', () => {
     const squat = deloadSession.items[0]!.prescription;
     const plank = deloadSession.items.find((i) => i.exerciseId === 'Plank')!.prescription;
 
-    // 36 × 1.015³ × 0.9 ≈ 33.9 kg at RIR 4 → 24 kg × 8 (week 3 was 24 kg × 15). No warm-up sets.
-    expect(squat).toMatchObject({ type: 'weighted', weight: 24, reps: 8 });
-    expect(squat.capacity).toBeCloseTo(36 * 1.015 ** 3);
+    // The squat is still on its baseline: lightest weight, range minimum, no warm-up sets.
+    expect(squat).toMatchObject({ type: 'weighted', weight: 2, reps: 6 });
     expect(squat.type === 'weighted' && squat.warmup).toBeUndefined();
-    // 75 × 1.035³ × (1 − 4 × 0.08) × 0.85 ≈ 48 → rounded to 5 s.
-    expect(plank).toMatchObject({ type: 'timed', seconds: 50 });
+    // 37.5 × (1 − 4 × 0.08) × 0.85 ≈ 21.7 → rounded to 5 s.
+    expect(plank).toMatchObject({ type: 'timed', seconds: 20 });
   });
 
   it('prescribes deload reps for bodyweight exercises from 80 % of the capacity', () => {
@@ -301,7 +267,7 @@ describe('computeLoads: progression', () => {
   it('rounds holds to 5 seconds and never goes below 10', () => {
     const loaded = load(makeInput());
     const plank = rx(loaded, 'Plank');
-    expect(plank).toMatchObject({ type: 'timed', seconds: 55 }); // 75 × (1 − 3 × 0.08) = 57
+    expect(plank).toMatchObject({ type: 'timed', seconds: 30 }); // 37.5 × (1 − 3 × 0.08) = 28.5
     const weak = load(
       makeInput({
         profile: {
@@ -327,9 +293,9 @@ describe('computeLoads: progression', () => {
 
   it('applies the load scale to calculated weights only', () => {
     const scaled = load(makeInput({ loadScale: 0.8 }));
-    expect(rx(scaled, 'Goblet_Squat').capacity).toBeCloseTo(36 * 0.8);
-    expect(rx(scaled, 'Plank').capacity).toBe(75);
-    expect(scaled.capacity.Goblet_Squat?.value).toBe(36); // the running estimate stays unscaled
+    expect(rx(scaled, 'Goblet_Squat').capacity).toBeCloseTo(19.8 * 0.8);
+    expect(rx(scaled, 'Plank').capacity).toBe(37.5);
+    expect(scaled.capacity.Goblet_Squat?.value).toBeCloseTo(19.8); // the running estimate stays unscaled
   });
 
   it('starts from carried capacities instead of the baseline', () => {
@@ -346,8 +312,10 @@ describe('computeLoads: progression', () => {
 });
 
 describe('computeLoads: warm-up sets', () => {
+  const carried = { Goblet_Squat: 36 }; // anchored: 24 kg × 10, no longer the lightest weight
+
   it('adds ramp-up sets to the first heavy compound exercise only', () => {
-    const [first, ...rest] = load(makeInput()).sessions[0]!.items;
+    const [first, ...rest] = load(makeInput({ carried })).sessions[0]!.items;
     expect(first!.prescription).toMatchObject({
       weight: 24,
       warmup: [
@@ -361,14 +329,19 @@ describe('computeLoads: warm-up sets', () => {
   });
 
   it('drops ramp-up sets that would not be lighter than the working weight', () => {
-    const input = makeInput();
+    const input = makeInput({ carried });
     input.equipmentConfig.db = [24];
     const first = load(input).sessions[0]!.items[0]!.prescription;
     expect(first.type === 'weighted' && first.warmup).toEqual([]);
   });
 
   it('skips isolation exercises that come before the first compound one', () => {
-    const input = makeInput({ swaps: { 'FA|0': 'Dumbbell_Bicep_Curl' } });
+    const swapped = makeInput({ swaps: { 'FA|0': 'Dumbbell_Bicep_Curl' } });
+    const pressId = load(swapped).sessions[0]!.items[1]!.exerciseId;
+    const input = makeInput({
+      swaps: swapped.swaps,
+      carried: { [pressId]: 60, Dumbbell_Bicep_Curl: 60 },
+    });
     const [curl, press] = load(input).sessions[0]!.items;
     expect(curl!.prescription.type === 'weighted' && curl!.prescription.warmup).toBeUndefined();
     expect(press!.prescription.type === 'weighted' && press!.prescription.warmup).toHaveLength(2);
@@ -377,51 +350,68 @@ describe('computeLoads: warm-up sets', () => {
 
 describe('computeLoads: edits and ratings', () => {
   const first = '2026-10-12';
+  // Anchored capacities, so an edit below them is accepted at once.
+  const anchored = { carried: { Goblet_Squat: 40, Plank: 100, Pushups: 40 } };
 
   it('re-anchors the estimate to an edited weight and reps', () => {
-    const loaded = load(withOverride('Goblet_Squat', first, { weight: 20, reps: 10 }));
+    const loaded = load(withOverride('Goblet_Squat', first, { weight: 20, reps: 10 }, anchored));
     const edited = rx(loaded, 'Goblet_Squat');
     expect(edited).toMatchObject({ weight: 20, reps: 10, edited: true });
     expect(edited.capacity).toBeCloseTo(e1rm(20, 10, 3));
     expect(edited.note).toBeUndefined();
 
-    // Later sessions follow from the new estimate.
-    expect(rx(loaded, 'Goblet_Squat', 1).capacity).toBeCloseTo(e1rm(20, 10, 3) * 1.015);
+    // Later sessions follow from the new estimate, with no growth of their own.
+    expect(rx(loaded, 'Goblet_Squat', 1).capacity).toBeCloseTo(e1rm(20, 10, 3));
     expect(rx(loaded, 'Goblet_Squat', 1).edited).toBe(false);
     expect(loaded.capacity.Goblet_Squat).toMatchObject({ week: 0, source: 'edit' });
   });
 
+  it('keeps an increase on hold until the "2 per 2" rule says so', () => {
+    const loaded = load(withOverride('Goblet_Squat', first, { weight: 20, reps: 10 }));
+    expect(rx(loaded, 'Goblet_Squat')).toMatchObject({ weight: 20, reps: 10, edited: true });
+    expect(rx(loaded, 'Goblet_Squat').capacity).toBeCloseTo(19.8); // the baseline stays
+    expect(loaded.capacity.Goblet_Squat).toMatchObject({ source: 'auto' });
+  });
+
   it('keeps the calculated value for whichever of weight and reps was not edited', () => {
     expect(
-      rx(load(withOverride('Goblet_Squat', first, { weight: 20 })), 'Goblet_Squat'),
-    ).toMatchObject({
-      weight: 20,
-      reps: 12,
-    });
+      rx(load(withOverride('Goblet_Squat', first, { weight: 20 }, anchored)), 'Goblet_Squat'),
+    ).toMatchObject({ weight: 20, reps: 10 });
     expect(
-      rx(load(withOverride('Goblet_Squat', first, { reps: 9 })), 'Goblet_Squat'),
-    ).toMatchObject({
-      weight: 24,
-      reps: 9,
-    });
+      rx(load(withOverride('Goblet_Squat', first, { reps: 9 }, anchored)), 'Goblet_Squat'),
+    ).toMatchObject({ weight: 24, reps: 9 });
   });
 
   it('does not scale exercises the user has edited', () => {
     const loaded = load(
-      withOverride('Goblet_Squat', first, { weight: 20, reps: 10 }, { loadScale: 0.5 }),
+      withOverride(
+        'Goblet_Squat',
+        first,
+        { weight: 20, reps: 10 },
+        { loadScale: 0.5, ...anchored },
+      ),
     );
-    expect(rx(loaded, 'Goblet_Squat', 1).capacity).toBeCloseTo(e1rm(20, 10, 3) * 1.015);
+    expect(rx(loaded, 'Goblet_Squat', 1).capacity).toBeCloseTo(e1rm(20, 10, 3));
+  });
+
+  it('does not lower or raise the capacity for an "easy" rating alone', () => {
+    const loaded = load(withOverride('Goblet_Squat', first, { rating: 'easy' }, anchored));
+    expect(rx(loaded, 'Goblet_Squat')).toMatchObject({
+      edited: true,
+      rating: 'easy',
+      capacity: 40,
+    });
+    expect(loaded.capacity.Goblet_Squat?.value).toBe(40);
   });
 
   it.each([
-    ['easy', 2],
     ['hard', -1],
     ['fail', -2],
   ] as const)('treats a "%s" rating as %i reps in reserve relative to plan', (rating, delta) => {
-    const loaded = load(withOverride('Goblet_Squat', first, { rating }));
+    const loaded = load(withOverride('Goblet_Squat', first, { rating }, anchored));
     const p = rx(loaded, 'Goblet_Squat');
-    expect(p).toMatchObject({ weight: 24, reps: 12, edited: true, rating });
-    expect(p.capacity).toBeCloseTo(e1rm(24, 12, 3 + delta));
+    expect(p).toMatchObject({ weight: 24, reps: 10, edited: true, rating });
+    expect(p.capacity).toBeCloseTo(e1rm(24, 10, 3 + delta));
   });
 
   it('changes nothing for an "as planned" rating without numbers', () => {
@@ -432,37 +422,43 @@ describe('computeLoads: edits and ratings', () => {
   });
 
   it('re-anchors bodyweight exercises from the reps that were done', () => {
-    const base = { equipment: {} };
+    const base = { equipment: {}, ...anchored };
     const edited = load(withOverride('Pushups', first, { reps: 25 }, base));
     expect(rx(edited, 'Pushups')).toMatchObject({ reps: 25, capacity: 28, edited: true });
 
+    // "Easy" alone never raises the capacity: that takes the "2 per 2" rule.
     const easy = load(withOverride('Pushups', first, { rating: 'easy' }, base));
-    expect(rx(easy, 'Pushups').capacity).toBe(19 + 3 + 2);
+    expect(rx(easy, 'Pushups').capacity).toBe(40);
 
     const failed = load(withOverride('Pushups', first, { reps: 1, rating: 'fail' }, base));
     expect(rx(failed, 'Pushups').capacity).toBe(2);
   });
 
   it('re-anchors timed exercises from the seconds that were held', () => {
-    const edited = load(withOverride('Plank', first, { reps: 76 }));
-    expect(rx(edited, 'Plank')).toMatchObject({ seconds: 76, edited: true });
-    expect(rx(edited, 'Plank').capacity).toBeCloseTo(76 / (1 - 3 * 0.08));
+    const edited = load(withOverride('Plank', first, { reps: 70 }, anchored));
+    expect(rx(edited, 'Plank')).toMatchObject({ seconds: 70, edited: true });
+    expect(rx(edited, 'Plank').capacity).toBeCloseTo(70 / (1 - 3 * 0.08));
 
-    const hard = load(withOverride('Plank', first, { rating: 'hard' }));
-    expect(rx(hard, 'Plank').capacity).toBeCloseTo(55 / (1 - 2 * 0.08));
+    const hard = load(withOverride('Plank', first, { rating: 'hard' }, anchored));
+    expect(rx(hard, 'Plank').capacity).toBeCloseTo(75 / (1 - 2 * 0.08)); // 100 × 0.76 = 76 → 75 s
   });
 
   it('undoes the deload reduction when a deload session is edited', () => {
     const deloadDay = load(makeInput()).sessions.find((s) => s.deload && s.template === 'FA')!.id;
 
-    const squat = load(withOverride('Goblet_Squat', deloadDay, { weight: 20, reps: 10 }));
+    const squat = load(withOverride('Goblet_Squat', deloadDay, { weight: 20, reps: 10 }, anchored));
     expect(squat.capacity.Goblet_Squat?.value).toBeCloseTo(e1rm(20, 10, 4) / 0.9);
 
-    const plank = load(withOverride('Plank', deloadDay, { reps: 40 }));
+    const plank = load(withOverride('Plank', deloadDay, { reps: 40 }, anchored));
     expect(plank.capacity.Plank?.value).toBeCloseTo(40 / ((1 - 4 * 0.08) * 0.85));
 
     const pushups = load(
-      withOverride('Pushups', deloadDay, { reps: 12, rating: 'easy' }, { equipment: {} }),
+      withOverride(
+        'Pushups',
+        deloadDay,
+        { reps: 12, rating: 'easy' },
+        { equipment: {}, ...anchored },
+      ),
     );
     expect(pushups.capacity.Pushups?.value).toBeCloseTo(12 / 0.8 + 4 + 2);
   });
@@ -490,5 +486,194 @@ describe('nextOccurrence', () => {
     const last = loaded.sessions.at(-1)!;
     expect(nextOccurrence(loaded.sessions, last.id, last.items[0]!.exerciseId)).toBeUndefined();
     expect(nextOccurrence(loaded.sessions, firstSession.id, 'Nope')).toBeUndefined();
+  });
+});
+
+describe('pickLoad: prudent loads', () => {
+  const range = { target: 10, min: 8, max: 12 };
+
+  // Caution does not come from picking a light weight here: it comes from the start at the
+  // lightest weight while the estimate is still "auto", and from re-anchoring on real data
+  // (down always, up only with "2 per 2"). When every weight is too light, the heaviest is held at max.
+  it('holds the heaviest weight at the range maximum when every weight is too light', () => {
+    // 10 kg would allow more than 20 reps: it is capped, never "10 kg x 17".
+    expect(pickLoad(18.5, range, 3, [3, 10])).toEqual({
+      weight: 10,
+      reps: 12,
+      note: 'notEnoughWeight',
+    });
+    expect(pickLoad(100, range, 0, [10]).reps).toBe(12);
+  });
+
+  it('asks for an easier variant when even the lightest weight is below the range', () => {
+    expect(pickLoad(12, range, 3, [10, 20])).toEqual({
+      weight: 10,
+      reps: 3,
+      note: 'useEasierVariant',
+    });
+    expect(pickLoad(10, range, 3, [12, 20])).toEqual({
+      weight: 12,
+      reps: 1,
+      note: 'useEasierVariant',
+    });
+  });
+
+  it('moves up the fixed dumbbells: reps up to the maximum, then the next weight at the minimum', () => {
+    const at = (oneRepMax: number) => pickLoad(oneRepMax, range, 2, [10, 12]);
+    expect(at(14)).toEqual({ weight: 10, reps: 10 });
+    expect(at(14.67)).toEqual({ weight: 10, reps: 12 });
+    expect(at(16)).toEqual({ weight: 12, reps: 8 });
+  });
+});
+
+describe('progressDecision', () => {
+  const beat = { planned: 8, done: 10 };
+
+  it('needs the last set to beat the plan by 2 reps for 2 sessions in a row', () => {
+    expect(progressDecision([beat, beat], 2)).toBe('up');
+    expect(progressDecision([beat], 2)).toBe('hold');
+    expect(progressDecision([beat, { planned: 8, done: 9 }], 2)).toBe('hold');
+    expect(progressDecision([{ planned: 8, done: 9 }, beat], 2)).toBe('hold');
+  });
+
+  it('needs 3 sessions when asked for 3', () => {
+    expect(progressDecision([beat, beat], 3)).toBe('hold');
+    expect(progressDecision([beat, beat, beat], 3)).toBe('up');
+  });
+});
+
+describe('computeLoads: no automatic growth and prudent starts', () => {
+  it('keeps the same capacity in week 1 and week 4 without history', () => {
+    const loaded = load(makeInput());
+    for (const id of ['Goblet_Squat', 'Plank']) {
+      expect(rxInWeek(loaded, id, 3).capacity).toBe(rxInWeek(loaded, id, 0).capacity);
+    }
+  });
+
+  it('starts a weighted exercise with the lightest weight at the range minimum', () => {
+    expect(rx(load(makeInput()), 'Goblet_Squat')).toMatchObject({ weight: 2, reps: 6 });
+  });
+
+  it('adds the technique reminder to 14-17 year olds on the first appearance only', () => {
+    const base = makeInput();
+    const loaded = load(makeInput({ profile: { ...base.profile, age: 16 } }));
+    expect(rx(loaded, 'Goblet_Squat', 0).note).toBe('techniqueFirst');
+    expect(rx(loaded, 'Goblet_Squat', 1).note).toBeUndefined();
+    expect(rx(load(makeInput()), 'Goblet_Squat', 0).note).toBeUndefined();
+  });
+
+  it('replaces a weighted exercise whose lightest weight is too heavy', () => {
+    const input = makeInput();
+    input.equipmentConfig.db = [40];
+    const plan = buildPlan(input, catalog);
+    const loaded = computeLoads(plan, input, catalog);
+    let replaced = 0;
+    loaded.sessions.forEach((session, s) =>
+      session.items.forEach((item, i) => {
+        const original = plan.sessions[s]!.items[i]!;
+        if (item.exerciseId === original.exerciseId) return;
+        replaced++;
+        const exercise = catalog.byId.get(item.exerciseId)!;
+        expect(catalog.byId.get(original.exerciseId)!.type).toBe('weighted');
+        expect(exercise.type).not.toBe('weighted');
+        expect(exercise.patterns).toContain(original.pattern);
+      }),
+    );
+    expect(replaced).toBeGreaterThan(0);
+    for (const item of loaded.sessions.flatMap((s) => s.items))
+      expect(item.prescription.note).not.toBe('useEasierVariant');
+  });
+});
+
+describe('computeLoads: 2 per 2', () => {
+  const occurrences = (loaded: LoadedPlan) =>
+    loaded.sessions.filter((s) => s.items.some((i) => i.exerciseId === 'Goblet_Squat'));
+  const plannedOf = (loaded: LoadedPlan, n: number) => {
+    const p = rx(loaded, 'Goblet_Squat', n);
+    return p.type === 'weighted' ? p.reps : 0;
+  };
+
+  /** Capacity of the squat after beating the plan by 15 reps in the first `count` sessions. */
+  function capacityAfter(count: number, patch: Partial<EngineInput>): number {
+    const start = makeInput({ carried: { Goblet_Squat: 30 }, ...patch });
+    const base = load(start);
+    const overrides: EngineInput['overrides'] = {};
+    occurrences(base)
+      .slice(0, count)
+      .forEach((session, n) => {
+        overrides[overrideKey('Goblet_Squat', session.id)] = { reps: plannedOf(base, n) + 15 };
+      });
+    return load({ ...start, overrides }).capacity.Goblet_Squat!.value;
+  }
+
+  it('accepts an increase after two sessions in a row, capped at +10 %', () => {
+    expect(capacityAfter(1, {})).toBe(30);
+    expect(capacityAfter(2, {})).toBeCloseTo(33);
+  });
+
+  it('needs three sessions in a row for 14-17 year olds', () => {
+    const base = makeInput();
+    const teen = { profile: { ...base.profile, age: 16 } };
+    expect(capacityAfter(2, teen)).toBe(30);
+    expect(capacityAfter(3, teen)).toBeCloseTo(33);
+  });
+
+  it('always accepts a lower result', () => {
+    const start = makeInput({ carried: { Goblet_Squat: 30 } });
+    const session = occurrences(load(start))[0]!;
+    const input = {
+      ...start,
+      overrides: { [overrideKey('Goblet_Squat', session.id)]: { reps: 1 } },
+    };
+    expect(load(input).capacity.Goblet_Squat!.value).toBeLessThan(30);
+  });
+});
+
+describe('computeLoads: level-ups', () => {
+  const zeros = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 } as const;
+  const ones = { push: 1, pull: 1, legs: 1, posterior: 1, core: 1 } as const;
+  const base = makeInput({ equipment: {} });
+  const leveled = makeInput({
+    equipment: {},
+    profile: {
+      ...base.profile,
+      levels: zeros,
+      levelHistory: [{ from: '2026-10-19', levels: ones }],
+    },
+  });
+  const flat = makeInput({ equipment: {}, profile: { ...base.profile, levels: zeros } });
+
+  it('keeps the sessions before the level-up as they were and changes the later ones', () => {
+    const a = load(leveled).sessions;
+    const b = load(flat).sessions;
+    expect(a[0]).toEqual(b[0]);
+    const later = a
+      .filter((s) => s.id >= '2026-10-19')
+      .flatMap((s) => s.items.map((i) => i.exerciseId));
+    expect(later).toContain('Knee_Push-Up');
+    expect(
+      a.filter((s) => s.id < '2026-10-19').flatMap((s) => s.items.map((i) => i.exerciseId)),
+    ).not.toContain('Knee_Push-Up');
+  });
+
+  it('starts an exercise that appears after a level-up at the minimum', () => {
+    const loaded = load(leveled);
+    const knee = rx(loaded, 'Knee_Push-Up');
+    expect(knee.type === 'reps' && knee.reps).toBeLessThanOrEqual(6); // range.min of a compound
+    const plain = rx(
+      load(makeInput({ equipment: {}, profile: { ...base.profile, levels: ones } })),
+      'Knee_Push-Up',
+    );
+    expect(plain.type === 'reps' && plain.reps).toBeGreaterThan(
+      knee.type === 'reps' ? knee.reps : 0,
+    );
+    const hold = loaded.sessions
+      .filter((s) => s.id >= '2026-10-19')
+      .flatMap((s) => s.items)
+      .find((i) => i.prescription.type === 'timed' && i.exerciseId === 'Plank');
+    if (hold)
+      expect(hold.prescription.type === 'timed' && hold.prescription.seconds).toBeLessThanOrEqual(
+        15,
+      );
   });
 });

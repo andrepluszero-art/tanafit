@@ -28,6 +28,21 @@ export const ProfileSchema = z.object({
     posterior: ZoneLevelSchema,
     core: ZoneLevelSchema,
   }),
+  /** Level-ups after the start: the levels in force from a date on (done sessions stay frozen). */
+  levelHistory: z
+    .array(
+      z.object({
+        from: IsoDateSchema,
+        levels: z.object({
+          push: ZoneLevelSchema,
+          pull: ZoneLevelSchema,
+          legs: ZoneLevelSchema,
+          posterior: ZoneLevelSchema,
+          core: ZoneLevelSchema,
+        }),
+      }),
+    )
+    .optional(),
   goal: z.enum(['hypertrophy', 'strength', 'endurance']),
 });
 

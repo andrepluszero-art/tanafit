@@ -317,3 +317,71 @@ beginner, 40 minutes", "heavy advanced man with dumbbells too heavy to start"
 (these three are now level 1), "no body weight log, EZ bar and bench" and
 "exercise ball, medicine ball and dip bars, endurance" (the hyperextension
 exercise is excluded).
+
+### Progression, prudent loads and minors (Task 1.4)
+
+Sources: ACSM Position Stand "Progression models in resistance training for
+healthy adults" (2009): +2-10 % of the load per step. NSCA, Essentials of
+Strength Training and Conditioning: the "2 per 2" rule. Faigenbaum & Myer
+(2010) for under-18s. Numbers marked (stima) have no source (spec v2 §6.4-6.7).
+
+- No automatic growth at any level: `weeklyGain` and `weeklyGainReps` are gone,
+  `legacyLevel` too. A capacity only changes from what the user really did.
+  Without a test result every exercise starts from the beginner formula
+  (strength 0.55, endurance 0.5), for everybody: more cautious than v1.
+- `pickLoad` never prescribes more reps than `range.max`: a weight that is too
+  light is held at the maximum with the note `notEnoughWeight` (the heaviest
+  available weight is used; "10 kg x 17" can no longer happen). If even the
+  lightest weight allows fewer than `range.min`, the note is `useEasierVariant`
+  and the exercise is replaced by its `progression.easier`, else by a bodyweight
+  exercise of the same pattern that the equipment, the exclusions and the
+  partner rules allow; if there is none it stays with the lightest weight.
+- First appearance of a weighted exercise (capacity still on the baseline: no
+  edit and no carried capacity): lightest available weight, `range.min` reps.
+  For 14-17 year olds the note `techniqueFirst` is added.
+- "2 per 2" (3 per 3 for 14-17, stima): an edit that raises the capacity is
+  accepted only if in the last 2 (3) occurrences of that exercise the last set
+  beat the plan by 2 reps or more; otherwise the capacity stays. A lower result
+  is always accepted. An "easy" rating alone changes nothing. The accepted rise
+  is capped at +10 % (weighted), +1 rep or +5 s (stima). With fixed dumbbells
+  this gives reps up to the maximum first, then the next dumbbell at the minimum.
+- 14-17 years old: weighted exercises never have `range.min` under 8 (min and
+  target raised, max kept or raised to 8, stima). Under 14: no weighted exercise.
+- Level up (`levelUp`, stima): a zone goes up by one level (max 3, max 1 under 14) when its hardest exercise for the current level (chain exercise at levels
+  0-1; hardest owned exercises from level 2) was done at least at `range.min` in
+  the last 2 sessions. It runs when a session is recorded.
+
+Golden fixtures: only `loads.golden.json` changed (`plan` and `volume` did not:
+none of the scenarios is under 18 and substitutions happen in the loads).
+Regenerated from the engine on 2026-12-02 (Task 1.4), reasons by scenario
+(R1 no growth, R2 easier variant, R3 first appearance, R4 "2 per 2"):
+
+- "default sample profile", "two days, 30 minutes, strength, dumbbells only",
+  "swaps and excluded exercises", "shifted sessions", "four days with a 20
+  minute budget", "ignored swaps ...", "three days starting mid-week",
+  "exercise ball, medicine ball and dip bars, endurance": R1 + R3 (every weighted
+  exercise at the lightest dumbbell and `range.min`, baselines from the beginner
+  formula, bodyweight capacities flat over the weeks).
+- "dumbbells and kettlebells together, five days", "five days, 75 minutes,
+  endurance, kettlebells, ...": R1 + R3, and R2 (substituted exercises where the
+  lightest kettlebell or dumbbell was too heavy).
+- "four days, 60 minutes, advanced man aged 52, full gym", "six days, 90
+  minutes ...", "seven days, 120 minutes, strength, barbell ...", "no body weight
+  log, EZ bar and bench": R1 + R3, and R2 (a few isolation exercises with the bar
+  as lightest weight keep it with `useEasierVariant`: no bodyweight alternative
+  for their pattern).
+- "one day, 20 minutes, beginner woman, no equipment", "bands only, beginner, 40
+  minutes": R1 only (bodyweight and timed capacities no longer grow; no weighted
+  exercise, so no capacity value changes).
+- "heavy advanced man with dumbbells too heavy to start": R1 + R2 (12 kg is the
+  lightest weight and too heavy: `useEasierVariant`, kept as no easier option
+  exists for those isolation exercises).
+- "woman aged 45 with very light dumbbells": R1 + R3, one isolation exercise
+  with `useEasierVariant`.
+- "manual edits and ratings", "twelve weeks with deloads", "load scale 130 % with
+  edits that must not be scaled", "load scale 80 % with carried capacities":
+  R1 + R3 + R4 (edits above the baseline are kept on hold, "easy" alone changes
+  nothing, edits below it re-anchor at once; where that lowered the capacity
+  below what the lightest weight needs, the exercise is replaced, R2). Carried
+  capacities are kept flat and the scale still applies to them.
+- "no training days": unchanged.

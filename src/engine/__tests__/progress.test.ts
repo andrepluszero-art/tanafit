@@ -51,7 +51,7 @@ describe('progressSeries', () => {
       '2026-10-26',
       '2026-11-02',
     ]);
-    expect(series.planned[0]?.[1]).toBeCloseTo(36);
+    expect(series.planned[0]?.[1]).toBeCloseTo(19.8);
   });
 
   it('joins the plan to the last achieved point', () => {

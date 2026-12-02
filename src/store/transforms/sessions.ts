@@ -1,10 +1,14 @@
 import {
+  addDays,
   diffDays,
   type HistoryEntry,
   historyEntry,
   type IsoDate,
+  levelsAt,
+  levelUp,
   type LoadedSession,
   nextBlock,
+  type Zone,
 } from '@/engine';
 
 import { CATALOG } from '../catalog';
@@ -35,6 +39,37 @@ export function recordSession(
   return [...history.filter((entry) => entry.sessionId !== session.id), ...entries];
 }
 
+/**
+ * Raises the zone levels that earned it (spec v2 §6.3) after a session was
+ * recorded. The new levels start the day after that session: sessions already
+ * done keep what was planned for them.
+ */
+export function withLevelUp(
+  state: AppState,
+  history: readonly HistoryEntry[],
+  sessionId: IsoDate,
+): AppState {
+  const levels = levelUp(
+    {
+      levels: state.profile.levels,
+      levelHistory: state.profile.levelHistory,
+      age: state.profile.age,
+      goal: state.profile.goal,
+      equipment: state.equipment,
+    },
+    history,
+    CATALOG,
+  );
+  const current = levelsAt(state.profile, '9999-12-31');
+  if (Object.keys(levels).every((zone) => levels[zone as Zone] === current[zone as Zone]))
+    return state;
+  const entry = { from: addDays(sessionId, 1), levels };
+  return {
+    ...state,
+    profile: { ...state.profile, levelHistory: [...(state.profile.levelHistory ?? []), entry] },
+  };
+}
+
 function findSession(state: AppState, sessionId: IsoDate): LoadedSession | undefined {
   return derivePlan(state).plan.sessions.find((session) => session.id === sessionId);
 }
@@ -57,7 +92,8 @@ export function toggleSessionDone(
     skipped: without(state.skipped, sessionId),
   };
   const session = findSession(next, sessionId);
-  return { state: next, history: session ? recordSession(history, session, setLogs) : history };
+  const recorded = session ? recordSession(history, session, setLogs) : history;
+  return { state: withLevelUp(next, recorded, sessionId), history: recorded };
 }
 
 /**

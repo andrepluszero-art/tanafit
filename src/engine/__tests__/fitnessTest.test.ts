@@ -1,7 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { bestPushAttempt, canPlan, levelsFromTest, testExerciseFor } from '../fitnessTest';
-import type { FitnessTestResult, PlankVariant, PushVariant, Sex } from '../types';
+import {
+  bestPushAttempt,
+  canPlan,
+  levelsAt,
+  levelsFromTest,
+  testExerciseFor,
+} from '../fitnessTest';
+import { levelChanges, levelUp } from '../levels';
+import type {
+  FitnessTestResult,
+  HistoryEntry,
+  PlankVariant,
+  PushVariant,
+  Sex,
+  Zone,
+  ZoneLevel,
+} from '../types';
+import { catalog, makeInput } from './helpers';
 
 const base: FitnessTestResult = {
   date: '2026-12-02',
@@ -130,5 +146,127 @@ describe('testExerciseFor and canPlan', () => {
     expect(canPlan({ profile: { age: 30 }, safety: null })).toBe('ok');
     expect(canPlan({ profile: { age: 30 }, safety: { flagged: false } })).toBe('ok');
     expect(canPlan({ profile: { age: 30 }, safety: { flagged: true } })).toBe('safetyBlocked');
+  });
+});
+
+describe('levelUp', () => {
+  const zeros: Record<Zone, ZoneLevel> = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 };
+  const person = (levels = zeros, age: number | null = 30) => ({
+    levels,
+    age,
+    goal: 'hypertrophy' as const,
+    equipment: {},
+  });
+  const done = (exerciseId: string, date: string, reps: number): HistoryEntry => ({
+    sessionId: date,
+    exerciseId,
+    date,
+    weight: null,
+    reps,
+    sets: 2,
+    capacity: 10,
+    rating: null,
+  });
+  // Hypertrophy compound range.min is 6; Wall_Push-Up is the level-0 push exercise.
+  const wall = (date: string, reps: number) => done('Wall_Push-Up', date, reps);
+
+  it('raises a zone by one level after two sessions at the range minimum', () => {
+    const history = [wall('2026-12-01', 6), wall('2026-12-03', 8)];
+    expect(levelUp(person(), history, catalog)).toEqual({ ...zeros, push: 1 });
+  });
+
+  it('changes nothing after one session, or when the last one is below the minimum', () => {
+    expect(levelUp(person(), [wall('2026-12-03', 8)], catalog)).toEqual(zeros);
+    expect(levelUp(person(), [wall('2026-12-01', 8), wall('2026-12-03', 5)], catalog)).toEqual(
+      zeros,
+    );
+  });
+
+  it('never goes above level 1 under 14, nor above 3', () => {
+    const ones = { ...zeros, push: 1 as const };
+    const history = [
+      done('Knee_Push-Up', '2026-12-01', 10),
+      done('Knee_Push-Up', '2026-12-03', 10),
+    ];
+    expect(levelUp(person(ones, 13), history, catalog).push).toBe(1);
+    expect(levelUp(person(ones, 30), history, catalog).push).toBe(2);
+    const threes = { ...zeros, push: 3 as const };
+    expect(levelUp(person(threes, 30), history, catalog).push).toBe(3);
+  });
+});
+
+describe('levelUp: 14-17 year olds and holds', () => {
+  const zeros: Record<Zone, ZoneLevel> = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 };
+  const person = (age: number) => ({
+    levels: zeros,
+    age,
+    goal: 'hypertrophy' as const,
+    equipment: {},
+  });
+  const wall = (date: string, reps: number): HistoryEntry => ({
+    sessionId: date,
+    exerciseId: 'Wall_Push-Up',
+    date,
+    weight: null,
+    reps,
+    sets: 2,
+    capacity: 10,
+    rating: null,
+  });
+
+  it('needs 3 sessions in a row between 14 and 17 (2 are enough for adults)', () => {
+    const two = [wall('2026-12-01', 8), wall('2026-12-03', 8)];
+    expect(levelUp(person(16), two, catalog).push).toBe(0);
+    expect(levelUp(person(16), [wall('2026-11-29', 8), ...two], catalog).push).toBe(1);
+    expect(levelUp(person(30), two, catalog).push).toBe(1);
+  });
+
+  it('counts a hold from 15 seconds, whatever the rep range', () => {
+    const plank = (date: string, seconds: number): HistoryEntry => ({
+      ...wall(date, seconds),
+      exerciseId: 'Knee_Plank',
+    });
+    expect(
+      levelUp(person(30), [plank('2026-12-01', 14), plank('2026-12-03', 20)], catalog).core,
+    ).toBe(0);
+    expect(
+      levelUp(person(30), [plank('2026-12-01', 15), plank('2026-12-03', 20)], catalog).core,
+    ).toBe(1);
+  });
+
+  it('counts only the sessions after the zone changed level', () => {
+    const history = [wall('2026-12-01', 8), wall('2026-12-03', 8)];
+    const now = {
+      ...person(30),
+      levels: { ...zeros, push: 1 as const },
+      levelHistory: [{ from: '2026-12-04', levels: { ...zeros, push: 1 as const } }],
+    };
+    expect(levelsAt(now, '2026-12-03').push).toBe(1);
+    expect(levelsAt({ ...now, levels: zeros }, '2026-12-03').push).toBe(0);
+    const knee = (date: string): HistoryEntry => ({
+      ...wall(date, 10),
+      exerciseId: 'Knee_Push-Up',
+    });
+    const old = [knee('2026-12-01'), knee('2026-12-03')];
+    expect(levelUp({ ...now, levels: zeros }, old, catalog).push).toBe(1);
+    expect(levelUp({ ...now, levels: zeros }, [...old, ...history], catalog).push).toBe(1);
+  });
+});
+
+describe('levelChanges', () => {
+  it('names the zone, the levels and the exercise that changes', () => {
+    const zeros: Record<Zone, ZoneLevel> = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 };
+    const input = makeInput({ equipment: {} });
+    const changes = levelChanges(zeros, { ...zeros, push: 1 }, catalog, input);
+    expect(changes).toEqual([
+      {
+        zone: 'push',
+        from: 0,
+        to: 1,
+        oldExerciseId: 'Wall_Push-Up',
+        newExerciseId: 'Knee_Push-Up',
+      },
+    ]);
+    expect(levelChanges(zeros, zeros, catalog, input)).toEqual([]);
   });
 });

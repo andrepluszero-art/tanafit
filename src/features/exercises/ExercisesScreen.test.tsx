@@ -265,8 +265,8 @@ describe('ExercisesScreen: catalog', () => {
     expect(fact('Equipment')).toHaveTextContent('Dumbbells or kettlebell');
     expect(fact('Type')).toHaveTextContent('compound (multi-joint), with weight, tracks ≈1RM');
     expect(fact('Difficulty')).toHaveTextContent('beginner');
-    expect(fact('Next session')).toHaveTextContent('Mon, Oct 19: 3 × 12 · 24 kg');
-    expect(fact('≈1RM now')).toHaveTextContent('36 kg');
+    expect(fact('Next session')).toHaveTextContent('Mon, Oct 19: 3 × 6 · 2 kg');
+    expect(fact('≈1RM now')).toHaveTextContent('20 kg');
     expect(card).toHaveTextContent('Technique · 3 steps');
 
     await userEvent.click(within(card).getByRole('button', { name: 'Do not suggest' }));

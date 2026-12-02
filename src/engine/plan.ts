@@ -9,6 +9,8 @@ import {
   FOCUS_PATTERNS,
   FOCUS_REPLACEABLE,
   GOALS,
+  isTeen,
+  MINOR_MIN_REPS,
   PATTERN_FALLBACKS,
   SPLITS,
   TEMPLATES,
@@ -16,7 +18,7 @@ import {
 } from './constants';
 import { addDays, weekday } from './dates';
 import { hasEquipment } from './equipment';
-import { canPlan } from './fitnessTest';
+import { canPlan, levelsAt } from './fitnessTest';
 import type {
   AutoTemplateId,
   Catalog,
@@ -38,10 +40,25 @@ export function slotKey(template: TemplateId, index: number): SlotKey {
   return `${template}|${index}`;
 }
 
+/**
+ * 14-17 year olds never do a weighted exercise under 8 reps: the minimum and
+ * the target are raised, the maximum is kept (Faigenbaum & Myer 2010; the
+ * number 8 is a stima, spec v2 §6.7).
+ */
+function teenRange(range: RepRange, exercise: Exercise, teen: boolean): RepRange {
+  if (!teen || exercise.type !== 'weighted' || range.min >= MINOR_MIN_REPS) return range;
+  return {
+    min: MINOR_MIN_REPS,
+    target: Math.max(range.target, MINOR_MIN_REPS),
+    max: Math.max(range.max, MINOR_MIN_REPS),
+  };
+}
+
 /** Target, minimum and maximum reps of an exercise for a goal. */
-export function repRange(exercise: Exercise, goal: Goal): RepRange {
-  if (exercise.repRange) return exercise.repRange;
-  return exercise.compound ? GOALS[goal].compound : GOALS[goal].isolation;
+export function repRange(exercise: Exercise, goal: Goal, teen = false): RepRange {
+  const range =
+    exercise.repRange ?? (exercise.compound ? GOALS[goal].compound : GOALS[goal].isolation);
+  return teenRange(range, exercise, teen);
 }
 
 /** Rest between sets, in seconds. */
@@ -63,7 +80,7 @@ export function setSeconds(exercise: Exercise, reps: number): number {
  * 0 is level 0, index 1 level 1. From level 2 the v1 order decides. A pattern
  * missing here has no chain. Chain picks bypass `swapOnly`.
  */
-const LEVEL_CHAIN: Partial<Record<PatternId, readonly (string | undefined)[]>> = {
+export const LEVEL_CHAIN: Partial<Record<PatternId, readonly (string | undefined)[]>> = {
   push_horizontal: ['Wall_Push-Up', 'Knee_Push-Up'],
   squat: ['Chair_Sit_To_Stand', 'Bodyweight_Squat'],
   glute: ['Butt_Lift_Bridge', 'Butt_Lift_Bridge'],
@@ -228,7 +245,10 @@ export function fitToTime(
     exercises.forEach((exercise, i) => {
       const n = sets[i] ?? 0;
       if (n === 0) return;
-      const perSet = setSeconds(exercise, repRange(exercise, goal).target);
+      const perSet = setSeconds(
+        exercise,
+        repRange(exercise, goal, isTeen(input.profile.age)).target,
+      );
       seconds += n * perSet + (n - 1) * restSeconds(exercise, goal) + TIMING.transition;
       if (i === firstHeavy) seconds += TIMING.rampUp;
     });
@@ -345,6 +365,18 @@ export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
     : (SPLITS[Math.min(7, Math.max(1, days.length))] ?? []);
 
   const templates: Partial<Record<TemplateId, TemplatePlan>> = {};
+  // Templates depend on the zone levels, which can change after a level-up (cached per level set).
+  const byLevels = new Map<string, TemplatePlan>();
+  const autoTemplate = (template: AutoTemplateId, levels: typeof profile.levels): TemplatePlan => {
+    const key = template + JSON.stringify(levels);
+    let built = byLevels.get(key);
+    if (!built) {
+      const leveled = { ...input, profile: { ...profile, levels } };
+      built = fitToTime(fillTemplate(template, leveled, catalog), leveled, catalog);
+      byLevels.set(key, built);
+    }
+    return built;
+  };
   const own: Partial<Record<TemplateId, Own>> = {};
   if (custom) {
     for (const day of input.customPlan) {
@@ -355,7 +387,7 @@ export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
     }
   } else {
     for (const template of new Set(split as readonly AutoTemplateId[])) {
-      templates[template] = fitToTime(fillTemplate(template, input, catalog), input, catalog);
+      templates[template] = autoTemplate(template, profile.levels);
     }
   }
 
@@ -368,7 +400,10 @@ export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
     if (!days.includes(weekday(id))) continue;
 
     const template = custom ? customId(weekday(id)) : split[sessions.length % split.length];
-    const templatePlan = template && templates[template];
+    const templatePlan =
+      template && !custom
+        ? autoTemplate(template as AutoTemplateId, levelsAt(profile, id))
+        : template && templates[template];
     if (!template || !templatePlan || templatePlan.items.length === 0) continue;
 
     const week = Math.floor(offset / 7);
@@ -392,7 +427,11 @@ export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
         return {
           ...item,
           sets: deload ? deloadSets(item.sets) : item.sets,
-          reps: mine?.reps.get(item.key) ?? repRange(exercise, profile.goal),
+          reps: teenRange(
+            mine?.reps.get(item.key) ?? repRange(exercise, profile.goal),
+            exercise,
+            isTeen(profile.age),
+          ),
           rest: mine?.rest.get(item.key) ?? restSeconds(exercise, profile.goal),
         };
       }),

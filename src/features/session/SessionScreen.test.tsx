@@ -53,22 +53,23 @@ describe('SessionScreen: exercise card', () => {
     const squat = card('Dumbbell Goblet Squat');
     expect(squat).toHaveTextContent('01 · compound');
     expect(squat).toHaveTextContent('quads · calves, glutes, hamstrings · one dumbbell');
-    expect(squat).toHaveTextContent('3 × 12');
-    expect(squat).toHaveTextContent('24 kg');
+    // First appearance: the lightest dumbbell at the range minimum.
+    expect(squat).toHaveTextContent('3 × 6');
+    expect(squat).toHaveTextContent('2 kg');
     expect(squat).toHaveTextContent('The photos show a kettlebell and you have a dumbbell');
     expect(squat).toHaveTextContent('Rest 1:45');
     expect(squat).toHaveTextContent('RIR 3');
-    expect(squat).toHaveTextContent('≈1RM 36 kg');
-    expect(squat).toHaveTextContent('Warm-up sets: 12 kg × 8, 18 kg × 3');
-    expect(squat).toHaveTextContent('Not enough weight for the target rep range');
+    expect(squat).toHaveTextContent('≈1RM 20 kg');
+    expect(squat).not.toHaveTextContent('Warm-up sets');
+    expect(squat).not.toHaveTextContent('Not enough weight');
   });
 
   it('shows pairs per hand and one-sided exercises per side', () => {
     render(<SessionScreen sessionId={FIRST} />);
     const press = card('Dumbbell Bench Press');
-    expect(press).toHaveTextContent('2 × 22 kg');
+    expect(press).toHaveTextContent('2 × 2 kg');
     expect(press).toHaveTextContent('a dumbbell in each hand');
-    expect(press).toHaveTextContent('≈1RM 30.5 kg per hand');
+    expect(press).toHaveTextContent('≈1RM 16.5 kg per hand');
     expect(card('One-Arm Dumbbell Row')).toHaveTextContent('one dumbbell · each side');
   });
 
@@ -76,10 +77,10 @@ describe('SessionScreen: exercise card', () => {
     render(<SessionScreen sessionId={FIRST} />);
     const plank = card('Plank');
     expect(plank).toHaveTextContent('06 · isolation');
-    expect(plank).toHaveTextContent('2 × 55 s');
-    expect(plank).toHaveTextContent('limit ≈75 s');
+    expect(plank).toHaveTextContent('2 × 30 s');
+    expect(plank).toHaveTextContent('limit ≈38 s');
     expect(within(plank).queryByLabelText(/Weight/)).not.toBeInTheDocument();
-    expect(within(plank).getByLabelText('Seconds')).toHaveValue('55');
+    expect(within(plank).getByLabelText('Seconds')).toHaveValue('30');
   });
 
   it('breaks a barbell load down into plates', () => {
@@ -87,23 +88,24 @@ describe('SessionScreen: exercise card', () => {
     actions.toggleEquipment('rack');
     render(<SessionScreen sessionId={FIRST} />);
     const squat = card('Barbell Squat');
-    expect(squat).toHaveTextContent('3 × 8');
-    expect(squat).toHaveTextContent('72.5 kg');
-    expect(squat).toHaveTextContent('bar 20 kg + 25 + 1.25 on each side');
+    // Lightest load: the empty bar.
+    expect(squat).toHaveTextContent('3 × 6');
+    expect(squat).toHaveTextContent('20 kg');
+    expect(squat).toHaveTextContent('bar only, 20 kg');
   });
 
   it('explains the estimated one-rep max with today’s numbers on demand', async () => {
     render(<SessionScreen sessionId={FIRST} />);
     const squat = card('Dumbbell Goblet Squat');
-    const toggle = within(squat).getByRole('button', { name: /≈1RM 36 kg/ });
+    const toggle = within(squat).getByRole('button', { name: /≈1RM 20 kg/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(squat).toHaveTextContent('Today: 24 × (1 + (12 + 3) / 30) ≈ 36 kg');
+    expect(squat).toHaveTextContent('Today: 2 × (1 + (6 + 3) / 30) ≈ 2.6 kg');
 
     await userEvent.click(toggle);
-    expect(squat).not.toHaveTextContent('Today: 24');
+    expect(squat).not.toHaveTextContent('Today: 2 ×');
   });
 
   it('opens the photos full screen and closes them again', async () => {
@@ -150,7 +152,7 @@ describe('SessionScreen: edits', () => {
 
     await userEvent.click(within(squat).getByLabelText('Weight, kg'));
     await userEvent.click(screen.getByRole('option', { name: '20' }));
-    expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ weight: 20, reps: 12 });
+    expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ weight: 20, reps: 6 });
     expect(squat).toHaveTextContent('edited by you');
 
     const reps = within(squat).getByLabelText('Reps');
@@ -158,7 +160,8 @@ describe('SessionScreen: edits', () => {
     await userEvent.type(reps, '10{Enter}');
     expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ weight: 20, reps: 10 });
     expect(squat).toHaveTextContent('3 × 10');
-    expect(squat).toHaveTextContent('≈1RM 28.5 kg');
+    // Above the baseline, so the estimate waits for the "2 per 2" rule.
+    expect(squat).toHaveTextContent('≈1RM 20 kg');
   });
 
   it('restores the calculation', async () => {
@@ -168,7 +171,7 @@ describe('SessionScreen: edits', () => {
     await userEvent.click(within(squat).getByRole('button', { name: 'Restore the calculation' }));
 
     expect(state().overrides).toEqual({});
-    expect(squat).toHaveTextContent('3 × 12');
+    expect(squat).toHaveTextContent('3 × 6');
     expect(
       within(squat).queryByRole('button', { name: 'Restore the calculation' }),
     ).not.toBeInTheDocument();
@@ -286,15 +289,15 @@ describe('SessionScreen: Italian', () => {
     expect(squat).toHaveTextContent('01 · multiarticolare');
     expect(squat).toHaveTextContent('quadricipiti · polpacci, glutei, femorali · un manubrio');
     expect(squat).toHaveTextContent('Recupero 1:45');
-    expect(squat).toHaveTextContent('≈1RM 36 kg');
+    expect(squat).toHaveTextContent('≈1RM 20 kg');
     expect(
       within(squat).getByRole('button', { name: 'Sostituisci con un altro esercizio, 7 opzioni' }),
     ).toHaveTextContent('Cambia · 7');
     const steps = within(squat).getByRole('list');
     expect(steps).toHaveAttribute('lang', 'it');
     expect(steps).toHaveTextContent('In piedi, tieni una kettlebell leggera');
-    expect(card('Panca piana con manubri')).toHaveTextContent('2 × 22 kg');
-    expect(card('Panca piana con manubri')).toHaveTextContent('≈1RM 30,5 kg per mano');
+    expect(card('Panca piana con manubri')).toHaveTextContent('2 × 2 kg');
+    expect(card('Panca piana con manubri')).toHaveTextContent('≈1RM 16,5 kg per mano');
   });
 });
 
@@ -319,14 +322,14 @@ describe('SessionScreen: tracking sets', () => {
 
     expect(set('Set 1, done')).toHaveAttribute('aria-pressed', 'true');
     expect(set('Set 2, current')).toBeInTheDocument();
-    expect(useAppStore.getState().setLogs[FIRST]).toEqual({ Goblet_Squat: [12, null, null] });
+    expect(useAppStore.getState().setLogs[FIRST]).toEqual({ Goblet_Squat: [6, null, null] });
     expect(screen.getByText('Set 2 of 17')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '6% of sets done' })).toBeInTheDocument();
 
     const timer = screen.getByRole('timer', { name: 'Rest timer' });
     expect(timer).toHaveTextContent('1:45');
     expect(timer).toHaveTextContent('Rest · set 2 of 3 next');
-    expect(timer).toHaveTextContent('12 reps · 24 kg');
+    expect(timer).toHaveTextContent('6 reps · 2 kg');
   });
 
   it('adjusts and skips the rest', async () => {
@@ -370,7 +373,7 @@ describe('SessionScreen: tracking sets', () => {
 
     const timer = screen.getByRole('timer');
     expect(timer).toHaveTextContent('Next: Dumbbell Bench Press');
-    expect(timer).toHaveTextContent('set 1 of 3 · 8 reps · 2 × 22 kg');
+    expect(timer).toHaveTextContent('set 1 of 3 · 6 reps · 2 × 2 kg');
     expect(useAppStore.getState().history.map((e) => e.exerciseId)).toEqual(['Goblet_Squat']);
   });
 
@@ -436,7 +439,7 @@ describe('SessionScreen: rating', () => {
       'true',
     );
     expect(squat).toHaveTextContent('rating applied');
-    expect(squat).toHaveTextContent('Next time, Mon, Oct 26: 3 × 16 · 24 kg');
+    expect(squat).toHaveTextContent('Next time, Mon, Oct 26: 3 × 6 · 2 kg');
 
     await userEvent.click(within(rating).getByRole('button', { name: 'Easy' }));
     expect(state().overrides).toEqual({});

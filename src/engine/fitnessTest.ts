@@ -4,6 +4,8 @@ import type { Exercise } from '@/data/schema';
 import type {
   EngineInput,
   FitnessTestResult,
+  IsoDate,
+  LevelEntry,
   PlankVariant,
   PushVariant,
   Sex,
@@ -62,6 +64,16 @@ export function levelsFromTest(
     posterior: result?.bridge != null ? fit(byThresholds(result.bridge, BRIDGE)) : 0,
     core: result?.plank ? fit(byThresholds(result.plank.seconds, PLANK[result.plank.variant])) : 0,
   };
+}
+
+/** The zone levels in force for a session id: the latest level-up on or before it. */
+export function levelsAt(
+  profile: { levels: Record<Zone, ZoneLevel>; levelHistory?: readonly LevelEntry[] },
+  date: IsoDate,
+): Record<Zone, ZoneLevel> {
+  const entries = (profile.levelHistory ?? []).filter((e) => e.from <= date);
+  return entries.reduce((a, b) => (b.from >= a.from ? b : a), { from: '', levels: profile.levels })
+    .levels;
 }
 
 /** The canonical exercise of the test of a zone (push and plank have easier variants). */

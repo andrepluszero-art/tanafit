@@ -12,29 +12,31 @@ function run(input: EngineInput, today: string) {
 }
 
 describe('nextBlock', () => {
-  it('projects every exercise to the end of the block', () => {
+  it('keeps every capacity as it is: there is no automatic growth', () => {
     const { carried } = run(makeInput(), '2026-11-06');
-    expect(carried.Goblet_Squat).toBeCloseTo(36 * 1.015 ** 4);
-    expect(carried.Plank).toBeCloseTo(75 * 1.035 ** 4);
+    expect(carried.Goblet_Squat).toBeCloseTo(19.8);
+    expect(carried.Plank).toBeCloseTo(37.5);
   });
 
-  it('projects an edited exercise from the week it was edited in', () => {
+  it('carries the capacity re-anchored by an edit', () => {
     const input = makeInput({
+      carried: { Goblet_Squat: 60 },
       overrides: { [overrideKey('Goblet_Squat', '2026-10-19')]: { weight: 24, reps: 14 } },
     });
     const { carried } = run(input, '2026-11-06');
-    expect(carried.Goblet_Squat).toBeCloseTo(e1rm(24, 14, 2) * 1.015 ** 3);
+    expect(carried.Goblet_Squat).toBeCloseTo(e1rm(24, 14, 2));
   });
 
   it('bakes the load scale into calculated weights but not into edits or reps', () => {
     const input = makeInput({
       loadScale: 0.8,
+      carried: { Dumbbell_Bench_Press: 60 },
       overrides: { [overrideKey('Dumbbell_Bench_Press', '2026-10-12')]: { weight: 20, reps: 8 } },
     });
     const { carried } = run(input, '2026-11-06');
-    expect(carried.Goblet_Squat).toBeCloseTo(36 * 1.015 ** 4 * 0.8);
-    expect(carried.Dumbbell_Bench_Press).toBeCloseTo(e1rm(20, 8, 3) * 1.015 ** 4);
-    expect(carried.Plank).toBeCloseTo(75 * 1.035 ** 4);
+    expect(carried.Goblet_Squat).toBeCloseTo(19.8 * 0.8);
+    expect(carried.Dumbbell_Bench_Press).toBeCloseTo(e1rm(20, 8, 3));
+    expect(carried.Plank).toBeCloseTo(37.5);
   });
 
   it('keeps capacities carried from earlier blocks for exercises no longer in the plan', () => {

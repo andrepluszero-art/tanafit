@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { addDays, levelsAt } from '@/engine';
 import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
 import { derivePlan } from '../../derived';
@@ -32,6 +33,45 @@ function apply(snapshot: Snapshot, patch: Partial<Snapshot>): Snapshot {
   return { ...snapshot, ...patch };
 }
 
+describe('levels after finished sessions', () => {
+  const zeros = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 } as const;
+  const level0 = {
+    ...base,
+    state: { ...base.state, profile: { ...base.state.profile, levels: zeros } },
+  };
+  const withWall = derivePlan(level0.state).plan.sessions.filter((s) =>
+    s.items.some((i) => i.exerciseId === 'Wall_Push-Up'),
+  );
+
+  it('raises the zone only after two sessions in a row with its hardest exercise', () => {
+    const one = apply(level0, toggleSessionDone(level0, withWall[0]!.id));
+    expect(one.state.profile.levels.push).toBe(0);
+    const two = apply(one, toggleSessionDone(one, withWall[1]!.id));
+    expect(levelsAt(two.state.profile, '9999-12-31').push).toBe(1);
+    expect(levelsAt(two.state.profile, '9999-12-31').legs).toBe(0);
+    expect(two.state.profile.levels.push).toBe(0); // the starting levels never change
+  });
+
+  it('applies the new level from the next session only: done sessions stay frozen', () => {
+    const one = apply(level0, toggleSessionDone(level0, withWall[0]!.id));
+    const before = derivePlan(one.state).plan.sessions;
+    const two = apply(one, toggleSessionDone(one, withWall[1]!.id));
+    const after = derivePlan(two.state).plan.sessions;
+    const doneIds = [withWall[0]!.id, withWall[1]!.id];
+    for (const id of doneIds)
+      expect(after.find((s) => s.id === id)).toEqual(before.find((s) => s.id === id));
+    const entry = two.state.profile.levelHistory?.[0];
+    expect(entry?.from).toBe(addDays(withWall[1]!.id, 1));
+    expect(entry?.levels.push).toBe(1);
+    const next = after.find((s) => s.id > withWall[1]!.id && s.items.length > 0)!;
+    const ids = after
+      .filter((s) => s.id >= next.id)
+      .flatMap((s) => s.items.map((i) => i.exerciseId));
+    expect(ids).toContain('Knee_Push-Up');
+    expect(ids).not.toContain('Wall_Push-Up');
+  });
+});
+
 describe('toggleSessionDone', () => {
   it('marks the session as done and records every exercise with all its sets', () => {
     const next = apply(base, toggleSessionDone(base, first.id));
@@ -44,9 +84,9 @@ describe('toggleSessionDone', () => {
       sessionId: first.id,
       date: first.date,
       exerciseId: 'Goblet_Squat',
-      weight: 24,
-      reps: 12,
-      capacity: 36,
+      weight: 2,
+      reps: 6,
+      capacity: 19.8,
     });
   });
 
@@ -97,7 +137,7 @@ describe('startNextBlock', () => {
       loadScale: 0.9,
       overrides: { [`Goblet_Squat|${first.id}`]: { weight: 24, reps: 15 } },
       shifts: [{ at: first.id, days: 1 }],
-      carried: { Barbell_Squat: 100 },
+      carried: { Barbell_Squat: 100, Goblet_Squat: 60 },
     },
   };
 
@@ -111,8 +151,8 @@ describe('startNextBlock', () => {
     // The plan ran 2026-10-19 … 2026-11-13, pushed back one day by the shift.
     expect(next.schedule.start).toBe('2026-11-16');
     expect(next.carried.Barbell_Squat).toBe(100);
-    expect(next.carried.Goblet_Squat).toBeCloseTo(24 * (1 + 18 / 30) * 1.015 ** 4);
-    expect(next.carried.Dumbbell_Bench_Press).toBeCloseTo(30.4 * 1.015 ** 4 * 0.9);
+    expect(next.carried.Goblet_Squat).toBeCloseTo(24 * (1 + 18 / 30));
+    expect(next.carried.Dumbbell_Bench_Press).toBeCloseTo(16.72 * 0.9);
   });
 
   it('gives a new plan that starts from the carried capacities', () => {

@@ -86,7 +86,8 @@ describe('edits', () => {
     );
 
     const squat = edited.history.find((e) => e.exerciseId === 'Goblet_Squat');
-    expect(squat).toMatchObject({ weight: 20, reps: 10, sets: 3, capacity: 28.67 });
+    // 28.67 would be an increase on the 19.8 baseline: it waits for the "2 per 2" rule.
+    expect(squat).toMatchObject({ weight: 20, reps: 10, sets: 3, capacity: 19.8 });
     expect(edited.history).toHaveLength(done.history.length);
     expect(edited.history.filter((e) => e.exerciseId !== 'Goblet_Squat')).toEqual(
       done.history.filter((e) => e.exerciseId !== 'Goblet_Squat'),
@@ -94,8 +95,8 @@ describe('edits', () => {
 
     const restored = apply(edited, restoreCalculation(edited, 'Goblet_Squat', first.id));
     expect(restored.history.find((e) => e.exerciseId === 'Goblet_Squat')).toMatchObject({
-      weight: 24,
-      reps: 12,
+      weight: 2,
+      reps: 6,
     });
   });
 

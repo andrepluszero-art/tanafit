@@ -23,12 +23,17 @@ export type FitnessTestResult = {
   plank: { variant: PlankVariant; seconds: number } | null;
 };
 
+/** From `from` on (compared with the session id), the zone levels are `levels`. */
+export type LevelEntry = { from: IsoDate; levels: Record<Zone, ZoneLevel> };
+
 export type Profile = {
   sex: Sex;
   /** Null until the user says it. */
   age: number | null;
   heightCm: number;
+  /** Levels at the start; later level-ups are in `levelHistory`, so done sessions stay frozen. */
   levels: Record<Zone, ZoneLevel>;
+  levelHistory?: LevelEntry[];
   goal: Goal;
 };
 
@@ -189,9 +194,11 @@ export type Plan = {
 
 /** Why a prescription deviates from the ideal rep range. Translated by the UI. */
 export type NoteKey =
-  /** Even the lightest available weight is too heavy for the rep range. */
-  | 'lightestTooHeavy'
-  /** The heaviest available weight is too light: reps exceed the range. */
+  /** Even the lightest available weight is too heavy: use an easier variant. */
+  | 'useEasierVariant'
+  /** The first time a weighted exercise appears for a 14-17 year old: technique before load. */
+  | 'techniqueFirst'
+  /** The heaviest available weight is too light: reps are held at the range maximum. */
   | 'notEnoughWeight'
   /** The step to the next weight is large: reps fall below the range for now. */
   | 'bigStep'

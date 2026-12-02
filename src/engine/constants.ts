@@ -1,35 +1,44 @@
 import type { MuscleId, PatternId } from '@/data/schema';
 
-import type {
-  AutoTemplateId,
-  FocusGroup,
-  Goal,
-  Level,
-  Rating,
-  RepRange,
-  Zone,
-  ZoneLevel,
-} from './types';
+import type { AutoTemplateId, FocusGroup, Goal, Level, Rating, RepRange } from './types';
 
 /**
- * Training level.
- * `strength` scales the baseline of weighted exercises, `endurance` the
- * baseline of bodyweight and timed ones. `weeklyGain` is the expected weekly
- * growth of the estimated one-rep max, `weeklyGainReps` of max reps and holds.
+ * Starting level of the v1 formula: `strength` scales the baseline of weighted
+ * exercises, `endurance` the baseline of bodyweight and timed ones. Without a
+ * test result everyone starts from `beginner` (spec v2 §6.4); loads grow only
+ * from what was actually done (spec v2 §6.5).
  */
-export const LEVELS: Record<
-  Level,
-  { strength: number; endurance: number; weeklyGain: number; weeklyGainReps: number }
-> = {
-  beginner: { strength: 0.55, endurance: 0.5, weeklyGain: 0.03, weeklyGainReps: 0.06 },
-  intermediate: { strength: 1.0, endurance: 1.0, weeklyGain: 0.015, weeklyGainReps: 0.035 },
-  advanced: { strength: 1.35, endurance: 1.5, weeklyGain: 0.0075, weeklyGainReps: 0.02 },
+export const LEVELS: Record<Level, { strength: number; endurance: number }> = {
+  beginner: { strength: 0.55, endurance: 0.5 },
+  intermediate: { strength: 1.0, endurance: 1.0 },
+  advanced: { strength: 1.35, endurance: 1.5 },
 };
 
-/** Temporary bridge to the three-level tables: the lowest zone decides. Removed in Task 1.4. */
-export function legacyLevel(levels: Record<Zone, ZoneLevel>): Level {
-  const lowest = Math.min(...Object.values(levels));
-  return lowest <= 1 ? 'beginner' : lowest === 2 ? 'intermediate' : 'advanced';
+/**
+ * Progression from real data (spec v2 §6.5). "2 per 2": NSCA, Essentials of
+ * Strength Training and Conditioning. Increase of +2-10 % of the load: ACSM
+ * Position Stand 2009. 3 sessions for 14-17: stima (spec v2 §6.7); no
+ * source gives the number, Faigenbaum & Myer 2010 only warn against
+ * aggressive progressions. Bodyweight steps (+1 rep, +5 s) are stima too.
+ */
+export const PROGRESSION = {
+  beat: 2,
+  sessions: 2,
+  sessionsMinor: 3,
+  maxIncrease: 0.1,
+  repsStep: 1,
+  secondsStep: 5,
+} as const;
+
+/** Weighted exercises of 14-17 year olds never go below this many reps: stima (spec v2 §6.7). */
+export const MINOR_MIN_REPS = 8;
+
+/** Minimum hold of a timed exercise, also the start of a new one: stima (spec v2 §6.4). */
+export const TIMED_MIN_SECONDS = 15;
+
+/** 14-17 years old: the extra cautions of spec v2 §6.7 apply (Faigenbaum & Myer 2010). */
+export function isTeen(age: number | null): boolean {
+  return age !== null && age >= 14 && age < 18;
 }
 
 /**

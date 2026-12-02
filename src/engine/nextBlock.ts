@@ -1,4 +1,3 @@
-import { legacyLevel, LEVELS } from './constants';
 import { addDays, mondayOnOrAfter } from './dates';
 import type { Catalog, EngineInput, IsoDate, LoadedPlan } from './types';
 
@@ -10,11 +9,10 @@ export type NextBlock = {
 };
 
 /**
- * Prepares the next training block. Every exercise of the current plan is
- * projected to the end of the block at its regular growth rate, so the new
- * plan continues from the level that was reached. Manual edits are kept as
- * they are; calculated loads keep the global load scale baked in, because the
- * scale itself is reset to 100 % for the new block.
+ * Prepares the next training block. Every exercise of the current plan keeps
+ * the capacity it has now: there is no automatic growth, so the new plan
+ * continues from what was really done. Calculated loads keep the global load
+ * scale baked in, because the scale itself is reset to 100 % for the new block.
  */
 export function nextBlock(
   loaded: LoadedPlan,
@@ -22,17 +20,14 @@ export function nextBlock(
   catalog: Catalog,
   today: IsoDate,
 ): NextBlock {
-  const level = LEVELS[legacyLevel(input.profile.levels)];
   const carried: Partial<Record<string, number>> = { ...input.carried };
 
   for (const [id, capacity] of Object.entries(loaded.capacity)) {
     const exercise = catalog.byId.get(id);
     if (!exercise) continue;
-    const weighted = exercise.type === 'weighted';
-    const growth = weighted ? level.weeklyGain : level.weeklyGainReps;
-    const scale = weighted && capacity.source !== 'edit' ? input.loadScale || 1 : 1;
-    carried[id] =
-      capacity.value * Math.pow(1 + growth, input.schedule.weeks - capacity.week) * scale;
+    const scale =
+      exercise.type === 'weighted' && capacity.source !== 'edit' ? input.loadScale || 1 : 1;
+    carried[id] = capacity.value * scale;
   }
 
   const lastDate = loaded.sessions.at(-1)?.date ?? today;

@@ -1,6 +1,9 @@
+import type { Exercise } from '@/data/schema';
+
 import { baselineCapacity } from './baseline';
-import { DELOAD_LOAD, legacyLevel, LEVELS, RATING_RIR } from './constants';
-import { availableWeights } from './equipment';
+import { DELOAD_LOAD, isTeen, PROGRESSION, RATING_RIR, TIMED_MIN_SECONDS } from './constants';
+import { availableWeights, hasEquipment } from './equipment';
+import { candidates } from './plan';
 import type {
   Capacity,
   Catalog,
@@ -11,6 +14,7 @@ import type {
   NoteKey,
   OverrideKey,
   Plan,
+  PlanItem,
   Prescription,
   RepRange,
   WarmupSet,
@@ -45,7 +49,10 @@ export type LoadChoice = { weight: number; reps: number; note?: NoteKey };
  * Every weight is scored by the reps it allows at the prescribed reps in
  * reserve: inside the rep range the score is the distance to the target, and
  * outside it there is a penalty that grows faster below the range than above
- * it. The lowest score wins; ties go to the heavier weight.
+ * it. The lowest score wins; ties go to the heavier weight. The reps are never
+ * above `range.max` (spec v2 §6.4): a weight that is too light is held at the
+ * maximum. When even the lightest weight allows fewer than `range.min`, the
+ * caller is told to use an easier variant.
  */
 export function pickLoad(
   oneRepMax: number,
@@ -63,23 +70,39 @@ export function pickLoad(
         ? Math.abs(reps - range.target)
         : 10 + (reps < range.min ? (range.min - reps) * 2 : reps - range.max);
     if (!best || score < best.score || (score === best.score && weight > best.weight)) {
-      best = { weight, reps: Math.min(reps, 30), score };
+      best = { weight, reps, score };
     }
   }
 
+  const lightest = weights[0] ?? 0;
   if (!best) {
-    const lightest = weights[0] ?? 0;
-    return {
-      weight: lightest,
-      reps: Math.max(1, repsAt(oneRepMax, lightest, rir)),
-      note: 'lightestTooHeavy',
-    };
+    return { weight: lightest, reps: 1, note: 'useEasierVariant' };
+  }
+  if (best.reps < range.min && best.weight === lightest) {
+    return { weight: lightest, reps: best.reps, note: 'useEasierVariant' };
   }
 
-  const choice: LoadChoice = { weight: best.weight, reps: best.reps };
+  const choice: LoadChoice = { weight: best.weight, reps: Math.min(best.reps, range.max) };
   if (best.reps > range.max) choice.note = 'notEnoughWeight';
   else if (best.reps < range.min) choice.note = 'bigStep';
   return choice;
+}
+
+/** What a session of an exercise asked for and what was done (last set; seconds if timed). */
+export type SetResult = { planned: number; done: number };
+
+/**
+ * "2 per 2" (NSCA): the load goes up only when the last set beat the plan by
+ * at least 2 reps in each of the last `sessionsNeeded` sessions (3 for 14-17).
+ */
+export function progressDecision(
+  results: readonly SetResult[],
+  sessionsNeeded: 2 | 3,
+): 'up' | 'hold' {
+  const last = results.slice(-sessionsNeeded);
+  return last.length === sessionsNeeded && last.every((r) => r.done >= r.planned + PROGRESSION.beat)
+    ? 'up'
+    : 'hold';
 }
 
 /** Share of the maximum hold prescribed at a given number of reps in reserve. */
@@ -92,36 +115,64 @@ export function overrideKey(exerciseId: string, sessionId: string): OverrideKey 
 }
 
 /**
+ * An easier exercise to use instead of `exercise` when even the lightest
+ * weight is too heavy: its `progression.easier`, else a bodyweight exercise of
+ * the same pattern. Owned equipment, exclusions and partner rules apply.
+ */
+function easierVariant(
+  exercise: Exercise,
+  pattern: PlanItem['pattern'],
+  taken: ReadonlySet<string>,
+  input: EngineInput,
+  catalog: Catalog,
+): Exercise | undefined {
+  const doable = (e: Exercise | undefined): e is Exercise =>
+    !!e &&
+    !taken.has(e.id) &&
+    !input.excluded[e.id] &&
+    e.partner !== 'required' &&
+    hasEquipment(e, input.equipment);
+  const easier = catalog.byId.get(exercise.progression?.easier ?? '');
+  if (doable(easier)) return easier;
+  const pool = catalog.list.filter((e) => e.type !== 'weighted' && doable(e));
+  return candidates(pattern, input.equipment, pool, new Set(), { level: 1 })[0];
+}
+
+/**
  * Calculates the prescription of every exercise in every session.
  *
  * Sessions are walked in order while a capacity estimate is carried forward
  * for each exercise. The estimate starts from the baseline (or from the value
- * carried over from the previous block) and grows week by week at the rate of
- * the training level. When the user edits a session or rates an exercise,
- * the estimate is re-anchored to what actually happened and every later
- * session follows from there.
+ * carried over from the previous block) and never grows on its own (spec v2
+ * §6.5). When the user edits a session or rates an exercise the estimate is
+ * re-anchored to what actually happened: always downward, upward only after
+ * the "2 per 2" rule (3 per 3 for 14-17) and by a capped step. An exercise
+ * that is still on its baseline starts at the lightest weight and the range
+ * minimum (spec v2 §6.4).
  */
 export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): LoadedPlan {
-  const legacy = legacyLevel(input.profile.levels);
-  const level = LEVELS[legacy];
   const capacity: Record<string, Capacity> = {};
+  const results: Record<string, SetResult[]> = {};
+  // Exercises that first appeared after a level-up: they start low, like a first appearance.
+  const fresh = new Set<string>();
+  const teen = isTeen(input.profile.age);
+  const sessionsNeeded = teen ? PROGRESSION.sessionsMinor : PROGRESSION.sessions;
 
   const sessions = plan.sessions.map((session): LoadedSession => {
     const rir = session.rir;
     let warmupPending = true;
+    const taken = new Set(session.items.map((item) => item.exerciseId));
 
-    const items = session.items.map((item): LoadedItem => {
-      const exercise = catalog.byId.get(item.exerciseId);
-      if (!exercise) throw new Error(`Unknown exercise id "${item.exerciseId}"`);
+    const build = (exercise: Exercise, item: PlanItem): Prescription => {
       const id = exercise.id;
-
+      const first = !(id in capacity);
+      if (first && input.profile.levelHistory?.some((e) => e.from <= session.id)) fresh.add(id);
       const carried = input.carried[id];
-      const anchor = (capacity[id] ??= carried
+      capacity[id] ??= carried
         ? { value: carried, week: 0, source: 'carry' }
-        : { value: baselineCapacity(exercise, input, legacy), week: 0, source: 'auto' });
-
-      const growth = exercise.type === 'weighted' ? level.weeklyGain : level.weeklyGainReps;
-      const projected = anchor.value * Math.pow(1 + growth, session.week - anchor.week);
+        : { value: baselineCapacity(exercise, input), week: 0, source: 'auto' };
+      const anchor = capacity[id];
+      const current = anchor.value;
 
       const override = input.overrides[overrideKey(id, session.id)];
       const rating = override?.rating;
@@ -133,7 +184,17 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           : undefined;
       // Reps that were actually left in reserve, according to the rating.
       const actualRir = rir + (rating ? RATING_RIR[rating] : 0);
-      const reanchor = (value: number): number => {
+      const history = (results[id] ??= []);
+      // Re-anchors the estimate to `achieved`: a rise needs "2 per 2" and is capped at `ceiling`.
+      const reanchor = (achieved: number, planned: number, ceiling: number): number => {
+        history.push({ planned, done: applied?.reps ?? planned });
+        // "Easy" alone says the true capacity is higher, never lower: it changes nothing here.
+        if (rating === 'easy' && applied?.weight == null && applied?.reps == null) return current;
+        let value = achieved;
+        if (achieved > current) {
+          if (progressDecision(history, sessionsNeeded) === 'hold') return current;
+          value = Math.min(achieved, ceiling);
+        }
         capacity[id] = { value, week: session.week, source: 'edit' };
         return value;
       };
@@ -143,9 +204,14 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       if (exercise.type === 'weighted') {
         const options = availableWeights(exercise, input);
         // The global scale applies to calculated loads only, never to the user's own numbers.
-        const scaled = projected * (anchor.source === 'edit' ? 1 : input.loadScale || 1);
+        const scaled = current * (anchor.source === 'edit' ? 1 : input.loadScale || 1);
         const effective = session.deload ? scaled * DELOAD_LOAD : scaled;
-        const choice = pickLoad(effective, item.reps, rir, options);
+        let choice = pickLoad(effective, item.reps, rir, options);
+        // Still on the baseline: the lightest weight at the range minimum, whatever the estimate.
+        if (anchor.source === 'auto' && choice.note !== 'useEasierVariant') {
+          choice = { weight: options[0] ?? 0, reps: item.reps.min };
+          if (first && teen) choice.note = 'techniqueFirst';
+        }
 
         if (applied) {
           const weight = applied.weight ?? choice.weight;
@@ -157,10 +223,11 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
             weight,
             reps,
             options,
-            capacity: reanchor(achieved),
+            capacity: reanchor(achieved, choice.reps, current * (1 + PROGRESSION.maxIncrease)),
             edited: true,
           };
         } else {
+          history.push({ planned: choice.reps, done: choice.reps });
           prescription = {
             type: 'weighted',
             weight: choice.weight,
@@ -171,21 +238,12 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           };
           if (choice.note) prescription.note = choice.note;
         }
-
-        if (warmupPending && exercise.compound && !session.deload) {
-          const working = prescription.weight;
-          const ramp: WarmupSet[] = [
-            { weight: nearestBelow(working * 0.5, options), reps: 8 },
-            { weight: nearestBelow(working * 0.75, options), reps: 3 },
-          ];
-          prescription.warmup = ramp.filter((set) => set.weight < working);
-          warmupPending = false;
-        }
       } else if (exercise.type === 'reps') {
         const planned = session.deload
-          ? Math.round((projected - 4) * 0.8)
-          : Math.round(projected - rir);
-        const reps = Math.max(1, Math.min(40, planned));
+          ? Math.round((current - 4) * 0.8)
+          : Math.round(current - rir);
+        const start = fresh.has(id) && anchor.source === 'auto' ? item.reps.min : 40;
+        const reps = Math.max(1, Math.min(start, 40, planned));
 
         if (applied) {
           const done = applied.reps ?? reps;
@@ -193,32 +251,70 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           prescription = {
             type: 'reps',
             reps: done,
-            capacity: reanchor(Math.max(1, achieved)),
+            capacity: reanchor(Math.max(1, achieved), reps, current + PROGRESSION.repsStep),
             edited: true,
           };
         } else {
-          prescription = { type: 'reps', reps, capacity: projected, edited: false };
-          if (projected - rir > 25) prescription.note = 'tooManyReps';
+          history.push({ planned: reps, done: reps });
+          prescription = { type: 'reps', reps, capacity: current, edited: false };
+          if (current - rir > 25) prescription.note = 'tooManyReps';
         }
       } else {
-        const planned = (projected * holdShare(rir, 0.5, session.deload)) / 5;
-        const seconds = Math.max(10, Math.round(planned) * 5);
+        const planned = (current * holdShare(rir, 0.5, session.deload)) / 5;
+        const start = fresh.has(id) && anchor.source === 'auto' ? TIMED_MIN_SECONDS : Infinity;
+        const seconds = Math.min(start, Math.max(10, Math.round(planned) * 5));
 
         if (applied) {
           const done = applied.reps ?? seconds;
           prescription = {
             type: 'timed',
             seconds: done,
-            capacity: reanchor(done / holdShare(actualRir, 0.4, session.deload)),
+            capacity: reanchor(
+              done / holdShare(actualRir, 0.4, session.deload),
+              seconds,
+              current + PROGRESSION.secondsStep,
+            ),
             edited: true,
           };
         } else {
-          prescription = { type: 'timed', seconds, capacity: projected, edited: false };
+          history.push({ planned: seconds, done: seconds });
+          prescription = { type: 'timed', seconds, capacity: current, edited: false };
         }
       }
 
       if (rating) prescription.rating = rating;
-      return { ...item, prescription };
+      return prescription;
+    };
+
+    const items = session.items.map((item): LoadedItem => {
+      const original = catalog.byId.get(item.exerciseId);
+      if (!original) throw new Error(`Unknown exercise id "${item.exerciseId}"`);
+      let exercise = original;
+      let prescription = build(exercise, item);
+      if (prescription.note === 'useEasierVariant') {
+        const easier = easierVariant(exercise, item.pattern, taken, input, catalog);
+        if (easier) {
+          exercise = easier;
+          taken.add(easier.id);
+          prescription = build(easier, item);
+        }
+      }
+
+      if (
+        prescription.type === 'weighted' &&
+        warmupPending &&
+        exercise.compound &&
+        !session.deload
+      ) {
+        const working = prescription.weight;
+        const ramp: WarmupSet[] = [
+          { weight: nearestBelow(working * 0.5, prescription.options), reps: 8 },
+          { weight: nearestBelow(working * 0.75, prescription.options), reps: 3 },
+        ];
+        prescription.warmup = ramp.filter((set) => set.weight < working);
+        warmupPending = false;
+      }
+      return { ...item, exerciseId: exercise.id, prescription };
     });
 
     return { ...session, items };

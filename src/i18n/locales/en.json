@@ -261,10 +261,22 @@
     }
   },
   "notes": {
-    "lightestTooHeavy": "Even the lightest weight is on the heavy side: do fewer reps and build up gradually.",
+    "useEasierVariant": "Even the lightest weight is on the heavy side: do fewer reps and build up gradually, or pick an easier variation.",
+    "techniqueFirst": "Technique first, weight later: move slowly and under control.",
     "notEnoughWeight": "Not enough weight for the target rep range: slow the lowering phase down to 3 seconds.",
     "bigStep": "A big weight jump: fewer reps than usual for now, they will come back next week.",
     "tooManyReps": "That is a lot of reps: switch to a harder variation or slow down, 3 seconds on the way down."
+  },
+  "zones": {
+    "push": "Push",
+    "pull": "Pull",
+    "legs": "Legs",
+    "posterior": "Posterior chain",
+    "core": "Core"
+  },
+  "levelChange": {
+    "swapped": "{{zone}}: level {{level}}. From the next session {{newExercise}} instead of {{oldExercise}}.",
+    "same": "{{zone}}: level {{level}}."
   },
   "shell": {
     "skip": "Skip to content",

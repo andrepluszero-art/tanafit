@@ -2,7 +2,7 @@ import type { Exercise } from '@/data/schema';
 
 import { AGE, DEFAULT_BODY_WEIGHT, FEMALE_FACTORS, LEVELS, LOWER_BODY_PATTERNS } from './constants';
 import { capacityFromTest } from './fitnessTest';
-import type { EngineInput, Level } from './types';
+import type { EngineInput } from './types';
 
 type BaselineInput = Pick<EngineInput, 'profile' | 'schedule' | 'bodyWeights' | 'fitnessTest'>;
 
@@ -27,12 +27,9 @@ export function ageFactor(age: number): number {
 /**
  * Starting estimate for an exercise before anything was logged:
  * one-rep max in kg for weighted exercises, max reps or max seconds otherwise.
+ * Without a test result everyone starts from the beginner level (spec v2 §6.4).
  */
-export function baselineCapacity(
-  exercise: Exercise,
-  input: BaselineInput,
-  level: Level = 'beginner', // shortcut: loads.ts still passes the v1 level, drop in Task 1.4
-): number {
+export function baselineCapacity(exercise: Exercise, input: BaselineInput): number {
   const { profile } = input;
   const region = exercise.patterns.some((p) => LOWER_BODY_PATTERNS.has(p)) ? 'lower' : 'upper';
 
@@ -41,7 +38,7 @@ export function baselineCapacity(
     return (
       exercise.baseline *
       bodyWeightAtStart(input) *
-      LEVELS[level].strength *
+      LEVELS.beginner.strength *
       sex *
       ageFactor(profile.age ?? 0)
     );
@@ -53,6 +50,6 @@ export function baselineCapacity(
   const sex = profile.sex === 'female' ? FEMALE_FACTORS.bodyweight[region] : 1;
   return Math.max(
     floor,
-    exercise.baseline * LEVELS[level].endurance * sex * ageFactor(profile.age ?? 0),
+    exercise.baseline * LEVELS.beginner.endurance * sex * ageFactor(profile.age ?? 0),
   );
 }

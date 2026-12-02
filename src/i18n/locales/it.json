@@ -261,10 +261,22 @@
     }
   },
   "notes": {
-    "lightestTooHeavy": "Anche il peso più leggero è un po' pesante: fai meno ripetizioni e sali gradualmente.",
+    "useEasierVariant": "Anche il peso più leggero è un po' pesante: fai meno ripetizioni e sali gradualmente, oppure scegli una variante più facile.",
+    "techniqueFirst": "Prima la tecnica, poi il peso: muoviti lento e controllato.",
     "notEnoughWeight": "Il peso non basta per le ripetizioni previste: rallenta la fase di discesa a 3 secondi.",
     "bigStep": "Il salto di peso è grande: per ora meno ripetizioni del solito, torneranno la settimana prossima.",
     "tooManyReps": "Sono molte ripetizioni: passa a una variante più difficile oppure rallenta, 3 secondi in discesa."
+  },
+  "zones": {
+    "push": "Spinta",
+    "pull": "Tirata",
+    "legs": "Gambe",
+    "posterior": "Catena posteriore",
+    "core": "Tronco"
+  },
+  "levelChange": {
+    "swapped": "{{zone}}: livello {{level}}. Dalla prossima sessione {{newExercise}} invece di {{oldExercise}}.",
+    "same": "{{zone}}: livello {{level}}."
   },
   "shell": {
     "skip": "Vai al contenuto",

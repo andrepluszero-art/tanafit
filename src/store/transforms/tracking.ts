@@ -4,7 +4,7 @@ import { derivePlan } from '../derived';
 import type { AppState } from '../schema';
 import { completedSets } from '../selectors';
 import type { Patch, SetLogs, Snapshot } from '../types';
-import { recordSession } from './sessions';
+import { recordSession, withLevelUp } from './sessions';
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
   const { [key]: _removed, ...rest } = record;
@@ -79,10 +79,11 @@ export function toggleSet(
       done: { ...state.done, [sessionId]: true },
       skipped: without(state.skipped, sessionId),
     };
+    const recorded = recordSession(history, session, nextLogs);
     return {
-      state: nextState,
+      state: withLevelUp(nextState, recorded, sessionId),
       setLogs: nextLogs,
-      history: recordSession(history, session, nextLogs),
+      history: recorded,
     };
   }
 
