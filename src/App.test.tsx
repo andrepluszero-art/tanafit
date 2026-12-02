@@ -116,7 +116,8 @@ describe('App with unreadable data', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Erase data and start over' }));
     await userEvent.click(screen.getByRole('button', { name: 'Yes, erase everything' }));
 
-    expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
+    // Starting over is a real first launch: the welcome comes before the plan.
+    expect(await screen.findByRole('heading', { name: 'Welcome to TanaFit' })).toBeInTheDocument();
   });
 });
 

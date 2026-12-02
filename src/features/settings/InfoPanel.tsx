@@ -9,6 +9,7 @@ export function InfoPanel() {
   return (
     <Section title={t('settings.info.title')}>
       <Muted small>{t('settings.info.privacy')}</Muted>
+      <Muted small>{t('onboarding.disclaimer')}</Muted>
       <Muted small>{t('settings.info.medical')}</Muted>
       <Muted small>{t('settings.info.credits')}:</Muted>
       <ul>

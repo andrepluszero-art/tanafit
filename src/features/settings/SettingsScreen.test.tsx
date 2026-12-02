@@ -51,13 +51,13 @@ describe('SettingsScreen: profile', () => {
     const age = screen.getByLabelText('Age');
     await userEvent.clear(age);
     await userEvent.type(age, '7{Enter}');
-    expect(state().profile.age).toBe(14);
+    expect(state().profile.age).toBe(10);
 
     await userEvent.clear(age);
     await userEvent.type(age, 'old');
     await userEvent.tab();
-    expect(state().profile.age).toBe(14);
-    expect(age).toHaveValue('14');
+    expect(state().profile.age).toBe(10);
+    expect(age).toHaveValue('10');
   });
 
   it('discards an edit on Escape', async () => {

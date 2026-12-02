@@ -301,7 +301,11 @@
       "height": "Height, cm",
       "weight": "Current weight, kg",
       "sex": "Sex",
-      "goal": "Goal"
+      "goal": "Goal",
+      "levels": "Level by zone",
+      "redoTest": "Redo the test",
+      "redoSafety": "Redo the safety questions",
+      "testNever": "You have not done the test yet."
     },
     "scale": {
       "title": "Overall load",
@@ -960,5 +964,105 @@
     "rpe": "Perceived effort (1-10)",
     "chartLabel": "{{name}} over time",
     "hint": "A week counts when you train at least once, Monday to Sunday."
+  },
+  "onboarding": {
+    "disclaimer": "TanaFit does not replace a doctor's opinion.",
+    "saved": "Saved",
+    "next": "Next",
+    "back": "Back",
+    "welcome": {
+      "title": "Welcome to TanaFit",
+      "intro": "3 minutes: safety, test, profile. Then your plan."
+    },
+    "age": {
+      "title": "How old are you?",
+      "why": "We need it to choose safe exercises and weights.",
+      "label": "Age",
+      "sex": "Sex",
+      "sexWhy": "The test results are read differently for men and women.",
+      "missing": "Enter your age to continue (from 10 to 110)."
+    },
+    "minor": {
+      "title": "Use it with a parent",
+      "body": "Under 14, TanaFit is used together with a parent or another adult. Only bodyweight exercises, and a gentle level.",
+      "confirm": "A parent is with me"
+    },
+    "safety": {
+      "title": "A few questions about your health",
+      "progress": "Question {{n}} of {{total}}",
+      "yes": "Yes",
+      "no": "No",
+      "q": {
+        "chestPain": "Do you ever feel pain in your chest, at rest or when you exert yourself?",
+        "fainting": "In the last year, have you fainted or felt very dizzy?",
+        "heart": "Has a doctor ever told you that you have a heart condition or high blood pressure?",
+        "medicines": "Do you take medicines for your heart or blood pressure?",
+        "joints": "Do you have bone, joint or back problems that get worse when you move?",
+        "pregnancy": "Are you pregnant?",
+        "doctor": "Has a doctor told you to limit your physical activity?"
+      }
+    },
+    "flagged": {
+      "title": "Before you start, talk to your doctor",
+      "body": "You answered yes to at least one question. TanaFit will not build a plan or run the test for now. When your doctor says it is fine, answer the questions again.",
+      "redo": "Redo the questions"
+    },
+    "test": {
+      "title": "Starting test",
+      "progress": "Test {{n}} of 4",
+      "warning": "Stop if you feel pain or your technique gets worse. Never push to exhaustion.",
+      "skip": "Skip this test",
+      "start": "Start",
+      "stop": "Stop",
+      "reps": "Repetitions",
+      "seconds": "Seconds",
+      "plus": "One more",
+      "minus": "One less",
+      "remaining": "{{count}} s left",
+      "push": {
+        "title": "Push-ups",
+        "explain": "Choose how you do them: on the wall, on your knees or on the floor. Do as many as you can with good form.",
+        "variant": "Variant",
+        "wall": "On the wall",
+        "knees": "On the knees",
+        "floor": "On the floor",
+        "retryZero": "Zero on the floor. Try again on your knees: it is a good starting point.",
+        "retryHigh": "Twenty or more on the wall. Try again on your knees to see where you really are.",
+        "retry": "Try again on the knees",
+        "keep": "Keep this result"
+      },
+      "chair": {
+        "title": "Chair stands",
+        "explain": "Sit on a chair, arms crossed on your chest. Stand up and sit down as many times as you can in 30 seconds."
+      },
+      "bridge": {
+        "title": "Glute bridge",
+        "explain": "Lie on your back, knees bent, feet on the floor. Lift your hips and lower them, as many times as you can with good form (up to 20)."
+      },
+      "plank": {
+        "title": "Plank",
+        "explain": "Hold yourself on your forearms and toes, or on your knees, body in a straight line. Press Stop when your form slips (up to 60 seconds).",
+        "variant": "Variant",
+        "knees": "On the knees",
+        "floor": "On the toes"
+      }
+    },
+    "done": {
+      "title": "Test saved",
+      "levels": "Your starting levels",
+      "toPlan": "Go to my plan"
+    },
+    "retest": {
+      "title": "Do you want to redo the test?",
+      "body": "It has been a while since your last one. Redoing it keeps the plan in line with how you are now. It is up to you.",
+      "cta": "Redo the test",
+      "dismiss": "Not now"
+    }
+  },
+  "levelNames": {
+    "0": "Gentle",
+    "1": "Beginner",
+    "2": "Intermediate",
+    "3": "Advanced"
   }
 }

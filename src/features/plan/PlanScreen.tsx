@@ -7,6 +7,7 @@ import { Page } from '@/components/Layout';
 import { Panel } from '@/components/Panel';
 import { Section } from '@/components/Section';
 import { addDays, countInWeek, weekStart } from '@/engine';
+import { RetestReminder } from '@/features/onboarding/RetestReminder';
 import { AnnounceDialog } from '@/features/social/AnnounceDialog';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { routeHref } from '@/lib/router';
@@ -49,6 +50,7 @@ export function PlanScreen() {
 
   return (
     <Page>
+      <RetestReminder />
       {!setupDone && (
         <Banner
           actions={

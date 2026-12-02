@@ -1,10 +1,12 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 
 import { AppShell } from '@/app/AppShell';
 import { LoadErrorScreen, LoadingScreen } from '@/app/StatusScreens';
+import { canPlan } from '@/engine';
+import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
 import { PlanScreen } from '@/features/plan/PlanScreen';
-import type { Route } from '@/lib/router';
-import { useAppStore } from '@/store';
+import { navigate, type Route } from '@/lib/router';
+import { needsMinorAck, useAppStore } from '@/store';
 
 // The plan is the landing screen and ships in the main bundle; the other
 // screens are loaded when they are first opened.
@@ -49,7 +51,28 @@ function Screen({ route }: { route: Route }) {
       return <SettingsScreen />;
     case 'schede':
       return <PlanEditorScreen />;
+    case 'benvenuto':
+      return <OnboardingScreen requested={route.step} />;
   }
+}
+
+/**
+ * Until the age and the test are known (or while the safety questions block the plan) every
+ * screen but the settings gives way to the first-launch flow. Settings stay reachable: backup and
+ * restore must work for everyone.
+ */
+function Gate({ route }: { route: Route }) {
+  const needsOnboarding = useAppStore(
+    (store) =>
+      canPlan(store.state) !== 'ok' ||
+      store.state.fitnessTest === null ||
+      needsMinorAck(store.state),
+  );
+  const redirect = needsOnboarding && route.name !== 'benvenuto' && route.name !== 'settings';
+  useEffect(() => {
+    if (redirect) navigate({ name: 'benvenuto' }, { replace: true });
+  }, [redirect]);
+  return <Screen route={redirect ? { name: 'benvenuto' } : route} />;
 }
 
 export function App() {
@@ -62,7 +85,7 @@ export function App() {
     <AppShell>
       {(route) => (
         <Suspense fallback={null}>
-          <Screen route={route} />
+          <Gate route={route} />
         </Suspense>
       )}
     </AppShell>

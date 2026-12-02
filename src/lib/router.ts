@@ -15,9 +15,12 @@ import { isIsoDate } from '@/engine';
  *   #/body
  *   #/settings                  opened from the header, not a tab
  *   #/schede                    editor of the personal plan
+ *   #/benvenuto?step=safety    first launch: age, safety questions, test (step: safety or test to redo)
  */
 export const MUSCLE_MODES = ['overview', 'done', 'plan'] as const;
 export type MuscleMode = (typeof MUSCLE_MODES)[number];
+export const ONBOARDING_STEPS = ['safety', 'test'] as const;
+export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 export type Route =
   | { name: 'plan' }
@@ -27,7 +30,8 @@ export type Route =
   | { name: 'exercises'; mode?: MuscleMode; muscle?: MuscleId }
   | { name: 'body' }
   | { name: 'settings' }
-  | { name: 'schede' };
+  | { name: 'schede' }
+  | { name: 'benvenuto'; step?: OnboardingStep };
 
 export type TabName = 'plan' | 'progress' | 'exercises' | 'body';
 
@@ -36,7 +40,9 @@ export const TABS: readonly TabName[] = ['plan', 'progress', 'exercises', 'body'
 /** The tab a route belongs to, if any. Sessions and cardio are part of the plan; settings have no tab. */
 export function tabOf(route: Route): TabName | undefined {
   if (route.name === 'session' || route.name === 'cardio') return 'plan';
-  return route.name === 'settings' || route.name === 'schede' ? undefined : route.name;
+  return route.name === 'settings' || route.name === 'schede' || route.name === 'benvenuto'
+    ? undefined
+    : route.name;
 }
 
 function oneOf<T extends string>(values: readonly T[], value: string | null): T | undefined {
@@ -57,6 +63,10 @@ export function parseRoute(hash: string): Route {
     case 'settings':
     case 'schede':
       return { name };
+    case 'benvenuto': {
+      const step = oneOf(ONBOARDING_STEPS, params.get('step'));
+      return step ? { name, step } : { name };
+    }
     case 'exercises': {
       const route: Route = { name: 'exercises' };
       const mode = oneOf(MUSCLE_MODES, params.get('mode'));
@@ -74,6 +84,8 @@ export function routeHref(route: Route): string {
   switch (route.name) {
     case 'session':
       return `#/session/${encodeURIComponent(route.sessionId)}`;
+    case 'benvenuto':
+      return route.step ? `#/benvenuto?step=${route.step}` : '#/benvenuto';
     case 'exercises': {
       const params = new URLSearchParams();
       if (route.mode) params.set('mode', route.mode);

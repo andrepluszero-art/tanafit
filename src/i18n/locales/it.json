@@ -301,7 +301,11 @@
       "height": "Altezza, cm",
       "weight": "Peso attuale, kg",
       "sex": "Sesso",
-      "goal": "Obiettivo"
+      "goal": "Obiettivo",
+      "levels": "Livello per zona",
+      "redoTest": "Rifai il test",
+      "redoSafety": "Rifai le domande di sicurezza",
+      "testNever": "Non hai ancora fatto il test."
     },
     "scale": {
       "title": "Carico complessivo",
@@ -960,5 +964,105 @@
     "rpe": "Fatica percepita (1-10)",
     "chartLabel": "{{name}} nel tempo",
     "hint": "Una settimana conta se ti alleni almeno una volta, da lunedì a domenica."
+  },
+  "onboarding": {
+    "disclaimer": "TanaFit non sostituisce il parere di un medico.",
+    "saved": "Salvato",
+    "next": "Avanti",
+    "back": "Indietro",
+    "welcome": {
+      "title": "Benvenuto in TanaFit",
+      "intro": "3 minuti: sicurezza, test, profilo. Poi il tuo piano."
+    },
+    "age": {
+      "title": "Quanti anni hai?",
+      "why": "Serve a scegliere esercizi e pesi sicuri.",
+      "label": "Età",
+      "sex": "Sesso",
+      "sexWhy": "I risultati del test si leggono in modo diverso per uomini e donne.",
+      "missing": "Inserisci la tua età per continuare (da 10 a 110)."
+    },
+    "minor": {
+      "title": "Usala con un genitore",
+      "body": "Sotto i 14 anni TanaFit si usa insieme a un genitore o a un altro adulto. Solo esercizi a corpo libero e un livello dolce.",
+      "confirm": "Un genitore è con me"
+    },
+    "safety": {
+      "title": "Qualche domanda sulla tua salute",
+      "progress": "Domanda {{n}} di {{total}}",
+      "yes": "Sì",
+      "no": "No",
+      "q": {
+        "chestPain": "Senti mai dolore al petto, a riposo o quando ti sforzi?",
+        "fainting": "Nell'ultimo anno sei svenuto o hai avuto forti capogiri?",
+        "heart": "Un medico ti ha mai detto che hai una malattia di cuore o la pressione alta?",
+        "medicines": "Prendi farmaci per il cuore o per la pressione?",
+        "joints": "Hai problemi a ossa, articolazioni o schiena che peggiorano quando ti muovi?",
+        "pregnancy": "Sei in gravidanza?",
+        "doctor": "Un medico ti ha detto di limitare l'attività fisica?"
+      }
+    },
+    "flagged": {
+      "title": "Prima di iniziare parlane con il tuo medico",
+      "body": "Hai risposto sì ad almeno una domanda. Per ora TanaFit non crea il piano e non fa il test. Quando il medico ti dà il via libera, rispondi di nuovo alle domande.",
+      "redo": "Rifai le domande"
+    },
+    "test": {
+      "title": "Test iniziale",
+      "progress": "Prova {{n}} di 4",
+      "warning": "Fermati se senti dolore o la tecnica peggiora. Mai fino allo sfinimento.",
+      "skip": "Salta prova",
+      "start": "Via",
+      "stop": "Stop",
+      "reps": "Ripetizioni",
+      "seconds": "Secondi",
+      "plus": "Uno in più",
+      "minus": "Uno in meno",
+      "remaining": "{{count}} s rimasti",
+      "push": {
+        "title": "Piegamenti",
+        "explain": "Scegli come li fai: al muro, sulle ginocchia o a terra. Fai quanti ne riesci con una buona tecnica.",
+        "variant": "Variante",
+        "wall": "Al muro",
+        "knees": "Sulle ginocchia",
+        "floor": "A terra",
+        "retryZero": "Zero a terra. Riprova sulle ginocchia: è un buon punto di partenza.",
+        "retryHigh": "Venti o più al muro. Riprova sulle ginocchia per capire dove sei davvero.",
+        "retry": "Riprova sulle ginocchia",
+        "keep": "Tieni questo risultato"
+      },
+      "chair": {
+        "title": "Alzate dalla sedia",
+        "explain": "Siediti su una sedia, braccia incrociate sul petto. Alzati e siediti quante volte riesci in 30 secondi."
+      },
+      "bridge": {
+        "title": "Ponte per i glutei",
+        "explain": "Sdraiati sulla schiena, ginocchia piegate, piedi a terra. Solleva e abbassa il bacino quante volte riesci con una buona tecnica (fino a 20)."
+      },
+      "plank": {
+        "title": "Plank",
+        "explain": "Tieniti sugli avambracci e sulle punte dei piedi, o sulle ginocchia, con il corpo in linea retta. Premi Stop quando la tecnica cede (fino a 60 secondi).",
+        "variant": "Variante",
+        "knees": "Sulle ginocchia",
+        "floor": "Sulle punte"
+      }
+    },
+    "done": {
+      "title": "Test salvato",
+      "levels": "I tuoi livelli di partenza",
+      "toPlan": "Vai al mio piano"
+    },
+    "retest": {
+      "title": "Vuoi rifare il test?",
+      "body": "È passato un po' dall'ultimo. Rifarlo tiene il piano in linea con come stai adesso. Decidi tu.",
+      "cta": "Rifai il test",
+      "dismiss": "Non ora"
+    }
+  },
+  "levelNames": {
+    "0": "Dolce",
+    "1": "Principiante",
+    "2": "Intermedio",
+    "3": "Avanzato"
   }
 }

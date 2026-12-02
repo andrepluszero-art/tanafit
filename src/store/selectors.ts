@@ -137,3 +137,13 @@ export function valueOn(
   for (const [entryDate, entryValue] of series) if (entryDate <= date) value = entryValue;
   return value;
 }
+
+/** Under 14 the app is used with a parent (art. 2-quinquies Codice privacy; spec v2 §6.7). */
+export const MINOR_AGE = 14;
+
+/** True when the age is under 14 and the parent has not confirmed yet, e.g. after lowering it in the profile. */
+export function needsMinorAck(
+  state: Pick<AppState, 'minorAck'> & { profile: { age: number | null } },
+): boolean {
+  return state.profile.age !== null && state.profile.age < MINOR_AGE && state.minorAck === null;
+}

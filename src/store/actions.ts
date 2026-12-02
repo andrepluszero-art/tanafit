@@ -1,6 +1,7 @@
 import { applyPatch } from './store';
 import * as body from './transforms/body';
 import * as exercises from './transforms/exercises';
+import * as onboarding from './transforms/onboarding';
 import * as sessions from './transforms/sessions';
 import * as settings from './transforms/settings';
 import * as social from './transforms/social';
@@ -33,6 +34,11 @@ export const actions = {
   setPlanMode: bind(settings.setPlanMode),
   saveCustomDay: bind(settings.saveCustomDay),
   deleteCustomDay: bind(settings.deleteCustomDay),
+
+  setAgeAndSex: bind(onboarding.setAgeAndSex),
+  confirmMinor: bind(onboarding.confirmMinor),
+  saveSafety: bind(onboarding.saveSafety),
+  saveFitnessTest: bind(onboarding.saveFitnessTest),
 
   toggleSessionDone: bind(sessions.toggleSessionDone),
   startNextBlock: bind(sessions.startNextBlock),

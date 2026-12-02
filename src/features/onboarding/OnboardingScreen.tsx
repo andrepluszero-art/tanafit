@@ -1,0 +1,263 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { Banner } from '@/components/Banner';
+import { Button } from '@/components/Button';
+import { Field } from '@/components/Field';
+import { Muted, Page, Stack } from '@/components/Layout';
+import { NumberInput } from '@/components/NumberInput';
+import { ScreenTitle } from '@/components/ScreenTitle';
+import { Segmented } from '@/components/Segmented';
+import { type FitnessTestResult, levelsAt, type Sex, type Zone } from '@/engine';
+import { navigate, type OnboardingStep } from '@/lib/router';
+import { useToday } from '@/lib/useToday';
+import { actions, needsMinorAck, useAppStore } from '@/store';
+
+import { SAFETY_QUESTIONS, TESTS } from './constants';
+import styles from './Onboarding.module.css';
+import { TestStep, type TestValue } from './TestStep';
+
+const AGE_RANGE = { min: 10, max: 110 } as const; // same limits as the stored profile
+const SEXES: readonly Sex[] = ['male', 'female'];
+const ZONE_LIST: readonly Zone[] = ['push', 'pull', 'legs', 'posterior', 'core'];
+const RESULT_KEYS = ['push', 'chairStand', 'bridge', 'plank'] as const;
+
+type Step =
+  | { k: 'welcome' }
+  | { k: 'age' }
+  | { k: 'minor' }
+  | { k: 'safety'; i: number }
+  | { k: 'flagged' }
+  | { k: 'test'; i: number }
+  | { k: 'done' };
+
+/** The first step still missing after the age (and the parent's confirmation). */
+function stepAfterMinor(): Step | undefined {
+  const { state } = useAppStore.getState();
+  if (state.safety === null) return { k: 'safety', i: 0 };
+  if (state.safety.flagged) return { k: 'flagged' };
+  return state.fitnessTest === null ? { k: 'test', i: 0 } : undefined;
+}
+
+function initialStep(requested: OnboardingStep | undefined): Step {
+  const { state } = useAppStore.getState();
+  if (requested === 'safety') return { k: 'safety', i: 0 };
+  if (requested === 'test') return { k: 'test', i: 0 };
+  if (state.profile.age === null) return { k: 'welcome' };
+  // Age lowered under 14 from the profile: the parent confirms before anything else.
+  if (needsMinorAck(state)) return { k: 'minor' };
+  if (state.safety === null) return { k: 'safety', i: 0 };
+  if (state.safety.flagged) return { k: 'flagged' };
+  return { k: 'test', i: 0 };
+}
+
+/** First launch: welcome, age, safety questions, the four tests. Also reached from the profile to redo them. */
+export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) {
+  const { t } = useTranslation();
+  const today = useToday();
+  const profile = useAppStore((store) => store.state.profile);
+  const [step, setStep] = useState<Step>(() => initialStep(requested));
+  const [ageMissing, setAgeMissing] = useState(false);
+  const [results, setResults] = useState<Partial<Record<(typeof RESULT_KEYS)[number], TestValue>>>(
+    {},
+  );
+
+  const afterAge = () => {
+    // Read the store: the field commits on blur, just before this click.
+    const current = useAppStore.getState().state;
+    if (current.profile.age === null) {
+      setAgeMissing(true);
+      return;
+    }
+    setAgeMissing(false);
+    setStep(needsMinorAck(current) ? { k: 'minor' } : { k: 'safety', i: 0 });
+  };
+
+  const answer = (i: number, yes: boolean) => {
+    if (yes) {
+      actions.saveSafety(true, today);
+      setStep({ k: 'flagged' });
+    } else if (i < SAFETY_QUESTIONS.length - 1) {
+      setStep({ k: 'safety', i: i + 1 });
+    } else {
+      actions.saveSafety(false, today);
+      setStep({ k: 'test', i: 0 });
+    }
+  };
+
+  const testResult = (i: number, value: TestValue) => {
+    const next = { ...results, [RESULT_KEYS[i] as string]: value };
+    setResults(next);
+    if (i < TESTS.length - 1) {
+      setStep({ k: 'test', i: i + 1 });
+      return;
+    }
+    actions.saveFitnessTest({
+      date: today,
+      push: (next.push ?? null) as FitnessTestResult['push'],
+      chairStand: (next.chairStand ?? null) as FitnessTestResult['chairStand'],
+      bridge: (next.bridge ?? null) as FitnessTestResult['bridge'],
+      plank: (next.plank ?? null) as FitnessTestResult['plank'],
+    });
+    setStep({ k: 'done' });
+  };
+
+  const backButton = (to: Step) => (
+    <Button variant="ghost" onClick={() => setStep(to)}>
+      {t('onboarding.back')}
+    </Button>
+  );
+
+  switch (step.k) {
+    case 'welcome':
+      return (
+        <Page>
+          <ScreenTitle
+            title={t('onboarding.welcome.title')}
+            intro={t('onboarding.welcome.intro')}
+          />
+          <Banner tone="info">{t('onboarding.disclaimer')}</Banner>
+          <Button variant="primary" block onClick={() => setStep({ k: 'age' })}>
+            {t('onboarding.next')}
+          </Button>
+        </Page>
+      );
+
+    case 'age':
+      return (
+        <Page>
+          <ScreenTitle title={t('onboarding.age.title')} intro={t('onboarding.age.why')} />
+          <Field label={t('onboarding.age.label')}>
+            {(control) => (
+              <NumberInput
+                {...control}
+                integer
+                min={AGE_RANGE.min}
+                max={AGE_RANGE.max}
+                value={profile.age}
+                onCommit={(age) => actions.setAgeAndSex(age, profile.sex)}
+              />
+            )}
+          </Field>
+          <Segmented
+            legend={t('onboarding.age.sex')}
+            showLegend
+            value={profile.sex}
+            onChange={(sex) =>
+              profile.age === null
+                ? actions.setProfile({ sex })
+                : actions.setAgeAndSex(profile.age, sex)
+            }
+            options={SEXES.map((value) => ({ value, label: t(`sex.${value}`) }))}
+          />
+          <Muted small>{t('onboarding.age.sexWhy')}</Muted>
+          {ageMissing && <Banner role="alert">{t('onboarding.age.missing')}</Banner>}
+          <div className={styles.actions}>
+            {backButton({ k: 'welcome' })}
+            <Button variant="primary" onClick={afterAge}>
+              {t('onboarding.next')}
+            </Button>
+          </div>
+        </Page>
+      );
+
+    case 'minor':
+      return (
+        <Page>
+          <ScreenTitle title={t('onboarding.minor.title')} />
+          <Banner tone="info">{t('onboarding.minor.body')}</Banner>
+          <div className={styles.actions}>
+            {backButton({ k: 'age' })}
+            <Button
+              variant="primary"
+              onClick={() => {
+                actions.confirmMinor(today);
+                const next = stepAfterMinor();
+                if (next) setStep(next);
+                else navigate({ name: 'plan' });
+              }}
+            >
+              {t('onboarding.minor.confirm')}
+            </Button>
+          </div>
+        </Page>
+      );
+
+    case 'safety': {
+      const { i } = step;
+      return (
+        <Page>
+          <ScreenTitle
+            title={t('onboarding.safety.title')}
+            intro={t('onboarding.safety.progress', { n: i + 1, total: SAFETY_QUESTIONS.length })}
+          />
+          <h2>{t(`onboarding.safety.q.${SAFETY_QUESTIONS[i] ?? 'doctor'}`)}</h2>
+          <div className={styles.actions}>
+            <Button onClick={() => answer(i, true)}>{t('onboarding.safety.yes')}</Button>
+            <Button onClick={() => answer(i, false)}>{t('onboarding.safety.no')}</Button>
+          </div>
+          {backButton(i === 0 ? { k: 'age' } : { k: 'safety', i: i - 1 })}
+        </Page>
+      );
+    }
+
+    case 'flagged':
+      return (
+        <Page>
+          <ScreenTitle title={t('onboarding.flagged.title')} />
+          <Banner tone="warning" role="alert">
+            {t('onboarding.flagged.body')}
+          </Banner>
+          <Muted>{t('onboarding.disclaimer')}</Muted>
+          <Button variant="primary" block onClick={() => setStep({ k: 'safety', i: 0 })}>
+            {t('onboarding.flagged.redo')}
+          </Button>
+        </Page>
+      );
+
+    case 'test': {
+      const { i } = step;
+      const kind = TESTS[i] ?? 'push';
+      return (
+        <Page>
+          <ScreenTitle
+            title={t('onboarding.test.title')}
+            intro={t('onboarding.test.progress', { n: i + 1 })}
+          />
+          <TestStep
+            key={kind}
+            kind={kind}
+            sex={profile.sex}
+            onResult={(value) => testResult(i, value)}
+          />
+          {backButton(
+            i === 0 ? { k: 'safety', i: SAFETY_QUESTIONS.length - 1 } : { k: 'test', i: i - 1 },
+          )}
+        </Page>
+      );
+    }
+
+    case 'done':
+      return (
+        <Page>
+          <ScreenTitle title={t('onboarding.done.title')} />
+          <Banner tone="info" role="status">
+            {t('onboarding.saved')}
+          </Banner>
+          <Stack gap={1} as="section" aria-label={t('onboarding.done.levels')}>
+            <h2>{t('onboarding.done.levels')}</h2>
+            <ul>
+              {ZONE_LIST.map((zone) => (
+                <li key={zone}>
+                  {t(`zones.${zone}`)}: {t(`levelNames.${levelsAt(profile, '9999-12-31')[zone]}`)}
+                </li>
+              ))}
+            </ul>
+          </Stack>
+          <Button variant="primary" block onClick={() => navigate({ name: 'plan' })}>
+            {t('onboarding.done.toPlan')}
+          </Button>
+        </Page>
+      );
+  }
+}

@@ -14,6 +14,8 @@ describe('router', () => {
     { name: 'exercises', mode: 'done', muscle: 'middle_back' },
     { name: 'body' },
     { name: 'settings' },
+    { name: 'benvenuto' },
+    { name: 'benvenuto', step: 'test' },
   ];
 
   it.each(routes)('round-trips $name through its href', (route) => {
