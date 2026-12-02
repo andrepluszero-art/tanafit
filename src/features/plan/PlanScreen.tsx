@@ -74,7 +74,7 @@ export function PlanScreen() {
               size="sm"
               href={routeHref(
                 active.kind === 'strength' && active.sessionId
-                  ? { name: 'session', sessionId: active.sessionId }
+                  ? { name: 'allenamento', sessionId: active.sessionId }
                   : { name: 'cardio' },
               )}
             >

@@ -301,115 +301,21 @@ describe('SessionScreen: Italian', () => {
   });
 });
 
-describe('SessionScreen: tracking sets', () => {
-  const squat = () => card('Dumbbell Goblet Squat');
-  const set = (name: string) => within(squat()).getByRole('button', { name });
-
-  it('shows the sets of an exercise with the current one marked', () => {
+describe('SessionScreen: overview of the sets', () => {
+  it('has no per-set input: the sets are logged in the workout mode', () => {
     render(<SessionScreen sessionId={FIRST} />);
-    const sets = within(squat()).getByRole('group', { name: 'Sets' });
-    expect(
-      within(sets)
-        .getAllByRole('button')
-        .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Set 1, current', 'Set 2', 'Set 3']);
-    expect(screen.getByRole('img', { name: '0% of sets done' })).toBeInTheDocument();
-  });
-
-  it('ticks a set, advances the progress and starts the rest timer for the next set', async () => {
-    render(<SessionScreen sessionId={FIRST} />);
-    await userEvent.click(set('Set 1, current'));
-
-    expect(set('Set 1, done')).toHaveAttribute('aria-pressed', 'true');
-    expect(set('Set 2, current')).toBeInTheDocument();
-    expect(useAppStore.getState().setLogs[FIRST]).toEqual({ Goblet_Squat: [6, null, null] });
-    expect(screen.getByText('Set 2 of 17')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '6% of sets done' })).toBeInTheDocument();
-
-    const timer = screen.getByRole('timer', { name: 'Rest timer' });
-    expect(timer).toHaveTextContent('1:45');
-    expect(timer).toHaveTextContent('Rest · set 2 of 3 next');
-    expect(timer).toHaveTextContent('6 reps · 2 kg');
-  });
-
-  it('adjusts and skips the rest', async () => {
-    render(<SessionScreen sessionId={FIRST} />);
-    await userEvent.click(set('Set 1, current'));
-    const timer = screen.getByRole('timer');
-
-    await userEvent.click(within(timer).getByRole('button', { name: '15 seconds more' }));
-    expect(timer).toHaveTextContent('2:00');
-    await userEvent.click(within(timer).getByRole('button', { name: '15 seconds less' }));
-    await userEvent.click(within(timer).getByRole('button', { name: '15 seconds less' }));
-    expect(timer).toHaveTextContent('1:30');
-
-    await userEvent.click(within(timer).getByRole('button', { name: 'Skip' }));
+    expect(screen.queryByRole('group', { name: 'Sets' })).not.toBeInTheDocument();
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-  });
-
-  it('says go when the rest is over', async () => {
-    const vibrate = vi.fn();
-    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
-    render(<SessionScreen sessionId={FIRST} />);
-    await userEvent.click(set('Set 1, current'));
-
-    vi.setSystemTime(new Date(2026, 9, 14, 12, 1, 46));
-    const timer = screen.getByRole('timer');
-    expect(await within(timer).findByText('Go')).toBeInTheDocument();
-    expect(vibrate).toHaveBeenCalledTimes(1);
-    expect(
-      within(timer).queryByRole('button', { name: '15 seconds more' }),
-    ).not.toBeInTheDocument();
-    await userEvent.click(within(timer).getByRole('button', { name: 'OK' }));
-    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-    vi.setSystemTime(new Date(2026, 9, 14, 12));
-  });
-
-  it('points the timer at the next exercise after the last set of one', async () => {
-    render(<SessionScreen sessionId={FIRST} />);
-    await userEvent.click(set('Set 1, current'));
-    await userEvent.click(set('Set 2, current'));
-    await userEvent.click(set('Set 3, current'));
-
-    const timer = screen.getByRole('timer');
-    expect(timer).toHaveTextContent('Next: Dumbbell Bench Press');
-    expect(timer).toHaveTextContent('set 1 of 3 · 6 reps · 2 × 2 kg');
-    expect(useAppStore.getState().history.map((e) => e.exerciseId)).toEqual(['Goblet_Squat']);
-  });
-
-  it('unticks a set without starting the timer', async () => {
-    render(<SessionScreen sessionId={FIRST} />);
-    await userEvent.click(set('Set 1, current'));
-    await userEvent.click(screen.getByRole('button', { name: 'Skip' }));
-    await userEvent.click(set('Set 1, done'));
-
-    expect(useAppStore.getState().setLogs[FIRST]?.Goblet_Squat).toEqual([null, null, null]);
-    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-  });
-
-  it('finishes the session with the last set', async () => {
-    const all = Object.fromEntries(
-      [
-        'Dumbbell_Bench_Press',
-        'One-Arm_Dumbbell_Row',
-        'Stiff-Legged_Dumbbell_Deadlift',
-        'Standing_Dumbbell_Press',
-      ].map((exercise) => [exercise, [10, 10, 10]]),
+    expect(screen.getByRole('link', { name: 'Start workout' })).toHaveAttribute(
+      'href',
+      `#/allenamento/${FIRST}`,
     );
-    useAppStore.setState({
-      setLogs: { [FIRST]: { ...all, Goblet_Squat: [10, 10, 10], Plank: [10, null] } },
-    });
-    render(<SessionScreen sessionId={FIRST} />);
-    await userEvent.click(within(card('Plank')).getByRole('button', { name: 'Set 2, current' }));
+  });
 
-    expect(state().done).toEqual({ [FIRST]: true });
-    expect(useAppStore.getState().history).toHaveLength(6);
-    expect(screen.getByText('All 17 sets done · done')).toBeInTheDocument();
-    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Marked as done' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+  it('counts the sets logged in the workout mode in the progress', () => {
+    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, 6, 6] } } });
+    render(<SessionScreen sessionId={FIRST} />);
+    expect(screen.getByText('Set 4 of 17')).toBeInTheDocument();
   });
 
   it('marks the session as done by hand and takes it back', async () => {
@@ -451,9 +357,12 @@ describe('SessionScreen: timed workout', () => {
 
   it('starts, shows the elapsed time from the saved start and saves the workout', async () => {
     const user = userEvent.setup();
+    actions.startWorkout({ kind: 'strength', sessionId: FIRST }, Date.now());
     render(<SessionScreen sessionId={FIRST} />);
-    await user.click(screen.getByRole('button', { name: 'Start workout' }));
-    expect(state().active).toMatchObject({ kind: 'strength', sessionId: FIRST });
+    expect(screen.getByRole('link', { name: 'Go back' })).toHaveAttribute(
+      'href',
+      `#/allenamento/${FIRST}`,
+    );
 
     vi.setSystemTime(Date.now() + 45 * 60_000);
     // The clock is derived from startedAt, so the next tick shows it.

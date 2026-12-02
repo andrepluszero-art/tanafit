@@ -38,7 +38,11 @@ const MAX_SET = 60;
  * What was planned for an exercise as calculated without the user's own
  * numbers for it, so that logging a set never feeds on its own result.
  */
-function plannedOf(state: AppState, sessionId: IsoDate, exerciseId: string): number | undefined {
+export function plannedOf(
+  state: AppState,
+  sessionId: IsoDate,
+  exerciseId: string,
+): number | undefined {
   const key = overrideKey(exerciseId, sessionId);
   const bare =
     key in state.overrides ? { ...state, overrides: without(state.overrides, key) } : state;
@@ -139,23 +143,6 @@ export function logSet(
         ? replaceEntry(history, sessionId, exerciseId, historyEntry(after, current, count))
         : history,
   };
-}
-
-/** Ticks a set as planned or takes it back; a thin wrapper of `logSet` for the session screen. */
-export function toggleSet(
-  snapshot: Snapshot,
-  sessionId: IsoDate,
-  exerciseId: string,
-  index: number,
-): Patch {
-  const ticked = snapshot.setLogs[sessionId]?.[exerciseId]?.[index] != null;
-  return logSet(
-    snapshot,
-    sessionId,
-    exerciseId,
-    index,
-    ticked ? null : (plannedOf(snapshot.state, sessionId, exerciseId) ?? null),
-  );
 }
 
 /** How a finished session felt; `null` clears it (spec v2 §7.2). */

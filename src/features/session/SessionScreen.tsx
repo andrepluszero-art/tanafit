@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Banner } from '@/components/Banner';
-import { Button, IconLink } from '@/components/Button';
+import { Button, ButtonLink, IconLink } from '@/components/Button';
 import { Disclosure } from '@/components/Disclosure';
 import { Icon } from '@/components/Icon';
 import { Muted, Page } from '@/components/Layout';
 import { ProgressRing } from '@/components/ProgressRing';
-import { SetTracker } from '@/components/SetTracker';
 import { Stopwatch } from '@/components/Stopwatch';
-import type { IsoDate, LoadedItem, LoadedSession } from '@/engine';
+import type { IsoDate, LoadedSession } from '@/engine';
 import { nextOccurrence } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { MissedBanner } from '@/features/plan/MissedBanner';
@@ -17,10 +16,8 @@ import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ProgressDetails } from '@/features/progress/ProgressDetails';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { useFormat } from '@/i18n/useFormat';
-import { cx } from '@/lib/cx';
 import { navigate, routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
-import { useWakeLock } from '@/lib/useWakeLock';
 import { type MessageKind, workoutContext } from '@/social/messages';
 import {
   actions,
@@ -35,10 +32,8 @@ import {
 import { EffortNote } from './EffortNote';
 import { ExerciseCard, RandomSwapButton } from './ExerciseCard';
 import { FinishDialog } from './FinishDialog';
-import { RestTimer } from './RestTimer';
 import styles from './SessionScreen.module.css';
 import { useRandomSwap } from './useRandomSwap';
-import { useRestTimer } from './useRestTimer';
 
 export function SessionScreen({ sessionId }: { sessionId: IsoDate }) {
   const { plan } = usePlan();
@@ -64,7 +59,6 @@ function Workout({
   const labels = useSessionLabels();
   const text = useExerciseText();
   const randomSwap = useRandomSwap(session);
-  const rest = useRestTimer();
   const today = useToday();
   const done = useAppStore((store) => !!store.state.done[session.id]);
   const skipped = useAppStore((store) => !!store.state.skipped[session.id]);
@@ -79,40 +73,11 @@ function Workout({
   } | null>(null);
   const running = active?.kind === 'strength' && active.sessionId === session.id ? active : null;
   const progress = sessionProgress(session, setLogs);
-  useWakeLock(true);
-
-  const tickSet = (item: LoadedItem, index: number) => {
-    const wasDone = !!setLogs[session.id]?.[item.exerciseId]?.[index];
-    actions.toggleSet(session.id, item.exerciseId, index);
-    if (wasDone) return;
-
-    // Work out what comes after the rest from the updated ticks.
-    const logs = useAppStore.getState().setLogs;
-    const left = (candidate: LoadedItem) =>
-      candidate.sets - completedSets(logs, session.id, candidate);
-    const next = left(item) > 0 ? item : session.items.find((candidate) => left(candidate) > 0);
-    const exercise = next && CATALOG.byId.get(next.exerciseId);
-    if (!next || !exercise) {
-      rest.stop();
-      return;
-    }
-    const n = next.sets - left(next) + 1;
-    const dose = text.setDose(exercise, next);
-    rest.start(
-      item.rest,
-      next === item
-        ? { title: t('session.timer.sameExercise', { n, total: next.sets }), detail: dose }
-        : {
-            title: t('session.timer.nextExercise', { name: text.name(exercise) }),
-            detail: t('session.timer.nextSet', { n, total: next.sets, dose }),
-          },
-    );
-  };
 
   const percent = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
-    <Page className={cx(rest.state && styles.withTimer)}>
+    <Page>
       <header className={styles.header}>
         <IconLink href={routeHref({ name: 'plan' })} label={t('session.back')}>
           <Icon name="back" />
@@ -161,6 +126,11 @@ function Workout({
 
       {running && <Stopwatch startedAt={running.startedAt} />}
       {running && (
+        <ButtonLink block href={routeHref({ name: 'allenamento', sessionId: session.id })}>
+          {t('workout.resume')}
+        </ButtonLink>
+      )}
+      {running && (
         <Button
           block
           onClick={() => setSharing({ kind: 'start', context: { what: labels.name(session) } })}
@@ -169,16 +139,14 @@ function Workout({
         </Button>
       )}
       {!active && !done && (
-        <Button
+        <ButtonLink
           variant="primary"
           block
-          onClick={() =>
-            actions.startWorkout({ kind: 'strength', sessionId: session.id }, Date.now())
-          }
+          href={routeHref({ name: 'allenamento', sessionId: session.id })}
         >
           <Icon name="play" />
           {t('workout.start')}
-        </Button>
+        </ButtonLink>
       )}
       {active && !running && <Muted small>{t('workout.busy')}</Muted>}
 
@@ -190,10 +158,7 @@ function Workout({
         if (!exercise) return null;
         const undo = randomSwap.undoFor(item);
         const replaced = undo && CATALOG.byId.get(undo.from);
-        const ticks = Array.from(
-          { length: item.sets },
-          (_, set) => !!setLogs[session.id]?.[item.exerciseId]?.[set],
-        );
+        const complete = completedSets(setLogs, session.id, item) >= item.sets;
         const upcoming = nextOccurrence(sessions, session.id, item.exerciseId);
         const upcomingDose =
           upcoming &&
@@ -213,7 +178,7 @@ function Workout({
             item={item}
             session={session}
             index={index + 1}
-            complete={ticks.every(Boolean)}
+            complete={complete}
             details={
               <Disclosure
                 summary={t('progress.sessionDetails', {
@@ -253,12 +218,6 @@ function Workout({
               )
             }
           >
-            <SetTracker
-              done={ticks}
-              label={t('session.sets.label')}
-              setLabel={(state, n) => t(`session.sets.${state}`, { n })}
-              onToggle={(set) => tickSet(item, set)}
-            />
             {upcoming && item.prescription.edited && (
               <Muted small>
                 {t('session.nextTime', {
@@ -304,8 +263,6 @@ function Workout({
       )}
 
       {sharing && <ShareSheet {...sharing} onClose={() => setSharing(null)} />}
-
-      {rest.state && <RestTimer timer={rest.state} onAdjust={rest.adjust} onStop={rest.stop} />}
     </Page>
   );
 }

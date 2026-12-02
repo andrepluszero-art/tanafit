@@ -1,0 +1,408 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { Button, ButtonLink } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
+import { Muted } from '@/components/Layout';
+import type { Exercise } from '@/data';
+import { type IsoDate, type LoadedItem, type LoadedSession, nextSetTarget } from '@/engine';
+import { useExerciseText } from '@/features/exercise/useExerciseText';
+import { useSessionLabels } from '@/features/plan/useSessionLabels';
+import { useRestTimer } from '@/features/session/useRestTimer';
+import { navigate, routeHref } from '@/lib/router';
+import { useWakeLock } from '@/lib/useWakeLock';
+import { actions, CATALOG, plannedTarget, type SetLogs, useAppStore, usePlan } from '@/store';
+
+import { RestView } from './RestView';
+import { SetInput } from './SetInput';
+import styles from './Workout.module.css';
+
+/** A started workout can be resumed within this many hours; later it is saved or discarded (approved plan v2, Task 1.7). */
+const RESUME_HOURS = 12;
+/** Largest value of a set, whatever the plan says: the same cap as `logSet`. stima (spec v2 §7.1) */
+const MAX_SET = 60;
+
+type Position = { ex: number; set: number };
+type Phase = 'warmup' | 'resume' | 'stale' | 'busy' | 'work' | 'rest' | 'failed';
+
+const logsOf = (logs: SetLogs, sessionId: string, item: LoadedItem) =>
+  Array.from({ length: item.sets }, (_, i) => logs[sessionId]?.[item.exerciseId]?.[i] ?? null);
+
+/** The first set not logged yet from `from` on, wrapping around; null when all are logged. */
+function nextOpen(
+  session: LoadedSession,
+  logs: SetLogs,
+  from: Position = { ex: 0, set: 0 },
+): Position | null {
+  const all = session.items.flatMap((item, ex) =>
+    logsOf(logs, session.id, item).map((done, set) => ({ ex, set, done })),
+  );
+  const start = Math.max(
+    0,
+    all.findIndex((p) => p.ex > from.ex || (p.ex === from.ex && p.set >= from.set)),
+  );
+  const open = [...all.slice(start), ...all.slice(0, start)].find((p) => p.done === null);
+  return open ? { ex: open.ex, set: open.set } : null;
+}
+
+/** Where the user lands on an exercise: its first open set, or its last when all are logged. */
+function enter(session: LoadedSession, logs: SetLogs, ex: number): Position {
+  const item = session.items[ex];
+  if (!item) return { ex: 0, set: 0 };
+  const open = logsOf(logs, session.id, item).findIndex((done) => done === null);
+  return { ex, set: open === -1 ? item.sets - 1 : open };
+}
+
+/** The easier variant of an exercise, if the user has what it needs. */
+function easierVariant(
+  exercise: Exercise,
+  owned: Record<string, boolean | undefined>,
+): Exercise | undefined {
+  const id = exercise.progression?.easier;
+  const variant = id ? CATALOG.byId.get(id) : undefined;
+  return variant?.equipment.some((alternative) => alternative.every((gear) => owned[gear]))
+    ? variant
+    : undefined;
+}
+
+export function WorkoutScreen({ sessionId }: { sessionId: IsoDate }) {
+  const { plan } = usePlan();
+  const session = plan.sessions.find((candidate) => candidate.id === sessionId);
+  const done = useAppStore((store) => !!store.state.done[sessionId]);
+  const active = useAppStore((store) => store.state.active);
+
+  // A session can disappear when the schedule changes; one already done has nothing left to guide.
+  const away = !session || (done && !active);
+  useEffect(() => {
+    if (away)
+      navigate(session ? { name: 'session', sessionId } : { name: 'plan' }, { replace: true });
+  }, [away, session, sessionId]);
+
+  return session && !away ? <Workout session={session} /> : null;
+}
+
+function Workout({ session }: { session: LoadedSession }) {
+  const { t } = useTranslation();
+  const text = useExerciseText();
+  const labels = useSessionLabels();
+  const rest = useRestTimer();
+  const state = useAppStore((store) => store.state);
+  const { equipment, active } = state;
+  const setLogs = useAppStore((store) => store.setLogs);
+  useWakeLock(true);
+
+  const [phase, setPhase] = useState<Phase>(() => {
+    if (!active) return 'warmup';
+    if (!(active.kind === 'strength' && active.sessionId === session.id)) return 'busy';
+    return Date.now() - active.startedAt < RESUME_HOURS * 3_600_000 ? 'resume' : 'stale';
+  });
+  const [pos, setPos] = useState<Position>(() => nextOpen(session, setLogs) ?? { ex: 0, set: 0 });
+  // The set just logged: where "correct the last set" goes back to, and where the workout goes next.
+  const [last, setLast] = useState<{ pos: Position; upcoming: Position; after: string } | null>(
+    null,
+  );
+  const [notice, setNotice] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+
+  const item = session.items[pos.ex];
+  const exercise = item && CATALOG.byId.get(item.exerciseId);
+  // What was planned, without the effect of the sets already logged: derived only when the data change.
+  const plannedNow = useMemo(
+    () => (item ? plannedTarget(state, session.id, item.exerciseId) : undefined),
+    [state, session.id, item],
+  );
+  const toOverview = () => navigate({ name: 'session', sessionId: session.id });
+
+  // When the rest is over, the work screen already points at the next set or exercise.
+  const restOver = phase === 'rest' && rest.state !== null && rest.state.remaining <= 0;
+  useEffect(() => {
+    if (!restOver) return;
+    rest.stop();
+  }, [restOver, rest]);
+
+  if (phase === 'busy') {
+    return (
+      <div className={styles.screen}>
+        <Muted>{t('workout.busy')}</Muted>
+        <ButtonLink
+          variant="primary"
+          block
+          href={routeHref(
+            active?.kind === 'strength' && active.sessionId
+              ? { name: 'allenamento', sessionId: active.sessionId }
+              : { name: 'cardio' },
+          )}
+        >
+          {t('workout.resume')}
+        </ButtonLink>
+        <ButtonLink block href={routeHref({ name: 'plan' })}>
+          {t('workout.run.exit')}
+        </ButtonLink>
+      </div>
+    );
+  }
+
+  if (phase === 'warmup') {
+    return (
+      <div className={styles.screen}>
+        <h1 className={styles.name}>{labels.name(session)}</h1>
+        <p className={styles.dose}>{t('workout.run.warmup')}</p>
+        <div className={styles.grow} />
+        <Button
+          variant="primary"
+          className={styles.main}
+          onClick={() => {
+            actions.startWorkout({ kind: 'strength', sessionId: session.id }, Date.now());
+            setPhase('work');
+          }}
+        >
+          {t('workout.run.warmupDone')}
+        </Button>
+        <Button variant="ghost" onClick={() => navigate({ name: 'plan' })}>
+          {t('workout.run.exit')}
+        </Button>
+      </div>
+    );
+  }
+
+  if (phase === 'resume' || phase === 'stale') {
+    const stale = phase === 'stale';
+    const where = exercise && item ? { name: text.name(exercise), total: item.sets } : null;
+    return (
+      <div className={styles.screen}>
+        <h1 className={styles.name}>
+          {t(stale ? 'workout.run.staleTitle' : 'workout.run.resumeTitle')}
+        </h1>
+        <p className={styles.dose}>
+          {stale
+            ? t('workout.run.staleBody')
+            : where && t('workout.run.resumeBody', { ...where, n: pos.set + 1 })}
+        </p>
+        <div className={styles.grow} />
+        {stale ? (
+          <>
+            <Button
+              variant="primary"
+              className={styles.main}
+              onClick={() => {
+                // How long a workout stayed open overnight means nothing: use the planned length.
+                actions.finishWorkout({
+                  now: Date.now(),
+                  rpe: null,
+                  minutes: session.minutes,
+                  label: labels.name(session),
+                });
+                toOverview();
+              }}
+            >
+              {t('workout.run.saveAsIs')}
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                actions.cancelWorkout();
+                navigate({ name: 'plan' });
+              }}
+            >
+              {t('workout.run.discard')}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="primary" className={styles.main} onClick={() => setPhase('work')}>
+              {t('workout.run.resume')}
+            </Button>
+            <Button variant="ghost" onClick={() => navigate({ name: 'plan' })}>
+              {t('workout.run.exit')}
+            </Button>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  if (!item || !exercise) return null;
+
+  const p = item.prescription;
+  const timed = p.type === 'timed';
+  const planned = plannedNow ?? (timed ? p.seconds : p.reps);
+  const max = Math.min(MAX_SET, 2 * planned);
+  const logs = logsOf(setLogs, session.id, item);
+  const adjustment = nextSetTarget(planned, logs, timed);
+  // After a failed set the plan still aims at the planned number; the proposal has its own screen.
+  const target = adjustment && adjustment.nextTarget > 0 ? adjustment.nextTarget : planned;
+  const loggedHere = logs[pos.set] ?? null;
+  const dose = text.setDose(exercise, {
+    prescription: timed ? { ...p, seconds: target } : { ...p, reps: target },
+  });
+
+  /** What follows the set at `from`: the next set, the next exercise or the end. */
+  const afterText = (from: Position, logsNow: SetLogs): string => {
+    const upcoming = nextOpen(session, logsNow, { ex: from.ex, set: from.set + 1 });
+    const next = upcoming && session.items[upcoming.ex];
+    const nextExercise = next && CATALOG.byId.get(next.exerciseId);
+    if (!upcoming || !next || !nextExercise) return t('workout.run.afterEnd');
+    return upcoming.ex === from.ex
+      ? t('workout.run.afterSet', { n: upcoming.set + 1, total: next.sets })
+      : t('workout.run.afterExercise', { name: text.name(nextExercise) });
+  };
+
+  const log = (value: number) => {
+    actions.logSet(session.id, item.exerciseId, pos.set, value);
+    const logsNow = useAppStore.getState().setLogs;
+    const upcoming = nextOpen(session, logsNow, { ex: pos.ex, set: pos.set + 1 });
+    if (!upcoming) {
+      // Every set is logged: the overview offers to conclude the workout.
+      rest.stop();
+      toOverview();
+      return;
+    }
+    const after = afterText(pos, logsNow);
+    setLast({ pos, upcoming, after });
+    const next = nextSetTarget(planned, logsOf(logsNow, session.id, item), timed);
+    setNotice(
+      upcoming.ex === pos.ex && next?.reason === 'lowered'
+        ? t(timed ? 'workout.run.loweredSeconds' : 'workout.run.lowered', {
+            next: next.nextTarget,
+            planned,
+          })
+        : null,
+    );
+    if (value === 0) {
+      setPhase('failed');
+      return;
+    }
+    setPos(upcoming);
+    rest.start(item.rest, { title: '', detail: after });
+    setPhase('rest');
+  };
+
+  const go = (ex: number) => {
+    rest.stop();
+    setNotice(null);
+    setPos(enter(session, setLogs, ex));
+    setPhase('work');
+  };
+
+  const easier = easierVariant(exercise, equipment);
+  const progress = t('workout.run.exercise', { n: pos.ex + 1, total: session.items.length });
+
+  return (
+    <div className={styles.screen}>
+      <div className={styles.bar}>
+        <Button size="sm" onClick={() => setLeaving(true)}>
+          {t('workout.run.exit')}
+        </Button>
+        <span>{progress}</span>
+      </div>
+
+      {phase === 'rest' && rest.state && !restOver ? (
+        <RestView
+          remaining={rest.state.remaining}
+          notice={notice}
+          after={rest.state.target.detail}
+          onAdjust={rest.adjust}
+          onSkip={() => {
+            rest.stop();
+            setPhase('work');
+          }}
+          onFix={() => {
+            if (!last) return;
+            rest.stop();
+            setPos(last.pos);
+            setNotice(null);
+            setPhase('work');
+          }}
+        />
+      ) : phase === 'failed' && last ? (
+        <>
+          <h1 className={styles.name}>{t('workout.run.failedTitle')}</h1>
+          <p className={styles.dose}>{t('workout.run.failedBody')}</p>
+          <div className={styles.grow} />
+          <div className={styles.actions}>
+            {easier && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  actions.swapExercise(item.key, easier.id);
+                  setNotice(null);
+                  setPos({ ex: pos.ex, set: 0 });
+                  setPhase('work');
+                }}
+              >
+                {t('workout.run.easier', { name: text.name(easier) })}
+              </Button>
+            )}
+            <Button
+              onClick={() => {
+                const elsewhere = nextOpen(session, useAppStore.getState().setLogs, {
+                  ex: pos.ex + 1,
+                  set: 0,
+                });
+                setNotice(null);
+                setPos(elsewhere ?? last.upcoming);
+                setPhase('work');
+              }}
+            >
+              {t('workout.run.skip')}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setPos(last.upcoming);
+                rest.start(item.rest, { title: '', detail: last.after });
+                setPhase('rest');
+              }}
+            >
+              {t('workout.run.carryOn')}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h1 className={styles.name}>{text.name(exercise)}</h1>
+          <p className={styles.setLabel}>
+            {t('workout.run.set', { n: pos.set + 1, total: item.sets })}
+          </p>
+          <p className={styles.dose}>{dose}</p>
+          <p className={styles.secondary}>{afterText(pos, setLogs)}</p>
+          {notice && (
+            <p className={styles.notice} role="status">
+              {notice}
+            </p>
+          )}
+          <SetInput
+            key={`${pos.ex}:${pos.set}:${item.exerciseId}`}
+            target={target}
+            initial={loggedHere ?? target}
+            max={max}
+            timed={timed}
+            countdown={loggedHere === null}
+            onConfirm={log}
+          />
+        </>
+      )}
+
+      <nav className={styles.nav} aria-label={progress}>
+        <Button disabled={pos.ex === 0} onClick={() => go(pos.ex - 1)}>
+          {t('workout.run.prev')}
+        </Button>
+        <Button disabled={pos.ex >= session.items.length - 1} onClick={() => go(pos.ex + 1)}>
+          {t('workout.run.next')}
+        </Button>
+      </nav>
+
+      {leaving && (
+        <Dialog title={t('workout.run.exitTitle')} onClose={() => setLeaving(false)}>
+          <div className={styles.screen}>
+            <p className={styles.dose}>{t('workout.run.exitBody')}</p>
+            <Button variant="primary" className={styles.main} onClick={() => setLeaving(false)}>
+              {t('workout.run.exitStay')}
+            </Button>
+            <Button onClick={() => navigate({ name: 'plan' })}>{t('workout.run.exit')}</Button>
+          </div>
+        </Dialog>
+      )}
+    </div>
+  );
+}

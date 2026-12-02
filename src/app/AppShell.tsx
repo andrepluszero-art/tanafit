@@ -18,7 +18,10 @@ import { UpdatePrompt } from './UpdatePrompt';
 
 /** Scrolls to the top when the user moves to another screen. */
 function useScrollReset(route: Route): void {
-  const key = route.name === 'session' ? `session/${route.sessionId}` : route.name;
+  const key =
+    route.name === 'session' || route.name === 'allenamento'
+      ? `${route.name}/${route.sessionId}`
+      : route.name;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [key]);
@@ -34,7 +37,8 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
   const today = useToday();
   const format = useFormat();
   // During a workout and the first launch the chrome steps back: no header, no tab bar.
-  const immersive = route.name === 'session' || route.name === 'benvenuto';
+  const immersive =
+    route.name === 'session' || route.name === 'allenamento' || route.name === 'benvenuto';
   useScrollReset(route);
   useFrameTicker();
   // Settings act like an overlay: the header button closes them back to where the user was.

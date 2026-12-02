@@ -55,7 +55,6 @@ export const actions = {
   logMeasurement: bind(body.logMeasurement),
   deleteMeasurement: bind(body.deleteMeasurement),
 
-  toggleSet: bind(tracking.toggleSet),
   logSet: bind(tracking.logSet),
   setEndFeedback: bind(tracking.setEndFeedback),
 

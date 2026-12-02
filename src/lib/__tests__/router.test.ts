@@ -6,6 +6,7 @@ describe('router', () => {
   const routes: Route[] = [
     { name: 'plan' },
     { name: 'session', sessionId: '2026-10-12' },
+    { name: 'allenamento', sessionId: '2026-10-12' },
     { name: 'cardio' },
     { name: 'progress' },
     { name: 'exercises' },
@@ -25,17 +26,27 @@ describe('router', () => {
   it('builds readable hrefs', () => {
     expect(routeHref({ name: 'plan' })).toBe('#/plan');
     expect(routeHref({ name: 'session', sessionId: '2026-10-12' })).toBe('#/session/2026-10-12');
+    expect(routeHref({ name: 'allenamento', sessionId: '2026-10-12' })).toBe(
+      '#/allenamento/2026-10-12',
+    );
     expect(routeHref({ name: 'exercises', mode: 'plan', muscle: 'chest' })).toBe(
       '#/exercises?mode=plan&muscle=chest',
     );
   });
 
-  it.each(['', '#', '#/', '#/nope', '#/session', '#/session/not-a-date', 'plan'])(
-    'falls back to the plan for %j',
-    (hash) => {
-      expect(parseRoute(hash)).toEqual({ name: 'plan' });
-    },
-  );
+  it.each([
+    '',
+    '#',
+    '#/',
+    '#/nope',
+    '#/session',
+    '#/session/not-a-date',
+    '#/allenamento',
+    '#/allenamento/not-a-date',
+    'plan',
+  ])('falls back to the plan for %j', (hash) => {
+    expect(parseRoute(hash)).toEqual({ name: 'plan' });
+  });
 
   it('ignores unknown query values', () => {
     expect(parseRoute('#/exercises?mode=hot&muscle=wings')).toEqual({ name: 'exercises' });
@@ -43,6 +54,7 @@ describe('router', () => {
 
   it('maps every route to its tab', () => {
     expect(tabOf({ name: 'session', sessionId: '2026-10-12' })).toBe('plan');
+    expect(tabOf({ name: 'allenamento', sessionId: '2026-10-12' })).toBe('plan');
     expect(tabOf({ name: 'exercises', mode: 'plan' })).toBe('exercises');
     expect(tabOf({ name: 'settings' })).toBeUndefined();
   });

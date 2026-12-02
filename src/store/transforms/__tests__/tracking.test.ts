@@ -4,13 +4,27 @@ import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
 import { derivePlan } from '../../derived';
 import type { Snapshot } from '../../types';
-import { toggleSet } from '../tracking';
+import { logSet } from '../tracking';
 
 const base = createIntermediateSnapshot('2026-10-14');
 const first = derivePlan(base.state).plan.sessions[0]!;
 const id = first.id;
-/** Planned reps of the first exercise: what ticking a set stores. */
+/** Planned reps of the first exercise: what a set done as planned stores. */
 const squatReps = (first.items[0]!.prescription as { reps: number }).reps;
+
+/** Ticks a set as planned (its reps or seconds) or takes it back. */
+function toggleSet(
+  snapshot: Snapshot,
+  sessionId: string,
+  exerciseId: string,
+  index: number,
+): Partial<Snapshot> {
+  const item = first.items.find((i) => i.exerciseId === exerciseId);
+  const p = item?.prescription;
+  const ticked = snapshot.setLogs[sessionId]?.[exerciseId]?.[index] != null;
+  const planned = p ? (p.type === 'timed' ? p.seconds : p.reps) : 0;
+  return logSet(snapshot, sessionId, exerciseId, index, ticked ? null : planned);
+}
 
 function apply(snapshot: Snapshot, patch: Partial<Snapshot>): Snapshot {
   return { ...snapshot, ...patch };
@@ -27,7 +41,7 @@ function tickAll(snapshot: Snapshot, exerciseIds: string[]): Snapshot {
   return next;
 }
 
-describe('toggleSet', () => {
+describe('logSet: ticking sets as planned', () => {
   it('ticks a set without recording anything yet', () => {
     const next = apply(base, toggleSet(base, id, 'Goblet_Squat', 0));
     expect(next.setLogs[id]).toEqual({ Goblet_Squat: [squatReps, null, null] });

@@ -9,6 +9,7 @@ import { isIsoDate } from '@/engine';
  *
  *   #/plan                      plan overview (default)
  *   #/session/2026-10-12        one workout
+ *   #/allenamento/2026-10-12    the guided workout of one session
  *   #/cardio                    start or log a cardio session
  *   #/progress
  *   #/exercises?mode=plan&muscle=chest
@@ -25,6 +26,7 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 export type Route =
   | { name: 'plan' }
   | { name: 'session'; sessionId: string }
+  | { name: 'allenamento'; sessionId: string }
   | { name: 'cardio' }
   | { name: 'progress' }
   | { name: 'exercises'; mode?: MuscleMode; muscle?: MuscleId }
@@ -39,7 +41,8 @@ export const TABS: readonly TabName[] = ['plan', 'progress', 'exercises', 'body'
 
 /** The tab a route belongs to, if any. Sessions and cardio are part of the plan; settings have no tab. */
 export function tabOf(route: Route): TabName | undefined {
-  if (route.name === 'session' || route.name === 'cardio') return 'plan';
+  if (route.name === 'session' || route.name === 'allenamento' || route.name === 'cardio')
+    return 'plan';
   return route.name === 'settings' || route.name === 'schede' || route.name === 'benvenuto'
     ? undefined
     : route.name;
@@ -57,6 +60,8 @@ export function parseRoute(hash: string): Route {
   switch (name) {
     case 'session':
       return param && isIsoDate(param) ? { name: 'session', sessionId: param } : { name: 'plan' };
+    case 'allenamento':
+      return param && isIsoDate(param) ? { name, sessionId: param } : { name: 'plan' };
     case 'cardio':
     case 'progress':
     case 'body':
@@ -83,7 +88,8 @@ export function parseRoute(hash: string): Route {
 export function routeHref(route: Route): string {
   switch (route.name) {
     case 'session':
-      return `#/session/${encodeURIComponent(route.sessionId)}`;
+    case 'allenamento':
+      return `#/${route.name}/${encodeURIComponent(route.sessionId)}`;
     case 'benvenuto':
       return route.step ? `#/benvenuto?step=${route.step}` : '#/benvenuto';
     case 'exercises': {

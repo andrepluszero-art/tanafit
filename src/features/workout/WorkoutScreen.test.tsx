@@ -1,0 +1,261 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { beep } from '@/lib/beep';
+import { navigate } from '@/lib/router';
+import { actions, useAppStore } from '@/store';
+
+import { WorkoutScreen } from './WorkoutScreen';
+
+vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
+
+// The sample plan starts on Monday 2026-10-19 with "Full body A" (17 sets, 6 exercises).
+const FIRST = '2026-10-19';
+const state = () => useAppStore.getState().state;
+const logs = () => useAppStore.getState().setLogs[FIRST];
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const advance = (seconds: number) => act(() => void vi.advanceTimersByTime(seconds * 1000));
+const counter = () => screen.getByText(/^\d+$/);
+
+/** Opens the workout and gets past the warm-up notice. */
+function begin() {
+  render(<WorkoutScreen sessionId={FIRST} />);
+  click('Done, start');
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date(2026, 9, 14, 12, 0) });
+  navigate({ name: 'allenamento', sessionId: FIRST }, { replace: true });
+});
+
+afterEach(() => {
+  vi.mocked(beep).mockClear();
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 14, 12, 0) });
+  Reflect.deleteProperty(navigator, 'wakeLock');
+});
+
+describe('WorkoutScreen: start', () => {
+  it('opens with the warm-up notice and starts the clock on "Done, start"', () => {
+    render(<WorkoutScreen sessionId={FIRST} />);
+    expect(screen.getByText('Do a few minutes of warm-up before you start')).toBeVisible();
+    expect(state().active).toBeNull();
+    click('Done, start');
+    expect(state().active).toMatchObject({ kind: 'strength', sessionId: FIRST });
+  });
+
+  it('shows one exercise per screen with where the user is and what comes next', () => {
+    begin();
+    expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
+    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('6 reps · 2 kg')).toBeVisible();
+    expect(screen.getByText('Next: set 2 of 3')).toBeVisible();
+    expect(screen.getAllByText('Exercise 1 of 6').length).toBeGreaterThan(0);
+  });
+
+  it('has no effort rating, no prescription editor and no keyboard field', () => {
+    begin();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Weight, kg')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Perceived effort/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/≈1RM/)).not.toBeInTheDocument();
+  });
+
+  it('asks for the wake lock', () => {
+    const request = vi.fn().mockResolvedValue({ release: vi.fn(), addEventListener: vi.fn() });
+    Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+    begin();
+    expect(request).toHaveBeenCalledWith('screen');
+  });
+
+  it('does not start a second workout while another one is in progress', () => {
+    actions.startWorkout({ kind: 'cardio', activity: 'run' }, Date.now());
+    render(<WorkoutScreen sessionId={FIRST} />);
+    expect(screen.getByText('Another workout is in progress.')).toBeVisible();
+    expect(screen.queryByText('Done, start')).not.toBeInTheDocument();
+  });
+});
+
+describe('WorkoutScreen: logging a set', () => {
+  it('logs "All done" and starts the rest without further questions', () => {
+    begin();
+    click('All done (6)');
+    expect(logs()).toEqual({ Goblet_Squat: [6, null, null] });
+    const timer = screen.getByRole('timer');
+    expect(timer).toHaveTextContent('1:45');
+    expect(timer).toHaveTextContent('Next: set 2 of 3');
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('lowers the next set when much less was done', () => {
+    begin();
+    click('One less');
+    click('One less');
+    click('Log 4');
+    expect(logs()?.Goblet_Squat).toEqual([4, null, null]);
+    expect(screen.getByText('OK, next set 4 instead of 6')).toBeVisible();
+    click('Skip');
+    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'All done (4)' })).toBeVisible();
+  });
+
+  it('does not lower the next set for a little less', () => {
+    begin();
+    click('One less');
+    click('Log 5');
+    expect(screen.queryByText(/^OK, next set/)).not.toBeInTheDocument();
+    click('Skip');
+    expect(screen.getByRole('button', { name: 'All done (6)' })).toBeVisible();
+  });
+
+  it('keeps the counter between 0 and twice the plan', () => {
+    begin();
+    for (let i = 0; i < 20; i++) fireEvent.click(screen.getByRole('button', { name: 'One more' }));
+    expect(counter()).toHaveTextContent('12');
+    expect(screen.getByRole('button', { name: 'One more' })).toBeDisabled();
+    for (let i = 0; i < 20; i++) {
+      const less = screen.getByRole('button', { name: 'One less' });
+      if (!(less as HTMLButtonElement).disabled) fireEvent.click(less);
+    }
+    expect(counter()).toHaveTextContent('0');
+    expect(screen.getByRole('button', { name: 'One less' })).toBeDisabled();
+  });
+
+  it('proposes to skip the exercise after 0 reps', () => {
+    begin();
+    for (let i = 0; i < 6; i++) click('One less');
+    click('Log 0');
+    expect(logs()?.Goblet_Squat).toEqual([0, null, null]);
+    expect(screen.getByRole('heading', { name: '0 reps: it happens' })).toBeVisible();
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    click('Skip the exercise');
+    expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
+  });
+
+  it('corrects the last set and recomputes what follows', () => {
+    begin();
+    click('All done (6)');
+    click('Correct the last set');
+    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    click('One less');
+    click('One less');
+    click('Log 4');
+    expect(logs()?.Goblet_Squat).toEqual([4, null, null]);
+    expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ reps: 4 });
+    expect(screen.getByText('OK, next set 4 instead of 6')).toBeVisible();
+  });
+
+  it('moves on to the next set and then to the next exercise when the rest is over', () => {
+    begin();
+    click('All done (6)');
+    advance(104);
+    expect(screen.getByRole('timer')).toBeInTheDocument();
+    advance(2);
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+
+    click('All done (6)');
+    click('Skip');
+    click('All done (6)');
+    expect(screen.getByRole('timer')).toHaveTextContent('Next: Dumbbell Bench Press');
+    click('Skip');
+    expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
+    expect(screen.getAllByText('Exercise 2 of 6').length).toBeGreaterThan(0);
+  });
+
+  it('goes to the overview after the very last set', () => {
+    const done = Object.fromEntries(
+      [
+        'Goblet_Squat',
+        'Dumbbell_Bench_Press',
+        'One-Arm_Dumbbell_Row',
+        'Stiff-Legged_Dumbbell_Deadlift',
+      ].map((id) => [id, [6, 6, 6]]),
+    );
+    useAppStore.setState({
+      setLogs: { [FIRST]: { ...done, Standing_Dumbbell_Press: [6, 6, null], Plank: [30, 30] } },
+    });
+    begin();
+    click(/^All done/);
+    expect(state().done[FIRST]).toBe(true);
+    expect(window.location.hash).toBe(`#/session/${FIRST}`);
+  });
+});
+
+describe('WorkoutScreen: timed exercise', () => {
+  it('counts down with beeps at 3-2-1 and at zero, then asks for the seconds', () => {
+    begin();
+    for (let i = 0; i < 5; i++) click('Next');
+    expect(screen.getByRole('heading', { name: 'Plank' })).toBeVisible();
+    click('Go');
+    // One second at a time, so that every tick is rendered as it would be on a phone.
+    for (let i = 0; i < 30; i++) advance(1);
+    const ticks = vi.mocked(beep).mock.calls.filter(([kind]) => kind === 'tick');
+    expect(ticks).toHaveLength(3);
+    expect(beep).toHaveBeenLastCalledWith('end');
+    click('One less');
+    click('Log 29');
+    expect(logs()?.Plank).toEqual([29, null]);
+  });
+});
+
+describe('WorkoutScreen: moving around', () => {
+  it('moves between exercises with the buttons', () => {
+    begin();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    click('Next');
+    expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+    click('Previous');
+    expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
+  });
+
+  it('asks before leaving, and leaving keeps the workout open', () => {
+    begin();
+    click('Exit');
+    const dialog = screen.getByRole('dialog', { name: 'Leave the workout?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Stay' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    click('Exit');
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Exit' }));
+    expect(window.location.hash).toBe('#/plan');
+    expect(state().active).not.toBeNull();
+  });
+});
+
+describe('WorkoutScreen: reopening', () => {
+  it('within 12 hours proposes to resume at the right set', () => {
+    const startedAt = Date.now() - 11 * 3_600_000;
+    actions.startWorkout({ kind: 'strength', sessionId: FIRST }, startedAt);
+    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, null, null] } } });
+    render(<WorkoutScreen sessionId={FIRST} />);
+    expect(screen.getByText('Resume from: Dumbbell Goblet Squat, set 2 of 3.')).toBeVisible();
+    click('Resume');
+    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+    expect(state().active?.startedAt).toBe(startedAt);
+  });
+
+  it('after 12 hours offers to save it as it is or discard it', () => {
+    actions.startWorkout({ kind: 'strength', sessionId: FIRST }, Date.now() - 13 * 3_600_000);
+    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, 6, 6] } } });
+    render(<WorkoutScreen sessionId={FIRST} />);
+    expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument();
+    click('Save it as it is');
+    expect(state().active).toBeNull();
+    expect(useAppStore.getState().workouts).toHaveLength(1);
+    expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 45 });
+  });
+
+  it('after 12 hours "Discard" drops the workout and keeps the sets already logged', () => {
+    actions.startWorkout({ kind: 'strength', sessionId: FIRST }, Date.now() - 13 * 3_600_000);
+    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, null, null] } } });
+    render(<WorkoutScreen sessionId={FIRST} />);
+    click('Discard');
+    expect(state().active).toBeNull();
+    expect(useAppStore.getState().workouts).toEqual([]);
+    expect(logs()?.Goblet_Squat).toEqual([6, null, null]);
+    expect(window.location.hash).toBe('#/plan');
+  });
+});

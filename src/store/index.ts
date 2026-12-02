@@ -28,4 +28,5 @@ export {
   useAppStore,
 } from './store';
 export { LOAD_SCALE, PLAN_WEEKS, SESSION_MINUTES } from './transforms/settings';
+export { plannedOf as plannedTarget } from './transforms/tracking';
 export type * from './types';

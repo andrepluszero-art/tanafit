@@ -74,7 +74,7 @@ describe('PlanScreen', () => {
     }
     expect(within(hero).getByRole('link', { name: 'Start workout' })).toHaveAttribute(
       'href',
-      '#/session/2026-10-19',
+      '#/allenamento/2026-10-19',
     );
   });
 

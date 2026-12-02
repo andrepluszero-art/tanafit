@@ -116,7 +116,7 @@ export function TodayHero({ session, today }: { session: LoadedSession; today: I
       <ButtonLink
         variant="primary"
         block
-        href={routeHref({ name: 'session', sessionId: session.id })}
+        href={routeHref({ name: 'allenamento', sessionId: session.id })}
       >
         <Icon name="play" />
         {t(started ? 'plan.hero.resume' : 'plan.hero.start')}

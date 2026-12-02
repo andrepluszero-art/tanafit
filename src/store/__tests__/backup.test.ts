@@ -12,7 +12,7 @@ import { addPhoto, usePhotoStore } from '../photos';
 import { STATE_VERSION, type WorkoutLog } from '../schema';
 import { applyPatch, getPersistence, useAppStore } from '../store';
 import { toggleSessionDone } from '../transforms/sessions';
-import { toggleSet } from '../transforms/tracking';
+import { logSet } from '../transforms/tracking';
 
 const WORKOUT: WorkoutLog = {
   id: 's:2026-10-21',
@@ -29,7 +29,7 @@ const IMAGE = 'data:image/jpeg;base64,AAAA';
 /** Puts some of everything into the store. */
 async function fill() {
   applyPatch((s) => ({ state: { ...s.state, setupDone: true, loadScale: 0.9, focus: ['chest'] } }));
-  applyPatch((s) => toggleSet(s, '2026-10-19', 'Goblet_Squat', 0));
+  applyPatch((s) => logSet(s, '2026-10-19', 'Goblet_Squat', 0, 6));
   applyPatch((s) => toggleSessionDone(s, '2026-10-21'));
   applyPatch((s) => ({ workouts: [...s.workouts, WORKOUT] }));
   await addPhoto({ date: '2026-10-10', pose: 'front', image: IMAGE });

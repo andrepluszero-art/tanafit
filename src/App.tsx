@@ -13,6 +13,9 @@ import { needsMinorAck, useAppStore } from '@/store';
 const SessionScreen = lazy(() =>
   import('@/features/session/SessionScreen').then((m) => ({ default: m.SessionScreen })),
 );
+const WorkoutScreen = lazy(() =>
+  import('@/features/workout/WorkoutScreen').then((m) => ({ default: m.WorkoutScreen })),
+);
 const CardioScreen = lazy(() =>
   import('@/features/cardio/CardioScreen').then((m) => ({ default: m.CardioScreen })),
 );
@@ -39,6 +42,8 @@ function Screen({ route }: { route: Route }) {
       return <PlanScreen />;
     case 'session':
       return <SessionScreen sessionId={route.sessionId} />;
+    case 'allenamento':
+      return <WorkoutScreen sessionId={route.sessionId} />;
     case 'cardio':
       return <CardioScreen />;
     case 'progress':
