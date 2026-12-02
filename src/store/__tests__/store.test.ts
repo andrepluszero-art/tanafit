@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { HistoryEntry } from '@/engine';
+import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
-import { createSampleState } from '../defaults';
 import { derivePlan } from '../derived';
 import { createMemoryPersistence, type Persistence } from '../persistence';
 import type { WorkoutLog } from '../schema';
@@ -28,7 +28,7 @@ const WORKOUT: WorkoutLog = {
   kcal: null,
 };
 
-const stored = { ...createSampleState('2026-10-01'), setupDone: true, block: 2 };
+const stored = { ...createIntermediateSnapshot('2026-10-01').state, setupDone: true, block: 2 };
 
 function entry(exerciseId: string, sessionId: string, capacity = 30): HistoryEntry {
   return {

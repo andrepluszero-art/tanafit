@@ -57,6 +57,11 @@ const ZONE_OF_PATTERN: Record<PatternId, Zone> = {
   neck: 'core',
 };
 
+/** The body zone of a movement pattern. */
+export function zoneOfPattern(pattern: PatternId): Zone {
+  return ZONE_OF_PATTERN[pattern];
+}
+
 /** The body zone of an exercise, from its first pattern. */
 export function zoneOf(exercise: Exercise): Zone {
   return ZONE_OF_PATTERN[exercise.patterns[0]!];

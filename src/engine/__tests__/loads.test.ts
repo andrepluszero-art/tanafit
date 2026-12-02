@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { requireExercise } from '@/data';
+import type { Exercise } from '@/data/schema';
 
 import { ageFactor, baselineCapacity, bodyWeightAtStart } from '../baseline';
+import { legacyLevel } from '../constants';
 import {
   computeLoads,
   e1rm,
@@ -165,29 +167,33 @@ describe('baseline', () => {
   const input = (profile = {}, bodyWeights = [{ date: '2026-10-11', kg: 80 }]) =>
     makeInput({ profile: { ...makeInput().profile, ...profile }, bodyWeights });
 
+  // computeLoads still scales the baseline with the v1 level until Task 1.4.
+  const legacyBaseline = (e: Exercise, i: EngineInput) =>
+    baselineCapacity(e, i, legacyLevel(i.profile.levels));
+
   it('is ratio × body weight for an intermediate man', () => {
-    expect(baselineCapacity(squat, input())).toBeCloseTo(0.45 * 80);
-    expect(baselineCapacity(pushup, input())).toBe(22);
-    expect(baselineCapacity(plank, input())).toBe(75);
+    expect(legacyBaseline(squat, input())).toBeCloseTo(0.45 * 80);
+    expect(legacyBaseline(pushup, input())).toBe(22);
+    expect(legacyBaseline(plank, input())).toBe(75);
   });
 
   it('scales with the training level', () => {
-    expect(baselineCapacity(squat, input({ levels: levelsOf('beginner') }))).toBeCloseTo(
+    expect(legacyBaseline(squat, input({ levels: levelsOf('beginner') }))).toBeCloseTo(
       0.45 * 80 * 0.55,
     );
-    expect(baselineCapacity(squat, input({ levels: levelsOf('advanced') }))).toBeCloseTo(
+    expect(legacyBaseline(squat, input({ levels: levelsOf('advanced') }))).toBeCloseTo(
       0.45 * 80 * 1.35,
     );
-    expect(baselineCapacity(pushup, input({ levels: levelsOf('beginner') }))).toBe(11);
-    expect(baselineCapacity(pushup, input({ levels: levelsOf('advanced') }))).toBe(33);
+    expect(legacyBaseline(pushup, input({ levels: levelsOf('beginner') }))).toBe(11);
+    expect(legacyBaseline(pushup, input({ levels: levelsOf('advanced') }))).toBe(33);
   });
 
   it('applies separate sex factors to the upper and lower body', () => {
     const woman = input({ sex: 'female' });
-    expect(baselineCapacity(squat, woman)).toBeCloseTo(0.45 * 80 * 0.72);
-    expect(baselineCapacity(press, woman)).toBeCloseTo(0.38 * 80 * 0.55);
-    expect(baselineCapacity(pushup, woman)).toBeCloseTo(22 * 0.6);
-    expect(baselineCapacity(requireExercise('Bodyweight_Squat'), woman)).toBeCloseTo(30 * 0.9);
+    expect(legacyBaseline(squat, woman)).toBeCloseTo(0.45 * 80 * 0.72);
+    expect(legacyBaseline(press, woman)).toBeCloseTo(0.38 * 80 * 0.55);
+    expect(legacyBaseline(pushup, woman)).toBeCloseTo(22 * 0.6);
+    expect(legacyBaseline(requireExercise('Bodyweight_Squat'), woman)).toBeCloseTo(30 * 0.9);
   });
 
   it('declines with age after 40, down to 70 %', () => {
@@ -195,13 +201,13 @@ describe('baseline', () => {
     expect(ageFactor(40)).toBe(1);
     expect(ageFactor(50)).toBeCloseTo(0.92);
     expect(ageFactor(90)).toBe(0.7);
-    expect(baselineCapacity(squat, input({ age: 50 }))).toBeCloseTo(0.45 * 80 * 0.92);
+    expect(legacyBaseline(squat, input({ age: 50 }))).toBeCloseTo(0.45 * 80 * 0.92);
   });
 
   it('never drops below 2 reps or 15 seconds', () => {
     const weak = input({ sex: 'female', age: 90, levels: levelsOf('beginner') });
-    expect(baselineCapacity(requireExercise('Pullups'), weak)).toBe(2);
-    expect(baselineCapacity(requireExercise('Isometric_Neck_Exercise_-_Sides'), weak)).toBe(15);
+    expect(legacyBaseline(requireExercise('Pullups'), weak)).toBe(2);
+    expect(legacyBaseline(requireExercise('Isometric_Neck_Exercise_-_Sides'), weak)).toBe(15);
   });
 
   it('uses the body weight logged at the plan start', () => {
@@ -218,6 +224,22 @@ describe('baseline', () => {
         { date: '2026-10-12', kg: 82 },
       ]),
     ).toBe(82);
+  });
+
+  it('takes the capacity of bodyweight exercises from the initial test along the chain', () => {
+    const test = {
+      date: '2026-12-02',
+      push: { variant: 'floor', reps: 15 },
+      chairStand: null,
+      bridge: null,
+      plank: null,
+    } as const;
+    const tested = input();
+    const withTest = { ...tested, fitnessTest: test };
+    expect(baselineCapacity(pushup, withTest)).toBe(15);
+    expect(baselineCapacity(requireExercise('Knee_Push-Up'), withTest)).toBeCloseTo(22.5);
+    // Not in the push chain of the test, or no result for the zone: the v1 formula.
+    expect(baselineCapacity(plank, withTest)).toBe(baselineCapacity(plank, tested));
   });
 });
 
@@ -236,8 +258,9 @@ describe('computeLoads: progression', () => {
     const beginner = load(
       makeInput({ profile: { ...makeInput().profile, levels: levelsOf('beginner') } }),
     );
-    const first = rx(beginner, 'Goblet_Squat').capacity;
-    expect(rx(beginner, 'Goblet_Squat', 1).capacity).toBeCloseTo(first * 1.03);
+    // At level 1 the squat slot is bodyweight, which grows at the reps rate.
+    const first = rx(beginner, 'Bodyweight_Squat').capacity;
+    expect(rx(beginner, 'Bodyweight_Squat', 1).capacity).toBeCloseTo(first * 1.06);
   });
 
   it('grows bodyweight and timed exercises faster than weighted ones', () => {

@@ -1,16 +1,10 @@
 import type { Exercise } from '@/data/schema';
 
-import {
-  AGE,
-  DEFAULT_BODY_WEIGHT,
-  FEMALE_FACTORS,
-  legacyLevel,
-  LEVELS,
-  LOWER_BODY_PATTERNS,
-} from './constants';
-import type { EngineInput } from './types';
+import { AGE, DEFAULT_BODY_WEIGHT, FEMALE_FACTORS, LEVELS, LOWER_BODY_PATTERNS } from './constants';
+import { capacityFromTest } from './fitnessTest';
+import type { EngineInput, Level } from './types';
 
-type BaselineInput = Pick<EngineInput, 'profile' | 'schedule' | 'bodyWeights'>;
+type BaselineInput = Pick<EngineInput, 'profile' | 'schedule' | 'bodyWeights' | 'fitnessTest'>;
 
 /**
  * Body weight the starting loads are based on: the last entry logged on or
@@ -34,9 +28,12 @@ export function ageFactor(age: number): number {
  * Starting estimate for an exercise before anything was logged:
  * one-rep max in kg for weighted exercises, max reps or max seconds otherwise.
  */
-export function baselineCapacity(exercise: Exercise, input: BaselineInput): number {
+export function baselineCapacity(
+  exercise: Exercise,
+  input: BaselineInput,
+  level: Level = 'beginner', // shortcut: loads.ts still passes the v1 level, drop in Task 1.4
+): number {
   const { profile } = input;
-  const level = LEVELS[legacyLevel(profile.levels)];
   const region = exercise.patterns.some((p) => LOWER_BODY_PATTERNS.has(p)) ? 'lower' : 'upper';
 
   if (exercise.type === 'weighted') {
@@ -44,13 +41,18 @@ export function baselineCapacity(exercise: Exercise, input: BaselineInput): numb
     return (
       exercise.baseline *
       bodyWeightAtStart(input) *
-      level.strength *
+      LEVELS[level].strength *
       sex *
       ageFactor(profile.age ?? 0)
     );
   }
 
-  const sex = profile.sex === 'female' ? FEMALE_FACTORS.bodyweight[region] : 1;
   const floor = exercise.type === 'timed' ? 15 : 2;
-  return Math.max(floor, exercise.baseline * level.endurance * sex * ageFactor(profile.age ?? 0));
+  const measured = capacityFromTest(exercise, input.fitnessTest);
+  if (measured !== undefined) return Math.max(floor, measured);
+  const sex = profile.sex === 'female' ? FEMALE_FACTORS.bodyweight[region] : 1;
+  return Math.max(
+    floor,
+    exercise.baseline * LEVELS[level].endurance * sex * ageFactor(profile.age ?? 0),
+  );
 }

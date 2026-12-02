@@ -126,6 +126,10 @@ export type EngineInput = {
   customPlan: CustomDay[];
   /** Muscle groups the generated plan favors, at most three. */
   focus: FocusGroup[];
+  /** Result of the initial test; sets the starting capacity of the tested exercises. */
+  fitnessTest?: FitnessTestResult | null;
+  /** Answer to the safety questions; `flagged` blocks the plan. */
+  safety?: { flagged: boolean } | null;
 };
 
 export type Catalog = {

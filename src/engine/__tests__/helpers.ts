@@ -97,7 +97,7 @@ export function andreaInput(focus: EngineInput['focus']): EngineInput {
       sex: 'male',
       age: 22,
       heightCm: 183,
-      levels: levelsOf('beginner'),
+      levels: levelsOf('intermediate'), // level 2: the v1 selection these tests were written for
       goal: 'hypertrophy',
     },
     schedule: { ...base.schedule, days: [0, 1, 6], minutes: 45 },

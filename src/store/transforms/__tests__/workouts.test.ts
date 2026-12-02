@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { estimateKcal, intensityFromRpe, MET } from '@/engine';
+import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
-import { createSampleSnapshot } from '../../defaults';
 import { derivePlan } from '../../derived';
 import type { Snapshot } from '../../types';
 import { cancelWorkout, finishWorkout, logCardio, startWorkout } from '../workouts';
 
 const today = '2026-10-14';
-const base = createSampleSnapshot(today); // 80 kg
+const base = createIntermediateSnapshot(today); // 80 kg
 const first = derivePlan(base.state).plan.sessions[0]!;
 const t0 = new Date(2026, 9, 14, 12, 0).getTime();
 const MIN = 60_000;

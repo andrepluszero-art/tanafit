@@ -291,3 +291,29 @@ follow a trend. Results outside 2–60 % are discarded as measurement errors.
 18.5 underweight, 18.5–25 normal, 25–30 overweight, 30 and above obese. BMI
 does not distinguish muscle from fat, so for people who train it is a rough
 indicator at best.
+
+## 5. Differenze v2 (fase 1)
+
+Changes to plan building introduced by the per-zone levels (Task 1.3). Every
+threshold and factor below is an estimate (stima, spec v2 §6.3), only inspired
+by ACSM tables (push-ups) and Rikli & Jones (chair stand); none is a quoted
+norm.
+
+- Partner-required exercises (`partner: 'required'`) are never planned: phase 1
+  is solo. This removes `Hyperextensions_With_No_Hyperextension_Bench`.
+- Zone level 0-1: only `beginner` exercises, bodyweight before weighted, and the
+  level chain variant for the slot (wall or knee push-up, chair stand, knee
+  plank, towel row). At most 5 exercises per session (estimate); 1-2 sets at
+  level 0, 2 sets at level 1. Level 2-3 keep the v1 order and volume.
+- Under 14 years old no weighted exercise is planned and every zone is capped at level 1.
+- The plan needs the age and a clear safety answer; otherwise it has no sessions.
+- Starting capacity of a bodyweight exercise comes from the initial test along
+  its progression chain (x0.6 per step harder, x1.5 per step easier, estimate).
+
+Golden fixtures (`plan`, `loads`, `volume`) were regenerated on 2026-12-02 from
+the engine for these scenarios, whose differences are explained by the rules
+above: "one day, 20 minutes, beginner woman, no equipment", "bands only,
+beginner, 40 minutes", "heavy advanced man with dumbbells too heavy to start"
+(these three are now level 1), "no body weight log, EZ bar and bench" and
+"exercise ball, medicine ball and dip bars, endurance" (the hyperextension
+exercise is excluded).

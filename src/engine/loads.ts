@@ -102,7 +102,8 @@ export function overrideKey(exerciseId: string, sessionId: string): OverrideKey 
  * session follows from there.
  */
 export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): LoadedPlan {
-  const level = LEVELS[legacyLevel(input.profile.levels)];
+  const legacy = legacyLevel(input.profile.levels);
+  const level = LEVELS[legacy];
   const capacity: Record<string, Capacity> = {};
 
   const sessions = plan.sessions.map((session): LoadedSession => {
@@ -117,7 +118,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       const carried = input.carried[id];
       const anchor = (capacity[id] ??= carried
         ? { value: carried, week: 0, source: 'carry' }
-        : { value: baselineCapacity(exercise, input), week: 0, source: 'auto' });
+        : { value: baselineCapacity(exercise, input, legacy), week: 0, source: 'auto' });
 
       const growth = exercise.type === 'weighted' ? level.weeklyGain : level.weeklyGainReps;
       const projected = anchor.value * Math.pow(1 + growth, session.week - anchor.week);

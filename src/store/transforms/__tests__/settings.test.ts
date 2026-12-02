@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { createSampleSnapshot } from '../../defaults';
+import { createIntermediateSnapshot } from '@/test/intermediateSample';
+
 import { derivePlan } from '../../derived';
 import { diffPlanExercises, latestBodyWeight, planExerciseIds } from '../../selectors';
 import type { Snapshot } from '../../types';
 import * as settings from '../settings';
 
 const today = '2026-10-14';
-const sample = createSampleSnapshot(today);
+const sample = createIntermediateSnapshot(today);
 const own: Snapshot = { ...sample, state: { ...sample.state, setupDone: true } };
 
 /** Applies a patch the way the store does. */

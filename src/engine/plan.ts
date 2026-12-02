@@ -1,3 +1,4 @@
+import { zoneOf, zoneOfPattern } from '@/data';
 import type { Exercise, MuscleId, PatternId } from '@/data/schema';
 
 import {
@@ -15,6 +16,7 @@ import {
 } from './constants';
 import { addDays, weekday } from './dates';
 import { hasEquipment } from './equipment';
+import { canPlan } from './fitnessTest';
 import type {
   AutoTemplateId,
   Catalog,
@@ -29,6 +31,7 @@ import type {
   SlotPick,
   TemplateId,
   TemplatePlan,
+  ZoneLevel,
 } from './types';
 
 export function slotKey(template: TemplateId, index: number): SlotKey {
@@ -56,19 +59,49 @@ export function setSeconds(exercise: Exercise, reps: number): number {
 }
 
 /**
+ * [C] Exercise chosen for a slot by the level of its zone, per pattern: index
+ * 0 is level 0, index 1 level 1. From level 2 the v1 order decides. A pattern
+ * missing here has no chain. Chain picks bypass `swapOnly`.
+ */
+const LEVEL_CHAIN: Partial<Record<PatternId, readonly (string | undefined)[]>> = {
+  push_horizontal: ['Wall_Push-Up', 'Knee_Push-Up'],
+  squat: ['Chair_Sit_To_Stand', 'Bodyweight_Squat'],
+  glute: ['Butt_Lift_Bridge', 'Butt_Lift_Bridge'],
+  core: ['Knee_Plank', 'Plank'],
+  pull_horizontal: ['Towel_Row', 'Towel_Row'],
+  // Level 0: no assisted pull-up, the slot falls back to pull_horizontal.
+  pull_vertical: [undefined, 'Band_Assisted_Pull-Up'],
+};
+
+type Who = { level?: ZoneLevel; minor?: boolean };
+
+/**
  * Exercises that can fill a pattern with the owned equipment, in order of
- * preference: those whose primary muscle is favored, then weighted ones,
- * then dataset order.
+ * preference. Level 2-3: those whose primary muscle is favored, then weighted
+ * ones, then dataset order. Level 0-1: only beginner exercises, bodyweight
+ * before weighted. Partner-required exercises never appear (phase 1 is solo),
+ * and under 14 nothing is weighted.
  */
 export function candidates(
   pattern: PatternId,
   owned: OwnedEquipment,
   pool: readonly Exercise[],
   favored: ReadonlySet<MuscleId> = new Set(),
+  { level = 2, minor = false }: Who = {},
 ): Exercise[] {
-  const rank = (e: Exercise) => Number(!isFavored(e, favored)) * 2 + Number(e.type !== 'weighted');
+  const low = level <= 1;
+  const rank = (e: Exercise) =>
+    Number(!isFavored(e, favored)) * 2 +
+    Number(low ? e.type === 'weighted' : e.type !== 'weighted');
   return pool
-    .filter((e) => e.patterns.includes(pattern) && hasEquipment(e, owned))
+    .filter(
+      (e) =>
+        e.patterns.includes(pattern) &&
+        hasEquipment(e, owned) &&
+        e.partner !== 'required' &&
+        !(minor && e.type === 'weighted') &&
+        !(low && e.level !== 'beginner'),
+    )
     .sort((a, b) => rank(a) - rank(b));
 }
 
@@ -79,7 +112,7 @@ function isFavored(exercise: Exercise, favored: ReadonlySet<MuscleId>): boolean 
 /** Picks one exercise per slot of a template. Slots nothing fits are dropped. */
 export function fillTemplate(
   template: AutoTemplateId,
-  input: Pick<EngineInput, 'equipment' | 'swaps' | 'excluded' | 'focus'>,
+  input: Pick<EngineInput, 'equipment' | 'swaps' | 'excluded' | 'focus' | 'profile'>,
   catalog: Catalog,
 ): SlotPick[] {
   const pool = catalog.list.filter((e) => !input.excluded[e.id]);
@@ -87,6 +120,14 @@ export function fillTemplate(
   const used = new Set<string>();
   const picks: SlotPick[] = [];
   const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
+  const minor = input.profile.age !== null && input.profile.age < 14;
+  const find = (p: PatternId) => {
+    const level = input.profile.levels[zoneOfPattern(p)];
+    // [C] Level 0 skips vertical pulling: the slot falls back to pull_horizontal.
+    return p === 'pull_vertical' && level === 0
+      ? []
+      : candidates(p, input.equipment, pool, favored, { level, minor });
+  };
   const focusPatterns = input.focus.flatMap((group) => FOCUS_PATTERNS[group]);
   // One minor slot per session goes to a favored group, rotating with the day.
   const replaced = FOCUS_REPLACEABLE.map(([pattern, group]) =>
@@ -96,11 +137,11 @@ export function fillTemplate(
   slots.forEach((slot, index) => {
     const key = slotKey(template, index);
     let pattern = slot;
-    let options = candidates(pattern, input.equipment, pool, favored);
+    let options = find(pattern);
     if (index === replaced) {
       for (let k = 0; k < focusPatterns.length; k++) {
         const next = focusPatterns[(variant + k) % focusPatterns.length];
-        const found = next && candidates(next, input.equipment, pool, favored);
+        const found = next && find(next);
         if (found?.some((e) => !used.has(e.id)) && next) {
           pattern = next;
           options = found;
@@ -111,9 +152,10 @@ export function fillTemplate(
     const fallback = PATTERN_FALLBACKS[pattern];
     if (options.length === 0 && fallback) {
       pattern = fallback;
-      options = candidates(pattern, input.equipment, pool, favored);
+      options = find(pattern);
     }
     if (options.length === 0) return;
+    const level = input.profile.levels[zoneOfPattern(pattern)];
 
     let pick: Exercise | undefined;
 
@@ -129,8 +171,13 @@ export function fillTemplate(
       pick = swap;
     }
 
+    const free = options.filter((e) => !used.has(e.id));
     if (!pick) {
-      const free = options.filter((e) => !used.has(e.id));
+      const chainId = level <= 1 ? LEVEL_CHAIN[pattern]?.[level] : undefined;
+      pick = free.find((e) => e.id === chainId);
+    }
+
+    if (!pick) {
       // Swap-only exercises are picked only when nothing else is left.
       const regular = free.filter((e) => !e.swapOnly);
       const preferred = regular.length > 0 ? regular : free;
@@ -171,6 +218,9 @@ export function fitToTime(
   const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
   const isFocus = exercises.map((e) => e.primary.some((m) => favored.has(m)));
   const sets = picks.map(() => 0);
+  const levels = exercises.map((e) => input.profile.levels[zoneOf(e)]);
+  // Level 0 starts with one set and may get a second; level 1 gets two; above that v1 rules.
+  const start = levels.map((l) => (l === 0 ? 1 : 2));
   const firstHeavy = exercises.findIndex((e) => e.type === 'weighted' && e.compound);
 
   const cost = (): number => {
@@ -186,9 +236,13 @@ export function fitToTime(
   };
 
   // 1. Keep as many exercises as fit with two sets each, most important first.
+  const lowZone = Math.min(...levels) <= 1;
   const maxExercises = Math.max(
     TIMING.minExercises,
-    Math.min(TIMING.maxExercises, Math.floor(input.schedule.minutes / TIMING.minutesPerExercise)),
+    Math.min(
+      lowZone ? 5 : TIMING.maxExercises, // stima (spec v2 §6.3)
+      Math.floor(input.schedule.minutes / TIMING.minutesPerExercise),
+    ),
   );
   const order = picks
     .map((_, i) => i)
@@ -196,14 +250,14 @@ export function fitToTime(
   let count = 0;
   for (const i of order) {
     if (count >= maxExercises) break;
-    sets[i] = 2;
+    sets[i] = start[i] ?? 2;
     if (cost() > budget) {
       sets[i] = 0;
       continue;
     }
     count++;
   }
-  if (count === 0 && picks.length > 0) sets[order[0] ?? 0] = 2;
+  if (count === 0 && picks.length > 0) sets[order[0] ?? 0] = start[order[0] ?? 0] ?? 2;
 
   // 2. Spend the remaining time on a third set, then a fourth for compounds and favored muscles.
   const byImportance = picks
@@ -214,10 +268,11 @@ export function fitToTime(
         Number(exercises[b]?.compound) - Number(exercises[a]?.compound) ||
         a - b,
     );
-  for (const target of [3, 4]) {
+  for (const target of [2, 3, 4]) {
     for (const i of byImportance) {
       const current = sets[i] ?? 0;
       if (current === 0 || current >= target) continue;
+      if (target > 2 && (levels[i] ?? 2) <= 1) continue;
       if (target === 4 && (!(exercises[i]?.compound || isFocus[i]) || goal === 'endurance'))
         continue;
       sets[i] = current + 1;
@@ -280,6 +335,7 @@ function customTemplate(
  */
 export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
   const { schedule, profile } = input;
+  if (canPlan(input) !== 'ok') return { sessions: [], split: [], templates: {} };
   const custom = input.planMode === 'custom';
   const days = custom
     ? input.customPlan.map((day) => day.weekday).sort((a, b) => a - b)

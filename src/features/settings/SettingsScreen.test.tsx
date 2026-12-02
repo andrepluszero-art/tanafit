@@ -12,6 +12,9 @@ const section = (name: string) => screen.getByRole('region', { name });
 
 describe('SettingsScreen: profile', () => {
   it('shows the sample profile', () => {
+    useAppStore.setState((s) => ({
+      state: { ...s.state, profile: { ...s.state.profile, age: null } },
+    }));
     render(<SettingsScreen />);
     const profile = section('Profile');
     expect(within(profile).getByLabelText('Age')).toHaveValue('');
@@ -22,6 +25,9 @@ describe('SettingsScreen: profile', () => {
   });
 
   it('commits a number when the field is left and ends the sample mode', async () => {
+    useAppStore.setState((s) => ({
+      state: { ...s.state, profile: { ...s.state.profile, age: null } },
+    }));
     render(<SettingsScreen />);
     const age = screen.getByLabelText('Age');
     await userEvent.clear(age);

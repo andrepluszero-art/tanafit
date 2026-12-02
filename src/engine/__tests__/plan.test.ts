@@ -12,7 +12,7 @@ import {
   restSeconds,
   setSeconds,
 } from '../plan';
-import type { AutoTemplateId as TemplateId, FocusGroup, Goal, Plan } from '../types';
+import type { AutoTemplateId as TemplateId, EngineInput, FocusGroup, Goal, Plan } from '../types';
 import { weeklyVolume } from '../volume';
 import planGoldenJson from './fixtures/plan.golden.json?raw';
 import { ALL_EQUIPMENT, andreaInput, catalog, makeInput, scenarios } from './helpers';
@@ -534,5 +534,77 @@ describe('buildPlan: personal plan', () => {
   it('honors a swap of the slot', () => {
     const plan = custom({ swaps: { 'C0|0': 'Dumbbell_Bench_Press' } });
     expect(plan.sessions[0]?.items[0]?.exerciseId).toBe('Dumbbell_Bench_Press');
+  });
+});
+
+describe('buildPlan: levels, minors and gates', () => {
+  const zeros = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 } as const;
+  const withLevels = (
+    levels: EngineInput['profile']['levels'],
+    patch: Partial<EngineInput> = {},
+  ) => {
+    const base = makeInput();
+    return makeInput({ profile: { ...base.profile, levels }, ...patch });
+  };
+
+  it('keeps every session easy when all zones are level 0', () => {
+    const plan = buildPlan(withLevels(zeros), catalog);
+    expect(plan.sessions.length).toBeGreaterThan(0);
+    for (const session of plan.sessions) {
+      expect(session.items.length).toBeLessThanOrEqual(5);
+      let seenWeighted = false;
+      for (const item of session.items) {
+        const e = requireExercise(item.exerciseId);
+        expect(item.sets).toBeGreaterThanOrEqual(1);
+        expect(item.sets).toBeLessThanOrEqual(2);
+        expect(e.partner).not.toBe('required');
+        expect(e.level).toBe('beginner');
+        if (e.type === 'weighted') seenWeighted = true;
+        else expect(seenWeighted).toBe(false);
+      }
+    }
+  });
+
+  it('picks the level-0 chain variants even though they are swap-only', () => {
+    const ids = buildPlan(withLevels(zeros, { equipment: {} }), catalog).sessions.flatMap((s) =>
+      s.items.map((i) => i.exerciseId),
+    );
+    expect(ids).toEqual(expect.arrayContaining(['Wall_Push-Up', 'Chair_Sit_To_Stand']));
+  });
+
+  it('picks Knee_Push-Up instead of Wall_Push-Up at level 1', () => {
+    const ones = { push: 1, pull: 1, legs: 1, posterior: 1, core: 1 } as const;
+    const ids = buildPlan(withLevels(ones, { equipment: {} }), catalog).sessions.flatMap((s) =>
+      s.items.map((i) => i.exerciseId),
+    );
+    expect(ids).toContain('Knee_Push-Up');
+    expect(ids).not.toContain('Wall_Push-Up');
+  });
+
+  it('never prescribes a partner exercise, whatever the level', () => {
+    const plan = buildPlan(makeInput({ equipment: ALL_EQUIPMENT }), catalog);
+    for (const item of plan.sessions.flatMap((s) => s.items))
+      expect(requireExercise(item.exerciseId).partner).not.toBe('required');
+  });
+
+  it('gives no weighted exercise under 14', () => {
+    const base = makeInput();
+    const plan = buildPlan(
+      makeInput({ equipment: ALL_EQUIPMENT, profile: { ...base.profile, age: 13 } }),
+      catalog,
+    );
+    expect(plan.sessions.length).toBeGreaterThan(0);
+    for (const item of plan.sessions.flatMap((s) => s.items))
+      expect(requireExercise(item.exerciseId).type).not.toBe('weighted');
+  });
+
+  it('builds no sessions without age or when the safety check flagged', () => {
+    const base = makeInput();
+    const noAge = makeInput({ profile: { ...base.profile, age: null } });
+    expect(buildPlan(noAge, catalog).sessions).toEqual([]);
+    expect(buildPlan(makeInput({ safety: { flagged: true } }), catalog).sessions).toEqual([]);
+    expect(
+      buildPlan(makeInput({ safety: { flagged: false } }), catalog).sessions.length,
+    ).toBeGreaterThan(0);
   });
 });
