@@ -4,7 +4,7 @@ import { Button } from '@/components/Button';
 import { Disclosure } from '@/components/Disclosure';
 import { Muted, Row, Stack } from '@/components/Layout';
 import type { Exercise } from '@/data';
-import { type LoadedItem, slotAlternatives } from '@/engine';
+import { type LoadedItem, slotAlternatives, swapAudience } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { actions, CATALOG, useAppStore } from '@/store';
 
@@ -17,9 +17,15 @@ export function TechniqueDetails({ exercise, item }: { exercise: Exercise; item:
   const equipment = useAppStore((store) => store.state.equipment);
   const excluded = useAppStore((store) => store.state.excluded);
   const swapped = useAppStore((store) => item.key in store.state.swaps);
+  const profile = useAppStore((store) => store.state.profile);
 
   const steps = text.instructions(exercise);
-  const alternatives = slotAlternatives(item, { equipment, excluded }, CATALOG);
+  const alternatives = slotAlternatives(
+    item,
+    { equipment, excluded },
+    CATALOG,
+    swapAudience(profile, item.pattern),
+  );
 
   return (
     <Disclosure summary={t('session.swap.details')}>

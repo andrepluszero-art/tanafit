@@ -18,7 +18,11 @@ import { navigate } from '@/lib/router';
 import { workoutContext } from '@/social/messages';
 import { actions, CATALOG, plannedTarget, useAppStore, usePlan } from '@/store';
 
+import { SetInput } from './SetInput';
 import styles from './Workout.module.css';
+
+/** Largest value of a set, whatever the plan says: the same cap as `logSet`. stima (spec v2 §7.1) */
+const MAX_SET = 60;
 
 /**
  * A duration longer than this many times the planned minutes is a workout left open, not a
@@ -47,10 +51,14 @@ type Props = {
   startedAt: number;
   /** Used instead of the measured time, for a workout saved after it stayed open overnight. */
   minutes?: number;
+  /** The set logged last, which can still be corrected from here. */
+  last?: { exerciseId: string; set: number };
+  /** Exercises skipped during the workout: they stay out when a set is corrected. */
+  skipped?: readonly string[];
 };
 
 /** End of a workout: saves it by itself, asks "Easy / Just right / Hard" and says what changes next time. */
-export function FinishView({ session, startedAt, minutes }: Props) {
+export function FinishView({ session, startedAt, minutes, last, skipped = [] }: Props) {
   const { t } = useTranslation();
   const text = useExerciseText();
   const labels = useSessionLabels();
@@ -59,6 +67,7 @@ export function FinishView({ session, startedAt, minutes }: Props) {
   const setLogs = useAppStore((store) => store.setLogs);
   const workout = useAppStore((store) => store.workouts.find((w) => w.id === `s:${session.id}`));
   const [sharing, setSharing] = useState(false);
+  const [fixing, setFixing] = useState(false);
   const feedback = state.endFeedback[session.id] ?? null;
 
   // Saved once, on arrival: finishing does nothing when no workout is running, so a repeat is harmless.
@@ -124,6 +133,12 @@ export function FinishView({ session, startedAt, minutes }: Props) {
   ];
   const showNext = feedback !== null || sentences.length > 0;
 
+  // The last set of the workout can still be corrected: it is logged again and everything is recomputed.
+  const lastItem = last && session.items.find((item) => item.exerciseId === last.exerciseId);
+  const lastPlanned = last && plannedTarget(state, session.id, last.exerciseId);
+  const lastDone = last ? (setLogs[session.id]?.[last.exerciseId]?.[last.set] ?? null) : null;
+  const lastTimed = lastItem?.prescription.type === 'timed';
+
   return (
     <div className={styles.screen}>
       <h1 className={styles.name}>{labels.name(session)}</h1>
@@ -131,6 +146,23 @@ export function FinishView({ session, startedAt, minutes }: Props) {
         <p className={styles.notice} role="status">
           {t('workout.end.saved')}
         </p>
+      )}
+
+      {last && lastItem && lastPlanned !== undefined && lastDone !== null && fixing && (
+        <>
+          <p className={styles.setLabel}>{t('workout.end.fixLast')}</p>
+          <SetInput
+            target={lastPlanned}
+            initial={lastDone}
+            max={Math.min(MAX_SET, 2 * lastPlanned)}
+            timed={lastTimed}
+            countdown={false}
+            onConfirm={(value) => {
+              actions.logSet(session.id, last.exerciseId, last.set, value, skipped);
+              setFixing(false);
+            }}
+          />
+        </>
       )}
 
       <p className={styles.setLabel}>{t('workout.end.question')}</p>
@@ -179,6 +211,9 @@ export function FinishView({ session, startedAt, minutes }: Props) {
       ))}
 
       <div className={styles.grow} />
+      {last && lastDone !== null && !fixing && (
+        <Button onClick={() => setFixing(true)}>{t('workout.end.fixLast')}</Button>
+      )}
       {workout && (
         <Button variant="primary" className={styles.main} onClick={() => setSharing(true)}>
           {t('workout.end.share')}

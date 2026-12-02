@@ -77,3 +77,24 @@ describe('pickRandomSwap', () => {
     expect(pickRandomSwap([], () => 0)).toBeUndefined();
   });
 });
+
+describe('slotAlternatives: who is asking', () => {
+  const input = makeInput({ equipment: { db: true, bench: true, bar: true } });
+  it('offers no weighted exercise under 14, nor intermediate ones at level 1', () => {
+    const adult = slotAlternatives({ pattern: 'push_horizontal' }, input, catalog);
+    expect(adult.some((e) => e.type === 'weighted')).toBe(true);
+    const minor = slotAlternatives({ pattern: 'push_horizontal' }, input, catalog, {
+      level: 1,
+      minor: true,
+    });
+    expect(minor.length).toBeGreaterThan(0);
+    expect(minor.every((e) => e.type !== 'weighted' && e.level === 'beginner')).toBe(true);
+  });
+
+  it('swapPool follows the same rules', () => {
+    const session = buildPlan(input, catalog).sessions[0]!;
+    const item = session.items.find((i) => i.pattern === 'squat')!;
+    const pool = swapPool(session, item, input, catalog, { level: 1, minor: true });
+    expect(pool.every((e) => e.type !== 'weighted')).toBe(true);
+  });
+});

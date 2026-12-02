@@ -32,9 +32,13 @@ function Picker({ onPick }: { onPick: (id: string) => void }) {
   const format = useFormat();
   const text = useExerciseText();
   const equipment = useAppStore((store) => store.state.equipment);
+  const age = useAppStore((store) => store.state.profile.age);
+  // Under 14 nothing weighted is offered (the engine would ignore it anyway).
+  const offered =
+    age !== null && age < 14 ? CATALOG.list.filter((e) => e.type !== 'weighted') : CATALOG.list;
   const [query, setQuery] = useState('');
   const results = filterLibrary(
-    CATALOG.list,
+    offered,
     { query, availability: 'owned' },
     {
       isAvailable: (e) => hasEquipment(e, equipment),

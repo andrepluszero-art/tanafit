@@ -90,7 +90,7 @@ export const LEVEL_CHAIN: Partial<Record<PatternId, readonly (string | undefined
   pull_vertical: [undefined, 'Band_Assisted_Pull-Up'],
 };
 
-type Who = { level?: ZoneLevel; minor?: boolean };
+export type Who = { level?: ZoneLevel; minor?: boolean };
 
 /**
  * Exercises that can fill a pattern with the owned equipment, in order of
@@ -112,14 +112,18 @@ export function candidates(
     Number(low ? e.type === 'weighted' : e.type !== 'weighted');
   return pool
     .filter(
-      (e) =>
-        e.patterns.includes(pattern) &&
-        hasEquipment(e, owned) &&
-        e.partner !== 'required' &&
-        !(minor && e.type === 'weighted') &&
-        !(low && e.level !== 'beginner'),
+      (e) => e.patterns.includes(pattern) && hasEquipment(e, owned) && allowed(e, { level, minor }),
     )
     .sort((a, b) => rank(a) - rank(b));
+}
+
+/** The rules of the person for any exercise: no partner work (phase 1 is solo), nothing weighted under 14, only beginner exercises at level 0-1. */
+function allowed(e: Exercise, { level = 2, minor = false }: Who): boolean {
+  return (
+    e.partner !== 'required' &&
+    !(minor && e.type === 'weighted') &&
+    !(level <= 1 && e.level !== 'beginner')
+  );
 }
 
 function isFavored(exercise: Exercise, favored: ReadonlySet<MuscleId>): boolean {
@@ -179,8 +183,10 @@ export function fillTemplate(
     // A swap chosen by the user wins as long as it is still doable.
     const swapId = input.swaps[key];
     const swap = swapId === undefined ? undefined : catalog.byId.get(swapId);
+    // It must also pass the rules of the person (no weighted under 14, level, partner): the same as the swap lists.
     if (
       swap &&
+      allowed(swap, { level: input.profile.levels[zoneOf(swap)], minor }) &&
       hasEquipment(swap, input.equipment) &&
       !used.has(swap.id) &&
       !input.excluded[swap.id]
@@ -322,8 +328,9 @@ function customId(weekdayIndex: number): TemplateId {
 /** The user's own day as a template. Unknown exercises are skipped. */
 function customTemplate(
   day: CustomDay,
-  input: Pick<EngineInput, 'swaps'>,
+  input: Pick<EngineInput, 'swaps' | 'equipment' | 'excluded'>,
   catalog: Catalog,
+  minor: boolean,
 ): TemplatePlan & Own {
   const template = customId(day.weekday);
   const items: TemplatePlan['items'] = [];
@@ -333,7 +340,15 @@ function customTemplate(
   day.items.forEach((item, index) => {
     const key = slotKey(template, index);
     const swapped = catalog.byId.get(input.swaps[key] ?? '');
-    const exercise = swapped ?? catalog.byId.get(item.exerciseId);
+    // Under 14 nothing is weighted: such an entry gives way to the first bodyweight exercise of its pattern.
+    const forbidden = (e: Exercise | undefined) => !!e && minor && e.type === 'weighted';
+    let exercise = swapped && !forbidden(swapped) ? swapped : catalog.byId.get(item.exerciseId);
+    if (exercise && forbidden(exercise)) {
+      const taken = new Set(items.map((i) => i.exerciseId));
+      const pool = catalog.list.filter((e) => !taken.has(e.id) && !input.excluded[e.id]);
+      const own = exercise.patterns[0];
+      exercise = own && candidates(own, input.equipment, pool, new Set(), { level: 1, minor })[0];
+    }
     const pattern = exercise?.patterns[0];
     if (!exercise || !pattern) return;
     items.push({ key, pattern, exerciseId: exercise.id, sets: item.sets });
@@ -380,14 +395,14 @@ export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
   const own: Partial<Record<TemplateId, Own>> = {};
   if (custom) {
     for (const day of input.customPlan) {
-      const built = customTemplate(day, input, catalog);
+      const built = customTemplate(day, input, catalog, profile.age !== null && profile.age < 14);
       const id = customId(day.weekday);
       own[id] = built;
       templates[id] = { items: built.items, minutes: built.minutes };
     }
   } else {
     for (const template of new Set(split as readonly AutoTemplateId[])) {
-      templates[template] = autoTemplate(template, profile.levels);
+      templates[template] = autoTemplate(template, levelsAt(profile, ''));
     }
   }
 

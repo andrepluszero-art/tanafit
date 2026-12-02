@@ -83,6 +83,16 @@ describe('first launch', () => {
     expect(screen.getByText('Question 1 of 7')).toBeVisible();
   });
 
+  it('does not skip the safety questions when asked for the test directly', () => {
+    useAppStore.setState((s) => ({
+      state: { ...s.state, profile: { ...s.state.profile, age: 30 } },
+    }));
+    navigate({ name: 'benvenuto', step: 'test' }, { replace: true });
+    render(<App />);
+    expect(screen.getByText('Question 1 of 7')).toBeVisible();
+    expect(state().fitnessTest).toBeNull();
+  });
+
   it('under 14 shows "Use it with a parent" and saves the confirmation', async () => {
     render(<App />);
     await enterAge('13');

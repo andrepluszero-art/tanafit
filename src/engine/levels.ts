@@ -68,7 +68,7 @@ function changedSince(person: Person): Partial<Record<Zone, IsoDate>> {
  * (at most 3, at most 1 under 14) when its hardest exercise was done at least
  * at the range minimum (15 s for holds) in the last 2 sessions in a row, 3 for
  * 14-17 year olds (stima, spec v2 §6.3). Only sessions after the zone's last
- * change count.
+ * change count. Entries recorded without any logged set (`assumed`) never count.
  */
 export function levelUp(
   person: Person,
@@ -87,7 +87,9 @@ export function levelUp(
     const reached = hardest(zone, level, person, catalog).some((id) => {
       const exercise = catalog.byId.get(id);
       const last = history
-        .filter((entry) => entry.exerciseId === id && entry.date >= (since[zone] ?? ''))
+        .filter(
+          (entry) => entry.exerciseId === id && !entry.assumed && entry.date >= (since[zone] ?? ''),
+        )
         .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
         .slice(-needed);
       const minimum =

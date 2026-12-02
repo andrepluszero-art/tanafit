@@ -25,16 +25,20 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 /**
  * History rows for a finished session, replacing what was recorded for it
  * before. An exercise counts with the sets that were ticked, or with all of
- * its sets when the session was marked as done without ticking them.
+ * its sets when the session was marked as done without ticking them. The
+ * exercises in `skipped` (skipped during the workout) leave no record.
  */
 export function recordSession(
   history: readonly HistoryEntry[],
   session: LoadedSession,
   setLogs: SetLogs,
+  skipped: readonly string[] = [],
 ): HistoryEntry[] {
   const entries = session.items.flatMap((item) => {
+    if (skipped.includes(item.exerciseId)) return [];
     const ticked = completedSets(setLogs, session.id, item);
-    return historyEntry(session, item, ticked > 0 ? ticked : item.sets) ?? [];
+    // No logged set: kept at the planned reps for the history, but flagged so it never raises a level.
+    return historyEntry(session, item, ticked > 0 ? ticked : item.sets, ticked === 0) ?? [];
   });
   return [...history.filter((entry) => entry.sessionId !== session.id), ...entries];
 }
@@ -72,6 +76,23 @@ export function withLevelUp(
 
 function findSession(state: AppState, sessionId: IsoDate): LoadedSession | undefined {
   return derivePlan(state).plan.sessions.find((session) => session.id === sessionId);
+}
+
+/** Marks a session as done after a workout in which some exercises were skipped: they are not recorded. */
+export function completeSession(
+  { state, history, setLogs }: Snapshot,
+  sessionId: IsoDate,
+  skipped: readonly string[],
+): Patch {
+  const next: AppState = {
+    ...state,
+    done: { ...state.done, [sessionId]: true },
+    skipped: without(state.skipped, sessionId),
+  };
+  const session = findSession(next, sessionId);
+  if (!session) return {};
+  const recorded = recordSession(history, session, setLogs, skipped);
+  return { state: withLevelUp(next, recorded, sessionId), history: recorded };
 }
 
 /** Marks a session as done (recording its results) or takes that back. */

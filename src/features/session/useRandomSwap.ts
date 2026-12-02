@@ -5,6 +5,7 @@ import {
   type LoadedSession,
   pickRandomSwap,
   type SlotKey,
+  swapAudience,
   swapPool,
 } from '@/engine';
 import { actions, CATALOG, useAppStore } from '@/store';
@@ -29,8 +30,10 @@ export function useRandomSwap(session: LoadedSession, random: () => number = Mat
   const [undo, setUndo] = useState<SwapUndo | null>(null);
   const equipment = useAppStore((store) => store.state.equipment);
   const excluded = useAppStore((store) => store.state.excluded);
+  const profile = useAppStore((store) => store.state.profile);
 
-  const poolFor = (item: LoadedItem) => swapPool(session, item, { equipment, excluded }, CATALOG);
+  const poolFor = (item: LoadedItem) =>
+    swapPool(session, item, { equipment, excluded }, CATALOG, swapAudience(profile, item.pattern));
 
   return {
     /** How many replacements exist for an item. */

@@ -262,3 +262,65 @@ describe('WorkoutScreen: reopening', () => {
     expect(window.location.hash).toBe('#/plan');
   });
 });
+
+describe('WorkoutScreen: skipping an exercise and correcting the last set', () => {
+  const sixes = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, [6, 6, 6]]));
+  const allButSquat = {
+    ...sixes(['Dumbbell_Bench_Press', 'One-Arm_Dumbbell_Row', 'Stiff-Legged_Dumbbell_Deadlift']),
+    Plank: [30, 30],
+  };
+  const failSquat = () => {
+    for (let i = 0; i < 6; i++) click('One less');
+    click('Log 0');
+  };
+
+  it('does not come back to a skipped exercise: the workout ends and logs nothing for it', () => {
+    useAppStore.setState({
+      setLogs: { [FIRST]: { ...allButSquat, Standing_Dumbbell_Press: [6, 6, null] } },
+    });
+    begin();
+    failSquat();
+    click('Skip the exercise');
+    expect(screen.getByRole('heading', { name: 'Standing Dumbbell Press' })).toBeVisible();
+    click(/^All done/);
+    expect(screen.getByText('Saved in your history')).toBeVisible();
+    expect(state().done[FIRST]).toBe(true);
+    expect(logs()?.Goblet_Squat).toEqual([null, null, null]);
+    expect(state().overrides[`Goblet_Squat|${FIRST}`]).toBeUndefined();
+    expect(useAppStore.getState().history.some((e) => e.exerciseId === 'Goblet_Squat')).toBe(false);
+  });
+
+  it('ends the workout when the skipped exercise was the only one left', () => {
+    useAppStore.setState({
+      setLogs: { [FIRST]: { ...allButSquat, Standing_Dumbbell_Press: [6, 6, 6] } },
+    });
+    begin();
+    failSquat();
+    click('Skip the exercise');
+    expect(screen.getByText('Saved in your history')).toBeVisible();
+    expect(state().done[FIRST]).toBe(true);
+    expect(state().active).toBeNull();
+    expect(useAppStore.getState().history.some((e) => e.exerciseId === 'Goblet_Squat')).toBe(false);
+  });
+
+  it('corrects the last set of the workout from the end screen', () => {
+    useAppStore.setState({
+      setLogs: {
+        [FIRST]: { ...allButSquat, Goblet_Squat: [6, 6, 6], Standing_Dumbbell_Press: [6, 6, null] },
+      },
+    });
+    begin();
+    click(/^All done/);
+    expect(screen.getByText('Saved in your history')).toBeVisible();
+    click('Correct the last set');
+    click('One less');
+    click('One less');
+    click('Log 4');
+    expect(logs()?.Standing_Dumbbell_Press).toEqual([6, 6, 4]);
+    expect(state().overrides[`Standing_Dumbbell_Press|${FIRST}`]).toEqual({ reps: 4 });
+    expect(
+      useAppStore.getState().history.find((e) => e.exerciseId === 'Standing_Dumbbell_Press')?.reps,
+    ).toBe(4);
+    expect(screen.getByRole('button', { name: 'Correct the last set' })).toBeVisible();
+  });
+});

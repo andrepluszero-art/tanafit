@@ -62,6 +62,8 @@ export function plannedOf(
  *   (spec v2 §7.2); correcting a set recomputes it and the history.
  * - Finishing the last set of an exercise records its result; finishing the
  *   last set of the session marks the session as done and records all of it.
+ * - `skipped`: exercises skipped during the workout; they do not count for the
+ *   end of the session and leave no record.
  */
 export function logSet(
   { state, history, setLogs }: Snapshot,
@@ -69,6 +71,7 @@ export function logSet(
   exerciseId: string,
   index: number,
   done: number | null,
+  skipped: readonly string[] = [],
 ): Patch {
   const session = derivePlan(state).plan.sessions.find((candidate) => candidate.id === sessionId);
   const item = session?.items.find((candidate) => candidate.exerciseId === exerciseId);
@@ -119,16 +122,16 @@ export function logSet(
     };
   }
 
-  const sessionComplete = after.items.every(
-    (other) => completedSets(nextLogs, sessionId, other) >= other.sets,
-  );
+  const sessionComplete = after.items
+    .filter((other) => !skipped.includes(other.exerciseId))
+    .every((other) => completedSets(nextLogs, sessionId, other) >= other.sets);
   if (sessionComplete) {
     const nextState: AppState = {
       ...withOverride,
       done: { ...state.done, [sessionId]: true },
       skipped: without(state.skipped, sessionId),
     };
-    const recorded = recordSession(history, after, nextLogs);
+    const recorded = recordSession(history, after, nextLogs, skipped);
     return {
       state: withLevelUp(nextState, recorded, sessionId),
       setLogs: nextLogs,

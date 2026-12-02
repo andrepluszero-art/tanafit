@@ -68,12 +68,23 @@ export function levelsFromTest(
 
 /** The zone levels in force for a session id: the latest level-up on or before it. */
 export function levelsAt(
-  profile: { levels: Record<Zone, ZoneLevel>; levelHistory?: readonly LevelEntry[] },
+  profile: {
+    levels: Record<Zone, ZoneLevel>;
+    levelHistory?: readonly LevelEntry[];
+    age?: number | null;
+  },
   date: IsoDate,
 ): Record<Zone, ZoneLevel> {
   const entries = (profile.levelHistory ?? []).filter((e) => e.from <= date);
-  return entries.reduce((a, b) => (b.from >= a.from ? b : a), { from: '', levels: profile.levels })
-    .levels;
+  const levels = entries.reduce((a, b) => (b.from >= a.from ? b : a), {
+    from: '',
+    levels: profile.levels,
+  }).levels;
+  // Under 14 nothing goes above level 1, whatever was stored (e.g. the age was lowered later).
+  if (profile.age == null || profile.age >= 14) return levels;
+  return Object.fromEntries(
+    Object.entries(levels).map(([zone, level]) => [zone, Math.min(level, 1)]),
+  ) as Record<Zone, ZoneLevel>;
 }
 
 /** The canonical exercise of the test of a zone (push and plank have easier variants). */
@@ -86,11 +97,13 @@ export function testExerciseFor(zone: Zone): string | undefined {
   }[zone as 'push' | 'legs' | 'posterior' | 'core'];
 }
 
-/** Whether a plan can be generated: needs the age, and no safety flag. */
+/** Whether a plan can be generated: needs the age, the safety answer, and no safety flag. */
 export function canPlan(
   state: Pick<EngineInput, 'safety'> & { profile: Pick<EngineInput['profile'], 'age'> },
-): 'ok' | 'needsAge' | 'safetyBlocked' {
+): 'ok' | 'needsAge' | 'needsSafety' | 'safetyBlocked' {
   if (state.profile.age === null) return 'needsAge';
+  // An engine input that never asked (undefined) is fine; null is a question not answered yet.
+  if (state.safety === null) return 'needsSafety';
   return state.safety?.flagged ? 'safetyBlocked' : 'ok';
 }
 

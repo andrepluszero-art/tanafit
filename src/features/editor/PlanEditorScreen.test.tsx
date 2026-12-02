@@ -22,4 +22,20 @@ describe('PlanEditorScreen', () => {
     expect(day?.items[0]).toMatchObject({ sets: 3, repsMin: 8, repsMax: 12, rest: 90 });
     expect(screen.getByText(/1 exercise/)).toBeInTheDocument();
   });
+
+  it('offers no weighted exercise under 14', async () => {
+    const user = userEvent.setup();
+    const { state } = useAppStore.getState();
+    useAppStore.setState({
+      state: { ...state, equipment: { db: true }, profile: { ...state.profile, age: 12 } },
+    });
+    render(<PlanEditorScreen />);
+    await user.click(screen.getAllByRole('button', { name: 'Create' })[0]!);
+    await user.type(screen.getByLabelText('Search for an exercise'), 'goblet');
+    expect(screen.queryByRole('button', { name: /goblet squat/i })).not.toBeInTheDocument();
+    useAppStore.setState({ state: { ...state, equipment: { db: true } } });
+    await user.clear(screen.getByLabelText('Search for an exercise'));
+    await user.type(screen.getByLabelText('Search for an exercise'), 'goblet');
+    expect(screen.getByRole('button', { name: /goblet squat/i })).toBeInTheDocument();
+  });
 });

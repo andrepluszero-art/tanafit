@@ -41,6 +41,7 @@ export const actions = {
   saveFitnessTest: bind(onboarding.saveFitnessTest),
 
   toggleSessionDone: bind(sessions.toggleSessionDone),
+  completeSession: bind(sessions.completeSession),
   startNextBlock: bind(sessions.startNextBlock),
   moveSessionToToday: bind(sessions.moveSessionToToday),
   skipSession: bind(sessions.skipSession),

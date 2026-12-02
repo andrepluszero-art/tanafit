@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { LoadedSession } from '@/engine';
 import { addDays, levelsAt } from '@/engine';
 import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
@@ -43,19 +44,34 @@ describe('levels after finished sessions', () => {
     s.items.some((i) => i.exerciseId === 'Wall_Push-Up'),
   );
 
+  // The wall push-ups really logged, at the range minimum or more.
+  const tick = (snapshot: Snapshot, id: string): Snapshot => {
+    const item = withWall
+      .find((s) => s.id === id)!
+      .items.find((i) => i.exerciseId === 'Wall_Push-Up')!;
+    return {
+      ...snapshot,
+      setLogs: { ...snapshot.setLogs, [id]: { 'Wall_Push-Up': Array(item.sets).fill(8) } },
+    };
+  };
+  const done = (snapshot: Snapshot, id: string) => {
+    const ticked = tick(snapshot, id);
+    return apply(ticked, toggleSessionDone(ticked, id));
+  };
+
   it('raises the zone only after two sessions in a row with its hardest exercise', () => {
-    const one = apply(level0, toggleSessionDone(level0, withWall[0]!.id));
+    const one = done(level0, withWall[0]!.id);
     expect(one.state.profile.levels.push).toBe(0);
-    const two = apply(one, toggleSessionDone(one, withWall[1]!.id));
+    const two = done(one, withWall[1]!.id);
     expect(levelsAt(two.state.profile, '9999-12-31').push).toBe(1);
     expect(levelsAt(two.state.profile, '9999-12-31').legs).toBe(0);
     expect(two.state.profile.levels.push).toBe(0); // the starting levels never change
   });
 
   it('applies the new level from the next session only: done sessions stay frozen', () => {
-    const one = apply(level0, toggleSessionDone(level0, withWall[0]!.id));
+    const one = done(level0, withWall[0]!.id);
     const before = derivePlan(one.state).plan.sessions;
-    const two = apply(one, toggleSessionDone(one, withWall[1]!.id));
+    const two = done(one, withWall[1]!.id);
     const after = derivePlan(two.state).plan.sessions;
     const doneIds = [withWall[0]!.id, withWall[1]!.id];
     for (const id of doneIds)
@@ -69,6 +85,32 @@ describe('levels after finished sessions', () => {
       .flatMap((s) => s.items.map((i) => i.exerciseId));
     expect(ids).toContain('Knee_Push-Up');
     expect(ids).not.toContain('Wall_Push-Up');
+  });
+});
+
+describe('levels: sessions saved as they are', () => {
+  const zeros = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 } as const;
+  const level0 = {
+    ...base,
+    state: { ...base.state, profile: { ...base.state.profile, levels: zeros } },
+  };
+
+  it('does not raise a zone from exercises that have no logged set, even twice', () => {
+    const [a, b] = derivePlan(level0.state).plan.sessions.filter((s) =>
+      s.items.some((i) => i.exerciseId === 'Wall_Push-Up'),
+    ) as [LoadedSession, LoadedSession];
+    // Only the first exercise of each session was logged; the rest is saved as it is.
+    const logged = (s: LoadedSession) => ({
+      [s.id]: { [s.items[0]!.exerciseId]: Array(s.items[0]!.sets).fill(8) },
+    });
+    let snap: Snapshot = { ...level0, setLogs: { ...logged(a), ...logged(b) } };
+    snap = apply(snap, toggleSessionDone(snap, a.id));
+    snap = apply(snap, toggleSessionDone(snap, b.id));
+    const wall = snap.history.filter((e) => e.exerciseId === 'Wall_Push-Up');
+    expect(wall.length).toBeGreaterThan(0);
+    expect(wall.every((e) => e.assumed)).toBe(true);
+    expect(snap.history.some((e) => e.assumed)).toBe(true);
+    expect(snap.state.profile.levelHistory ?? []).toEqual([]);
   });
 });
 

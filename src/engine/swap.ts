@@ -1,20 +1,35 @@
+import { zoneOfPattern } from '@/data';
 import type { Exercise } from '@/data/schema';
 
-import { candidates } from './plan';
+import { levelsAt } from './fitnessTest';
+import { candidates, type Who } from './plan';
 import type { Catalog, EngineInput, PlanItem } from './types';
 
 type SwapInput = Pick<EngineInput, 'equipment' | 'excluded'>;
 
+/** Who is swapping: the current level of the zone of the pattern, and whether they are under 14. */
+export function swapAudience(
+  profile: Parameters<typeof levelsAt>[0],
+  pattern: PlanItem['pattern'],
+): Who {
+  return {
+    level: levelsAt(profile, '9999-12-31')[zoneOfPattern(pattern)],
+    minor: profile.age != null && profile.age < 14,
+  };
+}
+
 /**
  * Every exercise the user may put into a slot by hand: same movement pattern,
- * doable with the owned equipment and not excluded. Includes the current one.
+ * doable with the owned equipment and not excluded, and allowed to the person
+ * (`who`: level of the zone, under 14). Includes the current one.
  */
 export function slotAlternatives(
   item: Pick<PlanItem, 'pattern'>,
   input: SwapInput,
   catalog: Catalog,
+  who: Who = {},
 ): Exercise[] {
-  return candidates(item.pattern, input.equipment, catalog.list).filter(
+  return candidates(item.pattern, input.equipment, catalog.list, new Set(), who).filter(
     (e) => !input.excluded[e.id],
   );
 }
@@ -29,10 +44,11 @@ export function swapPool(
   item: Pick<PlanItem, 'pattern' | 'exerciseId'>,
   input: SwapInput,
   catalog: Catalog,
+  who: Who = {},
 ): Exercise[] {
   const current = catalog.byId.get(item.exerciseId);
   const inSession = new Set(session.items.map((other) => other.exerciseId));
-  const pool = slotAlternatives(item, input, catalog).filter((e) => !inSession.has(e.id));
+  const pool = slotAlternatives(item, input, catalog, who).filter((e) => !inSession.has(e.id));
   const sameMuscles = pool.filter((e) => e.primary.some((m) => current?.primary.includes(m)));
   return sameMuscles.length > 0 ? sameMuscles : pool;
 }

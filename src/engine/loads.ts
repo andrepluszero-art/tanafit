@@ -11,6 +11,7 @@ import {
   TIMED_MIN_SECONDS,
 } from './constants';
 import { availableWeights, hasEquipment } from './equipment';
+import { levelsAt } from './fitnessTest';
 import { candidates, repRange, restSeconds } from './plan';
 import { changesForNext, HARD_CUT, shouldDropSet } from './setFeedback';
 import type {
@@ -30,6 +31,9 @@ import type {
   SessionNotice,
   WarmupSet,
 } from './types';
+
+/** stima (spec v2 §7.1): the longest hold prescribed, the same cap as the set counter (60 s). */
+const MAX_HOLD_SECONDS = 60;
 
 /**
  * Estimated one-rep max from a set, using the Epley formula extended with
@@ -171,8 +175,11 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
     const rir = session.rir;
     const finished = !!input.done?.[session.id];
     const skippedOnly = !finished && !!input.skipped?.[session.id];
-    const effect = skippedOnly ? null : pending;
-    if (!skippedOnly) pending = null;
+    // A past session that was neither done nor skipped was missed: it neither shows nor uses up the feedback.
+    const missed = !finished && !skippedOnly && !!input.today && session.date < input.today;
+    const passed = skippedOnly || missed;
+    const effect = passed ? null : pending;
+    if (!passed) pending = null;
     const ownFeedback = finished ? (input.endFeedback?.[session.id] ?? null) : null;
     // No load increase in a session that follows "hard" or that was rated "hard" or "easy".
     const noRise = effect?.feedback === 'hard' || ownFeedback === 'hard' || ownFeedback === 'easy';
@@ -291,7 +298,11 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         const start = fresh.has(id) && anchor.source === 'auto' ? TIMED_MIN_SECONDS : Infinity;
         // On the easiest variant of its chain, never below TIMED_MIN_SECONDS (the "range.min" of a hold).
         const floor = easiest ? TIMED_MIN_SECONDS : 10;
-        const seconds = Math.max(floor, Math.min(start, Math.round(planned) * 5));
+        // stima (spec v2 §7.1): never above the 60 s the set counter can log, so what is planned can be logged.
+        const seconds = Math.min(
+          MAX_HOLD_SECONDS,
+          Math.max(floor, Math.min(start, Math.round(planned) * 5)),
+        );
 
         if (applied) {
           const done = applied.reps ?? seconds;
@@ -332,7 +343,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
     /** Another exercise of the same zone that is doable and not too heavy, in plan order. */
     const replacement = (item: PlanItem, original: Exercise): PlanItem | undefined => {
       const zone = zoneOfPattern(item.pattern);
-      const level = input.profile.levels[zone];
+      const level = levelsAt(input.profile, session.id)[zone];
       const minor = input.profile.age !== null && input.profile.age < 14;
       const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
       const pool = catalog.list.filter(
@@ -419,7 +430,8 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       if (change && !prescription.edited) {
         if (prescription.type === 'timed') {
           const s5 = prescription.seconds;
-          if (change.kind === 'plusOneRep') prescription.seconds = s5 + PROGRESSION.secondsStep;
+          if (change.kind === 'plusOneRep')
+            prescription.seconds = Math.min(MAX_HOLD_SECONDS, s5 + PROGRESSION.secondsStep);
           if (change.kind === 'fewerReps')
             prescription.seconds = Math.max(5, Math.round((s5 * (1 - HARD_CUT)) / 5) * 5);
         } else {

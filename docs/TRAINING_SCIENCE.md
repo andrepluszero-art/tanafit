@@ -556,3 +556,20 @@ troppo pesante per ora."
   carico; a corpo libero al massimo +1 ripetizione.
 - Per le kcal la risposta vale come fatica (RPE): Facile 3, Giusto 6, Duro 9.
   Sono valori scelti da noi (stima), al posto del voto a mano della v1.
+
+### Correzioni dopo la revisione della fase 1
+
+- Sotto i 14 anni il motore ignora scambi e voci del piano personale con esercizi
+  zavorrati (o non ammessi dalle regole della persona: partner, livello): si usa
+  la scelta normale; i livelli sono limitati a 1 dentro `levelsAt`, anche se
+  l'età viene abbassata dopo il test.
+- Il "Duro" (e l'effetto "sotto il previsto") passa alla prossima sessione
+  fatta; una sessione passata né fatta né saltata non lo consuma.
+- Una tenuta (esercizio a tempo) non è mai prescritta oltre 60 s, lo stesso
+  tetto del contatore (stima, spec v2 §7.1): così il previsto si può sempre
+  registrare.
+- Le serie non registrate restano nella cronologia ai valori previsti, ma
+  non fanno salire di livello (`assumed`).
+- Golden `loads.golden.json` rigenerato: cambia solo lo scenario "load scale 80 %
+  with carried capacities", dove la tenuta del Plank passa da 70-85 s a 60 s
+  per il tetto sopra.

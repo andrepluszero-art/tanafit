@@ -25,19 +25,32 @@ const RESUME_HOURS = 12;
 const MAX_SET = 60;
 
 type Position = { ex: number; set: number };
+/** What the end of the workout needs: when it started, the set to correct and the skipped exercises. */
+export type Finish = {
+  startedAt: number;
+  minutes?: number;
+  last?: { exerciseId: string; set: number };
+  skipped?: readonly string[];
+};
 type Phase = 'warmup' | 'resume' | 'stale' | 'busy' | 'work' | 'rest' | 'failed';
 
 const logsOf = (logs: SetLogs, sessionId: string, item: LoadedItem) =>
   Array.from({ length: item.sets }, (_, i) => logs[sessionId]?.[item.exerciseId]?.[i] ?? null);
 
-/** The first set not logged yet from `from` on, wrapping around; null when all are logged. */
+/**
+ * The first set not logged yet from `from` on, wrapping around and leaving the
+ * skipped exercises out; null when none is open.
+ */
 function nextOpen(
   session: LoadedSession,
   logs: SetLogs,
   from: Position = { ex: 0, set: 0 },
+  skipped: readonly string[] = [],
 ): Position | null {
   const all = session.items.flatMap((item, ex) =>
-    logsOf(logs, session.id, item).map((done, set) => ({ ex, set, done })),
+    skipped.includes(item.exerciseId)
+      ? []
+      : logsOf(logs, session.id, item).map((done, set) => ({ ex, set, done })),
   );
   const start = Math.max(
     0,
@@ -73,7 +86,7 @@ export function WorkoutScreen({ sessionId }: { sessionId: IsoDate }) {
   const done = useAppStore((store) => !!store.state.done[sessionId]);
   const active = useAppStore((store) => store.state.active);
   // The end of the workout stays on screen after it is saved, when `active` is already gone.
-  const [finish, setFinish] = useState<{ startedAt: number; minutes?: number } | null>(null);
+  const [finish, setFinish] = useState<Finish | null>(null);
 
   // A session can disappear when the schedule changes; one already done has nothing left to guide.
   const away = !finish && (!session || (done && !active));
@@ -95,7 +108,7 @@ function Workout({
   onFinish,
 }: {
   session: LoadedSession;
-  onFinish: (finish: { startedAt: number; minutes?: number }) => void;
+  onFinish: (finish: Finish) => void;
 }) {
   const { t } = useTranslation();
   const text = useExerciseText();
@@ -116,6 +129,8 @@ function Workout({
   const [last, setLast] = useState<{ pos: Position; upcoming: Position; after: string } | null>(
     null,
   );
+  // Exercises skipped in this workout: out of the order of sets and of the end, nothing logged for them.
+  const [skipped, setSkipped] = useState<readonly string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
 
@@ -247,7 +262,7 @@ function Workout({
 
   /** What follows the set at `from`: the next set, the next exercise or the end. */
   const afterText = (from: Position, logsNow: SetLogs): string => {
-    const upcoming = nextOpen(session, logsNow, { ex: from.ex, set: from.set + 1 });
+    const upcoming = nextOpen(session, logsNow, { ex: from.ex, set: from.set + 1 }, skipped);
     const next = upcoming && session.items[upcoming.ex];
     const nextExercise = next && CATALOG.byId.get(next.exerciseId);
     if (!upcoming || !next || !nextExercise) return t('workout.run.afterEnd');
@@ -257,13 +272,21 @@ function Workout({
   };
 
   const log = (value: number) => {
-    actions.logSet(session.id, item.exerciseId, pos.set, value);
+    // Logging a set of a skipped exercise brings it back.
+    const still = skipped.filter((id) => id !== item.exerciseId);
+    if (still.length !== skipped.length) setSkipped(still);
+    actions.logSet(session.id, item.exerciseId, pos.set, value, still);
     const logsNow = useAppStore.getState().setLogs;
-    const upcoming = nextOpen(session, logsNow, { ex: pos.ex, set: pos.set + 1 });
+    const upcoming = nextOpen(session, logsNow, { ex: pos.ex, set: pos.set + 1 }, still);
     if (!upcoming) {
       // Every set is logged: the workout ends here, saved and with what changes next time.
       rest.stop();
-      if (active) onFinish({ startedAt: active.startedAt });
+      if (active)
+        onFinish({
+          startedAt: active.startedAt,
+          last: { exerciseId: item.exerciseId, set: pos.set },
+          skipped: still,
+        });
       return;
     }
     const after = afterText(pos, logsNow);
@@ -344,13 +367,30 @@ function Workout({
             )}
             <Button
               onClick={() => {
-                const elsewhere = nextOpen(session, useAppStore.getState().setLogs, {
-                  ex: pos.ex + 1,
-                  set: 0,
-                });
+                // Nothing is kept for a skipped exercise: the failed set is taken back too.
+                const leave = [...skipped, item.exerciseId];
+                setSkipped(leave);
+                actions.logSet(session.id, item.exerciseId, last.pos.set, null, leave);
+                const logsNow = useAppStore.getState().setLogs;
+                const elsewhere = nextOpen(session, logsNow, { ex: pos.ex + 1, set: 0 }, leave);
                 setNotice(null);
-                setPos(elsewhere ?? last.upcoming);
-                setPhase('work');
+                if (elsewhere) {
+                  setPos(elsewhere);
+                  setPhase('work');
+                  return;
+                }
+                // Nothing is left to do: with some sets logged the workout is saved, otherwise dropped.
+                rest.stop();
+                const any = session.items.some((other) =>
+                  logsOf(logsNow, session.id, other).some((done) => done !== null),
+                );
+                if (!any || !active) {
+                  actions.cancelWorkout();
+                  navigate({ name: 'plan' });
+                  return;
+                }
+                actions.completeSession(session.id, leave);
+                onFinish({ startedAt: active.startedAt, skipped: leave });
               }}
             >
               {t('workout.run.skip')}

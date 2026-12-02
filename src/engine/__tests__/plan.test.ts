@@ -15,7 +15,7 @@ import {
 import type { AutoTemplateId as TemplateId, EngineInput, FocusGroup, Goal, Plan } from '../types';
 import { weeklyVolume } from '../volume';
 import planGoldenJson from './fixtures/plan.golden.json?raw';
-import { ALL_EQUIPMENT, andreaInput, catalog, makeInput, scenarios } from './helpers';
+import { ALL_EQUIPMENT, andreaInput, catalog, levelsOf, makeInput, scenarios } from './helpers';
 
 type GoldenPlan = {
   split: string[];
@@ -625,5 +625,60 @@ describe('buildPlan: levels, minors and gates', () => {
     expect(
       buildPlan(makeInput({ safety: { flagged: false } }), catalog).sessions.length,
     ).toBeGreaterThan(0);
+  });
+});
+
+describe('buildPlan: under 14 with swaps, custom plans and lowered age', () => {
+  const base = makeInput();
+  const minor = { ...base.profile, age: 12 };
+  const ids = (plan: Plan) => plan.sessions.flatMap((s) => s.items.map((i) => i.exerciseId));
+
+  it('ignores a weighted swap under 14 and keeps the normal choice', () => {
+    const input = makeInput({ equipment: ALL_EQUIPMENT, profile: minor });
+    const normal = buildPlan(input, catalog);
+    const slot = normal.sessions[0]!.items.find((i) => i.pattern === 'squat')!;
+    const swapped = buildPlan(
+      { ...input, swaps: { [slot.key]: 'Dumbbell_Squat', 'FA|0': 'Dumbbell_Squat' } },
+      catalog,
+    );
+    expect(ids(swapped)).toEqual(ids(normal));
+    for (const id of ids(swapped)) expect(requireExercise(id).type).not.toBe('weighted');
+  });
+
+  it('replaces a weighted exercise of a personal plan under 14 with a bodyweight one', () => {
+    const day = {
+      weekday: 0,
+      name: 'Push',
+      items: [{ exerciseId: 'Dumbbell_Bench_Press', sets: 3, repsMin: 8, repsMax: 12, rest: 90 }],
+    };
+    const plan = buildPlan(
+      makeInput({
+        equipment: ALL_EQUIPMENT,
+        profile: minor,
+        planMode: 'custom',
+        customPlan: [day],
+        swaps: { 'C0|0': 'Dumbbell_Squat' },
+      }),
+      catalog,
+    );
+    expect(ids(plan).length).toBeGreaterThan(0);
+    for (const id of ids(plan)) expect(requireExercise(id).type).not.toBe('weighted');
+  });
+
+  it('keeps every zone at level 1 or less when the age is lowered below 14', () => {
+    const twos = { push: 2, pull: 2, legs: 2, posterior: 2, core: 2 } as const;
+    const adult = { ...base.profile, levels: twos, age: 30 };
+    const input = makeInput({ equipment: ALL_EQUIPMENT, profile: { ...adult, age: 12 } });
+    const plan = buildPlan(input, catalog);
+    expect(ids(plan).length).toBeGreaterThan(0);
+    for (const id of ids(plan)) expect(requireExercise(id).level).toBe('beginner');
+    expect(ids(plan)).toEqual(
+      ids(
+        buildPlan(
+          { ...input, profile: { ...adult, age: 12, levels: levelsOf('beginner') } },
+          catalog,
+        ),
+      ),
+    );
   });
 });

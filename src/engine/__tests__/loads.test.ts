@@ -489,7 +489,8 @@ describe('computeLoads: edits and ratings', () => {
     expect(rx(edited, 'Plank').capacity).toBeCloseTo(70 / (1 - 3 * 0.08));
 
     const hard = load(withOverride('Plank', first, { rating: 'hard' }, anchored));
-    expect(rx(hard, 'Plank').capacity).toBeCloseTo(75 / (1 - 2 * 0.08)); // 100 × 0.76 = 76 → 75 s
+    // 100 × 0.76 = 76 → 75 s, but a hold is prescribed at 60 s at most (the cap of the counter).
+    expect(rx(hard, 'Plank').capacity).toBeCloseTo(60 / (1 - 2 * 0.08));
   });
 
   it('undoes the deload reduction when a deload session is edited', () => {
@@ -900,5 +901,79 @@ describe('computeLoads: end-of-session feedback and under-target sessions', () =
     expect(loaded.sessions[2]!.items.every((i) => i.change?.reason === 'underTarget')).toBe(true);
     // Not done: nothing counts.
     expect(noDone.sessions[2]!.items.every((i) => !i.change)).toBe(true);
+  });
+});
+
+describe('computeLoads: review fixes', () => {
+  it('keeps the effect of "hard" for the next session when one in between was missed', () => {
+    const plain = load(makeInput());
+    const [s0, s1, s2] = plain.sessions.map((s) => s.id) as [string, string, string];
+    const setsOf = (loaded: LoadedPlan, id: string) =>
+      loaded.sessions.find((s) => s.id === id)!.items.map((i) => i.sets);
+    const lessOne = (sets: number[]) => sets.map((n) => Math.max(1, n - 1));
+    // Monday done "hard", Wednesday missed (not done, not skipped), today is Friday.
+    const friday = load(
+      makeInput({ done: { [s0]: true }, endFeedback: { [s0]: 'hard' }, today: s2 }),
+    );
+    expect(setsOf(friday, s1)).toEqual(setsOf(plain, s1));
+    expect(setsOf(friday, s2)).toEqual(lessOne(setsOf(plain, s2)));
+    // Wednesday is today: it is the next session and takes the effect.
+    const wednesday = load(
+      makeInput({ done: { [s0]: true }, endFeedback: { [s0]: 'hard' }, today: s1 }),
+    );
+    expect(setsOf(wednesday, s1)).toEqual(lessOne(setsOf(plain, s1)));
+    expect(setsOf(wednesday, s2)).toEqual(setsOf(plain, s2));
+  });
+
+  it('never prescribes a hold longer than the 60 s of the counter', () => {
+    const items = [{ exerciseId: 'Plank', sets: 2, repsMin: 8, repsMax: 12, rest: 60 }];
+    const base = makeInput({
+      equipment: {},
+      planMode: 'custom',
+      customPlan: [0, 2, 4].map((weekday) => ({ weekday, name: 'Day', items })),
+      carried: { Plank: 300 },
+    });
+    const seconds = (input: EngineInput) =>
+      load(input).sessions.flatMap((s) =>
+        s.items.map((i) => (i.prescription.type === 'timed' ? i.prescription.seconds : 0)),
+      );
+    expect(Math.max(...seconds(base))).toBe(60);
+    const easy = load({
+      ...base,
+      done: { '2026-10-12': true },
+      endFeedback: { '2026-10-12': 'easy' },
+    });
+    for (const s of easy.sessions)
+      for (const i of s.items)
+        if (i.prescription.type === 'timed') expect(i.prescription.seconds).toBeLessThanOrEqual(60);
+  });
+
+  it('replaces a too heavy exercise by the levels in force for the session', () => {
+    const heavy = (profile: EngineInput['profile']) => {
+      // Only intermediate bodyweight exercises are left to replace the heavy ones.
+      const excluded = Object.fromEntries(
+        catalog.list
+          .filter((e) => e.type !== 'weighted' && e.level === 'beginner')
+          .map((e) => [e.id, true as const]),
+      );
+      const input = makeInput({
+        profile: { ...profile, age: 16 },
+        equipment: { db: true },
+        excluded,
+      });
+      input.equipmentConfig.db = [14];
+      return load(input)
+        .sessions.flatMap((s) => s.notices ?? [])
+        .map((n) => n.replacedBy ?? n.kind);
+    };
+    const base = makeInput().profile;
+    const threes = levelsOf('advanced');
+    const viaHistory = heavy({
+      ...base,
+      levels: levelsOf('beginner'),
+      levelHistory: [{ from: '2026-01-01', levels: threes }],
+    });
+    expect(viaHistory.length).toBeGreaterThan(0);
+    expect(viaHistory).toEqual(heavy({ ...base, levels: threes }));
   });
 });

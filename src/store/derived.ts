@@ -1,5 +1,5 @@
 import type { MuscleId } from '@/data';
-import { buildPlan, computeLoads, type LoadedPlan, weeklyVolume } from '@/engine';
+import { buildPlan, computeLoads, type LoadedPlan, toIsoDate, weeklyVolume } from '@/engine';
 
 import { CATALOG } from './catalog';
 import type { AppState } from './schema';
@@ -13,6 +13,7 @@ export type DerivedPlan = {
 };
 
 let cachedFor: AppState | undefined;
+let cachedToday: string | undefined;
 let cached: DerivedPlan | undefined;
 
 /**
@@ -20,10 +21,13 @@ let cached: DerivedPlan | undefined;
  * the state on demand and cached for as long as the state object is the same.
  */
 export function derivePlan(state: AppState): DerivedPlan {
-  if (cached && cachedFor === state) return cached;
-  const plan = computeLoads(buildPlan(state, CATALOG), state, CATALOG);
+  // Today matters for sessions that were missed; the cache also depends on it.
+  const today = toIsoDate(new Date());
+  if (cached && cachedFor === state && cachedToday === today) return cached;
+  const plan = computeLoads(buildPlan(state, CATALOG), { ...state, today }, CATALOG);
   cached = { plan, volume: weeklyVolume(plan, CATALOG) };
   cachedFor = state;
+  cachedToday = today;
   return cached;
 }
 

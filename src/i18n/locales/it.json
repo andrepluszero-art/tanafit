@@ -910,6 +910,7 @@
       },
       "lowered": "Abbassate oggi",
       "loweredItem": "{{name}}: {{done}} invece di {{planned}}",
+      "fixLast": "Correggi l'ultima serie",
       "loweredItemSeconds": "{{name}}: {{done}} s invece di {{planned}} s",
       "share": "Condividi su Signal",
       "close": "Chiudi"

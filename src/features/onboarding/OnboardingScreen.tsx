@@ -41,8 +41,8 @@ function stepAfterMinor(): Step | undefined {
 
 function initialStep(requested: OnboardingStep | undefined): Step {
   const { state } = useAppStore.getState();
+  // `step=test` is only a shortcut for a person who is already cleared: the missing steps come first.
   if (requested === 'safety') return { k: 'safety', i: 0 };
-  if (requested === 'test') return { k: 'test', i: 0 };
   if (state.profile.age === null) return { k: 'welcome' };
   // Age lowered under 14 from the profile: the parent confirms before anything else.
   if (needsMinorAck(state)) return { k: 'minor' };

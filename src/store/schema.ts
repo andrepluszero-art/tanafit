@@ -225,6 +225,7 @@ export const HistoryEntrySchema = z.object({
   sets: z.int().positive(),
   capacity: positive,
   rating: RatingSchema.nullable(),
+  assumed: z.literal(true).optional(),
 });
 
 /** Sets of one session: exercise id → reps (or seconds) done per set, null = not done. */

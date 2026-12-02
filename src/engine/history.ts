@@ -2,12 +2,14 @@ import type { HistoryEntry, LoadedItem, LoadedSession } from './types';
 
 /**
  * The history record for an exercise of a session, given how many of its
- * sets were completed. Returns nothing when no set was done.
+ * sets were completed. Returns nothing when no set was done. `assumed` marks
+ * a record made without any logged set (planned reps): it never counts for a level-up.
  */
 export function historyEntry(
   session: Pick<LoadedSession, 'id' | 'date'>,
   item: LoadedItem,
   completedSets: number,
+  assumed = false,
 ): HistoryEntry | undefined {
   if (completedSets <= 0) return undefined;
   const p = item.prescription;
@@ -20,6 +22,7 @@ export function historyEntry(
     sets: completedSets,
     capacity: Math.round(p.capacity * 100) / 100,
     rating: p.rating ?? null,
+    ...(assumed && { assumed: true as const }),
   };
 }
 

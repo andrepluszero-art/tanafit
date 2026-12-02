@@ -4,6 +4,7 @@ import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
 import { derivePlan } from '../../derived';
 import type { Snapshot } from '../../types';
+import { completeSession } from '../sessions';
 import { logSet, setEndFeedback } from '../tracking';
 
 const base = createIntermediateSnapshot('2026-10-14');
@@ -78,5 +79,41 @@ describe('end feedback reaches the plan', () => {
     );
     const next = derivePlan(hard.state).plan.sessions[1]!;
     expect(next.items.map((i) => i.sets)).toEqual(b.items.map((i) => Math.max(1, i.sets - 1)));
+  });
+});
+
+describe('logSet and completeSession: skipped exercises', () => {
+  const [skipId, ...others] = first.items.map((i) => i.exerciseId).reverse() as [
+    string,
+    ...string[],
+  ];
+  const tickOthers = (skipped: string[]) => {
+    let s = base;
+    for (const other of others) {
+      const it = first.items.find((i) => i.exerciseId === other)!;
+      const reps = (it.prescription as { reps?: number; seconds?: number }).reps ?? 30;
+      for (let i = 0; i < it.sets; i++) s = apply(s, logSet(s, id, other, i, reps, skipped));
+    }
+    return s;
+  };
+
+  it('finishes the session with the last logged set, leaving the skipped exercise out', () => {
+    const s = tickOthers([skipId]);
+    expect(s.state.done).toEqual({ [id]: true });
+    expect(s.history.some((e) => e.exerciseId === skipId)).toBe(false);
+    expect(s.history).toHaveLength(others.length);
+    expect(s.history.every((e) => !e.assumed)).toBe(true);
+    expect(s.state.overrides[`${skipId}|${id}`]).toBeUndefined();
+  });
+
+  it('does not finish the session without the skip', () => {
+    expect(tickOthers([]).state.done).toEqual({});
+  });
+
+  it('completeSession saves what was logged when the skip comes last', () => {
+    const s = tickOthers([]);
+    const done = apply(s, completeSession(s, id, [skipId]));
+    expect(done.state.done).toEqual({ [id]: true });
+    expect(done.history.some((e) => e.exerciseId === skipId)).toBe(false);
   });
 });

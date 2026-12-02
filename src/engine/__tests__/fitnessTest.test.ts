@@ -143,9 +143,51 @@ describe('testExerciseFor and canPlan', () => {
 
   it('asks for the age first, then the safety answer', () => {
     expect(canPlan({ profile: { age: null }, safety: null })).toBe('needsAge');
-    expect(canPlan({ profile: { age: 30 }, safety: null })).toBe('ok');
+    expect(canPlan({ profile: { age: 30 }, safety: null })).toBe('needsSafety');
     expect(canPlan({ profile: { age: 30 }, safety: { flagged: false } })).toBe('ok');
     expect(canPlan({ profile: { age: 30 }, safety: { flagged: true } })).toBe('safetyBlocked');
+  });
+});
+
+describe('levelsAt: under 14', () => {
+  const twos: Record<Zone, ZoneLevel> = { push: 2, pull: 2, legs: 2, posterior: 2, core: 2 };
+  it('caps every zone at level 1, also after a level-up', () => {
+    const history = [{ from: '2026-12-05', levels: { ...twos, push: 3 as const } }];
+    const profile = { levels: twos, levelHistory: history };
+    expect(levelsAt({ ...profile, age: 12 }, '2026-12-01')).toEqual({
+      push: 1,
+      pull: 1,
+      legs: 1,
+      posterior: 1,
+      core: 1,
+    });
+    expect(levelsAt({ ...profile, age: 12 }, '9999-12-31').push).toBe(1);
+    expect(levelsAt({ ...profile, age: 14 }, '9999-12-31').push).toBe(3);
+    expect(levelsAt(profile, '2026-12-01')).toEqual(twos);
+  });
+});
+
+describe('levelUp: entries without logged sets', () => {
+  const zeros: Record<Zone, ZoneLevel> = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 };
+  const person = { levels: zeros, age: 30, goal: 'hypertrophy' as const, equipment: {} };
+  const row = (date: string, assumed?: true): HistoryEntry => ({
+    sessionId: date,
+    exerciseId: 'Wall_Push-Up',
+    date,
+    weight: null,
+    reps: 8,
+    sets: 2,
+    capacity: 10,
+    rating: null,
+    ...(assumed && { assumed }),
+  });
+
+  it('does not count entries recorded at the planned reps without any logged set', () => {
+    expect(levelUp(person, [row('2026-12-01', true), row('2026-12-03', true)], catalog)).toEqual(
+      zeros,
+    );
+    expect(levelUp(person, [row('2026-12-01'), row('2026-12-03', true)], catalog)).toEqual(zeros);
+    expect(levelUp(person, [row('2026-12-01'), row('2026-12-03')], catalog).push).toBe(1);
   });
 });
 

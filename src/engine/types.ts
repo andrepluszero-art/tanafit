@@ -140,6 +140,8 @@ export type EngineInput = {
   skipped?: Partial<Record<string, true>>;
   /** How a finished session felt, by session id. */
   endFeedback?: Partial<Record<string, EndFeedback>>;
+  /** Today; a past session that was neither done nor skipped does not use up the feedback of the one before. */
+  today?: IsoDate;
 };
 
 export type Catalog = {
@@ -294,6 +296,8 @@ export type HistoryEntry = {
   /** Capacity estimate after this session (e1RM, max reps or max seconds). */
   capacity: number;
   rating: Rating | null;
+  /** True when no set was really logged: the entry holds the planned reps, not what was done. */
+  assumed?: true;
 };
 
 /** Heat level of a muscle relative to its optimal weekly volume, 0 (none) to 4 (above). */
