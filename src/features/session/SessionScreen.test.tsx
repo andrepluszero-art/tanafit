@@ -213,7 +213,7 @@ describe('SessionScreen: replacing exercises', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     render(<SessionScreen sessionId={FIRST} />);
     const button = within(card('Dumbbell Goblet Squat')).getByRole('button', {
-      name: 'Swap for another exercise, 6 options',
+      name: 'Swap for another exercise, 7 options',
     });
     await userEvent.click(button);
 
@@ -288,8 +288,8 @@ describe('SessionScreen: Italian', () => {
     expect(squat).toHaveTextContent('Recupero 1:45');
     expect(squat).toHaveTextContent('≈1RM 36 kg');
     expect(
-      within(squat).getByRole('button', { name: 'Sostituisci con un altro esercizio, 6 opzioni' }),
-    ).toHaveTextContent('Cambia · 6');
+      within(squat).getByRole('button', { name: 'Sostituisci con un altro esercizio, 7 opzioni' }),
+    ).toHaveTextContent('Cambia · 7');
     const steps = within(squat).getByRole('list');
     expect(steps).toHaveAttribute('lang', 'it');
     expect(steps).toHaveTextContent('In piedi, tieni una kettlebell leggera');

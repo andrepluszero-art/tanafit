@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { exercisePhotoUrl, EXERCISES, getExercise, requireExercise } from './exercises';
+import { exercisePhotoUrl, EXERCISES, getExercise, requireExercise, zoneOf } from './exercises';
 import { ExerciseSchema, MUSCLE_IDS, PATTERN_IDS } from './schema';
 
 describe('exercise catalog', () => {
   it('loads and validates the whole dataset', () => {
-    expect(EXERCISES.length).toBeGreaterThanOrEqual(141);
+    expect(EXERCISES.length).toBeGreaterThanOrEqual(146);
   });
 
   it('has unique ids', () => {
@@ -59,6 +59,67 @@ describe('exercise catalog', () => {
   it('builds photo URLs under the public base path', () => {
     expect(exercisePhotoUrl('Plank', 0, '/')).toBe('/exercises/Plank/0.webp');
     expect(exercisePhotoUrl('Plank', 1, '/tanafit/')).toBe('/tanafit/exercises/Plank/1.webp');
+  });
+});
+
+describe('partner exercises', () => {
+  it('marks the exercises that need another person', () => {
+    expect(requireExercise('Hyperextensions_With_No_Hyperextension_Bench').partner).toBe(
+      'required',
+    );
+    expect(requireExercise('Russian_Twist').partner).toBe('optional');
+  });
+
+  it('mentions a partner in the English steps only when partner is set', () => {
+    const exceptions: Record<string, string> = {}; // id -> reason
+    const offenders = EXERCISES.filter(
+      (e) =>
+        !e.partner &&
+        !(e.id in exceptions) &&
+        /partner|spotter|someone|helper/i.test(e.instructions.en.join(' ')),
+    ).map((e) => e.id);
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('progression chains', () => {
+  it('points to existing exercises and is reciprocal', () => {
+    for (const e of EXERCISES) {
+      if (e.progression?.harder) {
+        expect(getExercise(e.progression.harder), e.id).toBeDefined();
+        expect(requireExercise(e.progression.harder).progression?.easier, e.id).toBe(e.id);
+      }
+      if (e.progression?.easier) {
+        expect(getExercise(e.progression.easier), e.id).toBeDefined();
+        expect(requireExercise(e.progression.easier).progression?.harder, e.id).toBe(e.id);
+      }
+    }
+  });
+});
+
+describe('level-0 exercises', () => {
+  const photos = Object.keys(import.meta.glob('../../public/exercises/*/*.webp'));
+  const ids = ['Wall_Push-Up', 'Knee_Push-Up', 'Chair_Sit_To_Stand', 'Knee_Plank', 'Towel_Row'];
+
+  it('exist with Italian text and both photos', () => {
+    for (const id of ids) {
+      const e = requireExercise(id);
+      expect(e.name.it.trim(), id).not.toBe('');
+      expect(e.instructions.it.length, id).toBe(e.instructions.en.length);
+      for (const frame of [0, 1] as const) {
+        expect(photos, `${id} ${frame}`).toContain(`../../public/exercises/${id}/${frame}.webp`);
+      }
+    }
+  });
+});
+
+describe('zoneOf', () => {
+  it('maps the first pattern to a zone', () => {
+    expect(zoneOf(requireExercise('Pushups'))).toBe('push');
+    expect(zoneOf(requireExercise('Pullups'))).toBe('pull');
+    expect(zoneOf(requireExercise('Bodyweight_Squat'))).toBe('legs');
+    expect(zoneOf(requireExercise('Butt_Lift_Bridge'))).toBe('posterior');
+    expect(zoneOf(requireExercise('Plank'))).toBe('core');
   });
 });
 

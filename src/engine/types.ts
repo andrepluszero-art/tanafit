@@ -1,4 +1,6 @@
-import type { EquipmentId, Exercise, MuscleId, PatternId } from '@/data/schema';
+import type { EquipmentId, Exercise, MuscleId, PatternId, Zone } from '@/data/schema';
+
+export type { Zone };
 
 /** A calendar date as `YYYY-MM-DD`. Compares correctly as a string. */
 export type IsoDate = string;
@@ -7,7 +9,6 @@ export type Sex = 'male' | 'female';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Goal = 'hypertrophy' | 'strength' | 'endurance';
 
-export type Zone = 'push' | 'pull' | 'legs' | 'posterior' | 'core';
 export type ZoneLevel = 0 | 1 | 2 | 3;
 export type PushVariant = 'wall' | 'knees' | 'floor';
 export type PlankVariant = 'knees' | 'floor';

@@ -1,6 +1,6 @@
 # Exercise dataset
 
-`exercises.json` is the catalog TanaFit plans from: 141 home-friendly
+`exercises.json` is the catalog TanaFit plans from: 146 home-friendly
 exercises, each with two photos (start and end position) in
 `public/exercises/<id>/0.webp` and `1.webp`.
 
@@ -34,9 +34,18 @@ make data-validate
 | `primary`, `secondary`               | Muscle ids. Secondary muscles count as half a set.                                                                    |
 | `level`                              | `beginner`, `intermediate` or `expert`.                                                                               |
 | `implementNames`, `photoImplement`   | Optional: names per implement when a dumbbell or a kettlebell both work, and which one the photos show.               |
+| `partner`                            | Optional: `required` (needs another person) or `optional` (only a harder variant does).                               |
+| `progression`                        | Optional: `easier` / `harder` neighbour ids of the same movement; always reciprocal.                                  |
 | `swapOnly`                           | Optional: offered as a replacement, never picked automatically.                                                       |
 | `instructions.en`, `instructions.it` | Technique, step by step. The Italian list mirrors the English one, step for step.                                     |
 
 The order of the records matters: when several exercises fit a slot, the plan
 builder prefers the earlier ones. Add new exercises at the end and mark them
 `swapOnly` unless they should change existing plans.
+
+## Level-0 exercises written for TanaFit
+
+`Wall_Push-Up`, `Knee_Push-Up`, `Chair_Sit_To_Stand`, `Knee_Plank` and `Towel_Row` have no upstream
+record: they were written by hand, and their photos are the ones of the nearest
+harder variant (the last instruction line says so). Their `baseline` values are
+estimates, comparable to the harder sibling of their chain.

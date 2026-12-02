@@ -332,7 +332,7 @@ describe('muscles to favor: choice of exercises', () => {
   it('keeps the slot when no feasible exercise trains the favored group', () => {
     const patterns = (patch = {}) =>
       fillFA({ equipment: { box: true }, ...patch }).map((i) => i.pattern);
-    expect(patterns({ focus: ['back'] })).toEqual(patterns());
+    expect(patterns({ focus: ['calves'] })).toEqual(patterns());
   });
 
   it('keeps a manual swap saved on a replaced slot', () => {

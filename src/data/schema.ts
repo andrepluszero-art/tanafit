@@ -92,6 +92,9 @@ export const LOAD_MODES = ['bar', 'ez', 'pair', 'single'] as const;
 /** Implements that can stand in for each other in `pair` and `single` exercises. */
 export const HAND_IMPLEMENTS = ['db', 'kb'] as const;
 
+/** Body zones the training level is tracked for. */
+export type Zone = 'push' | 'pull' | 'legs' | 'posterior' | 'core';
+
 export const DIFFICULTY_LEVELS = ['beginner', 'intermediate', 'expert'] as const;
 
 export const MuscleIdSchema = z.enum(MUSCLE_IDS);
@@ -175,6 +178,14 @@ export const ExerciseSchema = z
      * exercise on its own while a regular one fits the slot.
      */
     swapOnly: z.literal(true).optional(),
+
+    /** Needs another person: `required` always, `optional` only for a harder variant. */
+    partner: z.enum(['required', 'optional']).optional(),
+
+    /** Neighbouring variants of the same movement, easiest to hardest. Always reciprocal. */
+    progression: z
+      .strictObject({ easier: z.string().optional(), harder: z.string().optional() })
+      .optional(),
 
     /** Step-by-step technique in every supported locale. */
     instructions: z.strictObject({

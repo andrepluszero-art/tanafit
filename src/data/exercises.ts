@@ -1,5 +1,5 @@
 import rawExercises from '../../data/exercises.json';
-import { type Exercise, ExerciseListSchema } from './schema';
+import { type Exercise, ExerciseListSchema, type PatternId, type Zone } from './schema';
 
 /**
  * The exercise catalog, in dataset order.
@@ -32,4 +32,32 @@ export function exercisePhotoUrl(
   base: string = import.meta.env.BASE_URL,
 ): string {
   return `${base}exercises/${id}/${frame}.webp`;
+}
+
+const ZONE_OF_PATTERN: Record<PatternId, Zone> = {
+  push_horizontal: 'push',
+  push_vertical: 'push',
+  triceps: 'push',
+  chest_fly: 'push',
+  delts: 'push',
+  pull_horizontal: 'pull',
+  pull_vertical: 'pull',
+  biceps: 'pull',
+  rear_delts: 'pull',
+  traps: 'pull',
+  forearms: 'pull',
+  squat: 'legs',
+  lunge: 'legs',
+  calves: 'legs',
+  adductors: 'legs',
+  abductors: 'legs',
+  hinge: 'posterior',
+  glute: 'posterior',
+  core: 'core',
+  neck: 'core',
+};
+
+/** The body zone of an exercise, from its first pattern. */
+export function zoneOf(exercise: Exercise): Zone {
+  return ZONE_OF_PATTERN[exercise.patterns[0]!];
 }

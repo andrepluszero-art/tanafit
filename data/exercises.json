@@ -61,6 +61,9 @@
       }
     },
     "photoImplement": "kb",
+    "progression": {
+      "easier": "Bodyweight_Squat"
+    },
     "instructions": {
       "en": [
         "Stand holding a light kettlebell by the horns close to your chest. This will be your starting position.",
@@ -122,6 +125,10 @@
     "primary": ["quads"],
     "secondary": ["glutes", "hamstrings"],
     "level": "beginner",
+    "progression": {
+      "easier": "Chair_Sit_To_Stand",
+      "harder": "Goblet_Squat"
+    },
     "instructions": {
       "en": [
         "Stand with your feet shoulder width apart. You can place your hands behind your head. This will be your starting position.",
@@ -362,6 +369,7 @@
     "primary": ["lower_back"],
     "secondary": ["glutes", "hamstrings"],
     "level": "intermediate",
+    "partner": "required",
     "instructions": {
       "en": [
         "With someone holding down your legs, slide yourself down to the edge a flat bench until your hips hang off the end of the bench. Tip: Your entire upper body should be hanging down towards the floor. Also, you will be in the same position as if you were on a hyperextension bench but the range of motion will be shorter due to the height of the flat bench vs. that of the hyperextension bench.",
@@ -636,6 +644,9 @@
     "primary": ["glutes"],
     "secondary": ["hamstrings"],
     "level": "beginner",
+    "progression": {
+      "easier": "Butt_Lift_Bridge"
+    },
     "instructions": {
       "en": [
         "Lay on the floor with your feet flat and knees bent.",
@@ -696,6 +707,9 @@
     "primary": ["glutes"],
     "secondary": ["hamstrings"],
     "level": "beginner",
+    "progression": {
+      "harder": "Single_Leg_Glute_Bridge"
+    },
     "instructions": {
       "en": [
         "Lie flat on the floor on your back with the hands by your side and your knees bent. Your feet should be placed around shoulder width. This will be your starting position.",
@@ -915,6 +929,9 @@
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
     "level": "beginner",
+    "progression": {
+      "easier": "Pushups"
+    },
     "instructions": {
       "en": [
         "Lie on the floor face down and place your hands about 36 inches apart from each other holding your torso up at arms length.",
@@ -947,6 +964,10 @@
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
     "level": "beginner",
+    "progression": {
+      "easier": "Knee_Push-Up",
+      "harder": "Push-Ups_With_Feet_Elevated"
+    },
     "instructions": {
       "en": [
         "Lie on the floor face down and place your hands about 36 inches apart while holding your torso up at arms length.",
@@ -1007,6 +1028,10 @@
     "primary": ["chest"],
     "secondary": ["shoulders", "triceps"],
     "level": "beginner",
+    "progression": {
+      "easier": "Wall_Push-Up",
+      "harder": "Knee_Push-Up"
+    },
     "instructions": {
       "en": [
         "Stand facing bench or sturdy elevated platform. Place hands on edge of bench or platform, slightly wider than shoulder width.",
@@ -1318,6 +1343,9 @@
     "primary": ["middle_back"],
     "secondary": ["lats"],
     "level": "beginner",
+    "progression": {
+      "easier": "Towel_Row"
+    },
     "instructions": {
       "en": [
         "Position a bar in a rack to about waist height. You can also use a smith machine.",
@@ -1380,6 +1408,9 @@
     "primary": ["lats"],
     "secondary": ["biceps", "middle_back"],
     "level": "beginner",
+    "progression": {
+      "easier": "Band_Assisted_Pull-Up"
+    },
     "instructions": {
       "en": [
         "Grab the pull-up bar with the palms facing forward using the prescribed grip. Note on grips: For a wide grip, your hands need to be spaced out at a distance wider than your shoulder width. For a medium grip, your hands need to be spaced out at a distance equal to your shoulder width and for a close grip at a distance smaller than your shoulder width.",
@@ -1444,6 +1475,10 @@
     "primary": ["lats"],
     "secondary": ["abs", "forearms", "middle_back"],
     "level": "beginner",
+    "progression": {
+      "easier": "Scapular_Pull-Up",
+      "harder": "Pullups"
+    },
     "instructions": {
       "en": [
         "Choke the band around the center of the pullup bar. You can use different bands to provide varying levels of assistance.",
@@ -2150,6 +2185,9 @@
     "primary": ["abs"],
     "secondary": [],
     "level": "beginner",
+    "progression": {
+      "easier": "Knee_Plank"
+    },
     "instructions": {
       "en": [
         "Get into a prone position on the floor, supporting your weight on your toes and your forearms. Your arms are bent and directly below the shoulder.",
@@ -2302,6 +2340,7 @@
     "primary": ["abs"],
     "secondary": ["lower_back"],
     "level": "intermediate",
+    "partner": "optional",
     "instructions": {
       "en": [
         "Lie down on the floor placing your feet either under something that will not move or by having a partner hold them. Your legs should be bent at the knees.",
@@ -2581,6 +2620,9 @@
     "primary": ["traps"],
     "secondary": ["lats", "middle_back"],
     "level": "beginner",
+    "progression": {
+      "harder": "Band_Assisted_Pull-Up"
+    },
     "instructions": {
       "en": [
         "Take a pronated grip on a pull-up bar.",
@@ -4558,6 +4600,187 @@
         "Solleva le punte dei piedi il più in alto possibile mentre espiri e contrai il muscolo del polpaccio. Mantieni la contrazione per un secondo.",
         "Torna lentamente alla posizione di partenza, stirandoti il più in basso possibile.",
         "Ripeti per il numero di ripetizioni previsto e poi ripeti con la gamba destra."
+      ]
+    }
+  },
+  {
+    "id": "Wall_Push-Up",
+    "name": {
+      "en": "Wall Push-Up",
+      "it": "Piegamenti al muro"
+    },
+    "patterns": ["push_horizontal"],
+    "equipment": [[]],
+    "type": "reps",
+    "baseline": 40,
+    "unilateral": false,
+    "compound": true,
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "level": "beginner",
+    "progression": {
+      "harder": "Incline_Push-Up"
+    },
+    "swapOnly": true,
+    "instructions": {
+      "en": [
+        "Stand facing a wall, an arm's length away, and place your hands on it at chest height, a little wider than your shoulders.",
+        "Keep your body in a straight line from head to heels.",
+        "Bend your elbows and bring your chest toward the wall.",
+        "Push back to the start without arching your back.",
+        "The photo shows the version with hands on a box: you do it with your hands on the wall."
+      ],
+      "it": [
+        "In piedi di fronte a un muro, a una distanza pari alla lunghezza del braccio, appoggia le mani all'altezza del petto, un po' più larghe delle spalle.",
+        "Tieni il corpo in linea retta dalla testa ai talloni.",
+        "Piega i gomiti e avvicina il petto al muro.",
+        "Spingi per tornare alla posizione di partenza senza inarcare la schiena.",
+        "Nella foto la versione con le mani su un rialzo: tu fallo appoggiando le mani al muro."
+      ]
+    }
+  },
+  {
+    "id": "Knee_Push-Up",
+    "name": {
+      "en": "Knee Push-Up",
+      "it": "Piegamenti sulle ginocchia"
+    },
+    "patterns": ["push_horizontal"],
+    "equipment": [[]],
+    "type": "reps",
+    "baseline": 26,
+    "unilateral": false,
+    "compound": true,
+    "primary": ["chest"],
+    "secondary": ["shoulders", "triceps"],
+    "level": "beginner",
+    "progression": {
+      "easier": "Incline_Push-Up",
+      "harder": "Pushups"
+    },
+    "swapOnly": true,
+    "instructions": {
+      "en": [
+        "Kneel on the floor and place your hands under your shoulders, a little wider than them.",
+        "Keep a straight line from head to knees, with your abs tight.",
+        "Bend your elbows and lower your chest toward the floor.",
+        "Push back up until your arms are straight.",
+        "The photo shows the version on your toes: you do it with your knees on the floor."
+      ],
+      "it": [
+        "Inginocchiati a terra e appoggia le mani sotto le spalle, un po' più larghe di esse.",
+        "Tieni una linea retta dalla testa alle ginocchia, con gli addominali contratti.",
+        "Piega i gomiti e abbassa il petto verso il pavimento.",
+        "Spingi per risalire fino a distendere le braccia.",
+        "Nella foto la versione sulle punte dei piedi: tu fallo con le ginocchia a terra."
+      ]
+    }
+  },
+  {
+    "id": "Chair_Sit_To_Stand",
+    "name": {
+      "en": "Chair Sit-To-Stand",
+      "it": "Alzarsi dalla sedia"
+    },
+    "patterns": ["squat"],
+    "equipment": [[]],
+    "type": "reps",
+    "baseline": 35,
+    "unilateral": false,
+    "compound": true,
+    "primary": ["quads"],
+    "secondary": ["glutes", "hamstrings"],
+    "level": "beginner",
+    "progression": {
+      "harder": "Bodyweight_Squat"
+    },
+    "swapOnly": true,
+    "instructions": {
+      "en": [
+        "Sit on the front half of a sturdy chair, feet flat on the floor, hip-width apart.",
+        "Lean your chest slightly forward and cross your arms over your chest.",
+        "Stand up by pushing through your whole feet, without using your hands.",
+        "Sit back down slowly and in control.",
+        "The photo shows the squat without a chair: you sit down on a chair and stand up from it."
+      ],
+      "it": [
+        "Siediti sulla metà anteriore di una sedia stabile, con i piedi appoggiati a terra, larghi come i fianchi.",
+        "Inclina leggermente il busto in avanti e incrocia le braccia sul petto.",
+        "Alzati spingendo con tutta la pianta dei piedi, senza usare le mani.",
+        "Siediti di nuovo lentamente e con controllo.",
+        "Nella foto lo squat senza sedia: tu ti siedi su una sedia e ti rialzi da essa."
+      ]
+    }
+  },
+  {
+    "id": "Knee_Plank",
+    "name": {
+      "en": "Knee Plank",
+      "it": "Plank sulle ginocchia"
+    },
+    "patterns": ["core"],
+    "equipment": [[]],
+    "type": "timed",
+    "baseline": 90,
+    "unilateral": false,
+    "compound": false,
+    "primary": ["abs"],
+    "secondary": [],
+    "level": "beginner",
+    "progression": {
+      "harder": "Plank"
+    },
+    "swapOnly": true,
+    "instructions": {
+      "en": [
+        "Kneel on the floor and place your forearms on the ground, elbows under your shoulders.",
+        "Lift your hips so your body forms a straight line from head to knees.",
+        "Tighten your abs and glutes, and keep breathing.",
+        "Hold the position for the planned time.",
+        "The photo shows the version on your toes: you do it with your knees on the floor."
+      ],
+      "it": [
+        "Inginocchiati a terra e appoggia gli avambracci, con i gomiti sotto le spalle.",
+        "Solleva i fianchi per formare una linea retta dalla testa alle ginocchia.",
+        "Contrai addominali e glutei e continua a respirare.",
+        "Mantieni la posizione per il tempo previsto.",
+        "Nella foto la versione sulle punte dei piedi: tu fallo con le ginocchia a terra."
+      ]
+    }
+  },
+  {
+    "id": "Towel_Row",
+    "name": {
+      "en": "Towel Row Hold",
+      "it": "Tenuta del rematore con asciugamano"
+    },
+    "patterns": ["pull_horizontal"],
+    "equipment": [[]],
+    "type": "timed",
+    "baseline": 40,
+    "unilateral": false,
+    "compound": true,
+    "primary": ["middle_back"],
+    "secondary": ["lats", "biceps"],
+    "level": "beginner",
+    "progression": {
+      "harder": "Inverted_Row"
+    },
+    "swapOnly": true,
+    "instructions": {
+      "en": [
+        "Sit on the floor with your legs bent and a towel looped around your feet, holding an end in each hand.",
+        "Lean back slightly, keeping your back straight and the towel taut.",
+        "Pull your elbows back and squeeze your shoulder blades together.",
+        "Hold the position for the planned time, then release slowly.",
+        "The photo shows the dumbbell row: you do it sitting on the floor with a towel."
+      ],
+      "it": [
+        "Siediti a terra con le gambe piegate e un asciugamano attorno ai piedi, tenendone un capo per mano.",
+        "Inclinati leggermente all'indietro, con la schiena dritta e l'asciugamano teso.",
+        "Porta i gomiti indietro e avvicina le scapole.",
+        "Mantieni la posizione per il tempo previsto, poi rilascia lentamente.",
+        "Nella foto il rematore con manubrio: tu fallo seduto a terra con l'asciugamano."
       ]
     }
   }

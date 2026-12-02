@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Banner } from '@/components/Banner';
-import { IconLink } from '@/components/Button';
+import { Button, IconLink } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { useFrameTicker } from '@/features/exercise/useFrameTicker';
@@ -77,7 +77,15 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
         <UpdatePrompt />
         {storage === 'memory' && <Banner role="alert">{t('shell.notSaved')}</Banner>}
         {v1Reset && (
-          <Banner role="status" tone="info">
+          <Banner
+            role="status"
+            tone="info"
+            actions={
+              <Button size="sm" onClick={() => useAppStore.setState({ v1Reset: false })}>
+                {t('common.close')}
+              </Button>
+            }
+          >
             {t('shell.v1Reset')}
           </Banner>
         )}

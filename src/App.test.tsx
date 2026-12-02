@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { navigate, type Route } from '@/lib/router';
-import { initStore } from '@/store';
+import { initStore, useAppStore } from '@/store';
 import { createMemoryPersistence } from '@/store/persistence';
 
 import { App } from './App';
@@ -130,5 +130,16 @@ describe('App updates', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
     expect(applyUpdate).toHaveBeenCalled();
     usePwaStore.setState({ updateReady: false });
+  });
+});
+
+describe('App v1 reset notice', () => {
+  it('shows once after the reset and can be closed', async () => {
+    useAppStore.setState({ v1Reset: true });
+    render(<App />);
+    expect(screen.getByText(/reset the data of the previous version/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText(/reset the data of the previous version/)).not.toBeInTheDocument();
+    expect(useAppStore.getState().v1Reset).toBe(false);
   });
 });
