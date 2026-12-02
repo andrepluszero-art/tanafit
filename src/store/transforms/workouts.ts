@@ -1,5 +1,6 @@
 import {
   type CardioActivity,
+  type EndFeedback,
   estimateKcal,
   type Intensity,
   intensityFromRpe,
@@ -86,6 +87,27 @@ export function finishWorkout(
     ...(a.label && { label: a.label }),
   };
   return { state: cleared.state, workouts: upsert(s.workouts, log) };
+}
+
+/** RPE used for kcal and charts after "Facile / Giusto / Duro". stima (spec v2 §7.2) */
+export const FEEDBACK_RPE: Record<EndFeedback, number> = { easy: 3, ok: 6, hard: 9 };
+
+/** Rewrites RPE and kcal of a saved strength workout from the end-of-session answer. */
+export function rateStrengthWorkout(
+  s: Snapshot,
+  sessionId: IsoDate,
+  feedback: EndFeedback | null,
+): Patch {
+  const log = s.workouts.find((w) => w.id === `s:${sessionId}`);
+  if (!log) return {};
+  const rpe = feedback === null ? null : FEEDBACK_RPE[feedback];
+  return {
+    workouts: upsert(s.workouts, {
+      ...log,
+      rpe,
+      kcal: kcalFor(s, (i) => MET.strength[i], log.minutes, rpe),
+    }),
+  };
 }
 
 /** Records a cardio session done earlier, without a timer. */

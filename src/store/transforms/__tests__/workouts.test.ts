@@ -5,7 +5,14 @@ import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
 import { derivePlan } from '../../derived';
 import type { Snapshot } from '../../types';
-import { cancelWorkout, finishWorkout, logCardio, startWorkout } from '../workouts';
+import {
+  cancelWorkout,
+  FEEDBACK_RPE,
+  finishWorkout,
+  logCardio,
+  rateStrengthWorkout,
+  startWorkout,
+} from '../workouts';
 
 const today = '2026-10-14';
 const base = createIntermediateSnapshot(today); // 80 kg
@@ -137,5 +144,26 @@ describe('workout label', () => {
     expect(withLabel.workouts[0]?.label).toBe('Gambe');
     const without = apply(started(), finishWorkout(started(), { now: t0 + 30 * MIN, rpe: null }));
     expect(without.workouts[0]).not.toHaveProperty('label');
+  });
+});
+
+describe('rateStrengthWorkout', () => {
+  const saved = () => {
+    const s = started();
+    return apply(s, finishWorkout(s, { now: t0 + 40 * MIN, rpe: null }));
+  };
+
+  it('sets RPE 3 / 6 / 9 and recomputes kcal from the answer', () => {
+    const s = saved();
+    const hard = apply(s, rateStrengthWorkout(s, first.id, 'hard')).workouts[0]!;
+    expect(hard.rpe).toBe(FEEDBACK_RPE.hard);
+    expect(hard.kcal).toBe(estimateKcal(MET.strength[intensityFromRpe(9)], 80, 40));
+    const easy = apply(s, rateStrengthWorkout(s, first.id, 'easy')).workouts[0]!;
+    expect(easy.rpe).toBe(3);
+    expect(apply(s, rateStrengthWorkout(s, first.id, null)).workouts[0]!.rpe).toBeNull();
+  });
+
+  it('does nothing without a saved workout', () => {
+    expect(rateStrengthWorkout(base, first.id, 'ok')).toEqual({});
   });
 });

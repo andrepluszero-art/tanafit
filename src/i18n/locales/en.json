@@ -886,6 +886,31 @@
       "savedPace": "{{pace}} min/km · {{kmh}} km/h",
       "savedKcal": "about {{kcal}} kcal (estimate)"
     },
+    "end": {
+      "saved": "Saved in your history",
+      "question": "How was it?",
+      "easy": "Easy",
+      "ok": "Just right",
+      "hard": "Hard",
+      "next": {
+        "hard": {
+          "dropSet": "Next time: one set fewer, because you said Hard",
+          "fewerReps": "Next time: 20% fewer reps or seconds on exercises with a single set, because you said Hard"
+        },
+        "easy": {
+          "plusOneRep": "Next time: +1 rep (+5 s if timed) on bodyweight exercises, because you said Easy. If you do more, report it with +"
+        },
+        "underTarget": {
+          "dropSet": "Next time: one set fewer, because the last two sessions went under 80% of the plan"
+        },
+        "none": "Next time: nothing changes"
+      },
+      "lowered": "Lowered today",
+      "loweredItem": "{{name}}: {{done}} instead of {{planned}}",
+      "loweredItemSeconds": "{{name}}: {{done}} s instead of {{planned}} s",
+      "share": "Share on Signal",
+      "close": "Close"
+    },
     "run": {
       "warmup": "Do a few minutes of warm-up before you start",
       "warmupDone": "Done, start",

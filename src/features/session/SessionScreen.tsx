@@ -15,10 +15,11 @@ import { MissedBanner } from '@/features/plan/MissedBanner';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ProgressDetails } from '@/features/progress/ProgressDetails';
 import { ShareSheet } from '@/features/social/ShareSheet';
+import { FinishView } from '@/features/workout/FinishView';
 import { useFormat } from '@/i18n/useFormat';
 import { navigate, routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
-import { type MessageKind, workoutContext } from '@/social/messages';
+import type { MessageKind } from '@/social/messages';
 import {
   actions,
   CATALOG,
@@ -31,7 +32,6 @@ import {
 
 import { EffortNote } from './EffortNote';
 import { ExerciseCard, RandomSwapButton } from './ExerciseCard';
-import { FinishDialog } from './FinishDialog';
 import styles from './SessionScreen.module.css';
 import { useRandomSwap } from './useRandomSwap';
 
@@ -66,7 +66,8 @@ function Workout({
   const setLogs = useAppStore((store) => store.setLogs);
   const weeks = useAppStore((store) => store.state.schedule.weeks);
   const active = useAppStore((store) => store.state.active);
-  const [finishing, setFinishing] = useState(false);
+  // Set when the user concludes the workout from here: the end screen stays up after it is saved.
+  const [finished, setFinished] = useState<number | null>(null);
   const [sharing, setSharing] = useState<{
     kind: MessageKind;
     context: Parameters<typeof ShareSheet>[0]['context'];
@@ -75,6 +76,8 @@ function Workout({
   const progress = sessionProgress(session, setLogs);
 
   const percent = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
+
+  if (finished !== null) return <FinishView session={session} startedAt={finished} />;
 
   return (
     <Page>
@@ -232,7 +235,7 @@ function Workout({
 
       {running ? (
         <>
-          <Button variant="primary" block onClick={() => setFinishing(true)}>
+          <Button variant="primary" block onClick={() => setFinished(running.startedAt)}>
             {t('workout.finish')}
           </Button>
           <Button variant="ghost" block onClick={() => actions.cancelWorkout()}>
@@ -249,19 +252,6 @@ function Workout({
           {t(done ? 'session.finish.marked' : 'session.finish.markDone')}
         </Button>
       )}
-      {running && finishing && (
-        <FinishDialog
-          startedAt={running.startedAt}
-          onClose={() => setFinishing(false)}
-          onSave={({ rpe, minutes }) => {
-            actions.finishWorkout({ now: Date.now(), rpe, minutes, label: labels.name(session) });
-            setFinishing(false);
-            const saved = useAppStore.getState().workouts.find((w) => w.id === `s:${session.id}`);
-            if (saved) setSharing({ kind: 'finish', context: workoutContext(saved) });
-          }}
-        />
-      )}
-
       {sharing && <ShareSheet {...sharing} onClose={() => setSharing(null)} />}
     </Page>
   );

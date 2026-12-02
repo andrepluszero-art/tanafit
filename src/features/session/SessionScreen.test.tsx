@@ -371,34 +371,19 @@ describe('SessionScreen: timed workout', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Finish workout' }));
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByLabelText('Duration (minutes)')).toHaveValue('45');
-    await user.type(within(dialog).getByLabelText(/Perceived effort/), '7');
-    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    // The same end screen as the guided workout: no questions, it saves by itself.
+    expect(screen.getByText('Saved in your history')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Duration (minutes)')).not.toBeInTheDocument();
 
     const { workouts } = useAppStore.getState();
     expect(workouts).toHaveLength(1);
-    expect(workouts[0]).toMatchObject({ kind: 'strength', sessionId: FIRST, minutes: 45, rpe: 7 });
+    expect(workouts[0]).toMatchObject({
+      kind: 'strength',
+      sessionId: FIRST,
+      minutes: 45,
+      rpe: null,
+    });
     expect(state().active).toBeNull();
     expect(state().done[FIRST]).toBe(true);
-  });
-
-  it('invites to update a weight older than 60 days, not one of 59', async () => {
-    const user = userEvent.setup();
-    const weightOn = (date: string) =>
-      useAppStore.setState({ state: { ...state(), bodyWeights: [{ date, kg: 80 }] } });
-
-    for (const [date, invited] of [
-      ['2026-08-14', true],
-      ['2026-08-16', false],
-    ] as const) {
-      weightOn(date); // 61 and 59 days before 2026-10-14
-      actions.startWorkout({ kind: 'strength', sessionId: FIRST }, Date.now());
-      const { unmount } = render(<SessionScreen sessionId={FIRST} />);
-      await user.click(screen.getByRole('button', { name: 'Finish workout' }));
-      expect(screen.queryByLabelText('Weight (kg)') !== null).toBe(invited);
-      unmount();
-      actions.cancelWorkout();
-    }
   });
 });

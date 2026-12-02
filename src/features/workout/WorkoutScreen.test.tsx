@@ -163,7 +163,7 @@ describe('WorkoutScreen: logging a set', () => {
     expect(screen.getAllByText('Exercise 2 of 6').length).toBeGreaterThan(0);
   });
 
-  it('goes to the overview after the very last set', () => {
+  it('ends the workout with the saved end screen after the very last set', () => {
     const done = Object.fromEntries(
       [
         'Goblet_Squat',
@@ -178,7 +178,10 @@ describe('WorkoutScreen: logging a set', () => {
     begin();
     click(/^All done/);
     expect(state().done[FIRST]).toBe(true);
-    expect(window.location.hash).toBe(`#/session/${FIRST}`);
+    expect(state().active).toBeNull();
+    expect(useAppStore.getState().workouts).toHaveLength(1);
+    expect(screen.getByText('Saved in your history')).toBeVisible();
+    expect(window.location.hash).not.toBe(`#/session/${FIRST}`);
   });
 });
 

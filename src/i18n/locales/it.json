@@ -886,6 +886,31 @@
       "savedPace": "{{pace}} min/km · {{kmh}} km/h",
       "savedKcal": "circa {{kcal}} kcal (stima)"
     },
+    "end": {
+      "saved": "Salvato nello storico",
+      "question": "Com'è andata?",
+      "easy": "Facile",
+      "ok": "Giusto",
+      "hard": "Duro",
+      "next": {
+        "hard": {
+          "dropSet": "Prossima volta: una serie in meno, perché hai detto Duro",
+          "fewerReps": "Prossima volta: ripetizioni o secondi ridotti del 20% negli esercizi con una sola serie, perché hai detto Duro"
+        },
+        "easy": {
+          "plusOneRep": "Prossima volta: +1 ripetizione (+5 s per quelli a tempo) agli esercizi a corpo libero, perché hai detto Facile. Se ne fai di più, segnalalo con +"
+        },
+        "underTarget": {
+          "dropSet": "Prossima volta: una serie in meno, perché le ultime due sessioni sono andate sotto l'80% del previsto"
+        },
+        "none": "Prossima volta: nessun cambiamento"
+      },
+      "lowered": "Abbassate oggi",
+      "loweredItem": "{{name}}: {{done}} invece di {{planned}}",
+      "loweredItemSeconds": "{{name}}: {{done}} s invece di {{planned}} s",
+      "share": "Condividi su Signal",
+      "close": "Chiudi"
+    },
     "run": {
       "warmup": "Fai qualche minuto di riscaldamento prima di iniziare",
       "warmupDone": "Ho fatto, inizia",

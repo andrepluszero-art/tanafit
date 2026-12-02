@@ -13,6 +13,7 @@ import type { AppState } from '../schema';
 import { completedSets } from '../selectors';
 import type { Patch, SetLogs, Snapshot } from '../types';
 import { recordSession, withLevelUp } from './sessions';
+import { rateStrengthWorkout } from './workouts';
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
   const { [key]: _removed, ...rest } = record;
@@ -147,11 +148,13 @@ export function logSet(
 
 /** How a finished session felt; `null` clears it (spec v2 §7.2). */
 export function setEndFeedback(
-  { state }: Snapshot,
+  s: Snapshot,
   sessionId: IsoDate,
   feedback: EndFeedback | null,
 ): Patch {
+  const { state } = s;
   return {
+    ...rateStrengthWorkout(s, sessionId, feedback),
     state: {
       ...state,
       endFeedback:

@@ -13,6 +13,7 @@ import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { actions, CATALOG, plannedTarget, type SetLogs, useAppStore, usePlan } from '@/store';
 
+import { FinishView } from './FinishView';
 import { RestView } from './RestView';
 import { SetInput } from './SetInput';
 import styles from './Workout.module.css';
@@ -70,18 +71,31 @@ export function WorkoutScreen({ sessionId }: { sessionId: IsoDate }) {
   const session = plan.sessions.find((candidate) => candidate.id === sessionId);
   const done = useAppStore((store) => !!store.state.done[sessionId]);
   const active = useAppStore((store) => store.state.active);
+  // The end of the workout stays on screen after it is saved, when `active` is already gone.
+  const [finish, setFinish] = useState<{ startedAt: number; minutes?: number } | null>(null);
 
   // A session can disappear when the schedule changes; one already done has nothing left to guide.
-  const away = !session || (done && !active);
+  const away = !finish && (!session || (done && !active));
   useEffect(() => {
     if (away)
       navigate(session ? { name: 'session', sessionId } : { name: 'plan' }, { replace: true });
   }, [away, session, sessionId]);
 
-  return session && !away ? <Workout session={session} /> : null;
+  if (!session || away) return null;
+  return finish ? (
+    <FinishView session={session} {...finish} />
+  ) : (
+    <Workout session={session} onFinish={setFinish} />
+  );
 }
 
-function Workout({ session }: { session: LoadedSession }) {
+function Workout({
+  session,
+  onFinish,
+}: {
+  session: LoadedSession;
+  onFinish: (finish: { startedAt: number; minutes?: number }) => void;
+}) {
   const { t } = useTranslation();
   const text = useExerciseText();
   const labels = useSessionLabels();
@@ -111,7 +125,6 @@ function Workout({ session }: { session: LoadedSession }) {
     () => (item ? plannedTarget(state, session.id, item.exerciseId) : undefined),
     [state, session.id, item],
   );
-  const toOverview = () => navigate({ name: 'session', sessionId: session.id });
 
   // When the rest is over, the work screen already points at the next set or exercise.
   const restOver = phase === 'rest' && rest.state !== null && rest.state.remaining <= 0;
@@ -186,13 +199,7 @@ function Workout({ session }: { session: LoadedSession }) {
               className={styles.main}
               onClick={() => {
                 // How long a workout stayed open overnight means nothing: use the planned length.
-                actions.finishWorkout({
-                  now: Date.now(),
-                  rpe: null,
-                  minutes: session.minutes,
-                  label: labels.name(session),
-                });
-                toOverview();
+                if (active) onFinish({ startedAt: active.startedAt, minutes: session.minutes });
               }}
             >
               {t('workout.run.saveAsIs')}
@@ -252,9 +259,9 @@ function Workout({ session }: { session: LoadedSession }) {
     const logsNow = useAppStore.getState().setLogs;
     const upcoming = nextOpen(session, logsNow, { ex: pos.ex, set: pos.set + 1 });
     if (!upcoming) {
-      // Every set is logged: the overview offers to conclude the workout.
+      // Every set is logged: the workout ends here, saved and with what changes next time.
       rest.stop();
-      toOverview();
+      if (active) onFinish({ startedAt: active.startedAt });
       return;
     }
     const after = afterText(pos, logsNow);
