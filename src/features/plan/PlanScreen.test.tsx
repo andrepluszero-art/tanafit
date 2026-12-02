@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { i18n } from '@/i18n';
+import VARIANTS from '@/social/variants.it.json';
 import { actions, useAppStore } from '@/store';
 
 import { PlanScreen } from './PlanScreen';
@@ -315,10 +316,17 @@ describe('PlanScreen: weekly summary', () => {
     useAppStore.setState({
       workouts: [run('2026-10-13'), run('2026-10-15'), run('2026-10-17'), run('2026-10-19')],
     });
+    // Draw a variant that starts with the count, so the text right after the dialog title
+    // is "3 sessioni…": the count must still be found as a word.
+    const index = VARIANTS.weeklyMid.findIndex((variant) => variant.startsWith('{conteggio}'));
+    const random = vi
+      .spyOn(Math, 'random')
+      .mockReturnValue((index + 0.5) / VARIANTS.weeklyMid.length);
     render(<PlanScreen />);
     expect(banner()).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Prepare the message' }));
-    expect(screen.getByRole('dialog')).toHaveTextContent(/\b3\b/);
+    expect(within(screen.getByRole('dialog')).getByText(/\b3\b/, { selector: 'p' })).toBeVisible();
+    random.mockRestore();
     vi.setSystemTime(new Date(2026, 9, 14, 12));
   });
 
