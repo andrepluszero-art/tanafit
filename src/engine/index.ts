@@ -15,6 +15,7 @@ export * from './nextBlock';
 export * from './plan';
 export * from './plates';
 export * from './progress';
+export * from './setFeedback';
 export * from './swap';
 export type * from './types';
 export * from './volume';

@@ -48,6 +48,7 @@ export function createSampleState(today: IsoDate): AppState {
     shifts: [],
     done: {},
     skipped: {},
+    endFeedback: {},
     block: 1,
     planMode: 'auto',
     customPlan: [],

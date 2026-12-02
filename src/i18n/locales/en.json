@@ -242,24 +242,6 @@
     "peak": "Peak",
     "deload": "Deload"
   },
-  "rating": {
-    "easy": {
-      "name": "Easy",
-      "hint": "could do 3+ more"
-    },
-    "ok": {
-      "name": "On plan",
-      "hint": "effort as prescribed"
-    },
-    "hard": {
-      "name": "Hard",
-      "hint": "at the limit"
-    },
-    "fail": {
-      "name": "Missed",
-      "hint": "fewer reps"
-    }
-  },
   "notes": {
     "useEasierVariant": "Even the lightest weight is on the heavy side: do fewer reps and build up gradually, or pick an easier variation.",
     "techniqueFirst": "Technique first, weight later: move slowly and under control.",
@@ -547,12 +529,7 @@
       "current": "Set {{n}}, current",
       "upcoming": "Set {{n}}"
     },
-    "rate": {
-      "label": "How did it feel?",
-      "hint": "The calculator adjusts your next loads."
-    },
     "nextTime": "Next time, {{date}}: {{dose}}",
-    "failHint": "If you missed several reps, enter how many you actually did in the field below.",
     "progress": {
       "set": "Set {{current}} of {{total}}",
       "allDone": "All {{total}} sets done",

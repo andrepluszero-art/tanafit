@@ -242,24 +242,6 @@
     "peak": "Picco",
     "deload": "Scarico"
   },
-  "rating": {
-    "easy": {
-      "name": "Facile",
-      "hint": "ne avrei fatte almeno 3 in più"
-    },
-    "ok": {
-      "name": "Come previsto",
-      "hint": "sforzo come da piano"
-    },
-    "hard": {
-      "name": "Dura",
-      "hint": "al limite"
-    },
-    "fail": {
-      "name": "Non riuscita",
-      "hint": "meno ripetizioni"
-    }
-  },
   "notes": {
     "useEasierVariant": "Anche il peso più leggero è un po' pesante: fai meno ripetizioni e sali gradualmente, oppure scegli una variante più facile.",
     "techniqueFirst": "Prima la tecnica, poi il peso: muoviti lento e controllato.",
@@ -547,12 +529,7 @@
       "current": "Serie {{n}}, in corso",
       "upcoming": "Serie {{n}}"
     },
-    "rate": {
-      "label": "Com'è andata?",
-      "hint": "Il calcolatore adatta i tuoi prossimi carichi."
-    },
     "nextTime": "Prossima volta, {{date}}: {{dose}}",
-    "failHint": "Se hai mancato diverse ripetizioni, scrivi nel campo qui sotto quante ne hai fatte davvero.",
     "progress": {
       "set": "Serie {{current}} di {{total}}",
       "allDone": "Tutte le {{total}} serie fatte",

@@ -50,7 +50,8 @@ export const actions = {
   deleteMeasurement: bind(body.deleteMeasurement),
 
   toggleSet: bind(tracking.toggleSet),
-  rateExercise: bind(tracking.rateExercise),
+  logSet: bind(tracking.logSet),
+  setEndFeedback: bind(tracking.setEndFeedback),
 
   startWorkout: bind(workouts.startWorkout),
   finishWorkout: bind(workouts.finishWorkout),

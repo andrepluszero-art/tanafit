@@ -385,3 +385,32 @@ Regenerated from the engine on 2026-12-02 (Task 1.4), reasons by scenario
   below what the lightest weight needs, the exercise is replaced, R2). Carried
   capacities are kept flat and the scale still applies to them.
 - "no training days": unchanged.
+
+### Feedback per set and at the end of the session (Task 1.5)
+
+No source gives these thresholds: every number marked (stima) is an estimate of
+spec v2 §7.2. The per-set input is the reps or seconds really done (0 to
+min(60, 2 x planned)); the star rating of v1 is gone from the interface.
+
+- During the session: a set at or below 80 % of the plan (stima) lowers the next
+  sets to what was done (timed: rounded down to 5 s). 9 of 10 does not, 8 of 10,
+  4 of 5 and 24 s of 30 do. 0 is a failed set.
+- After the session, from the reps really done: the reps of the last set done
+  feed the existing re-anchoring of the capacity (down always, up only with
+  "2 per 2"). Every set 2 reps or more over the plan is read as "easy".
+- Automatic rule (stima): 2 sessions in a row with at least half of the
+  exercises at or below 80 % of the plan: the next session has one set fewer per
+  exercise (minimum 1).
+- End question "Easy / OK / Hard" (stima, applied to the next session actually
+  done: a skipped session does not use it up):
+  - Hard: one set fewer per exercise (minimum 1), -20 % reps or seconds where
+    there is already a single set, and no load increase in that session.
+  - OK: nothing beyond the effect of the real reps.
+  - Easy: no load increase; bodyweight exercises only get at most +1 rep (+5 s if
+    timed). Weights follow only "2 per 2" on the real reps.
+  - No load increase also means the session that was rated Hard or Easy does not
+    raise the capacity for the next one.
+  - If several rules apply, Hard wins over the automatic rule, which wins over
+    Easy; a set is never taken off twice.
+- Golden fixtures: unchanged (the scenarios have no finished sessions or
+  feedback).

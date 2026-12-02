@@ -421,39 +421,6 @@ describe('SessionScreen: tracking sets', () => {
   });
 });
 
-describe('SessionScreen: rating', () => {
-  it('rates an exercise and previews the next session', async () => {
-    render(<SessionScreen sessionId={FIRST} />);
-    const squat = card('Dumbbell Goblet Squat');
-    const rating = within(squat).getByRole('group', { name: 'How did it feel?' });
-    expect(
-      within(rating)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Easy', 'On plan', 'Hard', 'Missed']);
-
-    await userEvent.click(within(rating).getByRole('button', { name: 'Easy' }));
-    expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ rating: 'easy' });
-    expect(within(rating).getByRole('button', { name: 'Easy' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(squat).toHaveTextContent('rating applied');
-    expect(squat).toHaveTextContent('Next time, Mon, Oct 26: 3 × 6 · 2 kg');
-
-    await userEvent.click(within(rating).getByRole('button', { name: 'Easy' }));
-    expect(state().overrides).toEqual({});
-    expect(squat).not.toHaveTextContent('Next time');
-  });
-
-  it('asks for the real reps after a missed set', async () => {
-    render(<SessionScreen sessionId={FIRST} />);
-    const squat = card('Dumbbell Goblet Squat');
-    await userEvent.click(within(squat).getByRole('button', { name: 'Missed' }));
-    expect(squat).toHaveTextContent('enter how many you actually did');
-  });
-});
-
 describe('SessionScreen: missed and skipped sessions', () => {
   it('explains a missed session and lets the user skip and restore it', async () => {
     vi.setSystemTime(new Date(2026, 9, 22, 12));

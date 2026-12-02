@@ -33,7 +33,6 @@ import {
 } from '@/store';
 
 import { EffortNote } from './EffortNote';
-import { EffortRating } from './EffortRating';
 import { ExerciseCard, RandomSwapButton } from './ExerciseCard';
 import { FinishDialog } from './FinishDialog';
 import { RestTimer } from './RestTimer';
@@ -71,7 +70,6 @@ function Workout({
   const skipped = useAppStore((store) => !!store.state.skipped[session.id]);
   const missed = useAppStore((store) => isMissed(session, store.state, today));
   const setLogs = useAppStore((store) => store.setLogs);
-  const overrides = useAppStore((store) => store.state.overrides);
   const weeks = useAppStore((store) => store.state.schedule.weeks);
   const active = useAppStore((store) => store.state.active);
   const [finishing, setFinishing] = useState(false);
@@ -196,7 +194,6 @@ function Workout({
           { length: item.sets },
           (_, set) => !!setLogs[session.id]?.[item.exerciseId]?.[set],
         );
-        const rating = overrides[`${item.exerciseId}|${session.id}`]?.rating;
         const upcoming = nextOccurrence(sessions, session.id, item.exerciseId);
         const upcomingDose =
           upcoming &&
@@ -262,17 +259,12 @@ function Workout({
               setLabel={(state, n) => t(`session.sets.${state}`, { n })}
               onToggle={(set) => tickSet(item, set)}
             />
-            <EffortRating
-              value={rating}
-              onRate={(value) => actions.rateExercise(item.exerciseId, session.id, value)}
-            />
-            {upcoming && (rating !== undefined || item.prescription.edited) && (
+            {upcoming && item.prescription.edited && (
               <Muted small>
                 {t('session.nextTime', {
                   date: format.date(upcoming.session.date),
                   dose: upcomingDose,
                 })}
-                {rating === 'fail' && ` ${t('session.failHint')}`}
               </Muted>
             )}
           </ExerciseCard>

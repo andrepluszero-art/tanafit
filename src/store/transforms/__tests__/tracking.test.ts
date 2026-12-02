@@ -4,8 +4,7 @@ import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
 import { derivePlan } from '../../derived';
 import type { Snapshot } from '../../types';
-import { toggleSessionDone } from '../sessions';
-import { rateExercise, toggleSet } from '../tracking';
+import { toggleSet } from '../tracking';
 
 const base = createIntermediateSnapshot('2026-10-14');
 const first = derivePlan(base.state).plan.sessions[0]!;
@@ -84,50 +83,5 @@ describe('toggleSet', () => {
     expect(toggleSet(base, id, 'Goblet_Squat', -1)).toEqual({});
     expect(toggleSet(base, id, 'Barbell_Squat', 0)).toEqual({});
     expect(toggleSet(base, '2020-01-01', 'Goblet_Squat', 0)).toEqual({});
-  });
-});
-
-describe('rateExercise', () => {
-  const key = `Goblet_Squat|${id}`;
-
-  it('stores the rating and changes later loads', () => {
-    const rated = apply(base, rateExercise(base, 'Goblet_Squat', id, 'hard'));
-    expect(rated.state.overrides[key]).toEqual({ rating: 'hard' });
-    const squats = derivePlan(rated.state).plan.sessions.flatMap((s) =>
-      s.items.filter((i) => i.exerciseId === 'Goblet_Squat'),
-    );
-    // 2 kg × 6 reps with 1 rep in reserve less than planned: a lower result is accepted at once.
-    expect(squats[0]!.prescription.capacity).toBeCloseTo(2 * (1 + (6 + 2) / 30));
-    expect(squats[1]!.prescription.capacity).toBeCloseTo(2 * (1 + (6 + 2) / 30));
-  });
-
-  it('clears the rating when the same one is chosen again', () => {
-    const rated = apply(base, rateExercise(base, 'Goblet_Squat', id, 'hard'));
-    const cleared = apply(rated, rateExercise(rated, 'Goblet_Squat', id, 'hard'));
-    expect(cleared.state.overrides).toEqual({});
-  });
-
-  it('replaces one rating with another and keeps an edit', () => {
-    const edited: Snapshot = {
-      ...base,
-      state: { ...base.state, overrides: { [key]: { weight: 20, reps: 10, rating: 'easy' } } },
-    };
-    const next = apply(edited, rateExercise(edited, 'Goblet_Squat', id, 'fail'));
-    expect(next.state.overrides[key]).toEqual({ weight: 20, reps: 10, rating: 'fail' });
-    const cleared = apply(next, rateExercise(next, 'Goblet_Squat', id, 'fail'));
-    expect(cleared.state.overrides[key]).toEqual({ weight: 20, reps: 10 });
-  });
-
-  it('updates a result that was already recorded', () => {
-    const done = apply(base, toggleSessionDone(base, id));
-    const rated = apply(done, rateExercise(done, 'Goblet_Squat', id, 'easy'));
-    const entry = rated.history.find((e) => e.exerciseId === 'Goblet_Squat');
-    // "Easy" alone does not raise the capacity ("2 per 2"), it only marks the result.
-    expect(entry).toMatchObject({ rating: 'easy', sets: 3, capacity: 19.8 });
-    expect(rated.history).toHaveLength(done.history.length);
-  });
-
-  it('does not create a history entry for an exercise that was not done', () => {
-    expect(apply(base, rateExercise(base, 'Goblet_Squat', id, 'easy')).history).toBe(base.history);
   });
 });

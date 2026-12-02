@@ -171,6 +171,8 @@ export const AppStateSchema = z.object({
   done: FlagsSchema,
   /** Sessions the user decided to skip, by session id. */
   skipped: FlagsSchema,
+  /** How a finished session felt, by session id (spec v2 §7.2). */
+  endFeedback: z.record(z.string(), z.enum(['easy', 'ok', 'hard'])),
   /** Number of the current training block, starting at 1. */
   block: z.int().min(1),
   planMode: z.enum(['auto', 'custom']),

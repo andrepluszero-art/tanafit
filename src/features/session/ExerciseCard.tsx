@@ -30,7 +30,7 @@ type Props = {
   swap?: ReactNode;
   /** A message under the title, for example about a swap that can be undone. */
   notice?: ReactNode;
-  /** Blocks after the prescription: set tracker, effort rating. */
+  /** Blocks after the prescription: set tracker. */
   children?: ReactNode;
   /** Collapsible blocks before the technique, such as the progress of the exercise. */
   details?: ReactNode;

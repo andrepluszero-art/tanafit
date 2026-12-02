@@ -677,3 +677,123 @@ describe('computeLoads: level-ups', () => {
       );
   });
 });
+
+describe('computeLoads: end-of-session feedback and under-target sessions', () => {
+  const plain = load(makeInput());
+  const [s0, s1, s2] = plain.sessions.map((s) => s.id) as [string, string, string];
+  const setsOf = (loaded: LoadedPlan, id: string) =>
+    loaded.sessions.find((s) => s.id === id)!.items.map((i) => i.sets);
+  const lessOne = (sets: number[]) => sets.map((n) => Math.max(1, n - 1));
+  const feedback = (endFeedback: EngineInput['endFeedback'], extra: Partial<EngineInput> = {}) =>
+    load(makeInput({ done: { [s0]: true }, endFeedback, ...extra }));
+  const repsOf = (p: Prescription) => (p.type === 'timed' ? p.seconds : p.reps);
+
+  it('takes a set off every exercise of the next session after "hard" (minimum 1)', () => {
+    const loaded = feedback({ [s0]: 'hard' });
+    expect(setsOf(loaded, s0)).toEqual(setsOf(plain, s0));
+    expect(setsOf(loaded, s1)).toEqual(lessOne(setsOf(plain, s1)));
+    expect(loaded.sessions[1]!.items.every((i) => i.change?.reason === 'hard')).toBe(true);
+    // Only the next one: the session after is untouched.
+    expect(setsOf(loaded, s2)).toEqual(setsOf(plain, s2));
+  });
+
+  it('applies the lightening to the next session DONE, not to a skipped one', () => {
+    const loaded = feedback({ [s0]: 'hard' }, { skipped: { [s1]: true } });
+    expect(setsOf(loaded, s1)).toEqual(setsOf(plain, s1));
+    expect(setsOf(loaded, s2)).toEqual(lessOne(setsOf(plain, s2)));
+  });
+
+  it('keeps the lightening after the next session was done and then goes back to normal', () => {
+    const loaded = feedback({ [s0]: 'hard' }, { done: { [s0]: true, [s1]: true } });
+    expect(setsOf(loaded, s1)).toEqual(lessOne(setsOf(plain, s1)));
+    expect(setsOf(loaded, s2)).toEqual(setsOf(plain, s2));
+  });
+
+  it('cuts 20 % of the reps or seconds where there is a single set', () => {
+    // A personal plan with one set of push-ups and one of plank on each day.
+    const items = ['Pushups', 'Plank'].map((exerciseId) => ({
+      exerciseId,
+      sets: 1,
+      repsMin: 8,
+      repsMax: 12,
+      rest: 60,
+    }));
+    const base = makeInput({
+      equipment: {},
+      planMode: 'custom',
+      customPlan: [0, 2, 4].map((weekday) => ({ weekday, name: 'Day', items })),
+    });
+    const before = load(base).sessions[1]!.items;
+    expect(before.every((i) => i.sets === 1)).toBe(true);
+    const after = load({ ...base, done: { [s0]: true }, endFeedback: { [s0]: 'hard' } })
+      .sessions[1]!.items;
+    for (const item of after) {
+      const was = repsOf(before.find((b) => b.key === item.key)!.prescription);
+      expect(item.sets).toBe(1);
+      expect(item.change?.kind).toBe('fewerReps');
+      expect(repsOf(item.prescription)).toBeLessThan(was);
+    }
+  });
+
+  it('raises no load in the session of a "hard" or "easy" feedback, nor right after a "hard"', () => {
+    // Pushups: beating the plan by 2 in two sessions in a row ("2 per 2") raises the capacity.
+    const base = { equipment: {}, carried: { Pushups: 10 } };
+    const [a, b] = load(makeInput(base)).sessions.filter((s) =>
+      s.items.some((i) => i.exerciseId === 'Pushups'),
+    ) as [LoadedPlan['sessions'][number], LoadedPlan['sessions'][number]];
+    const plannedIn = (s: typeof a) =>
+      repsOf(s.items.find((i) => i.exerciseId === 'Pushups')!.prescription);
+    const overrides = {
+      [overrideKey('Pushups', a.id)]: { reps: plannedIn(a) + 3 },
+      [overrideKey('Pushups', b.id)]: { reps: plannedIn(b) + 3 },
+    };
+    // Sessions between a and b are skipped, so b is the next one done after a.
+    const all = load(makeInput(base)).sessions.map((x) => x.id);
+    const between = all.slice(all.indexOf(a.id) + 1, all.indexOf(b.id));
+    const skipped = Object.fromEntries(between.map((x) => [x, true as const]));
+    const done = { [a.id]: true as const, [b.id]: true as const };
+    const run = (endFeedback: EngineInput['endFeedback']) =>
+      load(makeInput({ ...base, overrides, done, skipped, endFeedback })).capacity.Pushups!.value;
+    const free = run({});
+    expect(free).toBeGreaterThan(10);
+    expect(run({ [b.id]: 'hard' })).toBeLessThan(free);
+    expect(run({ [b.id]: 'easy' })).toBeLessThan(free);
+    expect(run({ [a.id]: 'hard' })).toBeLessThan(free);
+    expect(run({ [a.id]: 'ok', [b.id]: 'ok' })).toBe(free);
+  });
+
+  it('adds one rep (5 s if timed) to bodyweight exercises after "easy", nothing to weights', () => {
+    const easy = feedback({ [s0]: 'easy' });
+    plain.sessions[1]!.items.forEach((item, i) => {
+      const after = easy.sessions[1]!.items[i]!;
+      const p = item.prescription;
+      const q = after.prescription;
+      if (p.type === 'reps' && q.type === 'reps') expect(q.reps).toBe(p.reps + 1);
+      else if (p.type === 'timed' && q.type === 'timed') expect(q.seconds).toBe(p.seconds + 5);
+      else expect(q).toEqual(p);
+      expect(after.sets).toBe(item.sets);
+    });
+  });
+
+  it('"ok" changes nothing', () => {
+    expect(feedback({ [s0]: 'ok' }).sessions).toEqual(plain.sessions);
+  });
+
+  it('takes a set off after 2 sessions in a row under 80 % in half of the exercises', () => {
+    // Half of the plan in every exercise of the first two sessions.
+    const overrides = Object.fromEntries(
+      [0, 1].flatMap((n) =>
+        plain.sessions[n]!.items.map((i) => [
+          overrideKey(i.exerciseId, plain.sessions[n]!.id),
+          { reps: Math.max(1, Math.floor(repsOf(i.prescription) / 2)) },
+        ]),
+      ),
+    );
+    const noDone = load(makeInput({ overrides }));
+    const loaded = load(makeInput({ overrides, done: { [s0]: true, [s1]: true } }));
+    expect(setsOf(loaded, s2)).toEqual(lessOne(setsOf(noDone, s2)));
+    expect(loaded.sessions[2]!.items.every((i) => i.change?.reason === 'underTarget')).toBe(true);
+    // Not done: nothing counts.
+    expect(noDone.sessions[2]!.items.every((i) => !i.change)).toBe(true);
+  });
+});

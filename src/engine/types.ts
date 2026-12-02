@@ -135,6 +135,11 @@ export type EngineInput = {
   fitnessTest?: FitnessTestResult | null;
   /** Answer to the safety questions; `flagged` blocks the plan. */
   safety?: { flagged: boolean } | null;
+  /** Finished sessions and the ones skipped, by session id. */
+  done?: Partial<Record<string, true>>;
+  skipped?: Partial<Record<string, true>>;
+  /** How a finished session felt, by session id. */
+  endFeedback?: Partial<Record<string, EndFeedback>>;
 };
 
 export type Catalog = {
@@ -236,7 +241,13 @@ export type TimedPrescription = PrescriptionBase & { type: 'timed'; seconds: num
 
 export type Prescription = WeightedPrescription | RepsPrescription | TimedPrescription;
 
-export type LoadedItem = PlanItem & { prescription: Prescription };
+/** What the last feedback changes for one exercise of the next session done (spec v2 §7.2). */
+export type NextSessionChange = {
+  kind: 'dropSet' | 'fewerReps' | 'plusOneRep' | 'none';
+  reason: 'hard' | 'easy' | 'underTarget';
+};
+
+export type LoadedItem = PlanItem & { prescription: Prescription; change?: NextSessionChange };
 
 export type LoadedSession = Omit<Session, 'items'> & { items: LoadedItem[] };
 

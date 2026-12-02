@@ -4,9 +4,11 @@ import { baselineCapacity } from './baseline';
 import { DELOAD_LOAD, isTeen, PROGRESSION, RATING_RIR, TIMED_MIN_SECONDS } from './constants';
 import { availableWeights, hasEquipment } from './equipment';
 import { candidates } from './plan';
+import { changesForNext, HARD_CUT, shouldDropSet } from './setFeedback';
 import type {
   Capacity,
   Catalog,
+  EndFeedback,
   EngineInput,
   LoadedItem,
   LoadedPlan,
@@ -157,9 +159,21 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
   const fresh = new Set<string>();
   const teen = isTeen(input.profile.age);
   const sessionsNeeded = teen ? PROGRESSION.sessionsMinor : PROGRESSION.sessions;
+  // Feedback waiting for the next session actually done (a skipped one does not use it up).
+  let pending: { feedback: EndFeedback | null; underTarget: boolean } | null = null;
+  // Planned vs done of every exercise of the sessions done so far (spec v2 §7.2).
+  const recent: SetResult[][] = [];
 
   const sessions = plan.sessions.map((session): LoadedSession => {
     const rir = session.rir;
+    const finished = !!input.done?.[session.id];
+    const skippedOnly = !finished && !!input.skipped?.[session.id];
+    const effect = skippedOnly ? null : pending;
+    if (!skippedOnly) pending = null;
+    const ownFeedback = finished ? (input.endFeedback?.[session.id] ?? null) : null;
+    // No load increase in a session that follows "hard" or that was rated "hard" or "easy".
+    const noRise = effect?.feedback === 'hard' || ownFeedback === 'hard' || ownFeedback === 'easy';
+    const sessionResults = new Map<string, SetResult>();
     let warmupPending = true;
     const taken = new Set(session.items.map((item) => item.exerciseId));
 
@@ -185,14 +199,18 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       // Reps that were actually left in reserve, according to the rating.
       const actualRir = rir + (rating ? RATING_RIR[rating] : 0);
       const history = (results[id] ??= []);
+      const record = (planned: number, done: number) => {
+        history.push({ planned, done });
+        sessionResults.set(id, { planned, done });
+      };
       // Re-anchors the estimate to `achieved`: a rise needs "2 per 2" and is capped at `ceiling`.
       const reanchor = (achieved: number, planned: number, ceiling: number): number => {
-        history.push({ planned, done: applied?.reps ?? planned });
+        record(planned, applied?.reps ?? planned);
         // "Easy" alone says the true capacity is higher, never lower: it changes nothing here.
         if (rating === 'easy' && applied?.weight == null && applied?.reps == null) return current;
         let value = achieved;
         if (achieved > current) {
-          if (progressDecision(history, sessionsNeeded) === 'hold') return current;
+          if (noRise || progressDecision(history, sessionsNeeded) === 'hold') return current;
           value = Math.min(achieved, ceiling);
         }
         capacity[id] = { value, week: session.week, source: 'edit' };
@@ -227,7 +245,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
             edited: true,
           };
         } else {
-          history.push({ planned: choice.reps, done: choice.reps });
+          record(choice.reps, choice.reps);
           prescription = {
             type: 'weighted',
             weight: choice.weight,
@@ -255,7 +273,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
             edited: true,
           };
         } else {
-          history.push({ planned: reps, done: reps });
+          record(reps, reps);
           prescription = { type: 'reps', reps, capacity: current, edited: false };
           if (current - rir > 25) prescription.note = 'tooManyReps';
         }
@@ -277,7 +295,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
             edited: true,
           };
         } else {
-          history.push({ planned: seconds, done: seconds });
+          record(seconds, seconds);
           prescription = { type: 'timed', seconds, capacity: current, edited: false };
         }
       }
@@ -314,8 +332,37 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         prescription.warmup = ramp.filter((set) => set.weight < working);
         warmupPending = false;
       }
-      return { ...item, exerciseId: exercise.id, prescription };
+      let sets = item.sets;
+      const change = effect
+        ? changesForNext(effect.feedback, effect.underTarget, exercise, sets)
+        : undefined;
+      if (change?.kind === 'dropSet') sets = Math.max(1, sets - 1);
+      // Numbers the user logged themselves are never rewritten.
+      if (change && !prescription.edited) {
+        if (prescription.type === 'timed') {
+          const s5 = prescription.seconds;
+          if (change.kind === 'plusOneRep') prescription.seconds = s5 + PROGRESSION.secondsStep;
+          if (change.kind === 'fewerReps')
+            prescription.seconds = Math.max(5, Math.round((s5 * (1 - HARD_CUT)) / 5) * 5);
+        } else {
+          if (change.kind === 'plusOneRep') prescription.reps += PROGRESSION.repsStep;
+          if (change.kind === 'fewerReps')
+            prescription.reps = Math.max(1, Math.round(prescription.reps * (1 - HARD_CUT)));
+        }
+      }
+      return {
+        ...item,
+        sets,
+        exerciseId: exercise.id,
+        prescription,
+        ...(change && change.kind !== 'none' && { change }),
+      };
     });
+
+    if (finished) {
+      recent.push(items.flatMap((i) => sessionResults.get(i.exerciseId) ?? []));
+      pending = { feedback: ownFeedback, underTarget: shouldDropSet(recent) };
+    }
 
     return { ...session, items };
   });
