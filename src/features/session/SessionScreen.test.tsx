@@ -102,6 +102,8 @@ describe('SessionScreen: exercise card', () => {
 
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(squat).toHaveTextContent('The number on the chip, 20 kg');
+    expect(squat).toHaveTextContent('deliberately lower than the estimate');
     expect(squat).toHaveTextContent('Today: 2 × (1 + (6 + 3) / 30) ≈ 2.6 kg');
 
     await userEvent.click(toggle);

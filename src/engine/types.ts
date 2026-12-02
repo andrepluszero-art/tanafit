@@ -205,10 +205,8 @@ export type NoteKey =
   | 'techniqueFirst'
   /** The heaviest available weight is too light: reps are held at the range maximum. */
   | 'notEnoughWeight'
-  /** The step to the next weight is large: reps fall below the range for now. */
-  | 'bigStep'
-  /** A bodyweight exercise became too easy: more than 25 reps per set. */
-  | 'tooManyReps';
+  /** A bodyweight exercise is easier than the range maximum: reps are held there, go to a harder variation. */
+  | 'tooEasy';
 
 export type WarmupSet = { weight: number; reps: number };
 
@@ -249,7 +247,25 @@ export type NextSessionChange = {
 
 export type LoadedItem = PlanItem & { prescription: Prescription; change?: NextSessionChange };
 
-export type LoadedSession = Omit<Session, 'items'> & { items: LoadedItem[] };
+/**
+ * An exercise of the plan that was replaced or removed because even the
+ * lightest available weight is too heavy for the rep range. `weight` is that
+ * lightest weight in kg (per hand for pairs).
+ */
+export type SessionNotice = {
+  kind: 'replaced' | 'dropped';
+  /** The exercise that was in the plan. */
+  exerciseId: string;
+  /** The exercise used instead (only when `kind` is "replaced"). */
+  replacedBy?: string;
+  weight: number;
+};
+
+export type LoadedSession = Omit<Session, 'items'> & {
+  items: LoadedItem[];
+  /** Set only when something was replaced or removed. */
+  notices?: SessionNotice[];
+};
 
 /** Where the current estimate of an exercise comes from. */
 export type CapacitySource = 'auto' | 'carry' | 'edit';

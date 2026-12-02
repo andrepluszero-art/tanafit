@@ -13,29 +13,55 @@ cancellati.
 
 ## 1. Primo avvio
 
-1. Il piano che vedi all'inizio è un esempio: tocca **Inserisci i miei dati**.
-2. Nelle **Impostazioni** inserisci profilo (età, altezza, livello, obiettivo), peso, giorni di
-   allenamento, durata di una sessione e attrezzi che hai in casa (con i pesi dei manubri).
-3. Alla voce **Schede** scegli:
+> **Attenzione:** la fase 1 non va fatta usare a minorenni finché non c'è il riscaldamento.
+> L'app lo prevede nelle fasi successive.
+
+1. All'inizio l'app chiede **età** e **sesso**. L'età è obbligatoria: senza non c'è piano.
+   Sotto i 14 anni serve la conferma di un adulto e il piano è solo a corpo libero.
+2. Poi alcune **domande di sicurezza** (dolore al petto, svenimenti, cuore o pressione, ossa e
+   articolazioni, gravidanza, limiti dati dal medico). Se rispondi **sì** a una, il piano non
+   parte: puoi **Rifare le domande** quando vuoi. TanaFit non sostituisce il parere di un medico.
+3. Poi il **test iniziale**, circa 5 minuti: piegamenti (al muro, sulle ginocchia o a terra),
+   alzate dalla sedia in 30 secondi, ponte glutei, plank. Fermati se la tecnica peggiora o senti
+   dolore, mai a sfinimento. Puoi saltare una prova: quella zona parte dal livello più facile.
+4. Dal test l'app ricava un **livello per ogni zona** (spinta, tirata, gambe, posteriore, tronco).
+   Lo vedi nel Profilo, dove puoi **Rifare il test** o **Rifare le domande di sicurezza**.
+5. Nelle **Impostazioni** inserisci altezza, obiettivo, peso, giorni di allenamento, durata di una
+   sessione e attrezzi che hai in casa (con i pesi dei manubri).
+6. Alla voce **Schede** scegli:
    - **Generala per me**: l'app costruisce un piano di più settimane adatto ai tuoi attrezzi e al
-     tuo tempo, e regola i pesi da sola;
+     tuo tempo;
    - **Creo la mia**: scrivi tu la scheda (vedi punto 4).
-4. In **Impostazioni** → la tua tana: inserisci il **nome** che comparirà nei messaggi agli amici.
+7. In **Impostazioni** → la tua tana: inserisci il **nome** che comparirà nei messaggi agli amici.
+
+I pesi non crescono da soli: aumentano solo se fai davvero più ripetizioni del previsto.
+
+Le ripetizioni non superano mai il massimo del range, nemmeno a corpo libero: se un esercizio
+diventa facile, resta al massimo e l'app ti avvisa; per fare di più sali di livello. Sulla
+variante più facile non scendono mai sotto il minimo. Se anche il peso più leggero che hai è troppo
+pesante, l'esercizio viene sostituito con un altro della stessa zona o, se non c'è, tolto: lo
+vedi scritto nella sessione e prima dell'allenamento.
+
+A fine blocco (4 settimane), e comunque dopo 6 settimane dal test, l'app propone **Vuoi rifare il
+test?**. È solo un promemoria: puoi rispondere **Non ora**.
 
 ## 2. Il primo allenamento
 
-1. Nella schermata **Piano** trovi in alto la sessione di **Oggi**: tocca **Inizia l'allenamento**.
-2. In alto tocca **Inizia allenamento**: parte il cronometro (puoi anche chiudere l'app, il tempo
-   continua a contare).
-3. _(facoltativo)_ **Avvisa la tana**: prepara il messaggio per il gruppo Signal.
-4. Per ogni esercizio:
-   - leggi peso e ripetizioni proposti; in **Tecnica e sostituzione** trovi le istruzioni e puoi
-     cambiare esercizio;
-   - finita una serie, **spuntala**: parte il timer di recupero (suona e vibra);
-   - a fine esercizio rispondi a **Com'è andata?** (Facile / Come previsto / Dura / Non riuscita):
-     l'app adatta i pesi delle volte successive.
-5. Alla fine **Concludi allenamento**: inserisci la fatica da 1 a 10 (facoltativa). L'app calcola
-   durata e kcal (stima) e ti propone il messaggio per la tana.
+1. Nella schermata **Piano** trovi in alto la sessione di **Oggi**: tocca **Inizia**.
+2. Compare l'avviso **Fai qualche minuto di riscaldamento**: toccando **Ho fatto, inizia** parte
+   il cronometro. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
+   puoi salvare l'allenamento com'è o scartarlo.
+3. Si va **un esercizio per schermata**: nome, "Serie 2 di 3", ripetizioni e peso, "Dopo: ...".
+   - Finita la serie tocca **Fatte tutte**: se hai fatto meno o più, correggi con **+** e **-**.
+     Parte da solo il recupero, con segnale.
+   - Gli esercizi a tempo hanno un conto alla rovescia con un suono a 3-2-1 e allo zero.
+   - **Precedente** e **Successivo** per spostarti, **Esci** (con conferma) per fermarti.
+4. Se in una serie fai meno di quanto previsto (80 % o meno), le serie dopo si abbassano.
+5. Alla fine l'allenamento si **salva da solo** nello storico. Una domanda facoltativa:
+   **Facile / Giusto / Duro**. Dopo la risposta l'app dice **cosa cambia la prossima volta** e
+   perché (per esempio: "una serie in meno, perché hai detto Duro"). Se sale un livello, te lo
+   dice. Poi puoi **Condividere su Signal**.
+6. La risposta Facile/Giusto/Duro serve anche a stimare le kcal (fatica 3, 6 o 9 su 10).
 
 ## 3. Regolare la scheda automatica
 
@@ -47,8 +73,8 @@ Non serve un pulsante "rigenera": il piano si ricalcola da solo ogni volta che c
 - **Più serie per certi muscoli**: in **Programma** scegli fino a 3 **Muscoli da privilegiare**: ricevono più serie e hanno la precedenza quando il tempo è poco.
 - **Un esercizio non ti piace**: durante la sessione apri **Tecnica e sostituzione** → sostituiscilo,
   oppure toglilo da tutti gli allenamenti.
-- **Pesi troppo facili o troppo pesanti**: usa **Com'è andata?** dopo ogni esercizio, oppure modifica
-  peso e ripetizioni a mano.
+- **Pesi troppo facili o troppo pesanti**: correggi le ripetizioni con **+** e **-** durante la
+  serie e rispondi a **Facile / Giusto / Duro** a fine sessione.
 - **Altri giorni o attrezzi**: cambiali nelle Impostazioni.
 
 ## 4. Scheda personale

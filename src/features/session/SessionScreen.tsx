@@ -32,6 +32,7 @@ import {
 
 import { EffortNote } from './EffortNote';
 import { ExerciseCard, RandomSwapButton } from './ExerciseCard';
+import { SessionNotices } from './SessionNotices';
 import styles from './SessionScreen.module.css';
 import { useRandomSwap } from './useRandomSwap';
 
@@ -154,6 +155,7 @@ function Workout({
       {active && !running && <Muted small>{t('workout.busy')}</Muted>}
 
       <EffortNote session={session} />
+      <SessionNotices session={session} />
       <Muted small>{t('session.warmup')}</Muted>
 
       {session.items.map((item, index) => {

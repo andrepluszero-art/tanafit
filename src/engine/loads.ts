@@ -1,9 +1,17 @@
-import type { Exercise } from '@/data/schema';
+import { zoneOfPattern } from '@/data';
+import { type Exercise, PATTERN_IDS } from '@/data/schema';
 
 import { baselineCapacity } from './baseline';
-import { DELOAD_LOAD, isTeen, PROGRESSION, RATING_RIR, TIMED_MIN_SECONDS } from './constants';
+import {
+  DELOAD_LOAD,
+  FOCUS_GROUPS,
+  isTeen,
+  PROGRESSION,
+  RATING_RIR,
+  TIMED_MIN_SECONDS,
+} from './constants';
 import { availableWeights, hasEquipment } from './equipment';
-import { candidates } from './plan';
+import { candidates, repRange, restSeconds } from './plan';
 import { changesForNext, HARD_CUT, shouldDropSet } from './setFeedback';
 import type {
   Capacity,
@@ -19,6 +27,7 @@ import type {
   PlanItem,
   Prescription,
   RepRange,
+  SessionNotice,
   WarmupSet,
 } from './types';
 
@@ -49,12 +58,12 @@ export type LoadChoice = { weight: number; reps: number; note?: NoteKey };
  * Chooses the weight to use from the ones that are available.
  *
  * Every weight is scored by the reps it allows at the prescribed reps in
- * reserve: inside the rep range the score is the distance to the target, and
- * outside it there is a penalty that grows faster below the range than above
- * it. The lowest score wins; ties go to the heavier weight. The reps are never
- * above `range.max` (spec v2 §6.4): a weight that is too light is held at the
- * maximum. When even the lightest weight allows fewer than `range.min`, the
- * caller is told to use an easier variant.
+ * reserve: inside the rep range the score is the distance to the target, above
+ * it there is a penalty. A weight that allows fewer than `range.min` reps is
+ * never chosen. The lowest score wins; ties go to the heavier weight. The reps
+ * are never above `range.max` (spec v2 §6.4): a weight that is too light is
+ * held at the maximum. When even the lightest weight allows fewer than
+ * `range.min`, the caller is told to use an easier variant.
  */
 export function pickLoad(
   oneRepMax: number,
@@ -66,11 +75,8 @@ export function pickLoad(
 
   for (const weight of weights) {
     const reps = repsAt(oneRepMax, weight, rir);
-    if (reps < 1) continue;
-    const score =
-      reps >= range.min && reps <= range.max
-        ? Math.abs(reps - range.target)
-        : 10 + (reps < range.min ? (range.min - reps) * 2 : reps - range.max);
+    if (reps < Math.max(1, range.min)) continue;
+    const score = reps <= range.max ? Math.abs(reps - range.target) : 10 + reps - range.max;
     if (!best || score < best.score || (score === best.score && weight > best.weight)) {
       best = { weight, reps, score };
     }
@@ -78,15 +84,12 @@ export function pickLoad(
 
   const lightest = weights[0] ?? 0;
   if (!best) {
-    return { weight: lightest, reps: 1, note: 'useEasierVariant' };
-  }
-  if (best.reps < range.min && best.weight === lightest) {
-    return { weight: lightest, reps: best.reps, note: 'useEasierVariant' };
+    const reps = lightest > 0 ? Math.max(1, repsAt(oneRepMax, lightest, rir)) : 1;
+    return { weight: lightest, reps, note: 'useEasierVariant' };
   }
 
   const choice: LoadChoice = { weight: best.weight, reps: Math.min(best.reps, range.max) };
   if (best.reps > range.max) choice.note = 'notEnoughWeight';
-  else if (best.reps < range.min) choice.note = 'bigStep';
   return choice;
 }
 
@@ -218,6 +221,8 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       };
 
       let prescription: Prescription;
+      // The easiest variant of its progression chain: nothing easier to fall back on.
+      const easiest = !catalog.byId.has(exercise.progression?.easier ?? '');
 
       if (exercise.type === 'weighted') {
         const options = availableWeights(exercise, input);
@@ -260,8 +265,11 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         const planned = session.deload
           ? Math.round((current - 4) * 0.8)
           : Math.round(current - rir);
-        const start = fresh.has(id) && anchor.source === 'auto' ? item.reps.min : 40;
-        const reps = Math.max(1, Math.min(start, 40, planned));
+        const start = fresh.has(id) && anchor.source === 'auto' ? item.reps.min : Infinity;
+        // Never above range.max: a stronger person levels up instead (spec v2 §6.4). On the easiest
+        // variant of its chain, never below range.min either (there is nothing easier to go to).
+        const floor = easiest ? item.reps.min : 1;
+        const reps = Math.max(floor, 1, Math.min(start, planned, item.reps.max));
 
         if (applied) {
           const done = applied.reps ?? reps;
@@ -275,12 +283,15 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         } else {
           record(reps, reps);
           prescription = { type: 'reps', reps, capacity: current, edited: false };
-          if (current - rir > 25) prescription.note = 'tooManyReps';
+          if (!session.deload && start === Infinity && planned > item.reps.max)
+            prescription.note = 'tooEasy';
         }
       } else {
         const planned = (current * holdShare(rir, 0.5, session.deload)) / 5;
         const start = fresh.has(id) && anchor.source === 'auto' ? TIMED_MIN_SECONDS : Infinity;
-        const seconds = Math.min(start, Math.max(10, Math.round(planned) * 5));
+        // On the easiest variant of its chain, never below TIMED_MIN_SECONDS (the "range.min" of a hold).
+        const floor = easiest ? TIMED_MIN_SECONDS : 10;
+        const seconds = Math.max(floor, Math.min(start, Math.round(planned) * 5));
 
         if (applied) {
           const done = applied.reps ?? seconds;
@@ -304,18 +315,85 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       return prescription;
     };
 
-    const items = session.items.map((item): LoadedItem => {
+    const notices: SessionNotice[] = [];
+
+    /** True when the lightest weight of `e` allows at least `range.min` reps (no side effects). */
+    const feasible = (e: Exercise, range: RepRange): boolean => {
+      if (e.type !== 'weighted') return true;
+      const options = availableWeights(e, input);
+      if (options.length === 0) return false;
+      const known = capacity[e.id];
+      const value = known?.value ?? input.carried[e.id] ?? baselineCapacity(e, input);
+      const scaled = value * (known?.source === 'edit' ? 1 : input.loadScale || 1);
+      const effective = session.deload ? scaled * DELOAD_LOAD : scaled;
+      return pickLoad(effective, range, rir, options).note !== 'useEasierVariant';
+    };
+
+    /** Another exercise of the same zone that is doable and not too heavy, in plan order. */
+    const replacement = (item: PlanItem, original: Exercise): PlanItem | undefined => {
+      const zone = zoneOfPattern(item.pattern);
+      const level = input.profile.levels[zone];
+      const minor = input.profile.age !== null && input.profile.age < 14;
+      const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
+      const pool = catalog.list.filter(
+        (e) => e.id !== original.id && !taken.has(e.id) && !input.excluded[e.id],
+      );
+      const patterns = [item.pattern, ...PATTERN_IDS.filter((p) => p !== item.pattern)].filter(
+        (p) => zoneOfPattern(p) === zone,
+      );
+      for (const pattern of patterns) {
+        const found = candidates(pattern, input.equipment, pool, favored, { level, minor }).filter(
+          (e) => feasible(e, repRange(e, input.profile.goal, teen)),
+        );
+        const pick = found.find((e) => !e.swapOnly) ?? found[0];
+        if (pick)
+          return {
+            ...item,
+            pattern,
+            exerciseId: pick.id,
+            reps: repRange(pick, input.profile.goal, teen),
+            rest: restSeconds(pick, input.profile.goal),
+          };
+      }
+      return undefined;
+    };
+
+    const items = session.items.flatMap((planned): LoadedItem[] => {
+      let item = planned;
       const original = catalog.byId.get(item.exerciseId);
       if (!original) throw new Error(`Unknown exercise id "${item.exerciseId}"`);
       let exercise = original;
       let prescription = build(exercise, item);
       if (prescription.note === 'useEasierVariant') {
+        // Too heavy even with the lightest weight: an easier variant, else another exercise of the zone, else none.
+        const lightest = prescription.type === 'weighted' ? (prescription.options[0] ?? 0) : 0;
         const easier = easierVariant(exercise, item.pattern, taken, input, catalog);
         if (easier) {
-          exercise = easier;
           taken.add(easier.id);
-          prescription = build(easier, item);
+          const attempt = build(easier, item);
+          if (attempt.note === 'useEasierVariant') taken.delete(easier.id);
+          else {
+            exercise = easier;
+            prescription = attempt;
+          }
         }
+        if (exercise === original) {
+          const other = replacement(item, original);
+          if (!other) {
+            notices.push({ kind: 'dropped', exerciseId: original.id, weight: lightest });
+            return [];
+          }
+          item = other;
+          exercise = catalog.byId.get(other.exerciseId) ?? original;
+          taken.add(exercise.id);
+          prescription = build(exercise, item);
+        }
+        notices.push({
+          kind: 'replaced',
+          exerciseId: original.id,
+          replacedBy: exercise.id,
+          weight: lightest,
+        });
       }
 
       if (
@@ -345,18 +423,25 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           if (change.kind === 'fewerReps')
             prescription.seconds = Math.max(5, Math.round((s5 * (1 - HARD_CUT)) / 5) * 5);
         } else {
-          if (change.kind === 'plusOneRep') prescription.reps += PROGRESSION.repsStep;
+          // "+1 rep" never goes above range.max (spec v2 §6.4).
+          if (change.kind === 'plusOneRep')
+            prescription.reps = Math.max(
+              prescription.reps,
+              Math.min(prescription.reps + PROGRESSION.repsStep, item.reps.max),
+            );
           if (change.kind === 'fewerReps')
             prescription.reps = Math.max(1, Math.round(prescription.reps * (1 - HARD_CUT)));
         }
       }
-      return {
-        ...item,
-        sets,
-        exerciseId: exercise.id,
-        prescription,
-        ...(change && change.kind !== 'none' && { change }),
-      };
+      return [
+        {
+          ...item,
+          sets,
+          exerciseId: exercise.id,
+          prescription,
+          ...(change && change.kind !== 'none' && { change }),
+        },
+      ];
     });
 
     if (finished) {
@@ -364,7 +449,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       pending = { feedback: ownFeedback, underTarget: shouldDropSet(recent) };
     }
 
-    return { ...session, items };
+    return { ...session, items, ...(notices.length > 0 && { notices }) };
   });
 
   return { ...plan, sessions, capacity };

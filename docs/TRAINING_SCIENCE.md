@@ -159,28 +159,30 @@ you own is scored by the reps it allows:
 reps(weight) = round(30 × (e1RM / weight − 1) − RIR)
 
 score = |reps − target|                        inside the rep range
-score = 10 + 2 × (min − reps)                  below the range
 score = 10 + (reps − max)                      above the range
 ```
 
-The lowest score wins and ties go to the heavier weight. Going under the range
-is penalised twice as hard as going over it, because too many reps are merely
-inefficient while too few mean the weight is too heavy for the prescribed
-effort.
+A weight that allows fewer than `min` reps is never chosen (v2). The lowest
+score wins and ties go to the heavier weight. Reps are never prescribed above
+`max`: a weight that is too light is held at the maximum.
 
-When no weight lands inside the range, the app says why:
+When no weight lands inside the range, the app says why or acts:
 
-| Situation                                 | Advice                                           |
-| ----------------------------------------- | ------------------------------------------------ |
-| Even the lightest weight allows no rep    | Do fewer reps and build up gradually.            |
-| The heaviest weight gives too many reps   | Slow the lowering phase down to three seconds.   |
-| The next weight up drops reps below range | Expected with big jumps; reps recover in a week. |
-| A bodyweight exercise exceeds 25 reps     | Move to a harder variation or slow it down.      |
+| Situation                                       | What happens                                                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Even the lightest weight allows less than `min` | An easier variant, else another exercise of the zone, else it is removed; the session says so. |
+| The heaviest weight gives too many reps         | Reps held at `max`; slow the lowering phase down to three seconds.                             |
+| A bodyweight exercise is easier than `max`      | Reps held at `max`; "it is easy by now", a harder variation comes with the next level.         |
 
-Bodyweight exercises are prescribed at `max reps − RIR` (at most 40), timed
-holds at `longest hold × (1 − 0.08 × RIR)` rounded to five seconds.
+Bodyweight exercises are prescribed at `max reps − RIR`, between `min` (on the
+easiest variant of the chain) and `max`; timed holds at
+`longest hold × (1 − 0.08 × RIR)` rounded to five seconds, at least 15 s on the
+easiest variant.
 
 ### 2.4 Progression
+
+> Superseded in v2: nothing grows automatically any more (see section 5,
+> "Livelli, soglie e progressione nella v2"). The table below describes v1.
 
 The capacity is expected to grow every week:
 
@@ -332,10 +334,12 @@ Strength Training and Conditioning: the "2 per 2" rule. Faigenbaum & Myer
 - `pickLoad` never prescribes more reps than `range.max`: a weight that is too
   light is held at the maximum with the note `notEnoughWeight` (the heaviest
   available weight is used; "10 kg x 17" can no longer happen). If even the
-  lightest weight allows fewer than `range.min`, the note is `useEasierVariant`
-  and the exercise is replaced by its `progression.easier`, else by a bodyweight
-  exercise of the same pattern that the equipment, the exclusions and the
-  partner rules allow; if there is none it stays with the lightest weight.
+  lightest weight allows fewer than `range.min`, `pickLoad` answers
+  `useEasierVariant` and `computeLoads` replaces the exercise by its
+  `progression.easier`, else by a bodyweight exercise of the same pattern that
+  the equipment, the exclusions and the partner rules allow; since the
+  min/max task (below) if there is none it picks another exercise of the zone,
+  else it removes the exercise (`LoadedSession.notices`).
 - First appearance of a weighted exercise (capacity still on the baseline: no
   edit and no carried capacity): lightest available weight, `range.min` reps.
   For 14-17 year olds the note `techniqueFirst` is added.
@@ -386,6 +390,51 @@ Regenerated from the engine on 2026-12-02 (Task 1.4), reasons by scenario
   capacities are kept flat and the scale still applies to them.
 - "no training days": unchanged.
 
+### Minimum, maximum and too-heavy weights (engine fix after Task 1.9)
+
+Approved by Andrea. The rules are summarised in Italian below ("Minimo e
+massimo delle ripetizioni", "Peso più leggero troppo pesante").
+
+- Bodyweight `reps`: never above `range.max` (as for weighted). The old v1 test
+  that expected `Bodyweight_Squat` at 40 reps with `tooManyReps` was rewritten:
+  40 reps are far over the range of every goal (max 6-20), and a stronger person
+  now gets more by levelling up. `tooManyReps` (more than 25 reps) became
+  `tooEasy`, shown whenever the cap holds the reps back; `bigStep` is gone
+  because `pickLoad` no longer picks a weight below `range.min`.
+- "+1 rep" after "Easy" is capped at `range.max`. The 2-per-2 rise is applied to
+  the capacity only; the prescription is capped anyway.
+- On the easiest variant of a chain (no `progression.easier` in the data) the
+  prescription is never below `range.min` (timed: `TIMED_MIN_SECONDS`, 15 s).
+- Weighted, lightest weight below `range.min`: easier variant, else another
+  exercise of the same zone that is feasible (same rules as the plan: equipment,
+  age, level, not excluded, not already in the session), else removed.
+  `LoadedSession.notices` carries `replaced`/`dropped` with the lightest weight.
+
+Golden fixtures: only `loads.golden.json` changed (regenerated with the engine on
+2026-12-02, same layout as before; `plan` and `volume` are unchanged). By
+scenario:
+
+- Unchanged: "two days, 30 minutes, strength, dumbbells only", "no training
+  days", "four days with a 20 minute budget".
+- Only a bodyweight exercise raised to `range.min` or a hold raised to 15 s
+  (`Butt_Lift_Bridge` 7 to 10, `Towel_Row` 10 s to 15 s, ...): "default sample
+  profile", "shifted sessions", "ignored swaps ...", "three days starting
+  mid-week", "twelve weeks with deloads", "load scale 80 % / 130 %", "manual
+  edits and ratings", "dumbbells and kettlebells together, five days".
+- Many bodyweight and band exercises raised to `range.min` (endurance, min 10-12):
+  "five days, 75 minutes, endurance, ...", "exercise ball, medicine ball and dip
+  bars, endurance", "swaps and excluded exercises", "bands only, beginner, 40
+  minutes", "one day, 20 minutes, beginner woman" (also `Bodyweight_Squat` held at
+  `range.max` with `tooEasy`).
+- A weighted exercise with 1 rep and `useEasierVariant` is now replaced: "four
+  days, 60 minutes, advanced man aged 52" and "six days, 90 minutes ..."
+  (`Barbell_Curl` replaced by an EZ-bar or dumbbell curl), "no body weight log, EZ
+  bar and bench" (`Lying_Triceps_Press` replaced), "woman aged 45 with very light
+  dumbbells" (`Side_Lateral_Raise` replaced by the upright row), "heavy advanced
+  man with dumbbells too heavy to start" (deadlift, press and lateral raise
+  replaced). The "seven days, 120 minutes" scenario also changes the same way.
+  Capacities of the replacing exercises appear in the files.
+
 ### Feedback per set and at the end of the session (Task 1.5)
 
 No source gives these thresholds: every number marked (stima) is an estimate of
@@ -414,3 +463,96 @@ min(60, 2 x planned)); the star rating of v1 is gone from the interface.
     Easy; a set is never taken off twice.
 - Golden fixtures: unchanged (the scenarios have no finished sessions or
   feedback).
+
+### Livelli, soglie e progressione nella v2 (riepilogo della fase 1)
+
+Questa sezione riassume le regole della fase 1 in italiano semplice. Dove un
+numero non ha una fonte è una **stima** (spec v2 §6): ispirata alle fonti, ma
+più prudente, non una norma citata.
+
+**Livelli per zona**
+
+- Ogni zona del corpo ha un livello suo: spinta, tirata, gambe, catena
+  posteriore, tronco. Livelli: 0 Facilitato, 1 Principiante, 2 Intermedio,
+  3 Avanzato.
+- Il livello di partenza viene dal test iniziale. Il test dà al massimo il
+  livello 2. Il 3 arriva solo con la progressione reale.
+- Una prova saltata vale livello 0 per quella zona. La tirata non ha una prova:
+  prende il livello della spinta meno uno (minimo 0).
+- Soglie (tutte stime): piegamenti ispirati alle tabelle ACSM per sesso; alzate
+  dalla sedia in 30 secondi ispirate agli intervalli "normali" di Rikli & Jones
+  (valgono per 60-64 anni, da riscontrare); ponte e plank senza fonte. I valori
+  esatti sono in `src/engine/fitnessTest.ts`.
+- Una zona sale di un livello quando l'esercizio più difficile del suo livello
+  è stato fatto almeno al minimo del range per 2 sessioni di fila (3 tra 14 e 17
+  anni). Contano solo le sessioni dopo l'ultimo cambio di livello.
+- Volume (ACSM 2009, principianti: 1-3 serie da 8-12 ripetizioni): livello 0 da
+  1 a 2 serie, livello 1 due serie, dal livello 2 come nella v1. Con una zona a
+  livello 0-1 al massimo 5 esercizi per sessione (stima).
+
+**Nessuna crescita automatica**
+
+- Carico, ripetizioni e secondi non crescono più da soli ogni settimana. Si
+  progredisce solo da ciò che hai fatto davvero.
+- Regola "2 per 2" (NSCA): si sale quando nell'ultima serie fai almeno 2
+  ripetizioni in più del previsto, per 2 sessioni di fila. L'aumento è al
+  massimo +10 % (ACSM 2009), arrotondato al manubrio che hai.
+- Corpo libero: +1 ripetizione (o +5 secondi) alla volta.
+- Con manubri fissi salgono prima le ripetizioni fino al massimo del range, poi
+  si passa al manubrio successivo ripartendo dal minimo.
+- La prima volta che compare un esercizio coi pesi si parte dal manubrio più
+  leggero e dal minimo del range.
+
+**Minimo e massimo delle ripetizioni**
+
+- Mai più ripetizioni del massimo del range, con i pesi come a corpo libero. Un
+  corpo libero che per te è diventato facile resta al massimo del range con
+  l'avviso "Ormai è facile"; per fare di più si sale di livello (variante più
+  difficile), non di ripetizioni. Anche il "+1 ripetizione" dopo "Facile" e la
+  progressione "2 per 2" si fermano al massimo del range.
+- Mai meno del minimo del range sulla variante più facile della catena (nessuna
+  variante più facile nei dati): se la stima darebbe meno, si prescrive il
+  minimo (le tenute: 15 secondi). Una variante che ha una più facile sotto di sé
+  segue la stima, anche sotto il minimo. Durante l'allenamento le serie possono
+  scendere sotto il previsto: l'adattamento serie per serie non cambia.
+- Con i pesi non si sceglie mai un peso che darebbe meno ripetizioni del minimo:
+  si resta su quello più leggero, tenuto al massimo.
+
+**Peso più leggero troppo pesante**
+
+Se anche il peso più leggero che hai dà meno ripetizioni del minimo (per i
+14-17 anni il minimo è 8), l'app prima prova una variante più facile; se non c'è
+la sostituisce con un altro esercizio della stessa zona che i tuoi attrezzi, la
+tua età e il tuo livello permettono e che non è già nella sessione; se non c'è
+nemmeno quello lo toglie dalla sessione. Vale anche per gli adulti. L'avviso
+compare nella sessione e nella schermata di partenza dell'allenamento, per
+esempio: "Alzate laterali sostituite da Piegamenti: il peso più leggero, 4 kg, è
+troppo pesante per ora."
+
+**Minorenni** (fonte: Faigenbaum & Myer, British Journal of Sports Medicine, 2010)
+
+- Sotto i 14 anni: solo corpo libero e livello massimo 1.
+- Da 14 a 17 anni: stesse regole degli adulti, con tre cautele. Promemoria
+  "tecnica prima del peso" alla prima comparsa di un esercizio coi pesi. Mai
+  meno di 8 ripetizioni negli esercizi coi pesi (stima prudente). Aumenti più
+  lenti: "3 per 3" al posto di "2 per 2" (il numero 3 è una stima).
+- La fase 1 non include il riscaldamento: per questo non va fatta usare ai
+  minorenni finché non c'è la fase 3.
+
+**Adattamento serie per serie**
+
+- Durante l'allenamento inserisci quante ripetizioni (o secondi) hai fatto
+  davvero. Una serie all'80 % del previsto o meno abbassa le serie successive a
+  quanto fatto (stima).
+- Se due sessioni di fila vanno molto sotto il previsto, la sessione dopo ha
+  una serie in meno per esercizio (stima).
+
+**Facile / Giusto / Duro**
+
+- A fine sessione una domanda facoltativa. Vale per la prossima sessione fatta,
+  non per una saltata.
+- Duro: una serie in meno per esercizio, nessun aumento di carico. Giusto:
+  nessun cambiamento oltre alle ripetizioni reali. Facile: nessun aumento di
+  carico; a corpo libero al massimo +1 ripetizione.
+- Per le kcal la risposta vale come fatica (RPE): Facile 3, Giusto 6, Duro 9.
+  Sono valori scelti da noi (stima), al posto del voto a mano della v1.

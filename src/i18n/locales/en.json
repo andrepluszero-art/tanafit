@@ -246,8 +246,7 @@
     "useEasierVariant": "Even the lightest weight is on the heavy side: do fewer reps and build up gradually, or pick an easier variation.",
     "techniqueFirst": "Technique first, weight later: move slowly and under control.",
     "notEnoughWeight": "Not enough weight for the target rep range: slow the lowering phase down to 3 seconds.",
-    "bigStep": "A big weight jump: fewer reps than usual for now, they will come back next week.",
-    "tooManyReps": "That is a lot of reps: switch to a harder variation or slow down, 3 seconds on the way down."
+    "tooEasy": "This is easy by now: do the planned reps and slow the lowering phase down to 3 seconds. Harder variations come with your next level."
   },
   "zones": {
     "push": "Push",
@@ -361,7 +360,7 @@
       "unchanged": "The exercises in the plan did not change.",
       "unchangedAdded": "The exercises in the plan did not change: what is already there fits better, but new options are available for swapping and in the library."
     },
-    "about": "Exercises, photos and instructions come from the open Free Exercise DB (Unlicense). The calculation uses the Epley formula for the estimated one-rep max, prescribes effort as reps in reserve (RIR) and progresses weekly according to your training level. TanaFit is not medical advice.",
+    "about": "Exercises, photos and instructions come from the open Free Exercise DB (Unlicense). The calculation uses the Epley formula for the estimated one-rep max, prescribes effort as reps in reserve (RIR) and raises the load only according to what you actually do. TanaFit is not medical advice.",
     "excluded": {
       "title": "Excluded exercises",
       "about": "They are not used in any workout. Press one to bring it back.",
@@ -482,6 +481,10 @@
       "deloadBody": "Fewer sets and about 90% of the calculated weight. Finish every set with 4 reps in reserve: your joints and nervous system recover before the next block."
     },
     "warmup": "Warm up for 5 minutes: skip rope or march on the spot, circle your joints, then do 10 squats and 10 incline push-ups.",
+    "notice": {
+      "replaced": "{{name}} replaced by {{other}}: the lightest weight, {{kg}} kg, is too heavy for now.",
+      "dropped": "{{name}} removed: the lightest weight, {{kg}} kg, is too heavy for now."
+    },
     "card": {
       "position": "{{index}} · {{kind}}",
       "rest": "Rest {{time}}",
@@ -496,7 +499,7 @@
       "warmupSets": "Warm-up sets: {{sets}}",
       "warmupSet": "{{weight}} kg × {{reps}}",
       "warmupSetPair": "2 × {{weight}} kg × {{reps}}",
-      "explain": "≈1RM is the estimated one-rep max: the heaviest weight you could lift once in this exercise with good form{{perHand}}. You never have to test it. It is calculated with the Epley formula from the weight, the reps and the reps in reserve: weight × (1 + (reps + reserve) / 30). Today: {{weight}} × (1 + ({{reps}} + {{rir}}) / 30) ≈ {{result}} kg. This number shows your strength growing even when the weights and reps change, and the calculator uses it to pick the weights for your next sessions.",
+      "explain": "≈1RM is the estimated one-rep max: the heaviest weight you could lift once in this exercise with good form{{perHand}}. The number on the chip, {{capacity}} kg, is an estimate of your strength: you never have to test it. At the start the planned weight is deliberately lower than the estimate (prudent loads). Today: {{weight}} × (1 + ({{reps}} + {{rir}}) / 30) ≈ {{result}} kg, with the Epley formula (weight × (1 + (reps + reserve) / 30)). When you log real sets, the calculator uses what you did to pick the weights of your next sessions.",
       "explainPerHand": " (per hand here)"
     },
     "plates": {
@@ -583,7 +586,7 @@
     "explainBody": "It is the estimated one-rep max: the heaviest weight you could lift once in an exercise with good form. You never have to test it; it is calculated with the Epley formula:",
     "explainFormula": "1RM ≈ weight × (1 + (reps + reps in reserve) / 30)",
     "explainExample": "For example, 20 kg for 10 reps with 2 reps in reserve: 20 × (1 + 12 / 30) = 28 kg. For exercises with two dumbbells it is counted per hand.",
-    "explainWhy": "Weights and reps change from session to session, and the 1RM turns them into one number for strength. If the 1RM grows, you are getting stronger. The calculator uses it to pick the weight and reps for every next session. Exercises without weight show a limit instead: the reps or seconds you could do to failure.",
+    "explainWhy": "Weights and reps change from session to session, and the 1RM turns them into one number for strength. If the 1RM grows, you are getting stronger. The calculator updates it only from the sets you really did and uses it, with caution, to pick the weights of the next sessions. Exercises without weight show a limit instead: the reps or seconds you could do to failure.",
     "empty": "There are no exercises in the plan yet.",
     "unit": {
       "weighted": "kg ≈1RM",

@@ -138,6 +138,7 @@ export function ExerciseCard({
             <span id={explainerId}>
               {t('session.card.explain', {
                 perHand: pair ? t('session.card.explainPerHand') : '',
+                capacity: roundedCapacity,
                 weight: format.number(p.weight),
                 reps: p.reps,
                 rir: session.rir,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { requireExercise } from '@/data';
+import { requireExercise, zoneOf, zoneOfPattern } from '@/data';
 
 import { ageFactor, baselineCapacity, bodyWeightAtStart } from '../baseline';
 import {
@@ -116,9 +116,15 @@ describe('pickLoad', () => {
     expect(choice.weight).toBe(32.43);
   });
 
-  it('flags a weight jump that pushes reps below the range', () => {
+  it('never picks a weight that would give fewer reps than the range minimum', () => {
+    // 24 kg gives exactly the minimum (6): fine.
     expect(pickLoad(30, range, 2, [10, 24])).toEqual({ weight: 24, reps: 6 });
-    expect(pickLoad(30, range, 3, [8, 24])).toMatchObject({ weight: 24, note: 'bigStep' });
+    // 24 kg would give 5 reps: the lighter weight is held at the maximum instead.
+    expect(pickLoad(30, range, 3, [8, 24])).toEqual({
+      weight: 8,
+      reps: 10,
+      note: 'notEnoughWeight',
+    });
   });
 
   it('flags when the heaviest weight is too light', () => {
@@ -264,7 +270,7 @@ describe('computeLoads: progression', () => {
     expect(p.type === 'reps' && p.reps).toBe(Math.round((p.capacity - 4) * 0.8));
   });
 
-  it('rounds holds to 5 seconds and never goes below 10', () => {
+  it('rounds holds to 5 seconds and never goes below 15', () => {
     const loaded = load(makeInput());
     const plank = rx(loaded, 'Plank');
     expect(plank).toMatchObject({ type: 'timed', seconds: 30 }); // 37.5 × (1 − 3 × 0.08) = 28.5
@@ -280,15 +286,58 @@ describe('computeLoads: progression', () => {
       }),
     );
     const hold = weak.sessions.flatMap((s) => s.items).find((i) => i.prescription.type === 'timed');
-    expect(hold?.prescription).toMatchObject({ seconds: 10 });
+    expect(hold?.prescription).toMatchObject({ seconds: 15 }); // TIMED_MIN_SECONDS, never below
   });
 
-  it('caps bodyweight reps at 40 and suggests a harder variation above 25', () => {
+  it('never prescribes more bodyweight reps than the range maximum (spec v2 6.4)', () => {
     const loaded = load(
-      makeInput({ equipment: {}, carried: { Bodyweight_Squat: 60, Pushups: 20 } }),
+      makeInput({ equipment: {}, carried: { Bodyweight_Squat: 60, Pushups: 10 } }),
     );
-    expect(rx(loaded, 'Bodyweight_Squat')).toMatchObject({ reps: 40, note: 'tooManyReps' });
+    const items = loaded.sessions.flatMap((s) => s.items);
+    const squat = items.find((i) => i.exerciseId === 'Bodyweight_Squat')!;
+    expect(squat.prescription).toMatchObject({ reps: squat.reps.max, note: 'tooEasy' });
+    // Not beyond the range: no note.
     expect(rx(loaded, 'Pushups').note).toBeUndefined();
+    for (const item of items)
+      if (item.prescription.type === 'reps')
+        expect(item.prescription.reps).toBeLessThanOrEqual(item.reps.max);
+  });
+
+  it('never prescribes reps below the range minimum on the easiest variant of a chain', () => {
+    const noEasier = catalog.list.filter(
+      (e) => e.type === 'reps' && !catalog.byId.has(e.progression?.easier ?? ''),
+    );
+    const carried = Object.fromEntries(noEasier.map((e) => [e.id, 2]));
+    const items = load(makeInput({ equipment: {}, carried }))
+      .sessions.flatMap((s) => s.items)
+      .filter((i) => i.prescription.type === 'reps' && i.exerciseId in carried);
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.prescription).toMatchObject({ reps: item.reps.min });
+  });
+
+  it('keeps the estimate on a variant that has an easier one: no forced minimum', () => {
+    // Pushups have Knee_Push-Up below them: 2 reps stay 2, the rule is for the easiest variant only.
+    const loaded = load(makeInput({ equipment: {}, carried: { Pushups: 2 } }));
+    expect(rx(loaded, 'Pushups')).toMatchObject({ reps: 1 });
+  });
+
+  it('keeps "easy" from pushing bodyweight reps above the range maximum', () => {
+    const carried = Object.fromEntries(
+      catalog.list.filter((e) => e.type === 'reps').map((e) => [e.id, 60]),
+    );
+    const base = makeInput({ equipment: {}, carried });
+    const first = load(base).sessions[0]!;
+    const after = load({
+      ...base,
+      done: { [first.id]: true },
+      endFeedback: { [first.id]: 'easy' },
+    });
+    const items = after.sessions[1]!.items.filter((i) => i.prescription.type === 'reps');
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.change?.kind).toBe('plusOneRep');
+      expect(item.prescription.type === 'reps' && item.prescription.reps).toBe(item.reps.max);
+    }
   });
 
   it('applies the load scale to calculated weights only', () => {
@@ -569,19 +618,75 @@ describe('computeLoads: no automatic growth and prudent starts', () => {
     const loaded = computeLoads(plan, input, catalog);
     let replaced = 0;
     loaded.sessions.forEach((session, s) =>
-      session.items.forEach((item, i) => {
-        const original = plan.sessions[s]!.items[i]!;
+      session.items.forEach((item) => {
+        const original = plan.sessions[s]!.items.find((i) => i.key === item.key)!;
         if (item.exerciseId === original.exerciseId) return;
         replaced++;
         const exercise = catalog.byId.get(item.exerciseId)!;
         expect(catalog.byId.get(original.exerciseId)!.type).toBe('weighted');
-        expect(exercise.type).not.toBe('weighted');
-        expect(exercise.patterns).toContain(original.pattern);
+        expect(zoneOf(exercise)).toBe(zoneOfPattern(original.pattern));
+        expect(session.notices).toContainEqual({
+          kind: 'replaced',
+          exerciseId: original.exerciseId,
+          replacedBy: item.exerciseId,
+          weight: 40,
+        });
       }),
     );
     expect(replaced).toBeGreaterThan(0);
     for (const item of loaded.sessions.flatMap((s) => s.items))
       expect(item.prescription.note).not.toBe('useEasierVariant');
+  });
+
+  it('replaces, else drops, a too heavy weighted exercise that has no easier variant', () => {
+    // 14-17 years old with a single 14 kg dumbbell: isolation work cannot reach 8 reps.
+    const base = makeInput();
+    const input = makeInput({
+      equipment: { db: true },
+      equipmentConfig: { ...base.equipmentConfig, db: [14] },
+      profile: { ...base.profile, age: 16, levels: levelsOf('beginner') },
+    });
+    const loaded = load(input);
+    expect(loaded.sessions.flatMap((s) => s.notices ?? []).length).toBeGreaterThan(0);
+    for (const session of loaded.sessions) {
+      const ids = session.items.map((i) => i.exerciseId);
+      for (const n of session.notices ?? []) {
+        expect(ids).not.toContain(n.exerciseId);
+        expect(n.weight).toBe(14);
+        if (n.kind === 'replaced') expect(ids).toContain(n.replacedBy);
+        else expect(n.replacedBy).toBeUndefined();
+      }
+      for (const item of session.items) {
+        const p = item.prescription;
+        expect(p.note).not.toBe('useEasierVariant');
+        if (p.type === 'weighted') expect(p.reps).toBeGreaterThanOrEqual(item.reps.min);
+      }
+    }
+  });
+
+  it('drops the exercise and says so when nothing else fits', () => {
+    // A 60 kg dumbbell and no bodyweight exercise left to use instead.
+    const base = makeInput();
+    const excluded = Object.fromEntries(
+      catalog.list.filter((e) => e.type !== 'weighted').map((e) => [e.id, true as const]),
+    );
+    const loaded = load(
+      makeInput({
+        equipment: { db: true },
+        equipmentConfig: { ...base.equipmentConfig, db: [60] },
+        excluded,
+      }),
+    );
+    const notices = loaded.sessions.flatMap((s) => s.notices ?? []);
+    expect(notices.length).toBeGreaterThan(0);
+    expect(notices.every((n) => n.kind === 'dropped' && n.weight === 60)).toBe(true);
+    for (const session of loaded.sessions)
+      for (const n of session.notices ?? [])
+        expect(session.items.map((i) => i.exerciseId)).not.toContain(n.exerciseId);
+  });
+
+  it('gives a session without problems no notices', () => {
+    for (const session of load(makeInput()).sessions) expect(session.notices).toBeUndefined();
   });
 });
 

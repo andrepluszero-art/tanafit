@@ -8,6 +8,7 @@ import type { Exercise } from '@/data';
 import { type IsoDate, type LoadedItem, type LoadedSession, nextSetTarget } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
+import { SessionNotices } from '@/features/session/SessionNotices';
 import { useRestTimer } from '@/features/session/useRestTimer';
 import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
@@ -160,6 +161,7 @@ function Workout({
       <div className={styles.screen}>
         <h1 className={styles.name}>{labels.name(session)}</h1>
         <p className={styles.dose}>{t('workout.run.warmup')}</p>
+        <SessionNotices session={session} />
         <div className={styles.grow} />
         <Button
           variant="primary"

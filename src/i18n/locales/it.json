@@ -246,8 +246,7 @@
     "useEasierVariant": "Anche il peso più leggero è un po' pesante: fai meno ripetizioni e sali gradualmente, oppure scegli una variante più facile.",
     "techniqueFirst": "Prima la tecnica, poi il peso: muoviti lento e controllato.",
     "notEnoughWeight": "Il peso non basta per le ripetizioni previste: rallenta la fase di discesa a 3 secondi.",
-    "bigStep": "Il salto di peso è grande: per ora meno ripetizioni del solito, torneranno la settimana prossima.",
-    "tooManyReps": "Sono molte ripetizioni: passa a una variante più difficile oppure rallenta, 3 secondi in discesa."
+    "tooEasy": "Ormai è facile: fai le ripetizioni previste e rallenta la discesa a 3 secondi. Salendo di livello arriveranno varianti più difficili."
   },
   "zones": {
     "push": "Spinta",
@@ -361,7 +360,7 @@
       "unchanged": "Gli esercizi del piano non sono cambiati.",
       "unchangedAdded": "Gli esercizi del piano non sono cambiati: quelli già presenti vanno meglio, ma le nuove opzioni sono disponibili per le sostituzioni e nella libreria."
     },
-    "about": "Esercizi, foto e istruzioni arrivano dal database aperto Free Exercise DB (Unlicense). Il calcolo usa la formula di Epley per il massimale stimato (1RM), prescrive lo sforzo come ripetizioni in riserva (RIR) e fa progredire il carico ogni settimana in base al tuo livello. TanaFit non è un consiglio medico.",
+    "about": "Esercizi, foto e istruzioni arrivano dal database aperto Free Exercise DB (Unlicense). Il calcolo usa la formula di Epley per il massimale stimato (1RM), prescrive lo sforzo come ripetizioni in riserva (RIR) e fa salire il carico solo in base a ciò che fai davvero. TanaFit non è un consiglio medico.",
     "excluded": {
       "title": "Esercizi esclusi",
       "about": "Non vengono usati in nessun allenamento. Premi su uno per rimetterlo.",
@@ -482,6 +481,10 @@
       "deloadBody": "Meno serie e circa il 90% del peso calcolato. Chiudi ogni serie con 4 ripetizioni in riserva: articolazioni e sistema nervoso recuperano prima del blocco successivo."
     },
     "warmup": "Riscaldati per 5 minuti: salta la corda o marcia sul posto, fai dei cerchi con le articolazioni, poi 10 squat e 10 piegamenti sulle braccia con le mani in rialzo.",
+    "notice": {
+      "replaced": "{{name}} sostituito da {{other}}: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
+      "dropped": "{{name}} tolto: il peso più leggero, {{kg}} kg, è troppo pesante per ora."
+    },
     "card": {
       "position": "{{index}} · {{kind}}",
       "rest": "Recupero {{time}}",
@@ -496,7 +499,7 @@
       "warmupSets": "Serie di riscaldamento: {{sets}}",
       "warmupSet": "{{weight}} kg × {{reps}}",
       "warmupSetPair": "2 × {{weight}} kg × {{reps}}",
-      "explain": "≈1RM è il massimale stimato: il peso più alto che potresti sollevare una volta sola in questo esercizio con una buona tecnica{{perHand}}. Non devi mai testarlo. Si calcola con la formula di Epley a partire dal peso, dalle ripetizioni e dalle ripetizioni in riserva: peso × (1 + (ripetizioni + riserva) / 30). Oggi: {{weight}} × (1 + ({{reps}} + {{rir}}) / 30) ≈ {{result}} kg. Questo numero mostra la tua forza che cresce anche quando pesi e ripetizioni cambiano, e il calcolatore lo usa per scegliere i pesi delle prossime sessioni.",
+      "explain": "≈1RM è il massimale stimato: il peso più alto che potresti sollevare una volta sola in questo esercizio con una buona tecnica{{perHand}}. Il numero nel riquadro, {{capacity}} kg, è una stima della tua forza: non devi mai testarlo. All'inizio il peso previsto è di proposito più basso della stima (carichi prudenti). Oggi: {{weight}} × (1 + ({{reps}} + {{rir}}) / 30) ≈ {{result}} kg, con la formula di Epley (peso × (1 + (ripetizioni + riserva) / 30)). Quando registri serie vere, il calcolatore usa quello che hai fatto per scegliere i pesi delle sessioni dopo.",
       "explainPerHand": " (qui per mano)"
     },
     "plates": {
@@ -583,7 +586,7 @@
     "explainBody": "È il massimale stimato: il peso più alto che potresti sollevare una volta sola in un esercizio con una buona tecnica. Non devi mai testarlo; si calcola con la formula di Epley:",
     "explainFormula": "1RM ≈ peso × (1 + (ripetizioni + ripetizioni in riserva) / 30)",
     "explainExample": "Per esempio, 20 kg per 10 ripetizioni con 2 in riserva: 20 × (1 + 12 / 30) = 28 kg. Per gli esercizi con due manubri si conta per mano.",
-    "explainWhy": "Pesi e ripetizioni cambiano da una sessione all'altra, e l'1RM li trasforma in un unico numero per la forza. Se l'1RM cresce, stai diventando più forte. Il calcolatore lo usa per scegliere peso e ripetizioni di ogni sessione successiva. Gli esercizi senza peso mostrano invece un limite: le ripetizioni o i secondi che potresti fare fino al cedimento.",
+    "explainWhy": "Pesi e ripetizioni cambiano da una sessione all'altra, e l'1RM li trasforma in un unico numero per la forza. Se l'1RM cresce, stai diventando più forte. Il calcolatore lo aggiorna solo con le serie che hai fatto davvero e lo usa per scegliere i pesi delle sessioni dopo, con prudenza. Gli esercizi senza peso mostrano invece un limite: le ripetizioni o i secondi che potresti fare fino al cedimento.",
     "empty": "Nel piano non ci sono ancora esercizi.",
     "unit": {
       "weighted": "kg ≈1RM",
