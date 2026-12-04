@@ -74,9 +74,9 @@ export function getVoices(): SpeechSynthesisVoice[] {
 
 export function onVoicesChanged(listener: () => void): () => void {
   const speech = synth();
-  if (!speech || typeof speech.addEventListener !== 'function') return () => {};
-  speech.addEventListener('voiceschanged', listener);
-  return () => speech.removeEventListener('voiceschanged', listener);
+  if (typeof speech?.addEventListener === 'function')
+    speech.addEventListener('voiceschanged', listener);
+  return () => speech?.removeEventListener?.('voiceschanged', listener);
 }
 
 /** Stops whatever is being said. Silent, and never throws, when speech is not available. */

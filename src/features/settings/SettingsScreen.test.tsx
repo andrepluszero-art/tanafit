@@ -422,11 +422,11 @@ describe('SettingsScreen: workout voice', () => {
       },
     );
     vi.stubGlobal('speechSynthesis', {
-      cancel: () => {},
+      cancel: vi.fn(),
       speak: (u: { text: string; voice: unknown }) => spoken.push(u),
       getVoices: () => voices,
-      addEventListener: () => {},
-      removeEventListener: () => {},
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
     });
     try {
       render(<SettingsScreen />);
