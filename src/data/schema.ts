@@ -244,3 +244,30 @@ export type Exercise = z.infer<typeof ExerciseSchema>;
 
 /** Number of photo frames per exercise: start and end position. */
 export const PHOTO_FRAMES = 2;
+
+/**
+ * A warm-up or cool-down exercise from free-exercise-db (spec v2 §7.5). `mobility`: a dynamic
+ * move for the warm-up, `targets` are the movement patterns it prepares. `stretch`: a static
+ * stretch for the cool-down, `targets` are the muscles it stretches. Never part of the main work.
+ */
+export const StretchSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    id: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/),
+    name: LocalizedNameSchema,
+    kind: z.literal('mobility'),
+    targets: z.array(PatternIdSchema),
+    primary: z.array(MuscleIdSchema),
+    /** Done one side at a time: the time is per side. */
+    unilateral: z.boolean(),
+    instructions: z.strictObject({ en: z.array(text).min(1), it: z.array(text).min(1) }),
+  }),
+  z.strictObject({
+    id: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/),
+    name: LocalizedNameSchema,
+    kind: z.literal('stretch'),
+    targets: z.array(MuscleIdSchema).min(1),
+    primary: z.array(MuscleIdSchema),
+    unilateral: z.boolean(),
+    instructions: z.strictObject({ en: z.array(text).min(1), it: z.array(text).min(1) }),
+  }),
+]);

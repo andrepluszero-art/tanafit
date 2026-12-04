@@ -1,0 +1,530 @@
+[
+  {
+    "id": "Standing_Hip_Circles",
+    "name": {
+      "en": "Standing Hip Circles",
+      "it": "Cerchi con le anche in piedi"
+    },
+    "kind": "mobility",
+    "targets": ["squat", "lunge", "adductors", "abductors"],
+    "primary": ["abductors"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Begin standing on one leg, holding to a vertical support.",
+        "Raise the unsupported knee to 90 degrees. This will be your starting position.",
+        "Open the hip as far as possible, attempting to make a big circle with your knee.",
+        "Perform this movement slowly for a number of repetitions, and repeat on the other side."
+      ],
+      "it": [
+        "Mettiti in piedi su una gamba sola, tenendoti a un appoggio verticale.",
+        "Solleva il ginocchio libero a 90 gradi. Questa è la posizione di partenza.",
+        "Apri l'anca il più possibile, cercando di disegnare un grande cerchio con il ginocchio.",
+        "Esegui il movimento lentamente per alcune ripetizioni, poi ripeti dall'altro lato."
+      ]
+    }
+  },
+  {
+    "id": "Ankle_Circles",
+    "name": {
+      "en": "Ankle Circles",
+      "it": "Cerchi con le caviglie"
+    },
+    "kind": "mobility",
+    "targets": ["calves"],
+    "primary": ["calves"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Hold on to a stable support, like the back of a chair or a wall.",
+        "Lift your right leg off the floor (about 5 cm) and draw a big, slow circle with your big toe. Breathe normally throughout.",
+        "When you are done with the right foot, repeat with the left leg."
+      ],
+      "it": [
+        "Tieniti a un appoggio stabile, come lo schienale di una sedia o un muro.",
+        "Solleva la gamba destra da terra (circa 5 cm) e disegna con l'alluce un cerchio ampio e lento. Respira normalmente durante il movimento.",
+        "Quando hai finito con il piede destro, ripeti con la gamba sinistra."
+      ]
+    }
+  },
+  {
+    "id": "Dynamic_Chest_Stretch",
+    "name": {
+      "en": "Dynamic Chest Stretch",
+      "it": "Stretching dinamico del petto"
+    },
+    "kind": "mobility",
+    "targets": ["push_horizontal", "chest_fly"],
+    "primary": ["chest"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Stand with your hands together and your arms extended in front of you. This is the starting position.",
+        "Keeping your arms straight, open them back as far as is comfortable and bring them forward again, at a moderate, steady pace, without jerking."
+      ],
+      "it": [
+        "Mettiti in piedi con le mani unite e le braccia distese davanti a te. Questa è la posizione di partenza.",
+        "Tenendo le braccia dritte, aprile indietro fin dove è comodo e poi riportale davanti, a velocità moderata e sempre uguale, senza strappi."
+      ]
+    }
+  },
+  {
+    "id": "Arm_Circles",
+    "name": {
+      "en": "Arm Circles",
+      "it": "Cerchi con le braccia"
+    },
+    "kind": "mobility",
+    "targets": ["push_vertical", "delts"],
+    "primary": ["shoulders"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Stand up and extend your arms straight out by the sides. The arms should be parallel to the floor and perpendicular (90-degree angle) to your torso. This will be your starting position.",
+        "Slowly start to make circles of about 1 foot in diameter with each outstretched arm. Breathe normally as you perform the movement.",
+        "Continue the circular motion of the outstretched arms for about ten seconds. Then reverse the movement, going the opposite direction."
+      ],
+      "it": [
+        "Mettiti in piedi e distendi le braccia di lato. Le braccia devono essere parallele al pavimento e perpendicolari (angolo di 90 gradi) al busto. Questa è la posizione di partenza.",
+        "Inizia lentamente a fare cerchi di circa 30 cm di diametro con ogni braccio teso. Respira normalmente durante il movimento.",
+        "Continua a far ruotare le braccia tese per circa dieci secondi. Poi inverti il movimento, girando nella direzione opposta."
+      ]
+    }
+  },
+  {
+    "id": "Elbow_Circles",
+    "name": {
+      "en": "Elbow Circles",
+      "it": "Cerchi con i gomiti"
+    },
+    "kind": "mobility",
+    "targets": ["triceps", "biceps"],
+    "primary": ["shoulders"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Sit or stand with your feet slightly apart.",
+        "Place your hands on your shoulders with your elbows at shoulder level and pointing out.",
+        "Slowly make a circle with your elbows. Breathe out as you start the circle and breathe in as you complete the circle."
+      ],
+      "it": [
+        "Mettiti seduto o in piedi con i piedi leggermente divaricati.",
+        "Appoggia le mani sulle spalle, con i gomiti all'altezza delle spalle e rivolti verso l'esterno.",
+        "Fai lentamente un cerchio con i gomiti. Espira all'inizio del cerchio e inspira quando lo completi."
+      ]
+    }
+  },
+  {
+    "id": "Shoulder_Circles",
+    "name": {
+      "en": "Shoulder Circles",
+      "it": "Cerchi con le spalle"
+    },
+    "kind": "mobility",
+    "targets": ["pull_horizontal", "rear_delts", "traps"],
+    "primary": ["shoulders"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "With shoulders relaxed and arms resting loosely at your sides (or in your lap if you're seated), gently roll your shoulders forward, up, back, and down.",
+        "Reverse direction. You can do this exercise alternating shoulders or both at the same time."
+      ],
+      "it": [
+        "Con le spalle rilassate e le braccia abbandonate lungo i fianchi (o in grembo se sei seduto), ruota delicatamente le spalle in avanti, in alto, indietro e in basso.",
+        "Inverti la direzione. Puoi fare l'esercizio alternando le spalle oppure muovendole insieme."
+      ]
+    }
+  },
+  {
+    "id": "Dynamic_Back_Stretch",
+    "name": {
+      "en": "Dynamic Back Stretch",
+      "it": "Stretching dinamico della schiena"
+    },
+    "kind": "mobility",
+    "targets": ["pull_vertical"],
+    "primary": ["lats"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Stand with your feet shoulder width apart. This is the starting position.",
+        "Keeping your arms straight, raise them in front of you and lower them, a little higher each time until they go overhead, without arching your back."
+      ],
+      "it": [
+        "Mettiti in piedi con i piedi alla larghezza delle spalle. Questa è la posizione di partenza.",
+        "Tenendo le braccia dritte, sollevale davanti a te e riabbassale, alzandole ogni volta un po' di più fino a portarle sopra la testa, senza inarcare la schiena."
+      ]
+    }
+  },
+  {
+    "id": "Inchworm",
+    "name": {
+      "en": "Inchworm",
+      "it": "Camminata del bruco"
+    },
+    "kind": "mobility",
+    "targets": ["hinge"],
+    "primary": ["hamstrings"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Stand with your feet close together. Bend forward and put your hands on the floor in front of you; if you cannot reach, bend your knees a little. This is the starting position.",
+        "Walk your hands forward slowly, alternating left and right, bending at the hips.",
+        "Continue until your body is straight, in a push-up position, without letting your belly sag.",
+        "Now, keeping your hands in place, take small steps with your feet towards your hands.",
+        "Continue until your feet are close to your hands; your knees may stay slightly bent."
+      ],
+      "it": [
+        "Mettiti in piedi con i piedi vicini. Piegati in avanti e appoggia le mani a terra davanti a te; se non ci arrivi, piega un po' le ginocchia. Questa è la posizione di partenza.",
+        "Cammina lentamente in avanti con le mani, alternando sinistra e destra, piegandoti alle anche.",
+        "Continua finché il corpo è dritto, in posizione da piegamento, senza far cadere la pancia.",
+        "Ora, tenendo le mani ferme, fai piccoli passi con i piedi verso le mani.",
+        "Continua finché i piedi arrivano vicino alle mani; le ginocchia possono restare un po' piegate."
+      ]
+    }
+  },
+  {
+    "id": "Cat_Stretch",
+    "name": {
+      "en": "Cat Stretch",
+      "it": "Stretching del gatto"
+    },
+    "kind": "mobility",
+    "targets": ["glute", "core"],
+    "primary": ["lower_back"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Position yourself on the floor on your hands and knees.",
+        "Pull your belly in and slowly round your back, shoulders and neck, letting your head drop.",
+        "Breathe calmly, then slowly return to a flat back and repeat."
+      ],
+      "it": [
+        "Mettiti a quattro zampe sul pavimento, appoggiato su mani e ginocchia.",
+        "Tira dentro la pancia e arrotonda lentamente la schiena, le spalle e il collo, lasciando cadere la testa.",
+        "Respira con calma, poi torna piano con la schiena dritta e ripeti."
+      ]
+    }
+  },
+  {
+    "id": "Wrist_Circles",
+    "name": {
+      "en": "Wrist Circles",
+      "it": "Cerchi con i polsi"
+    },
+    "kind": "mobility",
+    "targets": ["forearms"],
+    "primary": ["forearms"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Start by standing straight with your feet being shoulder width apart from each other. Elevate your arms to the side of you until they are fully extended and parallel to the floor at a height that is evenly aligned with your shoulders. Tip: Your torso and arms should form the letter \"T: Your palms should be facing down. This is the starting position.",
+        "Keeping your entire body stationary except for the wrists, begin to rotate both wrists forward in a circular motion. Tip: Pretend that you are trying to draw circles by using your hands as the brush. Breathe normally as you perform this exercise.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "it": [
+        "Mettiti in piedi con la schiena dritta e i piedi alla larghezza delle spalle. Solleva le braccia di lato fino a distenderle completamente, parallele al pavimento e all'altezza delle spalle. Consiglio: busto e braccia devono formare la lettera \"T\". I palmi sono rivolti verso il basso. Questa è la posizione di partenza.",
+        "Tenendo fermo tutto il corpo tranne i polsi, inizia a ruotare entrambi i polsi in avanti con un movimento circolare. Consiglio: immagina di disegnare dei cerchi usando le mani come un pennello. Respira normalmente durante l'esercizio.",
+        "Ripeti per il numero di ripetizioni consigliato."
+      ]
+    }
+  },
+  {
+    "id": "Front_Leg_Raises",
+    "name": {
+      "en": "Front Leg Raises",
+      "it": "Slanci della gamba in avanti"
+    },
+    "kind": "mobility",
+    "targets": [],
+    "primary": ["hamstrings"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Stand next to a chair or other support, holding on with one hand.",
+        "Swing your straight leg forward and back in a small, controlled movement, keeping your torso still and without arching your back. Repeat 5-10 times, then switch legs."
+      ],
+      "it": [
+        "Mettiti in piedi accanto a una sedia o a un altro appoggio, tenendoti con una mano.",
+        "Fai oscillare la gamba dritta in avanti e poi indietro, con un movimento piccolo e controllato e il busto fermo, senza inarcare la schiena. Ripeti 5-10 volte, poi cambia gamba."
+      ]
+    }
+  },
+  {
+    "id": "On_Your_Side_Quad_Stretch",
+    "name": {
+      "en": "On Your Side Quad Stretch",
+      "it": "Stretching del quadricipite sdraiato su un fianco"
+    },
+    "kind": "stretch",
+    "targets": ["quads"],
+    "primary": ["quads"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Start off by lying on your right side, with your right knee bent at a 90-degree angle resting on the floor in front of you (this stabilizes the torso).",
+        "Bend your left knee behind you and hold your left foot with your left hand. To stretch your hip flexor, press your left hip forward as you push your left foot back into your hand. Switch sides."
+      ],
+      "it": [
+        "Sdraiati sul fianco destro, con il ginocchio destro piegato a 90 gradi e appoggiato a terra davanti a te (questo stabilizza il busto).",
+        "Piega il ginocchio sinistro dietro di te e afferra il piede sinistro con la mano sinistra. Per allungare anche il flessore dell'anca, spingi l'anca sinistra in avanti mentre spingi il piede indietro contro la mano. Poi cambia lato."
+      ]
+    }
+  },
+  {
+    "id": "Seated_Floor_Hamstring_Stretch",
+    "name": {
+      "en": "Seated Floor Hamstring Stretch",
+      "it": "Allungamento dei femorali da seduto"
+    },
+    "kind": "stretch",
+    "targets": ["hamstrings"],
+    "primary": ["hamstrings"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Sit on a mat with your right leg extended in front of you and your left leg bent with your foot against your right inner thigh.",
+        "Lean forward from your hips and reach towards your ankle until you feel a light stretch in your hamstring, never pain. Hold while breathing, then repeat on the other side."
+      ],
+      "it": [
+        "Siediti su un tappetino con la gamba destra distesa davanti a te e la sinistra piegata, con la pianta del piede contro l'interno della coscia destra.",
+        "Piegati in avanti dalle anche e allunga le mani verso la caviglia finché senti un leggero allungamento dietro la coscia, mai dolore. Tieni respirando, poi cambia lato."
+      ]
+    }
+  },
+  {
+    "id": "Knee_Across_The_Body",
+    "name": {
+      "en": "Knee Across The Body",
+      "it": "Ginocchio sul lato opposto del corpo"
+    },
+    "kind": "stretch",
+    "targets": ["glutes", "abductors"],
+    "primary": ["glutes"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Lie on the floor with your right leg straight. Bend your left leg and bring it across your body, guiding the knee towards the floor with your right hand. (The knee does not have to touch the floor if you are stiff.)",
+        "Rest your left arm comfortably out to the side and turn your head to the left. Stop when you feel a light stretch in your glute and back, never pain. Then switch sides."
+      ],
+      "it": [
+        "Sdraiati a terra con la gamba destra distesa. Piega la gamba sinistra e portala sopra il corpo, accompagnando il ginocchio verso il pavimento con la mano destra. (Il ginocchio non deve per forza toccare terra se sei rigido.)",
+        "Appoggia comodamente il braccio sinistro di lato e gira la testa a sinistra. Fermati quando senti un leggero allungamento nel gluteo e nella schiena, mai dolore. Poi cambia lato."
+      ]
+    }
+  },
+  {
+    "id": "Calf_Stretch_Hands_Against_Wall",
+    "name": {
+      "en": "Calf Stretch Hands Against Wall",
+      "it": "Stretching dei polpacci al muro"
+    },
+    "kind": "stretch",
+    "targets": ["calves"],
+    "primary": ["calves"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Stand facing a wall from several feet away. Stagger your stance, placing one foot forward.",
+        "Lean forward and rest your hands on the wall, keeping your heel, hip and head in a straight line.",
+        "Attempt to keep your heel on the ground. Hold for 10-20 seconds and then switch sides."
+      ],
+      "it": [
+        "Mettiti di fronte a un muro, a un metro o più di distanza. Sfalsa i piedi, mettendone uno avanti.",
+        "Inclinati in avanti e appoggia le mani al muro, tenendo talloni, anche e testa su una linea retta.",
+        "Cerca di tenere il tallone a terra. Mantieni per 10-20 secondi, poi cambia lato."
+      ]
+    }
+  },
+  {
+    "id": "Elbows_Back",
+    "name": {
+      "en": "Elbows Back",
+      "it": "Gomiti indietro"
+    },
+    "kind": "stretch",
+    "targets": ["chest", "biceps"],
+    "primary": ["chest"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Stand up straight.",
+        "Place both hands on your lower back, fingers pointing downward and elbows out.",
+        "Then gently pull your elbows back aiming to touch them together."
+      ],
+      "it": [
+        "Mettiti in piedi con la schiena dritta.",
+        "Appoggia entrambe le mani sulla parte bassa della schiena, con le dita rivolte verso il basso e i gomiti in fuori.",
+        "Poi porta delicatamente i gomiti indietro, cercando di avvicinarli fino a toccarli."
+      ]
+    }
+  },
+  {
+    "id": "Shoulder_Stretch",
+    "name": {
+      "en": "Shoulder Stretch",
+      "it": "Stretching delle spalle"
+    },
+    "kind": "stretch",
+    "targets": ["shoulders"],
+    "primary": ["shoulders"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Bring your straight left arm across your chest and draw it in gently with the other hand above the elbow until you feel a light stretch in the shoulder; then switch arms."
+      ],
+      "it": [
+        "Porta il braccio sinistro disteso davanti al petto e avvicinalo piano con l'altra mano appoggiata sopra il gomito, finché senti un leggero allungamento nella spalla; poi cambia braccio."
+      ]
+    }
+  },
+  {
+    "id": "Triceps_Stretch",
+    "name": {
+      "en": "Triceps Stretch",
+      "it": "Stretching dei tricipiti"
+    },
+    "kind": "stretch",
+    "targets": ["triceps"],
+    "primary": ["triceps"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Reach your hand behind your head, grasp your elbow and gently pull. Hold for 10 to 20 seconds, then switch sides."
+      ],
+      "it": [
+        "Porta la mano dietro la testa, afferra il gomito e tira delicatamente. Mantieni per 10-20 secondi, poi cambia lato."
+      ]
+    }
+  },
+  {
+    "id": "One_Arm_Against_Wall",
+    "name": {
+      "en": "One Arm Against Wall",
+      "it": "Stretching del dorsale con il braccio al muro"
+    },
+    "kind": "stretch",
+    "targets": ["lats"],
+    "primary": ["lats"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "From a standing position, place a bent arm against a wall or doorway.",
+        "Slowly lean toward your arm until you feel a stretch in your lats."
+      ],
+      "it": [
+        "Da in piedi, appoggia un braccio piegato contro un muro o uno stipite.",
+        "Inclinati lentamente verso il braccio finché senti allungarsi i dorsali."
+      ]
+    }
+  },
+  {
+    "id": "Middle_Back_Stretch",
+    "name": {
+      "en": "Middle Back Stretch",
+      "it": "Stretching della schiena (parte centrale)"
+    },
+    "kind": "stretch",
+    "targets": ["middle_back"],
+    "primary": ["middle_back"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Stand with your feet shoulder width apart and your hands on your hips.",
+        "Slowly twist your torso at the waist until you feel a light stretch, without forcing. Hold while breathing, then twist the other way."
+      ],
+      "it": [
+        "Mettiti in piedi con i piedi alla larghezza delle spalle e le mani sui fianchi.",
+        "Ruota piano il busto all'altezza della vita finché senti un leggero allungamento, senza forzare. Tieni la posizione respirando, poi ruota dall'altra parte."
+      ]
+    }
+  },
+  {
+    "id": "Childs_Pose",
+    "name": {
+      "en": "Child's Pose",
+      "it": "Posizione del bambino"
+    },
+    "kind": "stretch",
+    "targets": ["lower_back"],
+    "primary": ["lower_back"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Get on your hands and knees and walk your hands forward.",
+        "Lower your glutes towards your heels, letting your arms slide along the floor, to stretch your whole back.",
+        "Rest your forehead on the floor (or a cushion), relax and breathe. If your glutes do not reach your heels put a cushion in between; avoid this position if you have knee problems."
+      ],
+      "it": [
+        "Mettiti a quattro zampe e fai camminare le mani in avanti.",
+        "Abbassa i glutei verso i talloni, lasciando scivolare le braccia sul pavimento, per allungare tutta la schiena.",
+        "Appoggia la fronte a terra (o su un cuscino), rilassati e respira. Se i glutei non arrivano ai talloni metti un cuscino in mezzo; evita questa posizione se hai problemi alle ginocchia."
+      ]
+    }
+  },
+  {
+    "id": "Overhead_Stretch",
+    "name": {
+      "en": "Overhead Stretch",
+      "it": "Stretching con le braccia sopra la testa"
+    },
+    "kind": "stretch",
+    "targets": ["abs"],
+    "primary": ["abs"],
+    "unilateral": false,
+    "instructions": {
+      "en": [
+        "Standing straight up, lace your fingers together and open your palms to the ceiling. Keep your shoulders down as you extend your arms up.",
+        "To create a full torso stretch, pull your tailbone down and stabilize your torso as you do this. Stretch the muscles on both the front and the back of the torso."
+      ],
+      "it": [
+        "Mettiti in piedi con la schiena dritta, intreccia le dita e rivolgi i palmi verso il soffitto. Tieni le spalle basse mentre distendi le braccia verso l'alto.",
+        "Per allungare tutto il busto, porta il coccige verso il basso e tieni il busto stabile mentre lo fai. Allunga i muscoli sia davanti sia dietro al busto."
+      ]
+    }
+  },
+  {
+    "id": "Side_Lying_Groin_Stretch",
+    "name": {
+      "en": "Side Lying Groin Stretch",
+      "it": "Stretching dell'interno coscia sdraiato su un fianco"
+    },
+    "kind": "stretch",
+    "targets": ["adductors"],
+    "primary": ["adductors"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Start off by lying on your right side and bend your right knee in front of you to stabilize the torso.",
+        "Rest your head on your right hand or shoulder. Lift your left leg upward and hold it by the back of the knee (easier) or the foot (harder).",
+        "Pull your left knee in toward your left shoulder and simultaneously press your foot or knee down to the floor. To intensify this stretch, straighten your left leg. Switch sides."
+      ],
+      "it": [
+        "Sdraiati sul fianco destro e piega il ginocchio destro davanti a te per stabilizzare il busto.",
+        "Appoggia la testa sulla mano destra o sulla spalla. Solleva la gamba sinistra e tienila dietro al ginocchio (più facile) o dal piede (più difficile).",
+        "Tira il ginocchio sinistro verso la spalla sinistra e allo stesso tempo spingi il piede o il ginocchio verso il pavimento. Per rendere lo stretching più intenso, distendi la gamba sinistra. Poi cambia lato."
+      ]
+    }
+  },
+  {
+    "id": "Side_Neck_Stretch",
+    "name": {
+      "en": "Side Neck Stretch",
+      "it": "Stretching laterale del collo"
+    },
+    "kind": "stretch",
+    "targets": ["neck", "traps"],
+    "primary": ["neck"],
+    "unilateral": true,
+    "instructions": {
+      "en": [
+        "Start with your shoulders relaxed and gently tilt your head towards your shoulder.",
+        "If you like, rest your hand on the side of your head with just its weight, without pulling. Stop at once if you feel pain or tingling; then switch sides."
+      ],
+      "it": [
+        "Parti con le spalle rilassate e inclina piano la testa verso la spalla.",
+        "Se vuoi, appoggia la mano sul lato della testa lasciando solo il suo peso, senza tirare. Fermati subito se senti dolore o formicolio; poi cambia lato."
+      ]
+    }
+  }
+]

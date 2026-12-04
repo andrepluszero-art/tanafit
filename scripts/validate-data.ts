@@ -5,7 +5,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ExerciseListSchema, PATTERN_IDS, PHOTO_FRAMES } from '../src/data/schema.ts';
+import {
+  ExerciseListSchema,
+  PATTERN_IDS,
+  PHOTO_FRAMES,
+  StretchSchema,
+} from '../src/data/schema.ts';
 
 const root = join(import.meta.dirname, '..');
 const datasetPath = join(root, 'data', 'exercises.json');
@@ -30,9 +35,28 @@ if (!result.success) {
   }
 } else {
   const exercises = result.data;
-  const ids = new Set(exercises.map((e) => e.id));
+  // Warm-up and cool-down exercises (spec v2 §7.5): their own file, photos in the same folder.
+  const stretchesRaw: unknown = JSON.parse(
+    readFileSync(join(root, 'data', 'stretches.json'), 'utf8'),
+  );
+  const stretches = Array.isArray(stretchesRaw) ? stretchesRaw : [];
+  const stretchIds = new Set<string>();
+  stretches.forEach((record: unknown, index) => {
+    const parsed = StretchSchema.safeParse(record);
+    if (!parsed.success) {
+      errors.push(`stretches #${index}: ${parsed.error.issues.map((i) => i.message).join('; ')}`);
+      return;
+    }
+    const s = parsed.data;
+    if (stretchIds.has(s.id) || exercises.some((e) => e.id === s.id))
+      errors.push(`stretches: ${s.id}: duplicate id`);
+    stretchIds.add(s.id);
+    if (s.instructions.it.length !== s.instructions.en.length)
+      errors.push(`stretches: ${s.id}: Italian steps do not mirror the English ones`);
+  });
+  const ids = new Set([...exercises.map((e) => e.id), ...stretchIds]);
 
-  for (const exercise of exercises) {
+  for (const exercise of [...exercises, ...[...stretchIds].map((id) => ({ id }))]) {
     for (let frame = 0; frame < PHOTO_FRAMES; frame++) {
       const file = join(photosDir, exercise.id, `${frame}.webp`);
       if (!existsSync(file)) {
@@ -79,9 +103,12 @@ if (!result.success) {
   for (const e of exercises)
     if ((!e.swapOnly || inChain.has(e.id) || onlyChoice(e)) && !(e.id in cues))
       errors.push(`voiceCues: ${e.id}: missing spoken explanation`);
+  for (const id of stretchIds)
+    if (!(id in cues)) errors.push(`voiceCues: ${id}: missing spoken explanation`);
 
   if (errors.length === 0) {
-    console.log(`✓ ${exercises.length} exercises are valid, all photos present\n`);
+    console.log(`✓ ${exercises.length} exercises and ${stretchIds.size} stretches are valid, all photos present
+`);
     for (const pattern of PATTERN_IDS) {
       const count = exercises.filter((e) => e.patterns.includes(pattern)).length;
       console.log(`  ${pattern.padEnd(16)} ${String(count).padStart(3)}`);
