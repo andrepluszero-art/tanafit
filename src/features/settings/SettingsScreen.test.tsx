@@ -380,3 +380,15 @@ describe('SettingsScreen: reset', () => {
     expect(state().profile.age).toBeNull();
   });
 });
+
+describe('SettingsScreen: workout', () => {
+  it('keeps the experimental keep-alive off until the user turns it on', async () => {
+    render(<SettingsScreen />);
+    const panel = section('Workout');
+    expect(within(panel).getByRole('radio', { name: 'No' })).toBeChecked();
+    await userEvent.click(within(panel).getByRole('radio', { name: 'Yes' }));
+    expect(localStorage.getItem('tanafit.keepAlive')).toBe('on');
+    await userEvent.click(within(panel).getByRole('radio', { name: 'No' }));
+    expect(localStorage.getItem('tanafit.keepAlive')).toBeNull();
+  });
+});

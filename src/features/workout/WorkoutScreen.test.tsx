@@ -376,3 +376,21 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
     expect(screen.getByRole('button', { name: 'Correct the last set' })).toBeVisible();
   });
 });
+
+describe('WorkoutScreen: vibration', () => {
+  afterEach(() => Reflect.deleteProperty(navigator, 'vibrate'));
+
+  it('vibrates at the end of a countdown and at the end of a rest, when the phone can', () => {
+    const fake = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', { value: fake, configurable: true });
+    begin();
+    click('All done (6)');
+    for (let i = 0; i < 105; i++) advance(1);
+    expect(fake).toHaveBeenCalledWith([200, 100, 200]);
+    fake.mockClear();
+    for (let i = 0; i < 5; i++) click('Next');
+    click('Go');
+    for (let i = 0; i < 30; i++) advance(1);
+    expect(fake).toHaveBeenCalledWith([200]);
+  });
+});

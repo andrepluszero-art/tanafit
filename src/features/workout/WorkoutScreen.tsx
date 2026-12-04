@@ -11,8 +11,10 @@ import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { DiscardDialog } from '@/features/session/DiscardDialog';
 import { SessionNotices } from '@/features/session/SessionNotices';
 import { useRestTimer } from '@/features/session/useRestTimer';
+import { getKeepAlive, useKeepAlive } from '@/lib/keepAlive';
 import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
+import { vibrate } from '@/lib/vibrate';
 import { actions, CATALOG, plannedTarget, type SetLogs, useAppStore, usePlan } from '@/store';
 
 import { cueFor } from './cueFor';
@@ -133,6 +135,11 @@ function Workout({
     if (!(active.kind === 'strength' && active.sessionId === session.id)) return 'busy';
     return Date.now() - active.startedAt < RESUME_HOURS * 3_600_000 ? 'resume' : 'stale';
   });
+  // Experimental, off unless the user turned it on in the settings.
+  useKeepAlive(
+    getKeepAlive() && (phase === 'work' || phase === 'rest' || phase === 'failed'),
+    t('workout.keepAlive.mediaTitle'),
+  );
   const [pos, setPos] = useState<Position>(() => nextOpen(session, setLogs) ?? { ex: 0, set: 0 });
   // The set just logged: where "correct the last set" goes back to, and where the workout goes next.
   const [last, setLast] = useState<{ pos: Position; upcoming: Position; after: string } | null>(
@@ -166,6 +173,7 @@ function Workout({
   const restOver = phase === 'rest' && rest.state !== null && rest.state.remaining <= 0;
   useEffect(() => {
     if (!restOver) return;
+    vibrate('rest');
     rest.stop();
   }, [restOver, rest]);
 

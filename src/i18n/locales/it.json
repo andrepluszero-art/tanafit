@@ -365,6 +365,13 @@
       "title": "Esercizi esclusi",
       "about": "Non vengono usati in nessun allenamento. Premi su uno per rimetterlo.",
       "restore": "Ripristina {{name}}"
+    },
+    "workout": {
+      "title": "Allenamento",
+      "keepAlive": "Prova a tenere attivo l'allenamento a schermo bloccato (sperimentale)",
+      "keepAliveHint": "Riproduce un audio muto in loop. Solo Android, nessuna garanzia: può non fare nulla o consumare più batteria. Lo schermo acceso resta la condizione che funziona.",
+      "on": "Sì",
+      "off": "No"
     }
   },
   "plan": {
@@ -986,6 +993,9 @@
       "cheer2": "Ottimo lavoro",
       "cheer3": "Così, ci sei quasi",
       "cheer4": "Bene, un'altra fatta"
+    },
+    "keepAlive": {
+      "mediaTitle": "Allenamento in corso"
     }
   },
   "editor": {

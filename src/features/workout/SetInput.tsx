@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { beep } from '@/lib/beep';
 import { useCountdown } from '@/lib/useCountdown';
+import { vibrate } from '@/lib/vibrate';
 
 import type { Say } from './useVoice';
 import styles from './Workout.module.css';
@@ -91,6 +92,7 @@ function Hold({
     }
     if (remaining === 0) {
       beep('end');
+      vibrate('go');
       say?.(t('workout.speak.end'));
       onDone();
     }

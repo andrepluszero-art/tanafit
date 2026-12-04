@@ -365,6 +365,13 @@
       "title": "Excluded exercises",
       "about": "They are not used in any workout. Press one to bring it back.",
       "restore": "Restore {{name}}"
+    },
+    "workout": {
+      "title": "Workout",
+      "keepAlive": "Try to keep the workout going with the screen locked (experimental)",
+      "keepAliveHint": "Plays a silent audio loop. Android only, no guarantee: it may do nothing or use more battery. Keeping the screen on is still the condition that works.",
+      "on": "Yes",
+      "off": "No"
     }
   },
   "plan": {
@@ -986,6 +993,9 @@
       "cheer2": "Great work",
       "cheer3": "Nice, almost there",
       "cheer4": "Good, another one done"
+    },
+    "keepAlive": {
+      "mediaTitle": "Workout in progress"
     }
   },
   "editor": {

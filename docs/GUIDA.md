@@ -81,12 +81,19 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      torna l'originale con la stima che aveva prima (le sessioni passate restano come sono, nessun
      avviso).
    - Gli esercizi a tempo hanno un conto alla rovescia con un suono a 3-2-1 e allo zero.
+   - **Vibrazione** (dove il telefono la ha, di solito Android): breve vibrazione allo zero del
+     conto alla rovescia e alla fine del recupero. È silenziosa e non si spegne.
    - **Voce**: in alto trovi **Voce: sì / no**. Quando è accesa (lo è di default, se il telefono sa
      parlare) l'app dice il nome dell'esercizio, "Serie 2 di 3" e quante ripetizioni o secondi; negli
      esercizi a tempo "Via", "3, 2, 1" e "Fine"; nel recupero "Recupero 90 secondi", "10 secondi" e
      "3, 2, 1"; ogni tanto una breve parola di incoraggiamento (mai durante il conto alla rovescia).
      **Tieni lo schermo acceso**: a schermo bloccato voce e timer possono fermarsi. La scelta resta
      salvata. Le spiegazioni parlate dei singoli esercizi arrivano più avanti.
+   - **Schermo acceso**: durante l'allenamento l'app chiede al telefono di non spegnere lo schermo
+     (anche al ritorno nell'app, se esci e rientri). In Impostazioni → Allenamento c'è una prova
+     **sperimentale** (spenta di default) che riproduce un audio muto in loop per provare a tenere
+     attiva l'app a schermo bloccato su Android: nessuna garanzia, può non fare nulla o consumare
+     più batteria.
    - **Precedente** e **Successivo** per spostarti, **Esci** (con conferma) per fermarti: le serie fatte restano salvate. In
      quella finestra c'è anche **Scarta allenamento**: chiede conferma e cancella le serie già fatte.
      Lo stesso pulsante è nella pagina della sessione e nel cardio (lì non ci sono serie).

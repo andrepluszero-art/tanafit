@@ -15,6 +15,7 @@ import { ProfilePanel } from './ProfilePanel';
 import { ResetPanel } from './ResetPanel';
 import { SchedulePanel } from './SchedulePanel';
 import { SocialPanel } from './SocialPanel';
+import { WorkoutPanel } from './WorkoutPanel';
 
 export function SettingsScreen() {
   const { t } = useTranslation();
@@ -28,6 +29,7 @@ export function SettingsScreen() {
       <EquipmentPanel />
       <ExcludedPanel />
       <SocialPanel />
+      <WorkoutPanel />
       <BackupPanel />
       <ResetPanel />
       <InfoPanel />
