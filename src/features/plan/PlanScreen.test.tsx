@@ -298,8 +298,16 @@ describe('PlanScreen: weekly summary', () => {
 
   it('is offered on Sunday evening for the current week', () => {
     vi.setSystemTime(new Date(2026, 9, 18, 19));
+    useAppStore.setState({ workouts: [run('2026-10-13')] });
     render(<PlanScreen />);
     expect(banner()).toBeInTheDocument();
+    vi.setSystemTime(new Date(2026, 9, 14, 12));
+  });
+
+  it('is not offered to someone who has never trained', () => {
+    vi.setSystemTime(new Date(2026, 9, 19, 10));
+    render(<PlanScreen />);
+    expect(banner()).not.toBeInTheDocument();
     vi.setSystemTime(new Date(2026, 9, 14, 12));
   });
 
@@ -332,6 +340,7 @@ describe('PlanScreen: weekly summary', () => {
 
   it('is not offered again once sent for that week', () => {
     vi.setSystemTime(new Date(2026, 9, 19, 10));
+    useAppStore.setState({ workouts: [run('2026-10-13')] });
     actions.markShared('weeklyMid', 0, '2026-10-12');
     render(<PlanScreen />);
     expect(banner()).not.toBeInTheDocument();

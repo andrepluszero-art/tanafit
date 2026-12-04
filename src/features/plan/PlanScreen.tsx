@@ -40,7 +40,9 @@ export function PlanScreen() {
   // From Sunday 18:00 for this week; on Monday still for the week just ended. Once per week.
   const now = new Date();
   const monday = now.getDay() === 1 ? addDays(weekStart(today), -7) : weekStart(today);
+  // Only for someone who has trained at least once: a brand-new user has nothing to tell.
   const weeklyDue =
+    workouts.length > 0 &&
     (now.getDay() === 1 || (now.getDay() === 0 && now.getHours() >= 18)) &&
     lastWeeklyFor !== monday;
   const count = countInWeek(
