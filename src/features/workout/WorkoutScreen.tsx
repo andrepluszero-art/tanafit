@@ -457,7 +457,7 @@ function Workout({
       ) : (
         <>
           <Announce
-            key={`${pos.ex}:${pos.set}:${item.exerciseId}`}
+            key={`say:${pos.ex}:${pos.set}:${item.exerciseId}`}
             say={voice.say}
             text={[
               t('workout.speak.set', {
@@ -484,7 +484,7 @@ function Workout({
             </p>
           )}
           <SetInput
-            key={`${pos.ex}:${pos.set}:${item.exerciseId}`}
+            key={`input:${pos.ex}:${pos.set}:${item.exerciseId}`}
             target={target}
             initial={loggedHere ?? target}
             max={max}
