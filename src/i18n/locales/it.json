@@ -948,8 +948,6 @@
       "summary": "{{minutes}} min · {{done}} di {{total}} serie"
     },
     "run": {
-      "warmup": "Fai qualche minuto di riscaldamento prima di iniziare",
-      "warmupDone": "Ho fatto, inizia",
       "exercise": "Esercizio {{n}} di {{total}}",
       "set": "Serie {{n}} di {{total}}",
       "afterSet": "Dopo: serie {{n}} di {{total}}",
@@ -1019,6 +1017,32 @@
     "theme": {
       "on": "Tema scuro: sì",
       "off": "Tema scuro: no"
+    },
+    "guided": {
+      "step": "{{n}} di {{total}}",
+      "side": "Lato {{n}} di 2",
+      "switchSide": "Cambia lato",
+      "next": "Avanti",
+      "pause": "Pausa",
+      "resume": "Riprendi",
+      "paused": "In pausa",
+      "howTo": "Come si fa"
+    },
+    "warmup": {
+      "intro": "Prima di cominciare: qualche movimento per scaldarti e una serie leggera.",
+      "start": "Inizia il riscaldamento ({{minutes}} min)",
+      "skip": "Salta il riscaldamento",
+      "lightTitle": "Serie leggera",
+      "lightBody": "Prima della prima serie vera, fai una serie leggera per prendere il ritmo.",
+      "withLoad": "{{dose}} con {{load}}",
+      "lightDone": "Fatto, iniziamo"
+    },
+    "cooldown": {
+      "title": "Defaticamento ({{minutes}} min)",
+      "body": "Qualche allungamento per far scendere il ritmo e sciogliere i muscoli usati.",
+      "start": "Inizia il defaticamento",
+      "skip": "Salta",
+      "done": "Defaticamento fatto. Ben fatto!"
     }
   },
   "editor": {
@@ -1145,8 +1169,9 @@
     },
     "flagged": {
       "title": "Prima di iniziare parlane con il tuo medico",
-      "body": "Hai risposto sì ad almeno una domanda. Per ora TanaFit non crea il piano e non fa il test. Quando il medico ti dà il via libera, rispondi di nuovo alle domande.",
-      "redo": "Rifai le domande"
+      "body": "Hai risposto sì ad almeno una domanda. Per ora TanaFit non crea il piano e non fa il test: è disponibile solo lo stretching leggero. Fermati se senti dolore, giramenti di testa o fiato corto. Quando il medico ti dà il via libera, rispondi di nuovo alle domande.",
+      "redo": "Rifai le domande",
+      "stretch": "Fai lo stretching leggero"
     },
     "test": {
       "title": "Test iniziale",
@@ -1213,5 +1238,15 @@
     "1": "Principiante",
     "2": "Intermedio",
     "3": "Avanzato"
+  },
+  "stretching": {
+    "title": "Solo stretching",
+    "intro": "Solo stretching, circa {{minutes}} minuti, per i giorni di riposo.",
+    "stop": "Fermati se senti dolore, giramenti di testa o fiato corto.",
+    "start": "Inizia",
+    "exit": "Esci",
+    "doneTitle": "Fatto!",
+    "doneBody": "Bel lavoro: i muscoli ringraziano.",
+    "back": "Torna al piano"
   }
 }

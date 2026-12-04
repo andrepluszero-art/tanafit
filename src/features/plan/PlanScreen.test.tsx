@@ -78,6 +78,14 @@ describe('PlanScreen', () => {
     );
   });
 
+  it('links to the stretching-only routine, next to the cardio one', () => {
+    render(<PlanScreen />);
+    expect(screen.getByRole('link', { name: 'Stretching only' })).toHaveAttribute(
+      'href',
+      '#/stretching',
+    );
+  });
+
   it('offers to continue a session that was started', () => {
     useAppStore.setState({ setLogs: { '2026-10-19': { Goblet_Squat: [10] } } });
     render(<PlanScreen />);

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/Icon';
 import { type Exercise, exercisePhotoUrl } from '@/data';
+import type { Stretch } from '@/data/stretches';
 import { cx } from '@/lib/cx';
 
 import styles from './ExercisePhoto.module.css';
@@ -10,7 +11,8 @@ import { ExerciseViewer } from './ExerciseViewer';
 import { useExerciseText } from './useExerciseText';
 
 type Props = {
-  exercise: Exercise;
+  /** An exercise, or a warm-up move or stretch: they share the photo folders. */
+  exercise: Exercise | Stretch;
   /** A still thumbnail of the start position instead of the animation. */
   still?: boolean;
   /** Bigger overlays, readable at 1-2 m during the guided workout. */

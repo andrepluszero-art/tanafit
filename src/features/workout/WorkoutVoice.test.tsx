@@ -36,7 +36,7 @@ function installSpeech() {
 
 function begin() {
   render(<WorkoutScreen sessionId={FIRST} />);
-  click('Done, start');
+  click('Skip the warm-up');
 }
 
 beforeEach(() => {

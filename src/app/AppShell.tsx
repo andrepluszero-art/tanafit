@@ -38,7 +38,10 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
   const format = useFormat();
   // During a workout and the first launch the chrome steps back: no header, no tab bar.
   const immersive =
-    route.name === 'session' || route.name === 'allenamento' || route.name === 'benvenuto';
+    route.name === 'session' ||
+    route.name === 'allenamento' ||
+    route.name === 'benvenuto' ||
+    route.name === 'stretching';
   useScrollReset(route);
   useFrameTicker();
   // Settings act like an overlay: the header button closes them back to where the user was.

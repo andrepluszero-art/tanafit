@@ -146,6 +146,10 @@ export function PlanScreen() {
             {t('workout.cardio.title')}
           </ButtonLink>
 
+          <ButtonLink block href={routeHref({ name: 'stretching' })}>
+            {t('stretching.title')}
+          </ButtonLink>
+
           <BlockCard sessions={plan.sessions} today={today} />
           <WeekStrip sessions={plan.sessions} today={today} />
           <VolumePanel volume={volume} />

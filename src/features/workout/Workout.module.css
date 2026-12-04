@@ -141,3 +141,20 @@
   margin-inline: auto;
   border-radius: var(--radius-m);
 }
+
+/* "How to do it" under the countdown of a warm-up or stretching step: closed until asked for. */
+.howTo {
+  width: 100%;
+  text-align: left;
+  font-size: 1.125rem; /* stima, spec §9.3 */
+}
+
+.howTo summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.howTo ol {
+  margin-block-start: var(--space-2);
+  padding-inline-start: var(--space-5);
+}

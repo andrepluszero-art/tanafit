@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import {
   adjustAfterSet,
+  buildCoolDown,
   changesAfter,
   type EndFeedback,
   levelChanges,
   levelsAt,
   type LoadedSession,
   type NextSessionChange,
+  warmCoolSeconds,
 } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
@@ -18,6 +20,7 @@ import { navigate } from '@/lib/router';
 import { workoutContext } from '@/social/messages';
 import { actions, CATALOG, plannedTarget, sessionProgress, useAppStore, usePlan } from '@/store';
 
+import { GuidedSteps } from './GuidedSteps';
 import { SetInput } from './SetInput';
 import styles from './Workout.module.css';
 
@@ -68,6 +71,7 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
   const workout = useAppStore((store) => store.workouts.find((w) => w.id === `s:${session.id}`));
   const [sharing, setSharing] = useState(false);
   const [fixing, setFixing] = useState(false);
+  const [cooling, setCooling] = useState<'idle' | 'running' | 'done'>('idle');
   const progress = sessionProgress(session, setLogs);
   const feedback = state.endFeedback[session.id] ?? null;
 
@@ -139,6 +143,21 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
   const lastPlanned = last && plannedTarget(state, session.id, last.exerciseId);
   const lastDone = last ? (setLogs[session.id]?.[last.exerciseId]?.[last.set] ?? null) : null;
   const lastTimed = lastItem?.prescription.type === 'timed';
+
+  // The cool-down is not saved anywhere: it only guides the stretches.
+  const coolDown = buildCoolDown(session, CATALOG, state.schedule.minutes);
+  const coolMinutes = Math.round(warmCoolSeconds(state.schedule.minutes).coolDown / 60);
+
+  if (cooling === 'running') {
+    return (
+      <GuidedSteps
+        steps={coolDown}
+        onDone={() => setCooling('done')}
+        onSkip={() => setCooling('idle')}
+        skipLabel={t('workout.cooldown.skip')}
+      />
+    );
+  }
 
   return (
     <div className={styles.screen}>
@@ -219,6 +238,22 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
           {line}
         </p>
       ))}
+
+      {coolDown.length > 0 && (
+        <div className={styles.actions}>
+          <p className={styles.setLabel}>{t('workout.cooldown.title', { minutes: coolMinutes })}</p>
+          {cooling === 'done' ? (
+            <p className={styles.notice} role="status">
+              {t('workout.cooldown.done')}
+            </p>
+          ) : (
+            <>
+              <p className={styles.secondary}>{t('workout.cooldown.body')}</p>
+              <Button onClick={() => setCooling('running')}>{t('workout.cooldown.start')}</Button>
+            </>
+          )}
+        </div>
+      )}
 
       <div className={styles.grow} />
       {last && lastDone !== null && !fixing && (

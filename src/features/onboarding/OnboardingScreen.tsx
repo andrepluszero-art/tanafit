@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Banner } from '@/components/Banner';
-import { Button } from '@/components/Button';
+import { Button, ButtonLink } from '@/components/Button';
 import { Field } from '@/components/Field';
 import { Muted, Page, Stack } from '@/components/Layout';
 import { NumberInput } from '@/components/NumberInput';
@@ -11,7 +11,7 @@ import { Segmented } from '@/components/Segmented';
 import { type FitnessTestResult, levelsAt, type Sex, type Zone } from '@/engine';
 import { EquipmentPanel } from '@/features/settings/EquipmentPanel';
 import { SchedulePanel } from '@/features/settings/SchedulePanel';
-import { navigate, type OnboardingStep } from '@/lib/router';
+import { navigate, type OnboardingStep, routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
 import { actions, needsMinorAck, useAppStore } from '@/store';
 
@@ -255,6 +255,9 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
           <Button variant="primary" block onClick={() => setStep({ k: 'safety', i: 0 })}>
             {t('onboarding.flagged.redo')}
           </Button>
+          <ButtonLink block href={routeHref({ name: 'stretching' })}>
+            {t('onboarding.flagged.stretch')}
+          </ButtonLink>
         </Page>
       );
 

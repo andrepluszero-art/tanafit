@@ -205,6 +205,23 @@ describe('first launch', () => {
     expect(state().safety?.flagged).toBe(false);
   });
 
+  it('lets a flagged user reach the light stretching, and nothing else but the settings', async () => {
+    render(<App />);
+    await enterAge('30');
+    await click('Next');
+    await passSetup();
+    await answerSafety(['No', 'No', 'Yes']);
+    expect(screen.getByText(/only light stretching is available/)).toBeVisible();
+    await userEvent.click(screen.getByRole('link', { name: 'Do the light stretching' }));
+    expect(await screen.findByRole('heading', { name: 'Stretching only' })).toBeVisible();
+    expect(window.location.hash).toBe('#/stretching');
+    // The plan is still closed.
+    act(() => navigate({ name: 'progress' }, { replace: true }));
+    expect(
+      await screen.findByRole('heading', { name: 'Before you start, talk to your doctor' }),
+    ).toBeVisible();
+  });
+
   it('runs the four tests in order and saves the result with the levels', async () => {
     render(<App />);
     await enterAge('30');

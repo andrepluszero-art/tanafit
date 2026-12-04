@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Exercise } from '@/data';
+import type { Stretch } from '@/data/stretches';
 import { implementOf, type LoadedItem } from '@/engine';
 import { photoMismatch } from '@/i18n/exercise';
 import { useFormat } from '@/i18n/useFormat';
@@ -20,7 +21,9 @@ export function useExerciseText() {
       implementOf(exercise, equipment) === 'kb' ? 'kb' : 'db';
 
     return {
-      name: (exercise: Exercise) => format.exercise(exercise, equipment),
+      /** A stretch has one fixed name per language; an exercise depends on the equipment. */
+      name: (exercise: Exercise | Stretch) =>
+        'kind' in exercise ? exercise.name[format.locale] : format.exercise(exercise, equipment),
 
       kind: (exercise: Exercise) =>
         t(exercise.compound ? 'exercise.compound' : 'exercise.isolation'),
@@ -77,7 +80,7 @@ export function useExerciseText() {
       },
 
       /** Technique steps in the UI language. */
-      instructions: (exercise: Exercise): { items: readonly string[]; lang: string } => ({
+      instructions: (exercise: Exercise | Stretch): { items: readonly string[]; lang: string } => ({
         items: exercise.instructions[format.locale],
         lang: format.locale,
       }),

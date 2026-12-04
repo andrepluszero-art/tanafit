@@ -11,6 +11,7 @@ import { isIsoDate } from '@/engine';
  *   #/session/2026-10-12        one workout
  *   #/allenamento/2026-10-12    the guided workout of one session
  *   #/cardio                    start or log a cardio session
+ *   #/stretching                guided stretching only, for rest days
  *   #/progress
  *   #/exercises?mode=plan&muscle=chest
  *   #/body
@@ -28,6 +29,7 @@ export type Route =
   | { name: 'session'; sessionId: string }
   | { name: 'allenamento'; sessionId: string }
   | { name: 'cardio' }
+  | { name: 'stretching' }
   | { name: 'progress' }
   | { name: 'exercises'; mode?: MuscleMode; muscle?: MuscleId }
   | { name: 'body' }
@@ -41,7 +43,12 @@ export const TABS: readonly TabName[] = ['plan', 'progress', 'exercises', 'body'
 
 /** The tab a route belongs to, if any. Sessions and cardio are part of the plan; settings have no tab. */
 export function tabOf(route: Route): TabName | undefined {
-  if (route.name === 'session' || route.name === 'allenamento' || route.name === 'cardio')
+  if (
+    route.name === 'session' ||
+    route.name === 'allenamento' ||
+    route.name === 'cardio' ||
+    route.name === 'stretching'
+  )
     return 'plan';
   return route.name === 'settings' || route.name === 'schede' || route.name === 'benvenuto'
     ? undefined
@@ -63,6 +70,7 @@ export function parseRoute(hash: string): Route {
     case 'allenamento':
       return param && isIsoDate(param) ? { name, sessionId: param } : { name: 'plan' };
     case 'cardio':
+    case 'stretching':
     case 'progress':
     case 'body':
     case 'settings':

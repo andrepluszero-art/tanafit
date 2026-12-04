@@ -186,4 +186,28 @@ describe('FinishView', () => {
     window.removeEventListener('hashchange', spy);
     navigate({ name: 'plan' }, { replace: true });
   });
+
+  it('runs the cool-down after the save, and says it is done', () => {
+    vi.useFakeTimers({ now: Date.now(), toFake: ['setInterval', 'clearInterval'] });
+    const startedAt = workoutDone(40);
+    render(<FinishView session={session()} startedAt={startedAt} />);
+    expect(screen.getByText(/^Cool-down \(\d+ min\)$/)).toBeVisible();
+    click('Start the cool-down');
+    expect(screen.getByText(/^1 of \d+$/)).toBeVisible();
+    const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
+    for (let i = 0; i < total; i++) click('Next');
+    expect(screen.getByText('Cool-down done. Well done!')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Start the cool-down' })).not.toBeInTheDocument();
+    expect(useAppStore.getState().workouts).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
+  it('lets the cool-down be skipped, back to the finish view', () => {
+    const startedAt = workoutDone(40);
+    render(<FinishView session={session()} startedAt={startedAt} />);
+    click('Start the cool-down');
+    click('Skip');
+    expect(screen.getByText('Saved in your history')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Start the cool-down' })).toBeVisible();
+  });
 });

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCoolDown, buildWarmUp, warmCoolSeconds } from '../stretching';
+import { STRETCHES } from '@/data/stretches';
+
+import { buildCoolDown, buildStretchOnly, buildWarmUp, warmCoolSeconds } from '../stretching';
 import type { LoadedItem, LoadedSession, Prescription } from '../types';
 import { catalog } from './helpers';
 
@@ -205,5 +207,31 @@ describe('buildCoolDown', () => {
   it('skips a muscle that has no stretch', () => {
     const s = session([item('Seated_Dumbbell_Palms-Up_Wrist_Curl', 5), item('Pushups', 2)]);
     expect(buildCoolDown(s, catalog, 45).map((r) => r.stretchId)).toEqual(['Elbows_Back']);
+  });
+});
+
+describe('buildStretchOnly', () => {
+  const moves = buildStretchOnly();
+
+  it('lists every mobility move, then every stretch, in dataset order', () => {
+    const expected = [
+      ...STRETCHES.filter((s) => s.kind === 'mobility'),
+      ...STRETCHES.filter((s) => s.kind === 'stretch'),
+    ].map((s) => s.id);
+    expect(moves.map((m) => m.stretchId)).toEqual(expected);
+  });
+
+  it('gives 35 s to a move and 30 s to a stretch, doubled and per side when unilateral', () => {
+    for (const move of moves) {
+      const stretch = STRETCHES.find((s) => s.id === move.stretchId)!;
+      expect(move.perSide).toBe(stretch.kind === 'stretch' && stretch.unilateral);
+      expect(move.seconds).toBe(stretch.kind === 'mobility' ? 35 : stretch.unilateral ? 60 : 30);
+    }
+  });
+
+  it('takes about 15 to 20 minutes', () => {
+    const minutes = moves.reduce((sum, m) => sum + m.seconds, 0) / 60;
+    expect(minutes).toBeGreaterThanOrEqual(15);
+    expect(minutes).toBeLessThanOrEqual(20);
   });
 });

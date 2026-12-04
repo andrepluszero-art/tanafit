@@ -19,6 +19,9 @@ const WorkoutScreen = lazy(() =>
 const CardioScreen = lazy(() =>
   import('@/features/cardio/CardioScreen').then((m) => ({ default: m.CardioScreen })),
 );
+const StretchingScreen = lazy(() =>
+  import('@/features/workout/StretchingScreen').then((m) => ({ default: m.StretchingScreen })),
+);
 const ProgressScreen = lazy(() =>
   import('@/features/progress/ProgressScreen').then((m) => ({ default: m.ProgressScreen })),
 );
@@ -46,6 +49,8 @@ function Screen({ route }: { route: Route }) {
       return <WorkoutScreen sessionId={route.sessionId} />;
     case 'cardio':
       return <CardioScreen />;
+    case 'stretching':
+      return <StretchingScreen />;
     case 'progress':
       return <ProgressScreen />;
     case 'exercises':
@@ -64,7 +69,7 @@ function Screen({ route }: { route: Route }) {
 /**
  * Until the age and the test are known (or while the safety questions block the plan) every
  * screen but the settings gives way to the first-launch flow. Settings stay reachable: backup and
- * restore must work for everyone.
+ * restore must work for everyone, and so does the light stretching, which a safety flag does not rule out.
  */
 function Gate({ route }: { route: Route }) {
   const needsOnboarding = useAppStore(
@@ -73,7 +78,12 @@ function Gate({ route }: { route: Route }) {
       store.state.fitnessTest === null ||
       needsMinorAck(store.state),
   );
-  const redirect = needsOnboarding && route.name !== 'benvenuto' && route.name !== 'settings';
+  // Light stretching is also open to who the safety questions keep from the plan.
+  const redirect =
+    needsOnboarding &&
+    route.name !== 'benvenuto' &&
+    route.name !== 'settings' &&
+    route.name !== 'stretching';
   useEffect(() => {
     if (redirect) navigate({ name: 'benvenuto' }, { replace: true });
   }, [redirect]);

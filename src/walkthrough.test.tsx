@@ -214,6 +214,13 @@ const click = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole('button', { name }));
   scan(`after "${String(name)}"`);
 };
+
+/** The whole warm-up, the way a minor has to do it: the moves, then the light set. */
+function warmUp() {
+  click(/^Inizia il riscaldamento/);
+  while (!screen.queryByRole('button', { name: 'Fatto, iniziamo' })) click('Avanti');
+  click('Fatto, iniziamo');
+}
 const clickTimes = (name: string, times: number) => {
   for (let i = 0; i < times; i++) fireEvent.click(screen.getByRole('button', { name }));
 };
@@ -466,14 +473,12 @@ describe.each(PROFILES)('walkthrough: $name', (p) => {
     expect(start).toHaveAttribute('href', `#/allenamento/${first.id}`);
     const user = userEvent.setup();
     await user.click(start);
-    expect(
-      await screen.findByText('Fai qualche minuto di riscaldamento prima di iniziare'),
-    ).toBeVisible();
+    expect(await screen.findByText(/Prima di cominciare: qualche movimento/)).toBeVisible();
     scan('warm-up');
     expect(screen.queryByRole('navigation', { name: 'Sezioni' })).toBeNull();
 
     fakeTimers();
-    click('Ho fatto, inizia');
+    warmUp();
     expect(state().active).toMatchObject({ kind: 'strength', sessionId: first.id });
     const totalSets = first.items.reduce((sum, item) => sum + item.sets, 0);
     const played = playWorkout();
@@ -601,8 +606,8 @@ describe('walkthrough: bugs', () => {
     const first = derivePlan(state()).plan.sessions[0]!;
     navigate({ name: 'allenamento', sessionId: first.id }, { replace: true });
     render(<App />);
-    await screen.findByText('Fai qualche minuto di riscaldamento prima di iniziare');
-    click('Ho fatto, inizia');
+    await screen.findByText(/Prima di cominciare: qualche movimento/);
+    warmUp();
     expect(consoleCalls).toEqual([]);
   });
 

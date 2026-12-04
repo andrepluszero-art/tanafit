@@ -109,3 +109,22 @@ export function buildCoolDown(
   }
   return result;
 }
+
+/**
+ * The "stretching only" routine for rest days: every mobility move (35 s each), then every static
+ * stretch (30 s, twice that and per side when unilateral), in dataset order.
+ */
+export function buildStretchOnly(): CoolDownStretch[] {
+  return [
+    ...STRETCHES.filter((s) => s.kind === 'mobility').map((s) => ({
+      stretchId: s.id,
+      seconds: WARM_COOL.moveSeconds,
+      perSide: false,
+    })),
+    ...STRETCHES.filter((s) => s.kind === 'stretch').map((s) => ({
+      stretchId: s.id,
+      seconds: WARM_COOL.stretchSeconds * (s.unilateral ? 2 : 1),
+      perSide: s.unilateral,
+    })),
+  ];
+}

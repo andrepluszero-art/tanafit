@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Dialog } from '@/components/Dialog';
 import { type Exercise, exercisePhotoUrl } from '@/data';
+import type { Stretch } from '@/data/stretches';
 
 import styles from './ExerciseViewer.module.css';
 import { useExerciseText } from './useExerciseText';
@@ -16,7 +17,13 @@ type Frame = 0 | 1;
  * Full-screen photos of an exercise next to its technique: animate, or hold
  * the start or end position. The steps stay put while the photos move.
  */
-export function ExerciseViewer({ exercise, onClose }: { exercise: Exercise; onClose: () => void }) {
+export function ExerciseViewer({
+  exercise,
+  onClose,
+}: {
+  exercise: Exercise | Stretch;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const text = useExerciseText();
   const techniqueId = useId();

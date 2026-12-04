@@ -948,8 +948,6 @@
       "summary": "{{minutes}} min · {{done}} of {{total}} sets"
     },
     "run": {
-      "warmup": "Do a few minutes of warm-up before you start",
-      "warmupDone": "Done, start",
       "exercise": "Exercise {{n}} of {{total}}",
       "set": "Set {{n}} of {{total}}",
       "afterSet": "Next: set {{n}} of {{total}}",
@@ -1019,6 +1017,32 @@
     "theme": {
       "on": "Dark theme: on",
       "off": "Dark theme: off"
+    },
+    "guided": {
+      "step": "{{n}} of {{total}}",
+      "side": "Side {{n}} of 2",
+      "switchSide": "Switch sides",
+      "next": "Next",
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": "Paused",
+      "howTo": "How to do it"
+    },
+    "warmup": {
+      "intro": "Before you start: a few moves to warm up and one light set.",
+      "start": "Start the warm-up ({{minutes}} min)",
+      "skip": "Skip the warm-up",
+      "lightTitle": "Light set",
+      "lightBody": "Before the first real set, do one light set to find your rhythm.",
+      "withLoad": "{{dose}} with {{load}}",
+      "lightDone": "Done, let's go"
+    },
+    "cooldown": {
+      "title": "Cool-down ({{minutes}} min)",
+      "body": "A few stretches to slow down and loosen the muscles you used.",
+      "start": "Start the cool-down",
+      "skip": "Skip",
+      "done": "Cool-down done. Well done!"
     }
   },
   "editor": {
@@ -1145,8 +1169,9 @@
     },
     "flagged": {
       "title": "Before you start, talk to your doctor",
-      "body": "You answered yes to at least one question. TanaFit will not build a plan or run the test for now. When your doctor says it is fine, answer the questions again.",
-      "redo": "Redo the questions"
+      "body": "You answered yes to at least one question. For now TanaFit will not build a plan or run the test: only light stretching is available. Stop if you feel pain, dizziness or shortness of breath. When your doctor says it is fine, answer the questions again.",
+      "redo": "Redo the questions",
+      "stretch": "Do the light stretching"
     },
     "test": {
       "title": "Starting test",
@@ -1213,5 +1238,15 @@
     "1": "Beginner",
     "2": "Intermediate",
     "3": "Advanced"
+  },
+  "stretching": {
+    "title": "Stretching only",
+    "intro": "Stretching only, about {{minutes}} minutes, for your rest days.",
+    "stop": "Stop if you feel pain, dizziness or shortness of breath.",
+    "start": "Start",
+    "exit": "Exit",
+    "doneTitle": "Done!",
+    "doneBody": "Nice work. Your body says thanks.",
+    "back": "Back to the plan"
   }
 }

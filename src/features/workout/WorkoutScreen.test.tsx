@@ -21,7 +21,7 @@ const counter = () => screen.getByText(/^\d+$/);
 /** Opens the workout and gets past the warm-up notice. */
 function begin() {
   render(<WorkoutScreen sessionId={FIRST} />);
-  click('Done, start');
+  click('Skip the warm-up');
 }
 
 beforeEach(() => {
@@ -36,12 +36,52 @@ afterEach(() => {
 });
 
 describe('WorkoutScreen: start', () => {
-  it('opens with the warm-up notice and starts the clock on "Done, start"', () => {
+  it('opens with the warm-up intro and starts the clock on "Start the warm-up"', () => {
     render(<WorkoutScreen sessionId={FIRST} />);
-    expect(screen.getByText('Do a few minutes of warm-up before you start')).toBeVisible();
+    expect(screen.getByText(/Before you start: a few moves/)).toBeVisible();
     expect(state().active).toBeNull();
-    click('Done, start');
+    click(/^Start the warm-up \(\d+ min\)$/);
     expect(state().active).toMatchObject({ kind: 'strength', sessionId: FIRST });
+  });
+
+  it('lets an adult skip the warm-up at the start and lands on set 1', () => {
+    render(<WorkoutScreen sessionId={FIRST} />);
+    click('Skip the warm-up');
+    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(state().active).toMatchObject({ kind: 'strength', sessionId: FIRST });
+  });
+
+  it('lets an adult skip from the middle of the moves', () => {
+    render(<WorkoutScreen sessionId={FIRST} />);
+    click(/^Start the warm-up/);
+    expect(screen.getByText(/^1 of \d+$/)).toBeVisible();
+    click('Skip the warm-up');
+    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+  });
+
+  it('plays the moves, then the light set, then set 1', () => {
+    render(<WorkoutScreen sessionId={FIRST} />);
+    click(/^Start the warm-up/);
+    const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
+    for (let i = 0; i < total; i++) click('Next');
+    expect(screen.getByText('Light set', { selector: 'p' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
+    expect(screen.queryByText('Set 1 of 3')).not.toBeInTheDocument();
+    click("Done, let's go");
+    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+  });
+
+  it('gives a minor no way to skip the warm-up', () => {
+    actions.setProfile({ age: 16 });
+    render(<WorkoutScreen sessionId={FIRST} />);
+    expect(screen.queryByRole('button', { name: 'Skip the warm-up' })).not.toBeInTheDocument();
+    click(/^Start the warm-up/);
+    expect(screen.queryByRole('button', { name: 'Skip the warm-up' })).not.toBeInTheDocument();
+    const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
+    for (let i = 0; i < total; i++) click('Next');
+    expect(screen.queryByRole('button', { name: 'Skip the warm-up' })).not.toBeInTheDocument();
+    click("Done, let's go");
+    expect(screen.getByText('Set 1 of 3')).toBeVisible();
   });
 
   it('shows one exercise per screen with where the user is and what comes next', () => {
@@ -88,7 +128,7 @@ describe('WorkoutScreen: start', () => {
     actions.startWorkout({ kind: 'cardio', activity: 'run' }, Date.now());
     render(<WorkoutScreen sessionId={FIRST} />);
     expect(screen.getByText('Another workout is in progress.')).toBeVisible();
-    expect(screen.queryByText('Done, start')).not.toBeInTheDocument();
+    expect(screen.queryByText('Skip the warm-up')).not.toBeInTheDocument();
   });
 });
 
@@ -266,6 +306,7 @@ describe('WorkoutScreen: reopening', () => {
     useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, null, null] } } });
     render(<WorkoutScreen sessionId={FIRST} />);
     expect(screen.getByText('Resume from: Dumbbell Goblet Squat, set 2 of 3.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /warm-up/ })).not.toBeInTheDocument();
     click('Resume');
     expect(screen.getByText('Set 2 of 3')).toBeVisible();
     expect(state().active?.startedAt).toBe(startedAt);
@@ -427,7 +468,7 @@ describe('WorkoutScreen: theme and size', () => {
     click('Dark theme: off');
     expect(localStorage.getItem('tanafit.workoutTheme')).toBe('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
-    click('Done, start');
+    click('Skip the warm-up');
     expect(document.documentElement.dataset.theme).toBe('dark');
     unmount();
     expect(document.documentElement.dataset.theme).toBeUndefined();

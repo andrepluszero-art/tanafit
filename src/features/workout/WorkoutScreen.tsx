@@ -5,7 +5,14 @@ import { Button, ButtonLink } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Muted } from '@/components/Layout';
 import type { Exercise } from '@/data';
-import { type IsoDate, type LoadedItem, type LoadedSession, nextSetTarget } from '@/engine';
+import {
+  buildWarmUp,
+  type IsoDate,
+  type LoadedItem,
+  type LoadedSession,
+  nextSetTarget,
+  warmCoolSeconds,
+} from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
@@ -21,6 +28,7 @@ import { actions, CATALOG, plannedTarget, type SetLogs, useAppStore, usePlan } f
 
 import { cueFor } from './cueFor';
 import { FinishView } from './FinishView';
+import { GuidedSteps } from './GuidedSteps';
 import { RestView } from './RestView';
 import { SetInput } from './SetInput';
 import { type Say, useVoice } from './useVoice';
@@ -41,7 +49,8 @@ export type Finish = {
   last?: { exerciseId: string; set: number };
   skipped?: readonly string[];
 };
-type Phase = 'warmup' | 'resume' | 'stale' | 'busy' | 'work' | 'rest' | 'failed';
+type Phase =
+  'warmup' | 'moves' | 'light' | 'resume' | 'stale' | 'busy' | 'work' | 'rest' | 'failed';
 
 const logsOf = (logs: SetLogs, sessionId: string, item: LoadedItem) =>
   Array.from({ length: item.sets }, (_, i) => logs[sessionId]?.[item.exerciseId]?.[i] ?? null);
@@ -127,6 +136,12 @@ function Workout({
   const rest = useRestTimer();
   const state = useAppStore((store) => store.state);
   const { equipment, active } = state;
+  // Minors cannot skip the warm-up (spec v2 �7.5).
+  const minor = state.profile.age !== null && state.profile.age < 18;
+  const warmUp = useMemo(
+    () => buildWarmUp(session, CATALOG, state.schedule.minutes),
+    [session, state.schedule.minutes],
+  );
   const setLogs = useAppStore((store) => store.setLogs);
   useWakeLock(true);
   const voice = useVoice();
@@ -205,10 +220,15 @@ function Workout({
   }
 
   if (phase === 'warmup') {
+    const warmMinutes = Math.round(warmCoolSeconds(state.schedule.minutes).warmUp / 60);
+    const begin = (next: Phase) => {
+      actions.startWorkout({ kind: 'strength', sessionId: session.id }, Date.now());
+      setPhase(next);
+    };
     return (
       <div className={styles.screen}>
         <h1 className={styles.name}>{labels.name(session)}</h1>
-        <p className={styles.dose}>{t('workout.run.warmup')}</p>
+        <p className={styles.dose}>{t('workout.warmup.intro')}</p>
         <p className={styles.secondary}>{t('workout.run.screenOn')}</p>
         <SessionNotices session={session} />
         <div className={styles.grow} />
@@ -221,15 +241,58 @@ function Workout({
         <Button
           variant="primary"
           className={styles.main}
-          onClick={() => {
-            actions.startWorkout({ kind: 'strength', sessionId: session.id }, Date.now());
-            setPhase('work');
-          }}
+          onClick={() => begin(warmUp.moves.length > 0 ? 'moves' : 'light')}
         >
-          {t('workout.run.warmupDone')}
+          {t('workout.warmup.start', { minutes: warmMinutes })}
         </Button>
+        {!minor && <Button onClick={() => begin('work')}>{t('workout.warmup.skip')}</Button>}
         <Button variant="ghost" onClick={() => navigate({ name: 'plan' })}>
           {t('workout.run.exit')}
+        </Button>
+      </div>
+    );
+  }
+
+  if (phase === 'moves') {
+    return (
+      <GuidedSteps
+        steps={warmUp.moves.map((move) => ({ ...move, perSide: false }))}
+        onDone={() => setPhase(warmUp.lightSet ? 'light' : 'work')}
+        onSkip={minor ? undefined : () => setPhase('work')}
+        skipLabel={t('workout.warmup.skip')}
+      />
+    );
+  }
+
+  if (phase === 'light') {
+    const light = warmUp.lightSet;
+    const lightExercise = light && CATALOG.byId.get(light.exerciseId);
+    if (!light || !lightExercise) return null; // not reachable: the light set is of a session exercise
+    const amount =
+      light.seconds !== undefined
+        ? t('units.seconds', { value: light.seconds })
+        : t('units.reps', { count: light.reps ?? 0 });
+    const dose =
+      light.weight !== undefined
+        ? t('workout.warmup.withLoad', {
+            dose: amount,
+            load: text.load(lightExercise, light.weight),
+          })
+        : amount;
+    return (
+      <div className={styles.screen}>
+        <Announce
+          say={voice.say}
+          text={[t('workout.warmup.lightTitle'), text.name(lightExercise), dose].join('. ')}
+        />
+        <p className={styles.setLabel}>{t('workout.warmup.lightTitle')}</p>
+        <h1 className={styles.name}>{text.name(lightExercise)}</h1>
+        <ExercisePhoto exercise={lightExercise} large className={styles.photo} />
+        <p className={styles.dose}>{dose}</p>
+        <p className={styles.secondary}>{t('workout.warmup.lightBody')}</p>
+        <div className={styles.grow} />
+        <Button variant="primary" className={styles.main} onClick={() => setPhase('work')}>
+          {t('workout.warmup.lightDone')}
         </Button>
       </div>
     );
