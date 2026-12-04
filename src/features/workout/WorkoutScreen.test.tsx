@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as engine from '@/engine';
 import { beep } from '@/lib/beep';
 import { navigate } from '@/lib/router';
 import { actions, useAppStore } from '@/store';
@@ -8,6 +9,10 @@ import { actions, useAppStore } from '@/store';
 import { WorkoutScreen } from './WorkoutScreen';
 
 vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
+vi.mock('@/engine', async (importOriginal) => {
+  const original = await importOriginal<typeof engine>();
+  return { ...original, buildWarmUp: vi.fn(original.buildWarmUp) };
+});
 
 // The sample plan starts on Monday 2026-10-19 with "Full body A" (14 sets, 6 exercises: squat 3,
 // bench press 2, row 3, deadlift 2, pullover 2, plank 2).
@@ -72,6 +77,45 @@ describe('WorkoutScreen: start', () => {
     expect(screen.queryByText('Set 1 of 3')).not.toBeInTheDocument();
     click("Done, let's go");
     expect(screen.getByText('Set 1 of 3')).toBeVisible();
+  });
+
+  describe('a timed light set', () => {
+    const timedLight = async () => {
+      const original = await vi.importActual<typeof engine>('@/engine');
+      vi.mocked(engine.buildWarmUp).mockImplementation((...args) => ({
+        ...original.buildWarmUp(...args),
+        moves: [],
+        lightSet: { exerciseId: 'Plank', seconds: 25 },
+      }));
+    };
+    afterEach(() => vi.mocked(engine.buildWarmUp).mockReset());
+
+    it('shows a start button and a countdown before the done button', async () => {
+      await timedLight();
+      render(<WorkoutScreen sessionId={FIRST} />);
+      click(/^Start the warm-up/);
+      expect(screen.getByText('25', { selector: 'output' })).toBeVisible();
+      click('Go');
+      advance(5);
+      expect(screen.getByText('20', { selector: 'output' })).toBeVisible();
+      advance(20);
+      expect(screen.queryByRole('button', { name: 'Go' })).not.toBeInTheDocument();
+      click("Done, let's go");
+      expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    });
+
+    it('keeps the done button locked for a minor until the countdown ends', async () => {
+      actions.setProfile({ age: 16 });
+      await timedLight();
+      render(<WorkoutScreen sessionId={FIRST} />);
+      click(/^Start the warm-up/);
+      expect(screen.getByRole('button', { name: "Done, let's go" })).toBeDisabled();
+      click('Go');
+      advance(10);
+      expect(screen.getByRole('button', { name: "Done, let's go" })).toBeDisabled();
+      advance(15);
+      expect(screen.getByRole('button', { name: "Done, let's go" })).toBeEnabled();
+    });
   });
 
   it('gives a minor no way to skip the warm-up', () => {

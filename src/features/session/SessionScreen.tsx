@@ -15,7 +15,9 @@ import { MissedBanner } from '@/features/plan/MissedBanner';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ProgressDetails } from '@/features/progress/ProgressDetails';
 import { ShareSheet } from '@/features/social/ShareSheet';
+import { CoolDown } from '@/features/workout/CoolDown';
 import { FinishView } from '@/features/workout/FinishView';
+import { useCoolDownPlan } from '@/features/workout/useCoolDownPlan';
 import { useFormat } from '@/i18n/useFormat';
 import { navigate, routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
@@ -71,6 +73,9 @@ function Workout({
   // Set when the user concludes the workout from here: the end screen stays up after it is saved.
   const [discarding, setDiscarding] = useState(false);
   const [finished, setFinished] = useState<number | null>(null);
+  const [cooling, setCooling] = useState(false);
+  const workout = useAppStore((store) => store.workouts.find((w) => w.id === `s:${session.id}`));
+  const coolPlan = useCoolDownPlan(session);
   const [sharing, setSharing] = useState<{
     kind: MessageKind;
     context: Parameters<typeof ShareSheet>[0]['context'];
@@ -81,6 +86,21 @@ function Workout({
   const percent = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   if (finished !== null) return <FinishView session={session} startedAt={finished} />;
+  if (cooling) {
+    return (
+      <CoolDown
+        session={session}
+        onDone={() => setCooling(false)}
+        onSkip={() => setCooling(false)}
+      />
+    );
+  }
+  // After a reload the end screen is gone: a workout done today can still get its cool-down.
+  const canCoolDown =
+    !active &&
+    workout?.date === today &&
+    workout.coolDown === undefined &&
+    coolPlan.steps.length > 0;
 
   return (
     <Page>
@@ -155,6 +175,11 @@ function Workout({
         </ButtonLink>
       )}
       {active && !running && <Muted small>{t('workout.busy')}</Muted>}
+      {canCoolDown && (
+        <Button block onClick={() => setCooling(true)}>
+          {t('workout.cooldown.title', { minutes: coolPlan.minutes })}
+        </Button>
+      )}
 
       <EffortNote session={session} />
       <SessionNotices session={session} />

@@ -67,6 +67,7 @@ export const actions = {
   finishWorkout: bind(workouts.finishWorkout),
   cancelWorkout: bind(workouts.cancelWorkout),
   discardWorkout: bind(workouts.discardWorkout),
+  addCoolDown: bind(workouts.addCoolDown),
   logCardio: bind(workouts.logCardio),
 
   setSocial: bind(social.setSocial),

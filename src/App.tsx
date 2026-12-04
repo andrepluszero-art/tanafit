@@ -78,12 +78,16 @@ function Gate({ route }: { route: Route }) {
       store.state.fitnessTest === null ||
       needsMinorAck(store.state),
   );
-  // Light stretching is also open to who the safety questions keep from the plan.
+  // Light stretching is open during the first launch only to who the safety questions keep from
+  // the plan, once the age is known and no parent's confirmation is pending.
+  const stretchingOpen = useAppStore(
+    (store) => canPlan(store.state) === 'safetyBlocked' && !needsMinorAck(store.state),
+  );
   const redirect =
     needsOnboarding &&
     route.name !== 'benvenuto' &&
     route.name !== 'settings' &&
-    route.name !== 'stretching';
+    !(route.name === 'stretching' && stretchingOpen);
   useEffect(() => {
     if (redirect) navigate({ name: 'benvenuto' }, { replace: true });
   }, [redirect]);

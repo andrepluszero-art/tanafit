@@ -222,6 +222,42 @@ describe('first launch', () => {
     ).toBeVisible();
   });
 
+  describe('stretching-only route during the first launch', () => {
+    const flagged = (age: number | null, minorAck: string | null) =>
+      useAppStore.setState((s) => ({
+        state: {
+          ...s.state,
+          profile: { ...s.state.profile, age },
+          safety: { flagged: true, date: TEST_TODAY },
+          minorAck,
+        },
+      }));
+
+    it('is not reachable without the age', async () => {
+      flagged(null, null);
+      navigate({ name: 'stretching' }, { replace: true });
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: 'Welcome to TanaFit' })).toBeVisible();
+      expect(window.location.hash).toBe('#/benvenuto');
+    });
+
+    it('is not reachable for an under-14 without the parent confirmation', async () => {
+      flagged(12, null);
+      navigate({ name: 'stretching' }, { replace: true });
+      render(<App />);
+      await vi.waitFor(() => expect(window.location.hash).toBe('#/benvenuto'));
+      expect(screen.queryByRole('heading', { name: 'Stretching only' })).toBeNull();
+    });
+
+    it('is reachable for a flagged user who completed the age and the confirmation', async () => {
+      flagged(12, TEST_TODAY);
+      navigate({ name: 'stretching' }, { replace: true });
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: 'Stretching only' })).toBeVisible();
+      expect(window.location.hash).toBe('#/stretching');
+    });
+  });
+
   it('runs the four tests in order and saves the result with the levels', async () => {
     render(<App />);
     await enterAge('30');

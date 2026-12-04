@@ -132,6 +132,30 @@ export function rateStrengthWorkout(
   };
 }
 
+/**
+ * Adds the cool-down done after a strength workout was saved to its duration (and so to kcal).
+ * `minutes` is the time actually spent: rounded, at least 1, at most `maxMinutes`. It is added once.
+ */
+export function addCoolDown(
+  s: Snapshot,
+  sessionId: IsoDate,
+  minutes: number,
+  maxMinutes: number,
+): Patch {
+  const log = s.workouts.find((w) => w.id === `s:${sessionId}`);
+  if (!log || log.coolDown !== undefined) return {};
+  const added = Math.min(Math.max(1, Math.round(maxMinutes)), Math.max(1, Math.round(minutes)));
+  const total = log.minutes + added;
+  return {
+    workouts: upsert(s.workouts, {
+      ...log,
+      minutes: total,
+      coolDown: added,
+      kcal: kcalFor(s, (i) => MET.strength[i], total, log.rpe),
+    }),
+  };
+}
+
 /** Records a cardio session done earlier, without a timer. */
 export function logCardio(
   s: Snapshot,

@@ -4,14 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import {
   adjustAfterSet,
-  buildCoolDown,
   changesAfter,
   type EndFeedback,
   levelChanges,
   levelsAt,
   type LoadedSession,
   type NextSessionChange,
-  warmCoolSeconds,
 } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
@@ -20,8 +18,9 @@ import { navigate } from '@/lib/router';
 import { workoutContext } from '@/social/messages';
 import { actions, CATALOG, plannedTarget, sessionProgress, useAppStore, usePlan } from '@/store';
 
-import { GuidedSteps } from './GuidedSteps';
+import { CoolDown } from './CoolDown';
 import { SetInput } from './SetInput';
+import { useCoolDownPlan } from './useCoolDownPlan';
 import styles from './Workout.module.css';
 
 /** Largest value of a set, whatever the plan says: the same cap as `logSet`. stima (spec v2 §7.1) */
@@ -144,17 +143,16 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
   const lastDone = last ? (setLogs[session.id]?.[last.exerciseId]?.[last.set] ?? null) : null;
   const lastTimed = lastItem?.prescription.type === 'timed';
 
-  // The cool-down is not saved anywhere: it only guides the stretches.
-  const coolDown = buildCoolDown(session, CATALOG, state.schedule.minutes);
-  const coolMinutes = Math.round(warmCoolSeconds(state.schedule.minutes).coolDown / 60);
+  // A completed cool-down adds its minutes to the saved workout (see CoolDown).
+  const { steps: coolDown, minutes: coolMinutes } = useCoolDownPlan(session);
+  const coolDone = cooling === 'done' || workout?.coolDown !== undefined;
 
   if (cooling === 'running') {
     return (
-      <GuidedSteps
-        steps={coolDown}
+      <CoolDown
+        session={session}
         onDone={() => setCooling('done')}
         onSkip={() => setCooling('idle')}
-        skipLabel={t('workout.cooldown.skip')}
       />
     );
   }
@@ -242,7 +240,7 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
       {coolDown.length > 0 && (
         <div className={styles.actions}>
           <p className={styles.setLabel}>{t('workout.cooldown.title', { minutes: coolMinutes })}</p>
-          {cooling === 'done' ? (
+          {coolDone ? (
             <p className={styles.notice} role="status">
               {t('workout.cooldown.done')}
             </p>

@@ -84,6 +84,17 @@ describe('backup files', () => {
     expect(usePhotoStore.getState().photos).toHaveLength(1);
   });
 
+  it('keeps the cool-down minutes of a workout, and still reads one without', async () => {
+    const withCool = { ...WORKOUT, minutes: 44, coolDown: 4 };
+    applyPatch(() => ({ workouts: [withCool] }));
+    await restoreBackup(parseBackup(JSON.stringify(await createBackup())));
+    expect(useAppStore.getState().workouts).toEqual([withCool]);
+
+    applyPatch(() => ({ workouts: [WORKOUT] }));
+    await restoreBackup(parseBackup(JSON.stringify(await createBackup())));
+    expect(useAppStore.getState().workouts).toEqual([WORKOUT]);
+  });
+
   it('keeps every v2 field: test with the pull, safety, levels over time, easier swaps, feedback, voice', async () => {
     applyPatch((s) => ({
       state: {

@@ -235,6 +235,8 @@ export const WorkoutLogSchema = z.object({
   rpe: z.int().min(1).max(10).nullable(),
   kcal: z.int().nonnegative().nullable(),
   label: z.string().optional(),
+  /** Minutes of cool-down already added to `minutes`; set once, so it is never added twice. */
+  coolDown: z.int().positive().optional(),
 });
 
 export const HistoryEntrySchema = z.object({

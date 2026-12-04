@@ -199,6 +199,8 @@ describe('FinishView', () => {
     expect(screen.getByText('Cool-down done. Well done!')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Start the cool-down' })).not.toBeInTheDocument();
     expect(useAppStore.getState().workouts).toHaveLength(1);
+    // The minutes of the cool-down are added to the saved duration, once.
+    expect(useAppStore.getState().workouts[0]).toMatchObject({ minutes: 41, coolDown: 1 });
     vi.useRealTimers();
   });
 
@@ -209,5 +211,8 @@ describe('FinishView', () => {
     click('Skip');
     expect(screen.getByText('Saved in your history')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Start the cool-down' })).toBeVisible();
+    // Skipped: nothing is added.
+    expect(useAppStore.getState().workouts[0]?.minutes).toBe(40);
+    expect(useAppStore.getState().workouts[0]?.coolDown).toBeUndefined();
   });
 });

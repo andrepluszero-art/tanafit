@@ -441,3 +441,57 @@ describe('SessionScreen: timed workout', () => {
     expect(useAppStore.getState().setLogs[FIRST]).toBeUndefined();
   });
 });
+
+describe('SessionScreen: cool-down after a reload', () => {
+  const saved = (date: string, extra: object = {}) =>
+    useAppStore.setState({
+      workouts: [
+        {
+          id: `s:${FIRST}`,
+          kind: 'strength',
+          date,
+          startedAt: 1,
+          minutes: 40,
+          sessionId: FIRST,
+          rpe: null,
+          kcal: null,
+          ...extra,
+        },
+      ],
+    });
+  const button = () => screen.queryByRole('button', { name: /^Cool-down \(\d+ min\)$/ });
+
+  it('offers it for a workout done today, runs it and adds the minutes once', async () => {
+    saved('2026-10-14');
+    render(<SessionScreen sessionId={FIRST} />);
+    await userEvent.click(button()!);
+    const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
+    for (let i = 0; i < total; i++)
+      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(useAppStore.getState().workouts[0]).toMatchObject({ minutes: 41, coolDown: 1 });
+    expect(button()).toBeNull();
+  });
+
+  it('adds nothing when it is skipped', async () => {
+    saved('2026-10-14');
+    render(<SessionScreen sessionId={FIRST} />);
+    await userEvent.click(button()!);
+    await userEvent.click(screen.getByRole('button', { name: 'Skip' }));
+    expect(useAppStore.getState().workouts[0]?.minutes).toBe(40);
+    expect(button()).not.toBeNull();
+  });
+
+  it('is not offered for an older workout, one already cooled down, or none saved', () => {
+    saved('2026-10-13');
+    const { unmount } = render(<SessionScreen sessionId={FIRST} />);
+    expect(button()).toBeNull();
+    unmount();
+    saved('2026-10-14', { coolDown: 4, minutes: 44 });
+    const second = render(<SessionScreen sessionId={FIRST} />);
+    expect(button()).toBeNull();
+    second.unmount();
+    useAppStore.setState({ workouts: [] });
+    render(<SessionScreen sessionId={FIRST} />);
+    expect(button()).toBeNull();
+  });
+});

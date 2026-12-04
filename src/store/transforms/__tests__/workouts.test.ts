@@ -7,6 +7,7 @@ import { derivePlan } from '../../derived';
 import type { Snapshot } from '../../types';
 import { logSet } from '../tracking';
 import {
+  addCoolDown,
   cancelWorkout,
   discardWorkout,
   FEEDBACK_RPE,
@@ -167,6 +168,37 @@ describe('rateStrengthWorkout', () => {
 
   it('does nothing without a saved workout', () => {
     expect(rateStrengthWorkout(base, first.id, 'ok')).toEqual({});
+  });
+});
+
+describe('addCoolDown', () => {
+  const saved = () => {
+    const s = started();
+    return apply(s, finishWorkout(s, { now: t0 + 40 * MIN, rpe: 6 }));
+  };
+
+  it('adds the minutes spent, marks it and recomputes kcal', () => {
+    const s = saved();
+    const w = apply(s, addCoolDown(s, first.id, 4.4, 6)).workouts[0]!;
+    expect(w.minutes).toBe(44);
+    expect(w.coolDown).toBe(4);
+    expect(w.kcal).toBe(estimateKcal(MET.strength[intensityFromRpe(6)], 80, 44));
+  });
+
+  it('adds at least one minute and at most the cap', () => {
+    const s = saved();
+    expect(apply(s, addCoolDown(s, first.id, 0.1, 6)).workouts[0]!.minutes).toBe(41);
+    expect(apply(s, addCoolDown(s, first.id, 30, 6)).workouts[0]!.minutes).toBe(46);
+  });
+
+  it('adds only once', () => {
+    const s = saved();
+    const once = apply(s, addCoolDown(s, first.id, 4, 6));
+    expect(addCoolDown(once, first.id, 4, 6)).toEqual({});
+  });
+
+  it('does nothing without a saved workout', () => {
+    expect(addCoolDown(base, first.id, 4, 6)).toEqual({});
   });
 });
 

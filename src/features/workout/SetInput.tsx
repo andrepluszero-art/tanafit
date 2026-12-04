@@ -69,7 +69,7 @@ export function SetInput({ target, initial, max, timed, countdown, onConfirm, sa
 }
 
 /** Countdown of a timed set, with a beep at 3-2-1 and at zero. */
-function Hold({
+export function Hold({
   seconds,
   onDone,
   unit,

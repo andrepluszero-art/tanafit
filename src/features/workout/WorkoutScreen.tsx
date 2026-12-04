@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, ButtonLink } from '@/components/Button';
@@ -30,7 +30,7 @@ import { cueFor } from './cueFor';
 import { FinishView } from './FinishView';
 import { GuidedSteps } from './GuidedSteps';
 import { RestView } from './RestView';
-import { SetInput } from './SetInput';
+import { Hold, SetInput } from './SetInput';
 import { type Say, useVoice } from './useVoice';
 import styles from './Workout.module.css';
 
@@ -308,8 +308,13 @@ function Workout({
         <ExercisePhoto exercise={lightExercise} large className={styles.photo} />
         <p className={styles.dose}>{dose}</p>
         <p className={styles.secondary}>{t('workout.warmup.lightBody')}</p>
-        <div className={styles.grow} />
-        <LightSetDone minor={minor} onDone={toWork} label={t('workout.warmup.lightDone')} />
+        <LightSetDone
+          minor={minor}
+          seconds={light.seconds}
+          say={voice.say}
+          onDone={toWork}
+          label={t('workout.warmup.lightDone')}
+        />
       </div>
     );
   }
@@ -613,25 +618,46 @@ function Announce({ text, say }: { text: string; say: Say }) {
 /** Seconds a minor waits before the light set can be marked done: enough to actually do it. stima */
 const LIGHT_SET_SECONDS = 20;
 
-/** "Done" for the light set; for a minor it unlocks only after the set could have been done. */
+/**
+ * "Done" for the light set. A timed one has its countdown first; for a minor the button unlocks
+ * only after the set could have been done: when the countdown ends, or after a fixed wait.
+ */
 function LightSetDone({
   minor,
+  seconds,
+  say,
   onDone,
   label,
 }: {
   minor: boolean;
+  seconds?: number;
+  say: Say;
   onDone: () => void;
   label: string;
 }) {
+  const { t } = useTranslation();
+  const timed = seconds !== undefined;
+  const [held, setHeld] = useState(false);
   const [ready, setReady] = useState(!minor);
+  const finishHold = useCallback(() => {
+    setHeld(true);
+    setReady(true);
+  }, []);
   useEffect(() => {
-    if (ready) return;
+    if (ready || timed) return;
     const timer = setTimeout(() => setReady(true), LIGHT_SET_SECONDS * 1000);
     return () => clearTimeout(timer);
-  }, [ready]);
+  }, [ready, timed]);
   return (
-    <Button variant="primary" className={styles.main} disabled={!ready} onClick={onDone}>
-      {label}
-    </Button>
+    <>
+      {timed && !held ? (
+        <Hold seconds={seconds} onDone={finishHold} unit={t('workout.run.unitSeconds')} say={say} />
+      ) : (
+        <div className={styles.grow} />
+      )}
+      <Button variant="primary" className={styles.main} disabled={!ready} onClick={onDone}>
+        {label}
+      </Button>
+    </>
   );
 }
