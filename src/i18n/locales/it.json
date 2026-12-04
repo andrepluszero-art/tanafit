@@ -1088,7 +1088,7 @@
     },
     "test": {
       "title": "Test iniziale",
-      "progress": "Prova {{n}} di 4",
+      "progress": "Prova {{n}} di {{total}}",
       "warning": "Fermati se senti dolore o la tecnica peggiora. Mai fino allo sfinimento.",
       "skip": "Salta prova",
       "start": "Via",
@@ -1109,6 +1109,14 @@
         "retryHigh": "Venti o più al muro. Riprova sulle ginocchia per capire dove sei davvero.",
         "retry": "Riprova sulle ginocchia",
         "keep": "Tieni questo risultato"
+      },
+      "pull": {
+        "title": "Trazioni",
+        "explain": "Appeso a una sbarra ben fissata, a mani ben salde, tira il mento sopra la sbarra e torna giù con le braccia distese. Quante ne fai con una buona tecnica? Se non ne fai, lascia zero e prosegui.",
+        "row": {
+          "title": "Rematore inverso",
+          "explain": "Sotto una sbarra ben fissata, a un'altezza che ti permette di stare con il corpo in linea retta, tira il petto verso la sbarra. Quanti ne fai con una buona tecnica? Se non riesci, lascia zero o salta."
+        }
       },
       "chair": {
         "title": "Alzate dalla sedia",

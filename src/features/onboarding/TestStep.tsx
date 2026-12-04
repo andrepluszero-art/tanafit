@@ -14,11 +14,13 @@ import { TimedTest } from './TimedTest';
 
 type PushAttempt = NonNullable<FitnessTestResult['push']>;
 type PlankResult = NonNullable<FitnessTestResult['plank']>;
-export type TestValue = PushAttempt | PlankResult | number | null;
+type PullResult = NonNullable<FitnessTestResult['pull']>;
+export type TestValue = PushAttempt | PlankResult | PullResult | number | null;
 
 // Upper limits of the counters. Push-ups 30, bridge 20 and plank 60 s come from the spec (§6.2);
 // the chair stand has none in the spec: stima (spec v2 §6.2).
-const MAX = { push: 30, chair: 40, bridge: 20, plank: 60 } as const;
+// Pull-ups and inverted rows: 30 like the push-ups, stima (spec v2 §6.2).
+const MAX = { push: 30, pull: 30, chair: 40, bridge: 20, plank: 60 } as const;
 const CHAIR_SECONDS = 30; // 30-s Chair Stand, Rikli & Jones
 // stima (spec v2 §6.3): from 20 push-ups on the wall we propose the knees
 const WALL_RETRY_FROM = 20;
@@ -117,6 +119,35 @@ function PlankTest({ onResult }: { onResult: (value: PlankResult) => void }) {
   );
 }
 
+/** Pull-ups first; with none, inverted rows (0 there too is an answer: level 0). */
+function PullTest({
+  phase,
+  onPhase,
+  onResult,
+}: {
+  phase: PullResult['variant'];
+  onPhase: (phase: PullResult['variant']) => void;
+  onResult: (value: PullResult) => void;
+}) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState(0);
+  const confirm = () => {
+    if (phase === 'pullup' && value === 0) {
+      onPhase('row');
+      return;
+    }
+    onResult({ variant: phase, reps: value });
+  };
+  return (
+    <Stack gap={4}>
+      <Counter value={value} max={MAX.pull} onChange={setValue} />
+      <Button variant="primary" block onClick={confirm}>
+        {t('onboarding.next')}
+      </Button>
+    </Stack>
+  );
+}
+
 function CountTest({ max, onResult }: { max: number; onResult: (value: number) => void }) {
   const { t } = useTranslation();
   const [value, setValue] = useState(0);
@@ -140,12 +171,18 @@ type Props = {
 /** One test per screen: two lines of explanation, the safety warning, the input and "Skip". */
 export function TestStep({ kind, sex, onResult }: Props) {
   const { t } = useTranslation();
+  const [pullPhase, setPullPhase] = useState<PullResult['variant']>('pullup');
+  // The inverted-row question has its own title and explanation.
+  const text = kind === 'pull' && pullPhase === 'row' ? 'pull.row' : kind;
   return (
     <Stack gap={4}>
-      <h2>{t(`onboarding.test.${kind}.title`)}</h2>
-      <Muted>{t(`onboarding.test.${kind}.explain`)}</Muted>
+      <h2>{t(`onboarding.test.${text}.title`)}</h2>
+      <Muted>{t(`onboarding.test.${text}.explain`)}</Muted>
       <Banner tone="warning">{t('onboarding.test.warning')}</Banner>
       {kind === 'push' && <PushTest sex={sex} onResult={onResult} />}
+      {kind === 'pull' && (
+        <PullTest key={pullPhase} phase={pullPhase} onPhase={setPullPhase} onResult={onResult} />
+      )}
       {kind === 'chair' && (
         <TimedTest seconds={CHAIR_SECONDS} mode="fixed" max={MAX.chair} onConfirm={onResult} />
       )}

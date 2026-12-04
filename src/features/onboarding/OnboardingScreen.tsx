@@ -13,14 +13,20 @@ import { navigate, type OnboardingStep } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
 import { actions, needsMinorAck, useAppStore } from '@/store';
 
-import { safetyQuestions, TESTS } from './constants';
+import { safetyQuestions, type TestKind, testSteps } from './constants';
 import styles from './Onboarding.module.css';
 import { TestStep, type TestValue } from './TestStep';
 
 const AGE_RANGE = { min: 10, max: 110 } as const; // same limits as the stored profile
 const SEXES: readonly Sex[] = ['male', 'female'];
 const ZONE_LIST: readonly Zone[] = ['push', 'pull', 'legs', 'posterior', 'core'];
-const RESULT_KEYS = ['push', 'chairStand', 'bridge', 'plank'] as const;
+const RESULT_KEY = {
+  push: 'push',
+  pull: 'pull',
+  chair: 'chairStand',
+  bridge: 'bridge',
+  plank: 'plank',
+} as const satisfies Record<TestKind, keyof FitnessTestResult>;
 
 type Step =
   | { k: 'welcome' }
@@ -56,9 +62,11 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
   const { t } = useTranslation();
   const today = useToday();
   const profile = useAppStore((store) => store.state.profile);
+  // The pull-up test is only offered to who declared the bar.
+  const kinds = testSteps(useAppStore((store) => store.state.equipment.bar === true));
   const [step, setStep] = useState<Step>(() => initialStep(requested));
   const [ageMissing, setAgeMissing] = useState(false);
-  const [results, setResults] = useState<Partial<Record<(typeof RESULT_KEYS)[number], TestValue>>>(
+  const [results, setResults] = useState<Partial<Record<(typeof RESULT_KEY)[TestKind], TestValue>>>(
     {},
   );
 
@@ -87,15 +95,16 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
   };
 
   const testResult = (i: number, value: TestValue) => {
-    const next = { ...results, [RESULT_KEYS[i] as string]: value };
+    const next = { ...results, [RESULT_KEY[kinds[i] ?? 'push']]: value };
     setResults(next);
-    if (i < TESTS.length - 1) {
+    if (i < kinds.length - 1) {
       setStep({ k: 'test', i: i + 1 });
       return;
     }
     actions.saveFitnessTest({
       date: today,
       push: (next.push ?? null) as FitnessTestResult['push'],
+      ...(kinds.includes('pull') && { pull: (next.pull ?? null) as FitnessTestResult['pull'] }),
       chairStand: (next.chairStand ?? null) as FitnessTestResult['chairStand'],
       bridge: (next.bridge ?? null) as FitnessTestResult['bridge'],
       plank: (next.plank ?? null) as FitnessTestResult['plank'],
@@ -218,12 +227,12 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
 
     case 'test': {
       const { i } = step;
-      const kind = TESTS[i] ?? 'push';
+      const kind = kinds[i] ?? 'push';
       return (
         <Page>
           <ScreenTitle
             title={t('onboarding.test.title')}
-            intro={t('onboarding.test.progress', { n: i + 1 })}
+            intro={t('onboarding.test.progress', { n: i + 1, total: kinds.length })}
           />
           <TestStep
             key={kind}

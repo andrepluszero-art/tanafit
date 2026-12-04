@@ -38,17 +38,21 @@ function withTest(
 
 const base = makeInput();
 
+const andreaTest = test({
+  push: { variant: 'floor', reps: 15 },
+  chairStand: 15,
+  bridge: 20,
+  plank: { variant: 'floor', seconds: 45 },
+});
+// He does 5 pull-ups (and 10 inverted rows): the bar test gives pull L2.
 const andrea = withTest(
   andreaInput(['chest', 'back']),
-  test({
-    push: { variant: 'floor', reps: 15 },
-    chairStand: 15,
-    bridge: 20,
-    plank: { variant: 'floor', seconds: 45 },
-  }),
+  { ...andreaTest, pull: { variant: 'pullup', reps: 5 } },
   'male',
   22,
 );
+// The same without the pull-up test (pull = push - 1): the plan of the checks written before it.
+const andreaNoPull = withTest(andreaInput(['chest', 'back']), andreaTest, 'male', 22);
 
 const womanTest = test({
   push: { variant: 'wall', reps: 5 },
@@ -284,7 +288,7 @@ describe('profili di prova (spec v2 §6.6)', () => {
 
   it('profilo 1: il rematore inverso sotto il minimo si toglie se il rematore con asciugamano è già nella sessione (rete di sicurezza)', () => {
     // Il piano non mette più due varianti della stessa catena nella stessa sessione: la sessione è forzata a mano.
-    const plan = buildPlan(andrea, catalog);
+    const plan = buildPlan(andreaNoPull, catalog);
     const towel = plan.sessions
       .flatMap((s) => s.items)
       .find((i) => i.exerciseId === 'Towel_Row' || i.pattern === 'pull_horizontal')!;
@@ -299,7 +303,7 @@ describe('profili di prova (spec v2 §6.6)', () => {
           }
         : s,
     );
-    const first = computeLoads({ ...plan, sessions }, andrea, catalog).sessions[0]!;
+    const first = computeLoads({ ...plan, sessions }, andreaNoPull, catalog).sessions[0]!;
     expect(first.notices).toContainEqual({
       kind: 'covered',
       exerciseId: 'Inverted_Row',
@@ -317,7 +321,7 @@ describe('profili di prova (spec v2 §6.6)', () => {
   });
 
   it('profilo 1: lo stacco rumeno con i manubri di Andrea parte dal minimo del range, non sotto', () => {
-    const rdl = weekOf('1').flatMap((s) =>
+    const rdl = firstWeek(andreaNoPull).flatMap((s) =>
       s.items.filter((i) => i.exerciseId === 'Stiff-Legged_Dumbbell_Deadlift'),
     );
     expect(rdl.length).toBeGreaterThan(0);

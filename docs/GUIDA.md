@@ -23,7 +23,10 @@ cancellati.
    parte: puoi **Rifare le domande** quando vuoi. TanaFit non sostituisce il parere di un medico.
 3. Poi il **test iniziale**, circa 5 minuti: piegamenti (al muro, sulle ginocchia o a terra),
    alzate dalla sedia in 30 secondi, ponte glutei, plank. Fermati se la tecnica peggiora o senti
-   dolore, mai a sfinimento. Puoi saltare una prova: quella zona parte dal livello più facile.
+   dolore, mai a sfinimento. Se hai indicato la **sbarra** tra gli attrezzi c'è una prova in più:
+   quante **trazioni** riesci a fare (se zero, quanti **rematori inversi**). Puoi saltare una prova:
+   quella zona parte dal livello più facile (senza la prova delle trazioni, la tirata parte un livello
+   sotto la spinta).
 4. Dal test l'app ricava un **livello per ogni zona** (spinta, tirata, gambe, posteriore, tronco).
    Lo vedi nel Profilo, dove puoi **Rifare il test** o **Rifare le domande di sicurezza**. Se cambi
    il **sesso** nel Profilo, i livelli si ricalcolano dal test già fatto (se una zona è già salita

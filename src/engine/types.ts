@@ -14,10 +14,14 @@ export type PushVariant = 'wall' | 'knees' | 'floor';
 export type PlankVariant = 'knees' | 'floor';
 export type EndFeedback = 'easy' | 'ok' | 'hard';
 
+export type PullVariant = 'pullup' | 'row';
+
 /** Result of the initial fitness test; a test not done is `null`. */
 export type FitnessTestResult = {
   date: IsoDate;
   push: { variant: PushVariant; reps: number } | null;
+  /** Pull-ups, or inverted rows when there are none; only asked with a pull-up bar. Absent: not asked. */
+  pull?: { variant: PullVariant; reps: number } | null;
   chairStand: number | null;
   bridge: number | null;
   plank: { variant: PlankVariant; seconds: number } | null;

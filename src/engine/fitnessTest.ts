@@ -7,6 +7,7 @@ import type {
   IsoDate,
   LevelEntry,
   PlankVariant,
+  PullVariant,
   PushVariant,
   Sex,
   Zone,
@@ -32,6 +33,16 @@ export function bestPushAttempt(a: Attempt, b: Attempt, sex: Sex): Attempt {
   return pushLevel(sex, b) > pushLevel(sex, a) ? b : a;
 }
 
+// stima (spec v2 §6.3) — soglie provvisorie da approvare: [L1, L2] of the pull test. Pull-ups
+// count in full (chin to the bar); a woman needs fewer (as for push-ups, the sexes differ). Inverted
+// rows (the easier exercise of the chain) never give L2, like the knee push-up for a man.
+const PULLUPS: Record<Sex, readonly [number, number]> = { male: [1, 5], female: [1, 3] };
+const ROWS: Record<Sex, readonly [number, number]> = { male: [5, Infinity], female: [3, Infinity] };
+
+function pullLevel(sex: Sex, { variant, reps }: NonNullable<FitnessTestResult['pull']>): ZoneLevel {
+  return byThresholds(reps, (variant === 'pullup' ? PULLUPS : ROWS)[sex]);
+}
+
 // stima (spec v2 §6.3): thresholds [L1, L2]
 const CHAIR_STAND: Record<Sex, readonly [number, number]> = { male: [14, 20], female: [12, 18] };
 const BRIDGE = [8, 15] as const; // stima (spec v2 §6.3), no source
@@ -47,7 +58,8 @@ function byThresholds(value: number, [l1, l2]: readonly [number, number]): ZoneL
 /**
  * Starting level of each zone from the initial test. The test gives at most
  * L2 (L3 comes only from progression) and at most L1 under 14. A test not
- * done counts as level 0. There is no pull test: pull = push - 1, minimum 0.
+ * done counts as level 0. The pull level comes from the pull-up test when it
+ * was done (only with a bar); otherwise pull = push - 1, minimum 0.
  */
 export function levelsFromTest(
   result: FitnessTestResult | null,
@@ -59,7 +71,7 @@ export function levelsFromTest(
   const push = result?.push ? fit(pushLevel(sex, result.push)) : 0;
   return {
     push,
-    pull: Math.max(0, push - 1) as ZoneLevel,
+    pull: result?.pull ? fit(pullLevel(sex, result.pull)) : (Math.max(0, push - 1) as ZoneLevel),
     legs: result?.chairStand != null ? fit(byThresholds(result.chairStand, CHAIR_STAND[sex])) : 0,
     posterior: result?.bridge != null ? fit(byThresholds(result.bridge, BRIDGE)) : 0,
     core: result?.plank ? fit(byThresholds(result.plank.seconds, PLANK[result.plank.variant])) : 0,
@@ -112,6 +124,7 @@ const PUSH_ID: Record<PushVariant, string> = {
   knees: 'Knee_Push-Up',
   floor: 'Pushups',
 };
+const PULL_ID: Record<PullVariant, string> = { pullup: 'Pullups', row: 'Inverted_Row' };
 const MAX_STEPS = 8;
 const HARDER_FACTOR = 0.6; // stima (spec v2 §6.3), per step harder in the chain
 const EASIER_FACTOR = 1.5; // stima (spec v2 §6.3), per step easier in the chain
@@ -120,6 +133,8 @@ const EASIER_FACTOR = 1.5; // stima (spec v2 §6.3), per step easier in the chai
 function measured(zone: Zone, test: FitnessTestResult): { id: string; value: number } | undefined {
   if (zone === 'push' && test.push)
     return { id: PUSH_ID[test.push.variant], value: test.push.reps };
+  if (zone === 'pull' && test.pull)
+    return { id: PULL_ID[test.pull.variant], value: test.pull.reps };
   if (zone === 'legs' && test.chairStand != null)
     return { id: 'Chair_Sit_To_Stand', value: test.chairStand };
   if (zone === 'posterior' && test.bridge != null)

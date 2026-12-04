@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bestPushAttempt,
   canPlan,
+  capacityFromTest,
   levelsAt,
   levelsFromTest,
   testExerciseFor,
@@ -18,6 +19,10 @@ import type {
   ZoneLevel,
 } from '../types';
 import { catalog, makeInput } from './helpers';
+
+const pull = (sex: Sex, variant: 'pullup' | 'row', reps: number, age = 30) =>
+  levelsFromTest(test({ push: { variant: 'floor', reps: 99 }, pull: { variant, reps } }), sex, age)
+    .pull;
 
 const base: FitnessTestResult = {
   date: '2026-12-02',
@@ -129,6 +134,61 @@ describe('levelsFromTest: other zones', () => {
     });
     expect(Object.values(levelsFromTest(strong, 'male', 13)).every((l) => l <= 1)).toBe(true);
     expect(levelsFromTest(strong, 'male', 14).push).toBe(2);
+  });
+});
+
+describe('levelsFromTest: pull-up bar test (provisional thresholds)', () => {
+  it.each([
+    ['pullup', 0, 0],
+    ['pullup', 1, 1],
+    ['pullup', 4, 1],
+    ['pullup', 5, 2],
+    ['row', 0, 0],
+    ['row', 4, 0],
+    ['row', 5, 1],
+    ['row', 99, 1],
+  ] as const)('man %s %i -> %i', (variant, reps, level) => {
+    expect(pull('male', variant, reps)).toBe(level);
+  });
+
+  it.each([
+    ['pullup', 1, 1],
+    ['pullup', 2, 1],
+    ['pullup', 3, 2],
+    ['row', 2, 0],
+    ['row', 3, 1],
+    ['row', 99, 1],
+  ] as const)('woman %s %i -> %i', (variant, reps, level) => {
+    expect(pull('female', variant, reps)).toBe(level);
+  });
+
+  it('is independent of the push-ups when done, and at most 1 under 14', () => {
+    const weakPush = test({
+      push: { variant: 'wall', reps: 3 },
+      pull: { variant: 'pullup', reps: 8 },
+    });
+    expect(levelsFromTest(weakPush, 'male', 30).pull).toBe(2);
+    expect(pull('male', 'pullup', 20, 13)).toBe(1);
+  });
+
+  it('without the test (no bar, or skipped) the pull stays push - 1, minimum 0', () => {
+    const levels = (patch: Partial<FitnessTestResult>) => levelsFromTest(test(patch), 'male', 30);
+    expect(levels({ push: { variant: 'floor', reps: 15 } }).pull).toBe(1);
+    expect(levels({ push: { variant: 'floor', reps: 15 }, pull: null }).pull).toBe(1);
+    expect(levels({ push: { variant: 'floor', reps: 1 }, pull: null }).pull).toBe(0);
+    expect(levels({ pull: null }).pull).toBe(0);
+  });
+
+  it('starts the capacity of the pull chain from the measured exercise', () => {
+    const exercise = (id: string) => catalog.byId.get(id)!;
+    const measured = test({ pull: { variant: 'pullup', reps: 5 } });
+    expect(capacityFromTest(exercise('Pullups'), measured)).toBe(5);
+    expect(capacityFromTest(exercise('Chin-Up'), measured)).toBe(7.5);
+    expect(capacityFromTest(exercise('Inverted_Row'), measured)).toBe(11.25);
+    const rows = test({ pull: { variant: 'row', reps: 10 } });
+    expect(capacityFromTest(exercise('Inverted_Row'), rows)).toBe(10);
+    expect(capacityFromTest(exercise('Chin-Up'), rows)).toBeCloseTo(6);
+    expect(capacityFromTest(exercise('Pullups'), test({}))).toBeUndefined();
   });
 });
 

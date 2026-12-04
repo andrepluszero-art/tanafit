@@ -1088,7 +1088,7 @@
     },
     "test": {
       "title": "Starting test",
-      "progress": "Test {{n}} of 4",
+      "progress": "Test {{n}} of {{total}}",
       "warning": "Stop if you feel pain or your technique gets worse. Never push to exhaustion.",
       "skip": "Skip this test",
       "start": "Start",
@@ -1109,6 +1109,14 @@
         "retryHigh": "Twenty or more on the wall. Try again on your knees to see where you really are.",
         "retry": "Try again on the knees",
         "keep": "Keep this result"
+      },
+      "pull": {
+        "title": "Pull-ups",
+        "explain": "Hang from a well-fixed bar with a firm grip, pull your chin over the bar and lower back down with straight arms. How many can you do with good form? If none, leave zero and carry on.",
+        "row": {
+          "title": "Inverted row",
+          "explain": "Under a well-fixed bar, at a height that lets you keep your body in a straight line, pull your chest to the bar. How many can you do with good form? If you cannot, leave zero or skip."
+        }
       },
       "chair": {
         "title": "Chair stands",

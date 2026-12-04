@@ -685,3 +685,32 @@ troppo pesante per ora."
   ball and dip bars, endurance" e, solo in `loads`, "heavy advanced man with
   dumbbells too heavy to start") con lo script temporaneo che riusa `encode` e
   layout dei test, verificato prima byte per byte.
+
+### Test delle trazioni con la sbarra (soglie provvisorie da approvare)
+
+Autorizzato da Andrea. Se tra gli attrezzi dichiarati c'è la sbarra (`bar`) il test
+iniziale ha una prova in più, dopo i piegamenti: "Quante trazioni riesci a fare?" e,
+se zero, "Quanti rematori inversi?" (zero va bene: è una risposta, livello 0; "Salta
+prova" non salva nulla). Senza sbarra, o saltata, la tirata resta spinta - 1 (minimo 0).
+
+- Dati: `FitnessTestResult.pull?: { variant: 'pullup' | 'row'; reps } | null`
+  (opzionale nello schema, `STATE_VERSION` resta 4: i salvataggi vecchi si leggono).
+- Il livello di tirata viene dalla prova, al massimo L2 (L3 solo dalla progressione) e al
+  massimo L1 sotto i 14 anni (i tetti esistenti). Nessuna fonte citata nei documenti per
+  le trazioni: **tutte stime (spec v2 §6.3), soglie provvisorie da approvare**, scelte
+  prudenti e nello stile di quelle dei piegamenti (L1/L2 per sesso):
+
+  | Misura           | Uomo L1 / L2 | Donna L1 / L2 |
+  | ---------------- | ------------ | ------------- |
+  | Trazioni         | 1 / 5        | 1 / 3         |
+  | Rematore inverso | 5 / mai      | 3 / mai       |
+
+  Motivi: il rematore inverso è la variante più facile della catena (come il piegamento
+  sulle ginocchia per l'uomo: mai L2); la donna ha soglie più basse perché la forza
+  relativa del busto è minore (stesso criterio dei piegamenti); 5 trazioni complete per
+  un uomo sono già un risultato che non si improvvisa (L2 = più serie e carichi).
+
+- Capacità di partenza della catena della tirata dall'esercizio misurato
+  (`Pullups` o `Inverted_Row`), con le stesse conversioni lungo la catena (x0,6 per passo
+  più difficile, x1,5 per passo più facile; stima).
+- Ripetizioni e carichi: invariati, solo la capacità di partenza cambia.

@@ -17,7 +17,12 @@ vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
 
 beforeEach(() => {
   // A real first launch: no age, no safety answers, no test.
-  useAppStore.setState(createSampleSnapshot(TEST_TODAY));
+  const sample = createSampleSnapshot(TEST_TODAY);
+  // The sample owns a bar: these tests start without, the pull-up ones add it.
+  useAppStore.setState({
+    ...sample,
+    state: { ...sample.state, equipment: { ...sample.state.equipment, bar: false } },
+  });
   navigate({ name: 'plan' }, { replace: true });
 });
 
@@ -177,6 +182,7 @@ describe('first launch', () => {
     await click('Next');
     await answerSafety(ALL_NO);
 
+    expect(screen.getByText('Test 1 of 4')).toBeVisible(); // no bar: no pull-up test
     // 1. push-ups: 0 on the floor invites to retry on the knees; the best attempt is kept.
     expect(screen.getByRole('heading', { name: 'Push-ups' })).toBeVisible();
     expect(screen.getByText(/Stop if you feel pain or your technique gets worse/)).toBeVisible();
@@ -259,6 +265,63 @@ describe('first launch', () => {
     await click('Skip this test');
     await screen.findByText('Saved');
     expect(state().profile.levels.push).toBe(1);
+  });
+});
+
+describe('pull-up test (only with the bar)', () => {
+  const withBar = () =>
+    useAppStore.setState((s) => ({
+      state: { ...s.state, equipment: { ...s.state.equipment, bar: true } },
+    }));
+
+  async function toPullStep() {
+    render(<App />);
+    await enterAge('30');
+    await click('Next');
+    await answerSafety(ALL_NO);
+    expect(screen.getByText('Test 1 of 5')).toBeVisible();
+    await click('Skip this test'); // push-ups
+  }
+
+  it('asks how many pull-ups and saves them with the pull level', async () => {
+    withBar();
+    await toPullStep();
+    expect(screen.getByRole('heading', { name: 'Pull-ups' })).toBeVisible();
+    for (let i = 0; i < 5; i++) await click('One more');
+    await click('Next');
+    await click('Skip this test'); // chair
+    await click('Skip this test'); // bridge
+    await click('Skip this test'); // plank
+    await screen.findByText('Saved');
+    expect(state().fitnessTest?.pull).toEqual({ variant: 'pullup', reps: 5 });
+    expect(state().profile.levels.pull).toBe(2);
+  });
+
+  it('with zero pull-ups asks for inverted rows', async () => {
+    withBar();
+    await toPullStep();
+    await click('Next'); // 0 pull-ups
+    expect(screen.getByRole('heading', { name: 'Inverted row' })).toBeVisible();
+    for (let i = 0; i < 6; i++) await click('One more');
+    await click('Next');
+    await click('Skip this test');
+    await click('Skip this test');
+    await click('Skip this test');
+    await screen.findByText('Saved');
+    expect(state().fitnessTest?.pull).toEqual({ variant: 'row', reps: 6 });
+    expect(state().profile.levels.pull).toBe(1);
+  });
+
+  it('skipped, the pull stays push - 1', async () => {
+    withBar();
+    await toPullStep();
+    await click('Skip this test');
+    await click('Skip this test');
+    await click('Skip this test');
+    await click('Skip this test');
+    await screen.findByText('Saved');
+    expect(state().fitnessTest?.pull).toBeNull();
+    expect(state().profile.levels.pull).toBe(0);
   });
 });
 

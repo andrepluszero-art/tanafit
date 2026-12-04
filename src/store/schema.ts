@@ -135,6 +135,10 @@ const count = z.number().min(0).max(1000);
 export const FitnessTestSchema = z.object({
   date: IsoDateSchema,
   push: z.object({ variant: z.enum(['wall', 'knees', 'floor']), reps: count }).nullable(),
+  pull: z
+    .object({ variant: z.enum(['pullup', 'row']), reps: count })
+    .nullable()
+    .optional(),
   chairStand: count.nullable(),
   bridge: count.nullable(),
   plank: z.object({ variant: z.enum(['knees', 'floor']), seconds: count }).nullable(),
