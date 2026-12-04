@@ -134,6 +134,19 @@ function chainsOf(ids: ReadonlySet<string>, catalog: Catalog): Set<string> {
   return chains;
 }
 
+/** The movement patterns of the exercises in `ids`, leaving out those of the `except` exercises. */
+function patternsOf(
+  ids: ReadonlySet<string>,
+  except: readonly Exercise[],
+  catalog: Catalog,
+): Set<Exercise['patterns'][number]> {
+  const patterns = new Set<Exercise['patterns'][number]>();
+  for (const id of ids)
+    if (!except.some((e) => e.id === id))
+      for (const p of catalog.byId.get(id)?.patterns ?? []) patterns.add(p);
+  return patterns;
+}
+
 /**
  * An easier exercise to use instead of `exercise` when even the lightest
  * weight is too heavy: its `progression.easier`, else a bodyweight exercise of
@@ -146,9 +159,12 @@ function easierVariant(
   input: EngineInput,
   catalog: Catalog,
 ): Exercise | undefined {
+  // One exercise per movement pattern in a session: not one that repeats a pattern of another exercise.
+  const busy = patternsOf(taken, [exercise], catalog);
   const doable = (e: Exercise | undefined): e is Exercise =>
     !!e &&
     !taken.has(e.id) &&
+    !e.patterns.some((p) => busy.has(p)) &&
     !input.excluded[e.id] &&
     e.partner !== 'required' &&
     hasEquipment(e, input.equipment);
@@ -393,10 +409,12 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
       // Never another variant of a chain already in the session.
       const chains = chainsOf(taken, catalog);
+      const busy = patternsOf(taken, [original], catalog);
       const pool = catalog.list.filter(
         (e) =>
           e.id !== original.id &&
           !taken.has(e.id) &&
+          !e.patterns.some((p) => busy.has(p)) &&
           !chains.has(chainKey(e, catalog.byId)) &&
           !input.excluded[e.id],
       );
@@ -482,19 +500,31 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         // A bodyweight variant below its range: down its chain while the estimate is under the minimum.
         const start = exercise;
         let step = exercise;
-        for (let easier = chainEasier(step, taken, input, catalog); easier;) {
+        // The easier step must not repeat the pattern of another exercise of the session.
+        const own = [original, start];
+        const clashes = (e: Exercise | undefined): boolean => {
+          const busy = patternsOf(taken, [...own, step], catalog);
+          return !!e && e.patterns.some((p) => busy.has(p));
+        };
+        for (let easier = chainEasier(step, taken, input, catalog); easier && !clashes(easier);) {
           taken.add(easier.id);
           exercise = easier;
           prescription = build(easier, item);
           if (prescription.note !== 'useEasierVariant') break;
           if (step !== start && step !== original) taken.delete(step.id);
           step = easier;
+          own.push(step);
           easier = chainEasier(step, taken, input, catalog);
         }
         // Still under the minimum because the easier variant is already in this session: that one
         // trains the zone, so this exercise is left out (Andrea, 2026-12-04).
         const covered = exercise.progression?.easier;
-        if (prescription.note === 'useEasierVariant' && covered && taken.has(covered)) {
+        const coveredBy = catalog.byId.get(covered ?? '');
+        if (
+          prescription.note === 'useEasierVariant' &&
+          covered &&
+          (taken.has(covered) || clashes(coveredBy))
+        ) {
           notices.push({ kind: 'covered', exerciseId: start.id, replacedBy: covered });
           return [];
         }

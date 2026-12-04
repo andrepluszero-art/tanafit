@@ -620,9 +620,9 @@ troppo pesante per ora."
   e `swapPool` (il pulsante "un altro esercizio"; la catena dell'esercizio che si
   sta sostituendo resta libera). Scendere lungo la catena dello stesso esercizio
   (`chainEasier`) resta permesso, perché sostituisce quella voce. La regola
-  `covered` resta come rete di sicurezza. Non coperta: la lista manuale di
-  `slotAlternatives` (TechniqueDetails) non conosce la sessione e può ancora
-  offrire un'altra variante della catena.
+  `covered` resta come rete di sicurezza. Anche la lista manuale di
+  `slotAlternatives` (TechniqueDetails) conosce la sessione e non offre varianti
+  di catene già presenti (la catena dell'esercizio sostituito resta libera).
 - Prima: la sessione FA di Andrea aveva sia `Push-Ups_With_Feet_Elevated` sia
   `Pushups` (il ragazzo di 16 anni aveva lo stesso difetto); ora no.
 - Golden: `plan.golden.json` e `volume.golden.json` non cambiano (nessuno scenario
@@ -634,3 +634,34 @@ troppo pesante per ora."
   in coda alle sessioni al posto dei `Pushups` spariti. Rigenerato con uno script
   temporaneo con lo stesso `encode`, verificato prima sul motore vecchio (stesso
   file byte per byte).
+
+### Un solo esercizio per schema di movimento in ogni sessione
+
+- Regola: due esercizi di una sessione non condividono mai uno schema di
+  movimento (`patterns`; l'unico esercizio con due schemi è
+  `Push-Ups_With_Feet_Elevated`: `push_horizontal` e `push_vertical`). Prima la
+  sessione FA di Andrea aveva `Push-Ups_With_Feet_Elevated` (nello slot
+  `push_vertical`) e `Push-Up_Wide` (`push_horizontal`): due piegamenti dello
+  stesso schema.
+- Dove vale: `fillTemplate` (schemi già usati, anche per le scelte a mano salvate in
+  `swaps`), `replacement()` e `easierVariant()` in `loads.ts`, e la discesa lungo la
+  catena (`chainEasier`): se la variante più facile ripeterebbe lo schema di un altro
+  esercizio, la voce è tolta con l'avviso `covered`.
+- Modelli con lo stesso schema in due slot (di proposito: `PA` due `push_horizontal`
+  e due `triceps`, `QA`/`QB` due `pull_horizontal` e due `biceps`, `PB` due
+  `triceps`; per ripiego anche `pull_vertical` → `pull_horizontal` nei modelli `U*`): il
+  secondo slot prende un altro schema della stessa zona, preferendo uno senza slot
+  nel modello; se non c'è nulla di fattibile, è tolto.
+- Costo: nei piani da 6-7 giorni (spinta/trazione/gambe) il volume settimanale di
+  schiena e bicipiti scende a circa la metà (`middle_back` 16 → 8, `biceps` 21,5 →
+  11,5 serie) e il secondo slot diventa spalle/avambracci (`Dumbbell_Shrug`,
+  `Dumbbell_Flyes`, curl del polso). Nessuna regola nuova per compensare: da valutare.
+- Prima settimana di Andrea (focus petto e schiena, 3 giorni da 45 minuti): FA era
+  `Bodyweight_Squat`, `Push-Ups_With_Feet_Elevated`, `Towel_Row`,
+  `Stiff-Legged_Dumbbell_Deadlift`, `Push-Up_Wide`; ora l'ultimo è `Plank`. FB
+  perde `Push-Up_Wide` e `Towel_Row` (ora ha `Step-up_with_Knee_Raise` e
+  `Superman`). Petto da 20 a 12 serie a settimana.
+- Golden: `plan.golden.json` (3 scenari), `loads.golden.json` (7) e
+  `volume.golden.json` (3) rigenerati con uno script temporaneo che riusa
+  `encode` e layout dei file di test, verificato prima: lo stesso layout
+  riproduce i tre file attuali byte per byte.

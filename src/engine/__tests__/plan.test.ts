@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chainKey, requireExercise } from '@/data';
+import { chainKey, requireExercise, zoneOfPattern } from '@/data';
 
 import { GOALS, TEMPLATES } from '../constants';
 import {
@@ -271,14 +271,39 @@ describe('fillTemplate', () => {
     expect(glute && requireExercise(glute.exerciseId).swapOnly).toBe(true);
   });
 
+  it.each([['rear_delts', 'delts', 'UB', 4]] as const)(
+    'falls back from %s to %s',
+    (_from, to, template, index) => {
+      // Dumbbells without a bench or bar: no pull-ups, flyes or band work.
+      const picks = fill(template, { equipment: { db: true }, excluded: { Reverse_Flyes: true } });
+      expect(picks.find((p) => p.key === `${template}|${index}`)?.pattern).toBe(to);
+    },
+  );
+
   it.each([
-    ['pull_vertical', 'pull_horizontal', 'UA', 3],
-    ['chest_fly', 'push_horizontal', 'UB', 7],
-    ['rear_delts', 'delts', 'UB', 4],
-  ] as const)('falls back from %s to %s', (_from, to, template, index) => {
-    // Dumbbells without a bench or bar: no pull-ups, flyes or band work.
-    const picks = fill(template, { equipment: { db: true }, excluded: { Reverse_Flyes: true } });
-    expect(picks.find((p) => p.key === `${template}|${index}`)?.pattern).toBe(to);
+    ['UA', 3],
+    ['UB', 7],
+  ] as const)(
+    'a fallback onto a pattern the session already has takes another pattern of the zone, or is dropped (%s slot %i)',
+    (template, index) => {
+      const picks = fill(template, { equipment: { db: true }, excluded: { Reverse_Flyes: true } });
+      const patterns = picks.map((p) => p.pattern);
+      expect(new Set(patterns).size).toBe(patterns.length);
+      const slot = picks.find((p) => p.key === `${template}|${index}`);
+      if (slot)
+        expect(zoneOfPattern(slot.pattern)).toBe(zoneOfPattern(TEMPLATES[template].slots[index]!));
+    },
+  );
+
+  it('no template gives two exercises of one movement pattern, whatever the equipment', () => {
+    for (const equipment of [ALL_EQUIPMENT, { db: true }, {}, { box: true, bar: true }]) {
+      for (const template of Object.keys(TEMPLATES) as TemplateId[]) {
+        const patterns = fill(template, { equipment }).flatMap(
+          (p) => catalog.byId.get(p.exerciseId)!.patterns,
+        );
+        expect(new Set(patterns).size, template).toBe(patterns.length);
+      }
+    }
   });
 
   it('drops a slot when neither the pattern nor its fallback can be filled', () => {
@@ -341,13 +366,18 @@ describe('muscles to favor: choice of exercises', () => {
       fillFA({ equipment: ALL_EQUIPMENT, focus }).find((i) => i.key === 'FA|7')?.pattern;
     expect(calves([])).toBe('calves');
     expect(['push_horizontal', 'chest_fly']).toContain(calves(['chest']));
-    expect(calves(['calves'])).toBe('calves');
+    // Only one exercise per pattern: the template's own calves slot gives way to another pattern.
+    const focused = fillFA({ equipment: ALL_EQUIPMENT, focus: ['calves'] });
+    expect(focused.filter((i) => i.pattern === 'calves')).toHaveLength(1);
   });
 
   it('keeps the slot when no feasible exercise trains the favored group', () => {
     const patterns = (patch = {}) =>
       fillFA({ equipment: { box: true }, ...patch }).map((i) => i.pattern);
-    expect(patterns({ focus: ['calves'] })).toEqual(patterns());
+    expect(patterns({ focus: ['calves'] })).toEqual(expect.arrayContaining(patterns()));
+    expect(new Set(patterns({ focus: ['calves'] })).size).toBe(
+      patterns({ focus: ['calves'] }).length,
+    );
   });
 
   it('keeps a manual swap saved on a replaced slot', () => {

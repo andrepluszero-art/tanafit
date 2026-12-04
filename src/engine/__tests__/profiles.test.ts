@@ -160,6 +160,17 @@ describe('profili di prova (spec v2 §6.6)', () => {
       }
     });
 
+    it(`${name}: mai due esercizi con lo stesso schema di movimento nella stessa sessione`, () => {
+      const loaded = computeLoads(buildPlan(input, catalog), input, catalog);
+      for (const s of loaded.sessions) {
+        const patterns = s.items.flatMap((i) => catalog.byId.get(i.exerciseId)!.patterns);
+        expect(
+          new Set(patterns).size,
+          `${s.id}: ${s.items.map((i) => i.exerciseId).join(', ')}`,
+        ).toBe(patterns.length);
+      }
+    });
+
     it(`${name}: nessuna ripetizione sopra range.max`, () => {
       for (const s of weeks.get(name) ?? [])
         for (const item of s.items) {

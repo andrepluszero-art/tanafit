@@ -48,6 +48,10 @@ libero che ha una variante più facile (per esempio piegamenti a terra → sulle
 tua stima è sotto le ripetizioni minime: parti dalla variante più facile. Se quella è già nella
 stessa sessione, l'esercizio più difficile si toglie, e lo vedi scritto.
 
+In una sessione non ci sono mai due esercizi dello stesso schema di movimento (per esempio due
+piegamenti): se la scheda ne prevede due, il secondo diventa un esercizio di un altro schema della
+stessa zona oppure si toglie. Per questo alcune sessioni possono avere un esercizio in meno.
+
 A fine blocco (4 settimane), e comunque dopo 6 settimane dal test, l'app propone **Vuoi rifare il
 test?**. È solo un promemoria: puoi rispondere **Non ora**.
 

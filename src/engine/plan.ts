@@ -1,5 +1,5 @@
 import { chainKey, zoneOf, zoneOfPattern } from '@/data';
-import type { Exercise, MuscleId, PatternId } from '@/data/schema';
+import { type Exercise, type MuscleId, PATTERN_IDS, type PatternId } from '@/data/schema';
 
 import {
   BLOCK_WITH_DELOAD,
@@ -140,9 +140,14 @@ export function fillTemplate(
   const pool = catalog.list.filter((e) => !input.excluded[e.id]);
   const { slots, variant } = TEMPLATES[template];
   // Chains already in the template: two variants of one progression never share a session.
+  // Movement patterns too: one exercise per pattern (an exercise counts for all of its patterns).
   const used = new Set<string>();
   const usedChains = new Set<string>();
-  const isUsed = (e: Exercise) => used.has(e.id) || usedChains.has(chainKey(e, catalog.byId));
+  const usedPatterns = new Set<PatternId>();
+  const isUsed = (e: Exercise) =>
+    used.has(e.id) ||
+    usedChains.has(chainKey(e, catalog.byId)) ||
+    e.patterns.some((p) => usedPatterns.has(p));
   const picks: SlotPick[] = [];
   const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
   const minor = input.profile.age !== null && input.profile.age < 14;
@@ -180,6 +185,22 @@ export function fillTemplate(
       options = find(pattern);
     }
     if (options.length === 0) return;
+    // The pattern is already covered by an exercise of this session (a template can repeat a pattern):
+    // another pattern of the same zone instead, preferring one the template has no slot for.
+    if (options.every(isUsed)) {
+      const zone = zoneOfPattern(pattern);
+      const alternatives = PATTERN_IDS.filter(
+        (p) => zoneOfPattern(p) === zone && !usedPatterns.has(p),
+      ).sort((a, b) => Number(slots.includes(a)) - Number(slots.includes(b)));
+      for (const next of alternatives) {
+        const found = find(next);
+        if (found.some((e) => !isUsed(e))) {
+          pattern = next;
+          options = found;
+          break;
+        }
+      }
+    }
     const level = input.profile.levels[zoneOfPattern(pattern)];
 
     let pick: Exercise | undefined;
@@ -220,6 +241,7 @@ export function fillTemplate(
     if (!pick) return;
     used.add(pick.id);
     usedChains.add(chainKey(pick, catalog.byId));
+    for (const p of pick.patterns) usedPatterns.add(p);
     picks.push({ key, pattern, exerciseId: pick.id });
   });
 
