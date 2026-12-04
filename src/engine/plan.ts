@@ -248,6 +248,34 @@ export function fillTemplate(
   return picks;
 }
 
+/** Estimated duration of a session in seconds: warm-up, sets, rests, transitions. */
+function sessionSeconds(
+  exercises: readonly Exercise[],
+  sets: readonly number[],
+  goal: Goal,
+  teen: boolean,
+): number {
+  const firstHeavy = exercises.findIndex((e) => e.type === 'weighted' && e.compound);
+  let seconds: number = TIMING.warmUp;
+  exercises.forEach((exercise, i) => {
+    const n = sets[i] ?? 0;
+    if (n === 0) return;
+    const perSet = setSeconds(exercise, repRange(exercise, goal, teen).target);
+    seconds += n * perSet + (n - 1) * restSeconds(exercise, goal) + TIMING.transition;
+    if (i === firstHeavy) seconds += TIMING.rampUp;
+  });
+  return seconds;
+}
+
+/**
+ * The most sets an exercise gets in a session: 2 at level 0-1 (ACSM, spec v2 §6.4), 3 above, 4 for
+ * compounds and favored muscles unless the goal is endurance.
+ */
+function maxSets(level: ZoneLevel, exercise: Exercise, focus: boolean, goal: Goal): number {
+  if (level <= 1) return 2;
+  return (exercise.compound || focus) && goal !== 'endurance' ? 4 : 3;
+}
+
 /**
  * Fits a template into the time budget: decides how many of the picked
  * exercises are kept and how many sets each gets. Exercises whose primary
@@ -271,22 +299,7 @@ export function fitToTime(
   const levels = exercises.map((e) => input.profile.levels[zoneOf(e)]);
   // Level 0 starts with one set and may get a second; level 1 gets two; above that v1 rules.
   const start = levels.map((l) => (l === 0 ? 1 : 2));
-  const firstHeavy = exercises.findIndex((e) => e.type === 'weighted' && e.compound);
-
-  const cost = (): number => {
-    let seconds: number = TIMING.warmUp;
-    exercises.forEach((exercise, i) => {
-      const n = sets[i] ?? 0;
-      if (n === 0) return;
-      const perSet = setSeconds(
-        exercise,
-        repRange(exercise, goal, isTeen(input.profile.age)).target,
-      );
-      seconds += n * perSet + (n - 1) * restSeconds(exercise, goal) + TIMING.transition;
-      if (i === firstHeavy) seconds += TIMING.rampUp;
-    });
-    return seconds;
-  };
+  const cost = (): number => sessionSeconds(exercises, sets, goal, isTeen(input.profile.age));
 
   // 1. Keep as many exercises as fit with two sets each, most important first.
   const lowZone = Math.min(...levels) <= 1;
@@ -324,10 +337,9 @@ export function fitToTime(
   for (const target of [2, 3, 4]) {
     for (const i of byImportance) {
       const current = sets[i] ?? 0;
-      if (current === 0 || current >= target) continue;
-      if (target > 2 && (levels[i] ?? 2) <= 1) continue;
-      if (target === 4 && (!(exercises[i]?.compound || isFocus[i]) || goal === 'endurance'))
-        continue;
+      const exercise = exercises[i];
+      if (current === 0 || current >= target || !exercise) continue;
+      if (target > 2 && target > maxSets(levels[i] ?? 2, exercise, !!isFocus[i], goal)) continue;
       sets[i] = current + 1;
       if (cost() > budget) sets[i] = current;
     }
@@ -339,6 +351,85 @@ export function fitToTime(
       .filter((item) => item.sets > 0),
     minutes: Math.round(cost() / 60),
   };
+}
+
+/**
+ * Andrea's rule: the weekly sets of pull exercises are at least those of push exercises. Works on
+ * the templates of the week once the exercises are picked, so the one-per-pattern and
+ * one-per-chain rules are untouched. First a pull exercise gets one more set (up to its maximum and
+ * the time of its session); when none can, a push exercise loses one (never below the starting sets
+ * of its level, the non-favored ones first). Stops when nothing changes: nothing to pull with, or
+ * only exercises at their limits.
+ */
+export function balancePull(
+  templates: ReadonlyMap<AutoTemplateId, TemplatePlan>,
+  split: readonly TemplateId[],
+  input: Pick<EngineInput, 'profile' | 'schedule' | 'focus'>,
+  catalog: Catalog,
+): Map<AutoTemplateId, TemplatePlan> {
+  const { goal } = input.profile;
+  const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
+  const budget = input.schedule.minutes * 60;
+  const teen = isTeen(input.profile.age);
+  const exerciseOf = (id: string): Exercise => {
+    const exercise = catalog.byId.get(id);
+    if (!exercise) throw new Error(`Unknown exercise id "${id}"`);
+    return exercise;
+  };
+  const times = (id: AutoTemplateId) => split.filter((t) => t === id).length;
+  const week = new Map(
+    [...templates].map(([id, plan]) => [id, plan.items.map((item) => ({ ...item }))]),
+  );
+  const rows = [...week].flatMap(([id, items]) =>
+    items.flatMap((item) => {
+      const exercise = exerciseOf(item.exerciseId);
+      const zone = zoneOf(exercise);
+      if (zone !== 'push' && zone !== 'pull') return [];
+      const level = input.profile.levels[zone];
+      const focus = isFavored(exercise, favored);
+      return [{ id, items, item, exercise, zone, level, focus, times: times(id) }];
+    }),
+  );
+  const total = (zone: 'push' | 'pull') =>
+    rows.reduce((sum, r) => sum + (r.zone === zone ? r.item.sets * r.times : 0), 0);
+  const seconds = (items: readonly { exerciseId: string; sets: number }[]) =>
+    sessionSeconds(
+      items.map((i) => exerciseOf(i.exerciseId)),
+      items.map((i) => i.sets),
+      goal,
+      teen,
+    );
+  const fits = (row: (typeof rows)[number]) => {
+    row.item.sets++;
+    const ok = seconds(row.items) <= budget;
+    row.item.sets--;
+    return ok;
+  };
+
+  while (total('pull') < total('push')) {
+    const grow = rows
+      .filter(
+        (r) =>
+          r.zone === 'pull' && r.item.sets < maxSets(r.level, r.exercise, r.focus, goal) && fits(r),
+      )
+      .sort((a, b) => Number(b.focus) - Number(a.focus) || a.item.sets - b.item.sets)[0];
+    if (grow) {
+      grow.item.sets++;
+      continue;
+    }
+    const trim = rows
+      .filter((r) => r.zone === 'push' && r.item.sets > (r.level === 0 ? 1 : 2))
+      .sort((a, b) => Number(a.focus) - Number(b.focus) || b.item.sets - a.item.sets)[0];
+    if (!trim) break;
+    trim.item.sets--;
+  }
+
+  return new Map(
+    [...templates].map(([id, plan]) => {
+      const items = week.get(id) ?? plan.items;
+      return [id, { items, minutes: Math.round(seconds(items) / 60) }];
+    }),
+  );
 }
 
 /** A deload session drops one set per exercise, but never below two. */
@@ -437,16 +528,22 @@ export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
 
   const templates: Partial<Record<TemplateId, TemplatePlan>> = {};
   // Templates depend on the zone levels, which can change after a level-up (cached per level set).
-  const byLevels = new Map<string, TemplatePlan>();
+  const byLevels = new Map<string, Map<AutoTemplateId, TemplatePlan>>();
   const autoTemplate = (template: AutoTemplateId, levels: typeof profile.levels): TemplatePlan => {
-    const key = template + JSON.stringify(levels);
-    let built = byLevels.get(key);
-    if (!built) {
+    const key = JSON.stringify(levels);
+    let week = byLevels.get(key);
+    if (!week) {
       const leveled = { ...input, profile: { ...profile, levels } };
-      built = fitToTime(fillTemplate(template, leveled, catalog), leveled, catalog);
-      byLevels.set(key, built);
+      const built = new Map(
+        [...new Set(split as readonly AutoTemplateId[])].map((id) => [
+          id,
+          fitToTime(fillTemplate(id, leveled, catalog), leveled, catalog),
+        ]),
+      );
+      week = balancePull(built, split, leveled, catalog);
+      byLevels.set(key, week);
     }
-    return built;
+    return week.get(template) ?? { items: [], minutes: 0 };
   };
   const own: Partial<Record<TemplateId, Own>> = {};
   if (custom) {

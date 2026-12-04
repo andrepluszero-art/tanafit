@@ -23,7 +23,7 @@ describe('SessionScreen: overview', () => {
     expect(screen.getByText('Set 1 of 17')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Week 1 · Introduction · 17 working sets · Squat & chest press focus · Mon, Oct 19 · about 45 min',
+        'Week 1 · Introduction · 17 working sets · Squat & chest press focus · Mon, Oct 19 · about 44 min',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('3 reps in reserve.')).toBeInTheDocument();

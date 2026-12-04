@@ -714,3 +714,36 @@ prova" non salva nulla). Senza sbarra, o saltata, la tirata resta spinta - 1 (mi
   (`Pullups` o `Inverted_Row`), con le stesse conversioni lungo la catena (x0,6 per passo
   più difficile, x1,5 per passo più facile; stima).
 - Ripetizioni e carichi: invariati, solo la capacità di partenza cambia.
+
+### Volume di tirata almeno pari alla spinta
+
+Regola di Andrea: nella settimana le serie di esercizi di tirata (zona `pull`: schiena,
+bicipiti, spalle posteriori, trapezi, avambracci) sono almeno quelle di spinta (zona
+`push`). Nessuna fonte: scelta di prudenza per la postura delle spalle, **stima**.
+
+- Modelli (`constants.ts`): nei pieni corpo `FA` lo slot `push_vertical` diventa
+  `pull_vertical`, in `FB` `push_horizontal` diventa `pull_horizontal`; in `UA`
+  `triceps` diventa `rear_delts`. Prima, a 45 minuti, il pieno corpo teneva 2
+  esercizi di spinta su 1 di tirata (con la spinta anche a 4 serie).
+- Passo di bilanciamento (`balancePull` in `plan.ts`), dopo la scelta degli esercizi,
+  sui modelli della settimana (ogni modello dello split una volta): finché la
+  tirata è sotto la spinta, a un esercizio di tirata si aggiunge una serie (fino al
+  massimo di serie dell'esercizio e dentro i minuti della sessione); se nessuno può
+  crescere, si toglie una serie a un esercizio di spinta, prima quelli non
+  privilegiati, mai sotto le serie di partenza del livello (2; 1 al livello 0).
+  Non aggiunge né cambia esercizi: restano le regole di un solo esercizio per
+  schema e per catena (la tirata ha due schemi: `pull_horizontal` e `pull_vertical`).
+- Massimo di serie per esercizio: ora una sola funzione (`maxSets`), la stessa regola
+  di prima (livello 0-1: 2; poi 3; 4 per i composti e i muscoli privilegiati, non in
+  resistenza), usata anche da `fitToTime`.
+- Limite: la regola vale sul piano (serie previste). Nel calcolo dei carichi un esercizio
+  di tirata sotto il minimo del range scende lungo la catena e può essere tolto perché la
+  variante più facile ripete uno schema già nella sessione (avviso `covered`): per
+  Andrea nella settimana di introduzione (RIR 3) `Pullups` e `Chin-Up` cadono così e le
+  serie di tirata effettive sono 10 contro 15 di spinta (previste: 20 contro 15).
+- Senza attrezzi vale comunque: `Towel_Row` e `Superman` non richiedono nulla.
+- Dopo la prova: `Straight-Arm_Dumbbell_Pullover` (petto primario, schema
+  `pull_vertical` nei dati) conta come tirata. Nota aperta, non toccata.
+- Golden: `plan`, `loads` e `volume` rigenerati (script temporaneo, layout dei test).
+  Cambiano quasi tutti gli scenari con i pieni corpo (`FA`/`FB`) o `UA`: spalle e tricipiti
+  scendono di 1,5-3,5 serie a settimana, la schiena sale di 3.

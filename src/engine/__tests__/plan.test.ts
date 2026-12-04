@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chainKey, requireExercise, zoneOfPattern } from '@/data';
+import { chainKey, requireExercise, zoneOf, zoneOfPattern } from '@/data';
 
 import { GOALS, TEMPLATES } from '../constants';
 import {
@@ -47,6 +47,35 @@ function encode(plan: Plan): GoldenPlan {
     ]),
   };
 }
+
+describe('buildPlan: weekly pull sets are at least the push sets', () => {
+  it.each(scenarios)('$name', ({ input }) => {
+    const plan = buildPlan(input, catalog);
+    const totals = { push: 0, pull: 0 };
+    for (const id of plan.split)
+      for (const item of plan.templates[id]?.items ?? []) {
+        const zone = zoneOf(requireExercise(item.exerciseId));
+        if (zone === 'push' || zone === 'pull') totals[zone] += item.sets;
+      }
+    expect(totals.pull).toBeGreaterThanOrEqual(totals.push);
+  });
+
+  it('never goes over the sets an exercise may have, nor below those it starts with', () => {
+    for (const { input } of scenarios)
+      for (const template of Object.values(buildPlan(input, catalog).templates))
+        for (const item of template.items) {
+          const level = input.profile.levels[zoneOf(requireExercise(item.exerciseId))];
+          expect(item.sets).toBeGreaterThanOrEqual(level === 0 ? 1 : 2);
+          expect(item.sets).toBeLessThanOrEqual(level <= 1 ? 2 : 4);
+        }
+  });
+
+  it('does not touch the minutes budget', () => {
+    for (const { input } of scenarios)
+      for (const template of Object.values(buildPlan(input, catalog).templates))
+        expect(template.minutes).toBeLessThanOrEqual(input.schedule.minutes + 1);
+  });
+});
 
 describe('buildPlan: parity with the prototype', () => {
   it('has a golden plan for every scenario', () => {

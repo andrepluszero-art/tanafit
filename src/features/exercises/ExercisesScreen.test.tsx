@@ -183,7 +183,7 @@ describe('ExercisesScreen: catalog', () => {
     expect(screen.queryByText(/^Needs /)).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('radio', { name: 'In plan' }));
-    expect(count()).toBe('16 exercises');
+    expect(count()).toBe('15 exercises');
   });
 
   it('labels what each exercise needs', () => {
@@ -298,7 +298,7 @@ describe('ExercisesScreen: plan mode', () => {
     expect(ranked).toHaveTextContent('10–20 sets a week for a large muscle');
     const rows = within(ranked).getAllByRole('button');
     expect(rows).toHaveLength(17);
-    expect(rows[0]).toHaveTextContent('Shoulders17.5');
+    expect(rows[0]).toHaveTextContent('Shoulders16');
     expect(rows.at(-1)).toHaveTextContent('0');
   });
 

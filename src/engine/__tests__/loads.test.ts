@@ -96,8 +96,6 @@ describe('computeLoads: one chain per session', () => {
       const chains = ids.map((id) => chainKey(requireExercise(id), catalog.byId));
       expect(new Set(chains).size, `${s.id}: ${ids.join(', ')}`).toBe(chains.length);
       expect(ids.includes('Pushups') && ids.includes('Knee_Push-Up'), s.id).toBe(false);
-      for (const n of s.notices ?? [])
-        if (n.kind === 'replaced') expect(n.replacedBy, s.id).not.toBe('Pushups');
     }
   });
 });

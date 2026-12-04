@@ -135,8 +135,27 @@ const weeks = new Map(profiles.map((p) => [p.name, firstWeek(p.input)]));
 const weekOf = (prefix: string): LoadedSession[] =>
   weeks.get(profiles.find((p) => p.name.startsWith(prefix))!.name) ?? [];
 
+/** Weekly sets of the push and of the pull exercises of the plan (every template of the split once). */
+function weeklyPushPull(input: EngineInput): { push: number; pull: number } {
+  const plan = buildPlan(input, catalog);
+  const totals = { push: 0, pull: 0 };
+  for (const id of plan.split)
+    for (const item of plan.templates[id]?.items ?? []) {
+      const zone = zoneOf(catalog.byId.get(item.exerciseId)!);
+      if (zone === 'push' || zone === 'pull') totals[zone] += item.sets;
+    }
+  return totals;
+}
+
 describe('profili di prova (spec v2 §6.6)', () => {
   for (const { name, input } of profiles) {
+    it(`${name}: le serie settimanali di tirata sono almeno quelle di spinta`, () => {
+      // Regola di Andrea. Senza attrezzi vale comunque: il rematore con asciugamano non ne richiede.
+      const { push, pull } = weeklyPushPull(input);
+      expect(pull, `spinta ${push}`).toBeGreaterThanOrEqual(push);
+      expect(pull).toBeGreaterThan(0);
+    });
+
     it(`${name}: prima settimana`, () => {
       const rows = (weeks.get(name) ?? []).flatMap((s) =>
         s.items.map((item) => ({

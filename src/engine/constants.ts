@@ -144,7 +144,7 @@ export const TEMPLATES: Record<AutoTemplateId, { variant: number; slots: readonl
       'push_horizontal',
       'pull_horizontal',
       'hinge',
-      'push_vertical',
+      'pull_vertical', // was push_vertical: pull sets at least equal push sets in a week
       'core',
       'biceps',
       'calves',
@@ -157,7 +157,7 @@ export const TEMPLATES: Record<AutoTemplateId, { variant: number; slots: readonl
       'push_vertical',
       'pull_vertical',
       'lunge',
-      'push_horizontal',
+      'pull_horizontal', // was push_horizontal: pull sets at least equal push sets in a week
       'core',
       'triceps',
       'delts',
@@ -185,7 +185,7 @@ export const TEMPLATES: Record<AutoTemplateId, { variant: number; slots: readonl
       'pull_vertical',
       'delts',
       'biceps',
-      'triceps',
+      'rear_delts', // was triceps: pull sets at least equal push sets in a week
       'core',
     ],
   },

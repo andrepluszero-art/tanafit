@@ -48,7 +48,7 @@ describe('ProgressScreen', () => {
   it('lists the other exercises compactly and expands the one that is pressed', async () => {
     render(<ProgressScreen />);
     const rows = screen.getAllByRole('button', { name: /^Show the progress of/ });
-    expect(rows).toHaveLength(15);
+    expect(rows).toHaveLength(14);
     expect(rows[0]).toHaveTextContent('Dumbbell Bench Press');
     expect(rows[0]).toHaveTextContent('16.5');
 

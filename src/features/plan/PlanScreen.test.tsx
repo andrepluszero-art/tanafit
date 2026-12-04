@@ -68,7 +68,7 @@ describe('PlanScreen', () => {
     for (const [value, label] of [
       ['6', 'exercises'],
       ['17', 'working sets'],
-      ['45′', 'with rest'],
+      ['44′', 'with rest'],
     ]) {
       expect(within(hero).getByText(label!).previousElementSibling).toHaveTextContent(value!);
     }
@@ -122,7 +122,7 @@ describe('PlanScreen', () => {
     expect(sessions).toHaveLength(3);
     expect(sessions[0]).toHaveAttribute('href', '#/session/2026-10-19');
     expect(sessions[0]).toHaveTextContent('Full body A');
-    expect(sessions[0]).toHaveTextContent('6 exercises · 17 sets · ~45 min');
+    expect(sessions[0]).toHaveTextContent('6 exercises · 17 sets · ~44 min');
     expect(within(week(4)).getAllByRole('link')[0]).toHaveTextContent('6 exercises · 12 sets');
   });
 
@@ -197,7 +197,7 @@ describe('PlanScreen', () => {
     expect(volume).toHaveTextContent('10–20 sets, the optimal range for the “muscle gain” goal');
     const rows = within(volume).getAllByRole('listitem');
     expect(rows[0]).toHaveTextContent('Shoulders');
-    expect(rows[0]).toHaveTextContent('17.5');
+    expect(rows[0]).toHaveTextContent('16');
     expect(within(volume).getByRole('link', { name: 'Muscle map →' })).toHaveAttribute(
       'href',
       '#/exercises?mode=plan',
@@ -228,7 +228,7 @@ describe('PlanScreen', () => {
     expect(screen.getByRole('region', { name: 'Settimana 4' })).toHaveTextContent(
       'Scarico · meno serie, pesi più leggeri',
     );
-    expect(screen.getAllByText(/6 esercizi · 17 serie · ~45 min/)[0]).toBeInTheDocument();
+    expect(screen.getAllByText(/6 esercizi · 17 serie · ~44 min/)[0]).toBeInTheDocument();
   });
 });
 

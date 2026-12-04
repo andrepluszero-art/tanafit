@@ -188,7 +188,9 @@ describe('WorkoutScreen: logging a set', () => {
       ].map((id) => [id, [6, 6, 6]]),
     );
     useAppStore.setState({
-      setLogs: { [FIRST]: { ...done, Standing_Dumbbell_Press: [6, 6, null], Plank: [30, 30] } },
+      setLogs: {
+        [FIRST]: { ...done, 'Straight-Arm_Dumbbell_Pullover': [6, 6, null], Plank: [30, 30] },
+      },
     });
     begin();
     click(/^All done/);
@@ -263,7 +265,7 @@ describe('WorkoutScreen: reopening', () => {
     click('Save it as it is');
     expect(state().active).toBeNull();
     expect(useAppStore.getState().workouts).toHaveLength(1);
-    expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 45 });
+    expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 44 });
   });
 
   it('after 12 hours "Discard" asks first, then drops the workout and the sets already logged', () => {
@@ -321,12 +323,12 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
 
   it('does not come back to a skipped exercise: the workout ends and logs nothing for it', () => {
     useAppStore.setState({
-      setLogs: { [FIRST]: { ...allButSquat, Standing_Dumbbell_Press: [6, 6, null] } },
+      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, 6, null] } },
     });
     begin();
     failSquat();
     click('Skip the exercise');
-    expect(screen.getByRole('heading', { name: 'Standing Dumbbell Press' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Dumbbell Pullover' })).toBeVisible();
     click(/^All done/);
     expect(screen.getByText('Saved in your history')).toBeVisible();
     expect(state().done[FIRST]).toBe(true);
@@ -337,7 +339,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
 
   it('ends the workout when the skipped exercise was the only one left', () => {
     useAppStore.setState({
-      setLogs: { [FIRST]: { ...allButSquat, Standing_Dumbbell_Press: [6, 6, 6] } },
+      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, 6, 6] } },
     });
     begin();
     failSquat();
@@ -351,7 +353,11 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
   it('corrects the last set of the workout from the end screen', () => {
     useAppStore.setState({
       setLogs: {
-        [FIRST]: { ...allButSquat, Goblet_Squat: [6, 6, 6], Standing_Dumbbell_Press: [6, 6, null] },
+        [FIRST]: {
+          ...allButSquat,
+          Goblet_Squat: [6, 6, 6],
+          'Straight-Arm_Dumbbell_Pullover': [6, 6, null],
+        },
       },
     });
     begin();
@@ -361,10 +367,11 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
     click('One less');
     click('One less');
     click('Log 4');
-    expect(logs()?.Standing_Dumbbell_Press).toEqual([6, 6, 4]);
-    expect(state().overrides[`Standing_Dumbbell_Press|${FIRST}`]).toEqual({ reps: 4 });
+    expect(logs()?.['Straight-Arm_Dumbbell_Pullover']).toEqual([6, 6, 4]);
+    expect(state().overrides[`Straight-Arm_Dumbbell_Pullover|${FIRST}`]).toEqual({ reps: 4 });
     expect(
-      useAppStore.getState().history.find((e) => e.exerciseId === 'Standing_Dumbbell_Press')?.reps,
+      useAppStore.getState().history.find((e) => e.exerciseId === 'Straight-Arm_Dumbbell_Pullover')
+        ?.reps,
     ).toBe(4);
     expect(screen.getByRole('button', { name: 'Correct the last set' })).toBeVisible();
   });
