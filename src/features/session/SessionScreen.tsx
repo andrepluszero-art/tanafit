@@ -30,6 +30,7 @@ import {
   usePlan,
 } from '@/store';
 
+import { DiscardDialog } from './DiscardDialog';
 import { EffortNote } from './EffortNote';
 import { ExerciseCard, RandomSwapButton } from './ExerciseCard';
 import { SessionNotices } from './SessionNotices';
@@ -68,6 +69,7 @@ function Workout({
   const weeks = useAppStore((store) => store.state.schedule.weeks);
   const active = useAppStore((store) => store.state.active);
   // Set when the user concludes the workout from here: the end screen stays up after it is saved.
+  const [discarding, setDiscarding] = useState(false);
   const [finished, setFinished] = useState<number | null>(null);
   const [sharing, setSharing] = useState<{
     kind: MessageKind;
@@ -240,7 +242,7 @@ function Workout({
           <Button variant="primary" block onClick={() => setFinished(running.startedAt)}>
             {t('workout.finish')}
           </Button>
-          <Button variant="ghost" block onClick={() => actions.cancelWorkout()}>
+          <Button variant="ghost" block onClick={() => setDiscarding(true)}>
             {t('workout.cancel')}
           </Button>
         </>
@@ -253,6 +255,15 @@ function Workout({
         >
           {t(done ? 'session.finish.marked' : 'session.finish.markDone')}
         </Button>
+      )}
+      {discarding && (
+        <DiscardDialog
+          onConfirm={() => {
+            actions.discardWorkout(session.id);
+            setDiscarding(false);
+          }}
+          onClose={() => setDiscarding(false)}
+        />
       )}
       {sharing && <ShareSheet {...sharing} onClose={() => setSharing(null)} />}
     </Page>

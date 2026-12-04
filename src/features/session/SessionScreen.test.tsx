@@ -388,4 +388,20 @@ describe('SessionScreen: timed workout', () => {
     expect(state().active).toBeNull();
     expect(state().done[FIRST]).toBe(true);
   });
+
+  it('"Discard workout" asks first, then drops the clock and the sets already logged', async () => {
+    const user = userEvent.setup();
+    actions.startWorkout({ kind: 'strength', sessionId: FIRST }, Date.now());
+    actions.logSet(FIRST, 'Goblet_Squat', 0, 3);
+    render(<SessionScreen sessionId={FIRST} />);
+    await user.click(screen.getByRole('button', { name: 'Discard workout' }));
+    expect(screen.getByText('The sets already done will be deleted.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(state().active).not.toBeNull();
+    expect(useAppStore.getState().setLogs[FIRST]).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Discard workout' }));
+    await user.click(screen.getByRole('button', { name: 'Discard the workout' }));
+    expect(state().active).toBeNull();
+    expect(useAppStore.getState().setLogs[FIRST]).toBeUndefined();
+  });
 });

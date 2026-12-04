@@ -67,7 +67,9 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      ripetizioni in tutte le serie per 2 sessioni di fila (3 tra i 14 e i 17 anni): riparte dal minimo e
      l'app te lo dice.
    - Gli esercizi a tempo hanno un conto alla rovescia con un suono a 3-2-1 e allo zero.
-   - **Precedente** e **Successivo** per spostarti, **Esci** (con conferma) per fermarti.
+   - **Precedente** e **Successivo** per spostarti, **Esci** (con conferma) per fermarti: le serie fatte restano salvate. In
+     quella finestra c'è anche **Scarta allenamento**: chiede conferma e cancella le serie già fatte.
+     Lo stesso pulsante è nella pagina della sessione e nel cardio (lì non ci sono serie).
 4. Se in una serie fai meno di quanto previsto (80 % o meno), le serie dopo si abbassano.
 5. Alla fine l'allenamento si **salva da solo** nello storico. Una domanda facoltativa:
    **Facile / Giusto / Duro**. Dopo la risposta l'app dice **cosa cambia la prossima volta** e

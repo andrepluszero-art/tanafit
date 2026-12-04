@@ -11,6 +11,7 @@ import { NumberInput } from '@/components/NumberInput';
 import { Segmented } from '@/components/Segmented';
 import { Stopwatch } from '@/components/Stopwatch';
 import { type CardioActivity, pace } from '@/engine';
+import { DiscardDialog } from '@/features/session/DiscardDialog';
 import { FinishDialog } from '@/features/session/FinishDialog';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { useFormat } from '@/i18n/useFormat';
@@ -34,6 +35,7 @@ export function CardioScreen() {
   const running = active?.kind === 'cardio' ? active : null;
   const [choice, setChoice] = useState<CardioActivity>('run');
   const [finishing, setFinishing] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   const [sharing, setSharing] = useState<{
     kind: MessageKind;
     context: Parameters<typeof ShareSheet>[0]['context'];
@@ -119,7 +121,7 @@ export function CardioScreen() {
           <Button variant="primary" block onClick={() => setFinishing(true)}>
             {t('workout.finish')}
           </Button>
-          <Button variant="ghost" block onClick={() => actions.cancelWorkout()}>
+          <Button variant="ghost" block onClick={() => setDiscarding(true)}>
             {t('workout.cancel')}
           </Button>
         </>
@@ -194,6 +196,17 @@ export function CardioScreen() {
             </Stack>
           </Disclosure>
         </>
+      )}
+
+      {running && discarding && (
+        <DiscardDialog
+          cardio
+          onConfirm={() => {
+            actions.cancelWorkout();
+            setDiscarding(false);
+          }}
+          onClose={() => setDiscarding(false)}
+        />
       )}
 
       {running && finishing && (

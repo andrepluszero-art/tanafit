@@ -954,6 +954,8 @@
       "discard": "Scarta",
       "discardTitle": "Scartare l'allenamento?",
       "discardBody": "Le serie già fatte verranno cancellate.",
+      "discardBodyCardio": "L'allenamento in corso verrà scartato.",
+      "discardFromExit": "Scarta allenamento",
       "discardConfirm": "Scarta l'allenamento",
       "failedTitle": "0 ripetizioni: capita",
       "failedBody": "Puoi provare una variante più facile oppure saltare questo esercizio.",

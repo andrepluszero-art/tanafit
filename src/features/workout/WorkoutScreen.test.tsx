@@ -288,6 +288,26 @@ describe('WorkoutScreen: reopening', () => {
   });
 });
 
+describe('WorkoutScreen: leaving', () => {
+  it('"Exit" keeps the sets; "Discard workout" asks first and then deletes them', () => {
+    begin();
+    click('All done (6)');
+    expect(logs()?.Goblet_Squat).toEqual([6, null, null]);
+    click('Exit');
+    expect(screen.getByRole('button', { name: 'Discard workout' })).toBeVisible();
+    click('Discard workout');
+    expect(screen.getByText('The sets already done will be deleted.')).toBeVisible();
+    click('Cancel');
+    expect(state().active).not.toBeNull();
+    expect(logs()?.Goblet_Squat).toEqual([6, null, null]);
+    click('Discard workout');
+    click('Discard the workout');
+    expect(state().active).toBeNull();
+    expect(logs()).toBeUndefined();
+    expect(window.location.hash).toBe('#/plan');
+  });
+});
+
 describe('WorkoutScreen: skipping an exercise and correcting the last set', () => {
   const sixes = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, [6, 6, 6]]));
   const allButSquat = {

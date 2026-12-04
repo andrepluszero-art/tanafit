@@ -66,4 +66,23 @@ describe('CardioScreen', () => {
     render(<CardioScreen />);
     expect(screen.getByRole('timer')).toHaveTextContent('2:05');
   });
+
+  it('"Discard workout" asks first, then drops the running workout', async () => {
+    const user = userEvent.setup();
+    useAppStore.setState({
+      state: {
+        ...useAppStore.getState().state,
+        active: { kind: 'cardio', activity: 'run', startedAt: Date.now() - 60_000 },
+      },
+    });
+    render(<CardioScreen />);
+    await user.click(screen.getByRole('button', { name: 'Discard workout' }));
+    expect(screen.getByText('The workout in progress will be discarded.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(useAppStore.getState().state.active).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Discard workout' }));
+    await user.click(screen.getByRole('button', { name: 'Discard the workout' }));
+    expect(useAppStore.getState().state.active).toBeNull();
+    expect(useAppStore.getState().workouts).toEqual([]);
+  });
 });

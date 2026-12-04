@@ -8,6 +8,7 @@ import type { Exercise } from '@/data';
 import { type IsoDate, type LoadedItem, type LoadedSession, nextSetTarget } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
+import { DiscardDialog } from '@/features/session/DiscardDialog';
 import { SessionNotices } from '@/features/session/SessionNotices';
 import { useRestTimer } from '@/features/session/useRestTimer';
 import { navigate, routeHref } from '@/lib/router';
@@ -135,6 +136,16 @@ function Workout({
   const [leaving, setLeaving] = useState(false);
   const [discarding, setDiscarding] = useState(false);
 
+  const discardDialog = (
+    <DiscardDialog
+      onConfirm={() => {
+        actions.discardWorkout(session.id);
+        navigate({ name: 'plan' });
+      }}
+      onClose={() => setDiscarding(false)}
+    />
+  );
+
   const item = session.items[pos.ex];
   const exercise = item && CATALOG.byId.get(item.exerciseId);
   // What was planned, without the effect of the sets already logged: derived only when the data change.
@@ -236,24 +247,7 @@ function Workout({
             </Button>
           </>
         )}
-        {discarding && (
-          <Dialog title={t('workout.run.discardTitle')} onClose={() => setDiscarding(false)}>
-            <div className={styles.screen}>
-              <p className={styles.dose}>{t('workout.run.discardBody')}</p>
-              <Button
-                variant="danger"
-                className={styles.main}
-                onClick={() => {
-                  actions.discardWorkout(session.id);
-                  navigate({ name: 'plan' });
-                }}
-              >
-                {t('workout.run.discardConfirm')}
-              </Button>
-              <Button onClick={() => setDiscarding(false)}>{t('common.cancel')}</Button>
-            </div>
-          </Dialog>
-        )}
+        {discarding && discardDialog}
       </div>
     );
   }
@@ -462,9 +456,13 @@ function Workout({
               {t('workout.run.exitStay')}
             </Button>
             <Button onClick={() => navigate({ name: 'plan' })}>{t('workout.run.exit')}</Button>
+            <Button variant="danger" onClick={() => setDiscarding(true)}>
+              {t('workout.run.discardFromExit')}
+            </Button>
           </div>
         </Dialog>
       )}
+      {discarding && discardDialog}
     </div>
   );
 }

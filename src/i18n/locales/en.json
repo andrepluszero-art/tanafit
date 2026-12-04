@@ -954,6 +954,8 @@
       "discard": "Discard",
       "discardTitle": "Discard the workout?",
       "discardBody": "The sets already done will be deleted.",
+      "discardBodyCardio": "The workout in progress will be discarded.",
+      "discardFromExit": "Discard workout",
       "discardConfirm": "Discard the workout",
       "failedTitle": "0 reps: it happens",
       "failedBody": "You can try an easier variant or skip this exercise.",
