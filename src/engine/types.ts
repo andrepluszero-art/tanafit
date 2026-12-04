@@ -266,7 +266,7 @@ export type LoadedItem = PlanItem & { prescription: Prescription; change?: NextS
  * range; `restored`: the original exercise is back after an easier-variant swap.
  */
 export type SessionNotice = {
-  kind: 'replaced' | 'dropped' | 'easier' | 'restored';
+  kind: 'replaced' | 'dropped' | 'easier' | 'restored' | 'covered';
   /** The exercise that was in the plan. */
   exerciseId: string;
   /** The exercise used instead (only when `kind` is "replaced"). */

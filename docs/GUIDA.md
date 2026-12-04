@@ -45,7 +45,8 @@ variante più facile non scendono mai sotto il minimo. Se anche il peso più leg
 pesante, l'esercizio viene sostituito con un altro della stessa zona o, se non c'è, tolto: lo
 vedi scritto nella sessione e prima dell'allenamento. Lo stesso vale per un esercizio a corpo
 libero che ha una variante più facile (per esempio piegamenti a terra → sulle ginocchia) quando la
-tua stima è sotto le ripetizioni minime: parti dalla variante più facile.
+tua stima è sotto le ripetizioni minime: parti dalla variante più facile. Se quella è già nella
+stessa sessione, l'esercizio più difficile si toglie, e lo vedi scritto.
 
 A fine blocco (4 settimane), e comunque dopo 6 settimane dal test, l'app propone **Vuoi rifare il
 test?**. È solo un promemoria: puoi rispondere **Non ora**.

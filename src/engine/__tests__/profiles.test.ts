@@ -248,6 +248,30 @@ describe('profili di prova (spec v2 §6.6)', () => {
         }
   });
 
+  it('nessun profilo scende sotto il minimo del range, su nessuna variante', () => {
+    for (const { name } of profiles)
+      for (const s of weeks.get(name) ?? [])
+        for (const item of s.items) {
+          const p = item.prescription;
+          if (p.type === 'weighted' || p.type === 'reps')
+            expect(p.reps, `${name} ${item.exerciseId} ${s.id}`).toBeGreaterThanOrEqual(
+              item.reps.min,
+            );
+        }
+  });
+
+  it('profilo 1: il rematore inverso sotto il minimo si toglie se il rematore con asciugamano è già nella sessione', () => {
+    const notices = weekOf('1').flatMap((s) => s.notices ?? []);
+    expect(notices).toContainEqual({
+      kind: 'covered',
+      exerciseId: 'Inverted_Row',
+      replacedBy: 'Towel_Row',
+    });
+    for (const s of weekOf('1'))
+      if (s.notices?.some((n) => n.kind === 'covered' && n.exerciseId === 'Inverted_Row'))
+        expect(s.items.map((i) => i.exerciseId)).not.toContain('Inverted_Row');
+  });
+
   it('profilo 1: lo stacco rumeno con i manubri di Andrea parte dal minimo del range, non sotto', () => {
     const rdl = weekOf('1').flatMap((s) =>
       s.items.filter((i) => i.exerciseId === 'Stiff-Legged_Dumbbell_Deadlift'),

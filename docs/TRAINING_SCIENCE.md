@@ -582,8 +582,11 @@ troppo pesante per ora."
   e la cui stima è sotto `range.min` (per le tenute: sotto 15 s; la settimana di
   scarico non conta) viene sostituita dalla più facile, e così via lungo la
   catena, come per gli esercizi con pesi; avviso `easier` nella sessione. Se la
-  più facile non è fattibile (attrezzi, esclusa, già nella sessione) resta
-  quella. La variante più facile della catena resta a `range.min`. Nessun numero
+  più facile è già nella stessa sessione, l'esercizio si toglie (avviso
+  `covered`: la zona la allena già la variante più facile; decisione di Andrea,
+  2026-12-04; golden: in "heavy advanced man…" spariscono i `Pushups`, perché
+  `Knee_Push-Up` è già nella sessione). Se la più facile non è fattibile per
+  altri motivi (attrezzi, esclusa) resta quella. La variante più facile della catena resta a `range.min`. Nessun numero
   nuovo: usa i minimi esistenti.
 - Catena della tirata: `Towel_Row` → `Inverted_Row` → `Chin-Up` → `Pullups`.
   `Band_Assisted_Pull-Up` (dopo `Scapular_Pull-Up`) non ha più `harder`: la

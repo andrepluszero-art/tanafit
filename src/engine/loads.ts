@@ -470,6 +470,13 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           step = easier;
           easier = chainEasier(step, taken, input, catalog);
         }
+        // Still under the minimum because the easier variant is already in this session: that one
+        // trains the zone, so this exercise is left out (Andrea, 2026-12-04).
+        const covered = exercise.progression?.easier;
+        if (prescription.note === 'useEasierVariant' && covered && taken.has(covered)) {
+          notices.push({ kind: 'covered', exerciseId: start.id, replacedBy: covered });
+          return [];
+        }
         // The note was only the signal to look for an easier variant.
         if (prescription.note === 'useEasierVariant') delete prescription.note;
         if (exercise !== start) {
