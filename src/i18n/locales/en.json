@@ -371,7 +371,10 @@
       "keepAlive": "Try to keep the workout going with the screen locked (experimental)",
       "keepAliveHint": "Plays a silent audio loop. Android only, no guarantee: it may do nothing or use more battery. Keeping the screen on is still the condition that works.",
       "on": "Yes",
-      "off": "No"
+      "off": "No",
+      "theme": "Theme during the workout",
+      "themeApp": "Like the app",
+      "themeDark": "Always dark"
     }
   },
   "plan": {
@@ -1007,6 +1010,10 @@
     },
     "keepAlive": {
       "mediaTitle": "Workout in progress"
+    },
+    "theme": {
+      "on": "Dark theme: on",
+      "off": "Dark theme: off"
     }
   },
   "editor": {

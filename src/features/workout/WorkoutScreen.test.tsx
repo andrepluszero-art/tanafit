@@ -394,3 +394,34 @@ describe('WorkoutScreen: vibration', () => {
     expect(fake).toHaveBeenCalledWith([200]);
   });
 });
+
+describe('WorkoutScreen: theme and size', () => {
+  afterEach(() => {
+    localStorage.removeItem('tanafit.workoutTheme');
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('follows the app theme by default', () => {
+    render(<WorkoutScreen sessionId={FIRST} />);
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Dark theme: off' })).toBeVisible();
+  });
+
+  it('can be dark during the workout, chosen at the start, and the app theme comes back', () => {
+    const { unmount } = render(<WorkoutScreen sessionId={FIRST} />);
+    click('Dark theme: off');
+    expect(localStorage.getItem('tanafit.workoutTheme')).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    click('Done, start');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    unmount();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
+  it('uses the workout type classes: name, number and main button', () => {
+    begin();
+    expect(screen.getByRole('heading', { level: 1 }).className).toMatch(/name/);
+    expect(screen.getByRole('button', { name: 'All done (6)' }).className).toMatch(/main/);
+    expect(screen.getByText('6', { selector: 'output' }).className).toMatch(/value/);
+  });
+});

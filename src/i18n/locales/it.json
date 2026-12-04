@@ -371,7 +371,10 @@
       "keepAlive": "Prova a tenere attivo l'allenamento a schermo bloccato (sperimentale)",
       "keepAliveHint": "Riproduce un audio muto in loop. Solo Android, nessuna garanzia: può non fare nulla o consumare più batteria. Lo schermo acceso resta la condizione che funziona.",
       "on": "Sì",
-      "off": "No"
+      "off": "No",
+      "theme": "Tema durante l'allenamento",
+      "themeApp": "Come l'app",
+      "themeDark": "Sempre scuro"
     }
   },
   "plan": {
@@ -1007,6 +1010,10 @@
     },
     "keepAlive": {
       "mediaTitle": "Allenamento in corso"
+    },
+    "theme": {
+      "on": "Tema scuro: sì",
+      "off": "Tema scuro: no"
     }
   },
   "editor": {

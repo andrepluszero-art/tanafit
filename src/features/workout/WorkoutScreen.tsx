@@ -15,6 +15,7 @@ import { getKeepAlive, useKeepAlive } from '@/lib/keepAlive';
 import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { vibrate } from '@/lib/vibrate';
+import { useWorkoutTheme, useWorkoutThemeSetting } from '@/lib/workoutTheme';
 import { actions, CATALOG, plannedTarget, type SetLogs, useAppStore, usePlan } from '@/store';
 
 import { cueFor } from './cueFor';
@@ -89,6 +90,8 @@ function easierVariant(
 
 export function WorkoutScreen({ sessionId }: { sessionId: IsoDate }) {
   const { plan } = usePlan();
+  // Dark during the whole workout, end included, if the user chose so.
+  useWorkoutTheme();
   const session = plan.sessions.find((candidate) => candidate.id === sessionId);
   const done = useAppStore((store) => !!store.state.done[sessionId]);
   const active = useAppStore((store) => store.state.active);
@@ -126,6 +129,7 @@ function Workout({
   const setLogs = useAppStore((store) => store.setLogs);
   useWakeLock(true);
   const voice = useVoice();
+  const [workoutTheme, setWorkoutTheme] = useWorkoutThemeSetting();
   // Encouragements: one every second logged set, in turn. stima (spec v2 §7.3)
   const logged = useRef(0);
   const [cheer, setCheer] = useState<string | null>(null);
@@ -207,6 +211,12 @@ function Workout({
         <p className={styles.secondary}>{t('workout.run.screenOn')}</p>
         <SessionNotices session={session} />
         <div className={styles.grow} />
+        <Button
+          variant="ghost"
+          onClick={() => setWorkoutTheme(workoutTheme === 'dark' ? 'app' : 'dark')}
+        >
+          {t(workoutTheme === 'dark' ? 'workout.theme.on' : 'workout.theme.off')}
+        </Button>
         <Button
           variant="primary"
           className={styles.main}

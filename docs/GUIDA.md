@@ -98,6 +98,11 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      **sperimentale** (spenta di default) che riproduce un audio muto in loop per provare a tenere
      attiva l'app a schermo bloccato su Android: nessuna garanzia, può non fare nulla o consumare
      più batteria.
+   - **Leggibilità da lontano**: in allenamento nome dell'esercizio, numeri e tasto principale sono
+     grandi (numeri oltre 90 px, tasto alto almeno 72 px) e il testo secondario è almeno 18 px. Puoi
+     scegliere il **tema scuro** solo per l'allenamento: nella schermata iniziale (**Tema scuro: sì/no**)
+     o in Impostazioni → Allenamento. Di default segue il tema dell'app; finito l'allenamento torna
+     quello di prima. Con il movimento ridotto attivo sul telefono non ci sono animazioni.
    - **Precedente** e **Successivo** per spostarti, **Esci** (con conferma) per fermarti: le serie fatte restano salvate. In
      quella finestra c'è anche **Scarta allenamento**: chiede conferma e cancella le serie già fatte.
      Lo stesso pulsante è nella pagina della sessione e nel cardio (lì non ci sono serie).

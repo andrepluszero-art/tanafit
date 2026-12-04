@@ -18,9 +18,14 @@
   font-size: 1.125rem; /* stima, spec §9.3: secondary text >= 18 px */
 }
 
+.bar button {
+  min-height: 3rem;
+  font-size: 1.125rem; /* stima, spec §9.3 */
+}
+
 .name {
   font-family: var(--font-display);
-  font-size: 2.5rem; /* stima, spec §9.3: name >= 40 px */
+  font-size: 2.5rem; /* stima, spec §9.3: name 40-56 px */
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
@@ -96,6 +101,7 @@
 
 .nav button {
   min-height: 3.5rem;
+  font-size: 1.125rem; /* stima, spec §9.3: secondary text >= 18 px */
 }
 
 .actions {
@@ -106,6 +112,7 @@
 
 .actions button {
   min-height: 3.5rem;
+  font-size: 1.125rem; /* stima, spec §9.3 */
 }
 
 .rest {
@@ -125,4 +132,5 @@
 
 .adjust button {
   min-height: 3.5rem;
+  font-size: 1.125rem; /* stima, spec §9.3 */
 }

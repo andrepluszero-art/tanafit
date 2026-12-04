@@ -392,3 +392,15 @@ describe('SettingsScreen: workout', () => {
     expect(localStorage.getItem('tanafit.keepAlive')).toBeNull();
   });
 });
+
+describe('SettingsScreen: workout theme', () => {
+  it('follows the app until the user picks dark, and remembers it', async () => {
+    render(<SettingsScreen />);
+    const panel = section('Workout');
+    expect(within(panel).getByRole('radio', { name: 'Like the app' })).toBeChecked();
+    await userEvent.click(within(panel).getByRole('radio', { name: 'Always dark' }));
+    expect(localStorage.getItem('tanafit.workoutTheme')).toBe('dark');
+    await userEvent.click(within(panel).getByRole('radio', { name: 'Like the app' }));
+    expect(localStorage.getItem('tanafit.workoutTheme')).toBeNull();
+  });
+});
