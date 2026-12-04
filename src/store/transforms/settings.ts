@@ -147,3 +147,8 @@ export function deleteCustomDay({ state }: Snapshot, weekday: number): Patch {
 export function markBackedUp({ state }: Snapshot, now: number): Patch {
   return { state: { ...state, lastBackupAt: now } };
 }
+
+/** Turns the spoken guide of the workout on or off. */
+export function setVoice({ state }: Snapshot, voice: boolean): Patch {
+  return { state: { ...state, voice } };
+}

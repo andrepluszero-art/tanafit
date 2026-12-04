@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button, ButtonLink } from '@/components/Button';
@@ -15,15 +15,19 @@ import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { actions, CATALOG, plannedTarget, type SetLogs, useAppStore, usePlan } from '@/store';
 
+import { cueFor } from './cueFor';
 import { FinishView } from './FinishView';
 import { RestView } from './RestView';
 import { SetInput } from './SetInput';
+import { type Say, useVoice } from './useVoice';
 import styles from './Workout.module.css';
 
 /** A started workout can be resumed within this many hours; later it is saved or discarded (approved plan v2, Task 1.7). */
 const RESUME_HOURS = 12;
 /** Largest value of a set, whatever the plan says: the same cap as `logSet`. stima (spec v2 §7.1) */
 const MAX_SET = 60;
+/** How many encouragement variants there are in the texts. stima (spec v2 §7.3) */
+const CHEERS = 4;
 
 type Position = { ex: number; set: number };
 /** What the end of the workout needs: when it started, the set to correct and the skipped exercises. */
@@ -119,6 +123,10 @@ function Workout({
   const { equipment, active } = state;
   const setLogs = useAppStore((store) => store.setLogs);
   useWakeLock(true);
+  const voice = useVoice();
+  // Encouragements: one every second logged set, in turn. stima (spec v2 §7.3)
+  const logged = useRef(0);
+  const [cheer, setCheer] = useState<string | null>(null);
 
   const [phase, setPhase] = useState<Phase>(() => {
     if (!active) return 'warmup';
@@ -188,6 +196,7 @@ function Workout({
       <div className={styles.screen}>
         <h1 className={styles.name}>{labels.name(session)}</h1>
         <p className={styles.dose}>{t('workout.run.warmup')}</p>
+        <p className={styles.secondary}>{t('workout.run.screenOn')}</p>
         <SessionNotices session={session} />
         <div className={styles.grow} />
         <Button
@@ -311,6 +320,12 @@ function Workout({
       setPhase('failed');
       return;
     }
+    logged.current += 1;
+    setCheer(
+      logged.current % 2 === 0
+        ? t(`workout.speak.cheer${((logged.current / 2) % CHEERS) + 1}`)
+        : null,
+    );
     setPos(upcoming);
     rest.start(item.rest, { title: '', detail: after });
     setPhase('rest');
@@ -332,6 +347,9 @@ function Workout({
         <Button size="sm" onClick={() => setLeaving(true)}>
           {t('workout.run.exit')}
         </Button>
+        <Button size="sm" disabled={!voice.available} onClick={voice.toggle}>
+          {t(voice.enabled ? 'workout.voice.on' : 'workout.voice.off')}
+        </Button>
         <span>{progress}</span>
       </div>
 
@@ -345,6 +363,8 @@ function Workout({
             rest.stop();
             setPhase('work');
           }}
+          say={voice.say}
+          cheer={cheer}
           onFix={() => {
             if (!last) return;
             rest.stop();
@@ -416,6 +436,21 @@ function Workout({
         </>
       ) : (
         <>
+          <Announce
+            key={`${pos.ex}:${pos.set}:${item.exerciseId}`}
+            say={voice.say}
+            text={[
+              t('workout.speak.set', {
+                name: text.name(exercise),
+                n: pos.set + 1,
+                total: item.sets,
+              }),
+              t(timed ? 'workout.speak.seconds' : 'workout.speak.reps', { count: target }),
+              pos.set === 0 ? cueFor(item.exerciseId, voice.locale) : undefined,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          />
           <h1 className={styles.name}>{text.name(exercise)}</h1>
           <p className={styles.setLabel}>
             {t('workout.run.set', { n: pos.set + 1, total: item.sets })}
@@ -434,6 +469,7 @@ function Workout({
             max={max}
             timed={timed}
             countdown={loggedHere === null}
+            say={voice.say}
             onConfirm={log}
           />
         </>
@@ -465,4 +501,11 @@ function Workout({
       {discarding && discardDialog}
     </div>
   );
+}
+
+/** Says the exercise and set when it appears on screen; the key makes it say it again for the next one. */
+function Announce({ text, say }: { text: string; say: Say }) {
+  const first = useRef(text);
+  useEffect(() => say(first.current), [say]);
+  return null;
 }

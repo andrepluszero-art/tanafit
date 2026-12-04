@@ -207,6 +207,8 @@ export const AppStateSchema = z.object({
     lastWeeklyFor: IsoDateSchema.nullable(),
   }),
   lastBackupAt: z.number().nullable(),
+  /** Spoken guide in the workout (optional: absent means on where the browser can speak). */
+  voice: z.boolean().optional(),
   /** The workout in progress, so reopening the app resumes it. */
   active: z
     .object({

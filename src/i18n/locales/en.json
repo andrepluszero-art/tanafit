@@ -964,7 +964,28 @@
       "failedBody": "You can try an easier variant or skip this exercise.",
       "easier": "Easier variant: {{name}}",
       "skip": "Skip the exercise",
-      "carryOn": "Carry on with the rest"
+      "carryOn": "Carry on with the rest",
+      "screenOn": "Keep the screen on: with the screen locked, voice and timers may stop."
+    },
+    "voice": {
+      "on": "Voice: on",
+      "off": "Voice: off"
+    },
+    "speak": {
+      "set": "{{name}}. Set {{n}} of {{total}}.",
+      "reps_one": "{{count}} rep.",
+      "reps_other": "{{count}} reps.",
+      "seconds_one": "{{count}} second.",
+      "seconds_other": "{{count}} seconds.",
+      "go": "Go",
+      "end": "Stop",
+      "rest_one": "Rest {{count}} second",
+      "rest_other": "Rest {{count}} seconds",
+      "tenSeconds": "10 seconds",
+      "cheer1": "Well done, keep going",
+      "cheer2": "Great work",
+      "cheer3": "Nice, almost there",
+      "cheer4": "Good, another one done"
     }
   },
   "editor": {

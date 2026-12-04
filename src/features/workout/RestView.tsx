@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/Button';
 import { formatClock } from '@/i18n/format';
 
+import type { Say } from './useVoice';
 import styles from './Workout.module.css';
 
 type Props = {
@@ -14,11 +16,26 @@ type Props = {
   onAdjust: (seconds: number) => void;
   onSkip: () => void;
   onFix: () => void;
+  /** Speaks the rest; does nothing when the voice is off. */
+  say?: Say;
+  /** A short encouragement said before the rest announcement. */
+  cheer?: string | null;
 };
 
 /** The automatic rest between sets: big clock, what comes next, and a way to correct the last set. */
-export function RestView({ remaining, notice, after, onAdjust, onSkip, onFix }: Props) {
+export function RestView({ remaining, notice, after, onAdjust, onSkip, onFix, say, cheer }: Props) {
   const { t } = useTranslation();
+  const first = useRef(remaining);
+  const opening = useRef([cheer, t('workout.speak.rest', { count: remaining })]);
+
+  // "Recupero 90 secondi" once, then "10 secondi" and "3, 2, 1"; no encouragement near the end.
+  useEffect(() => say?.(opening.current.filter(Boolean).join('. ')), [say]);
+  useEffect(() => {
+    if (remaining >= first.current) return;
+    if (remaining === 10) say?.(t('workout.speak.tenSeconds'));
+    else if (remaining >= 1 && remaining <= 3) say?.(String(remaining));
+  }, [remaining, say, t]);
+
   return (
     <div className={styles.rest} role="timer" aria-label={t('session.timer.label')}>
       <p className={styles.setLabel}>{t('workout.run.rest')}</p>

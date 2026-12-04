@@ -31,6 +31,7 @@ export const actions = {
   toggleEquipment: bind(settings.toggleEquipment),
   setEquipmentConfig: bind(settings.setEquipmentConfig),
   markBackedUp: bind(settings.markBackedUp),
+  setVoice: bind(settings.setVoice),
   resetAdjustments: bind(settings.resetAdjustments),
   setPlanMode: bind(settings.setPlanMode),
   saveCustomDay: bind(settings.saveCustomDay),

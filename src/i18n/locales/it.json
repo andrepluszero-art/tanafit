@@ -964,7 +964,28 @@
       "failedBody": "Puoi provare una variante più facile oppure saltare questo esercizio.",
       "easier": "Variante più facile: {{name}}",
       "skip": "Salta l'esercizio",
-      "carryOn": "Continua con il recupero"
+      "carryOn": "Continua con il recupero",
+      "screenOn": "Tieni lo schermo acceso: a schermo bloccato voce e timer possono fermarsi."
+    },
+    "voice": {
+      "on": "Voce: sì",
+      "off": "Voce: no"
+    },
+    "speak": {
+      "set": "{{name}}. Serie {{n}} di {{total}}.",
+      "reps_one": "{{count}} ripetizione.",
+      "reps_other": "{{count}} ripetizioni.",
+      "seconds_one": "{{count}} secondo.",
+      "seconds_other": "{{count}} secondi.",
+      "go": "Via",
+      "end": "Fine",
+      "rest_one": "Recupero {{count}} secondo",
+      "rest_other": "Recupero {{count}} secondi",
+      "tenSeconds": "10 secondi",
+      "cheer1": "Bravo, continua così",
+      "cheer2": "Ottimo lavoro",
+      "cheer3": "Così, ci sei quasi",
+      "cheer4": "Bene, un'altra fatta"
     }
   },
   "editor": {

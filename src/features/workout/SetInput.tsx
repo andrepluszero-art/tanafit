@@ -5,6 +5,7 @@ import { Button } from '@/components/Button';
 import { beep } from '@/lib/beep';
 import { useCountdown } from '@/lib/useCountdown';
 
+import type { Say } from './useVoice';
 import styles from './Workout.module.css';
 
 type Props = {
@@ -18,17 +19,19 @@ type Props = {
   /** A timed set starts with a countdown; a correction does not. */
   countdown: boolean;
   onConfirm: (value: number) => void;
+  /** Speaks the countdown ("3, 2, 1"); does nothing when the voice is off. */
+  say?: Say;
 };
 
 /** The one input of a set: a big +/- counter and one main button. */
-export function SetInput({ target, initial, max, timed, countdown, onConfirm }: Props) {
+export function SetInput({ target, initial, max, timed, countdown, onConfirm, say }: Props) {
   const { t } = useTranslation();
   const [value, setValue] = useState(Math.min(initial, max));
   const [ready, setReady] = useState(!(timed && countdown));
   const finishHold = useCallback(() => setReady(true), []);
   const unit = t(timed ? 'workout.run.unitSeconds' : 'workout.run.unitReps');
 
-  if (!ready) return <Hold seconds={target} onDone={finishHold} unit={unit} />;
+  if (!ready) return <Hold seconds={target} onDone={finishHold} unit={unit} say={say} />;
 
   const label =
     value === target
@@ -65,19 +68,33 @@ export function SetInput({ target, initial, max, timed, countdown, onConfirm }: 
 }
 
 /** Countdown of a timed set, with a beep at 3-2-1 and at zero. */
-function Hold({ seconds, onDone, unit }: { seconds: number; onDone: () => void; unit: string }) {
+function Hold({
+  seconds,
+  onDone,
+  unit,
+  say,
+}: {
+  seconds: number;
+  onDone: () => void;
+  unit: string;
+  say?: Say;
+}) {
   const { t } = useTranslation();
   const { remaining, start } = useCountdown(seconds);
   const [started, setStarted] = useState(false);
 
   useEffect(() => {
     if (!started) return;
-    if (remaining > 0 && remaining <= 3) beep('tick');
+    if (remaining > 0 && remaining <= 3) {
+      beep('tick');
+      say?.(String(remaining));
+    }
     if (remaining === 0) {
       beep('end');
+      say?.(t('workout.speak.end'));
       onDone();
     }
-  }, [started, remaining, onDone]);
+  }, [started, remaining, onDone, say, t]);
 
   return (
     <>
@@ -93,6 +110,7 @@ function Hold({ seconds, onDone, unit }: { seconds: number; onDone: () => void; 
           onClick={() => {
             start();
             setStarted(true);
+            say?.(t('workout.speak.go'));
           }}
         >
           {t('workout.run.go')}
