@@ -14,6 +14,8 @@ cancellati.
 ## 1. Primo avvio
 
 1. All'inizio l'app chiede **età** e **sesso**. L'età è obbligatoria: senza non c'è piano.
+   Il sesso cambia le soglie del test, i carichi e la figura nella mappa dei muscoli (femminile o
+   maschile); le foto degli esercizi restano le stesse.
    Sotto i 14 anni serve la conferma di un adulto e il piano è solo a corpo libero.
    Subito dopo, **Attrezzi e giorni**: all'inizio nessun attrezzo è segnato, segna solo quelli
    che hai davvero (nessuno va benissimo), i giorni in cui ti alleni e quanto dura una sessione.

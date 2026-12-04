@@ -8,7 +8,7 @@ import { i18n } from '@/i18n';
 import { navigate, parseRoute } from '@/lib/router';
 import { useAppStore } from '@/store';
 
-import { musclesOf, ZONES } from './bodyMap';
+import { bodyFor, musclesOf, warpPath, ZONES } from './bodyMap';
 import { ExercisesScreen } from './ExercisesScreen';
 
 /** Renders the screen for the current hash, like the app shell does. */
@@ -51,6 +51,70 @@ describe('body map data', () => {
     for (const zone of [...ZONES.front, ...ZONES.back]) {
       expect(zone.d, zone.muscle).toMatch(/^M[\d.\s,LQZ-]+Z$/);
     }
+  });
+});
+
+describe('female figure', () => {
+  const female = bodyFor('female');
+  const male = bodyFor('male');
+  /** Half-width of the widest torso point in a y band (the torso is the 7th shape from the end). */
+  const halfWidth = (shapes: typeof male.silhouette, from: number, to: number) => {
+    let max = 0;
+    for (const { d } of shapes.slice(-7, -6)) {
+      const nums = d.match(/-?[\d.]+/g)!.map(Number);
+      for (let i = 0; i < nums.length; i += 2) {
+        if (nums[i + 1]! >= from && nums[i + 1]! <= to)
+          max = Math.max(max, Math.abs(nums[i]! - 100));
+      }
+    }
+    return max;
+  };
+
+  it('is the male figure for male and for no sex', () => {
+    expect(bodyFor(undefined)).toBe(male);
+  });
+
+  it('keeps the centre line and the mirror symmetry', () => {
+    expect(warpPath('M100 60 L100 120')).toBe('M100 60 L100 120');
+    // A left point and its mirror image stay mirror images.
+    expect(warpPath('M70 200 L130 200')).toMatch(/^M(\d+(\.\d+)?) 200 L(\d+(\.\d+)?) 200$/);
+    const [a, b] = warpPath('M70 200 L130 200')
+      .match(/[\d.]+(?= 200)/g)!
+      .map(Number);
+    expect(a! + b!).toBeCloseTo(200, 1);
+  });
+
+  it('is narrower at the waist and wider at the hips', () => {
+    expect(halfWidth(female.silhouette, 181, 183)).toBeLessThan(
+      halfWidth(male.silhouette, 181, 183),
+    );
+    expect(halfWidth(female.silhouette, 210, 214)).toBeGreaterThan(
+      halfWidth(male.silhouette, 210, 214),
+    );
+  });
+
+  it('keeps the command structure and the muscle zones', () => {
+    const commands = (d: string) => d.replace(/[^MLQZ]/g, '');
+    for (const side of ['front', 'back'] as const) {
+      expect(female.zones[side].map((z) => [z.muscle, z.mirrored, commands(z.d)])).toEqual(
+        male.zones[side].map((z) => [z.muscle, z.mirrored, commands(z.d)]),
+      );
+    }
+    // The hair is the only extra silhouette shape.
+    expect(female.silhouette).toHaveLength(male.silhouette.length + 1);
+  });
+
+  it('is drawn when the profile is female, the male figure otherwise', () => {
+    const { container, unmount } = renderRoute();
+    expect(container.querySelectorAll('svg[data-figure="male"]')).toHaveLength(2);
+    unmount();
+    const profile = useAppStore.getState().state.profile;
+    useAppStore.setState({
+      state: { ...useAppStore.getState().state, profile: { ...profile, sex: 'female' } },
+    });
+    const again = renderRoute();
+    expect(again.container.querySelectorAll('svg[data-figure="female"]')).toHaveLength(2);
+    useAppStore.setState({ state: { ...useAppStore.getState().state, profile } });
   });
 });
 

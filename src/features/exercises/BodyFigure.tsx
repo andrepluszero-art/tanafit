@@ -1,18 +1,10 @@
 import type { MuscleId } from '@/data';
 import type { VolumeTier } from '@/engine';
 import { cx } from '@/lib/cx';
+import { useAppStore } from '@/store';
 
 import styles from './BodyFigure.module.css';
-import {
-  BODY_VIEWBOX,
-  type BodyShape,
-  type BodySide,
-  DETAIL_LINES,
-  HEAD,
-  musclesOf,
-  SILHOUETTE,
-  ZONES,
-} from './bodyMap';
+import { BODY_VIEWBOX, bodyFor, type BodyShape, type BodySide, musclesOf } from './bodyMap';
 
 type Props = {
   side: BodySide;
@@ -42,11 +34,19 @@ function Shape({ shape, className }: { shape: BodyShape; className?: string | un
  * they can be reached with Tab and activated with Enter or Space.
  */
 export function BodyFigure({ side, label, tierOf, selected, onSelect, zoneLabel }: Props) {
+  const sex = useAppStore((store) => store.state.profile.sex);
+  const body = bodyFor(sex);
   return (
-    <svg className={styles.figure} viewBox={BODY_VIEWBOX} role="group" aria-label={label}>
+    <svg
+      className={styles.figure}
+      viewBox={BODY_VIEWBOX}
+      role="group"
+      aria-label={label}
+      data-figure={sex === 'female' ? 'female' : 'male'}
+    >
       <g className={styles.body}>
-        <ellipse {...HEAD} />
-        {SILHOUETTE.map((shape) => (
+        <ellipse {...body.head} />
+        {body.silhouette.map((shape) => (
           <Shape key={shape.d} shape={shape} />
         ))}
       </g>
@@ -74,7 +74,7 @@ export function BodyFigure({ side, label, tierOf, selected, onSelect, zoneLabel 
               onSelect(muscle);
             }}
           >
-            {ZONES[side]
+            {body.zones[side]
               .filter((zone) => zone.muscle === muscle)
               .map((zone) => (
                 <Shape key={zone.d} shape={zone} />
@@ -84,7 +84,7 @@ export function BodyFigure({ side, label, tierOf, selected, onSelect, zoneLabel 
       })}
 
       <g className={styles.lines}>
-        {DETAIL_LINES[side].map((line) => (
+        {body.lines[side].map((line) => (
           <Shape key={line.d} shape={line} />
         ))}
       </g>

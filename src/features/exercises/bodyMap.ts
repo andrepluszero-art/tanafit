@@ -1,4 +1,5 @@
 import type { MuscleId } from '@/data';
+import type { Sex } from '@/engine';
 
 /**
  * A stylized 2D figure for the muscle map, drawn in a 200 × 450 box with the
@@ -173,4 +174,80 @@ export const DETAIL_LINES: Record<BodySide, readonly BodyShape[]> = {
 /** Muscles that have at least one zone in a view, in drawing order. */
 export function musclesOf(side: BodySide): MuscleId[] {
   return [...new Set(ZONES[side].map((zone) => zone.muscle))];
+}
+
+/**
+ * Width factor along the body height for the female figure: narrower
+ * shoulders and waist, wider hips and thighs. Piecewise linear between points.
+ */
+export const FEMALE_WIDTH: readonly (readonly [y: number, k: number])[] = [
+  [0, 1],
+  [44, 0.95],
+  [66, 0.88],
+  [110, 0.85],
+  [150, 0.82],
+  [178, 0.76],
+  [232, 1.14],
+  [270, 1.09],
+  [320, 1.03],
+  [450, 1],
+];
+
+function widthAt(y: number): number {
+  const table = FEMALE_WIDTH;
+  const first = table[0]!;
+  if (y <= first[0]) return first[1];
+  for (let i = 1; i < table.length; i++) {
+    const [y1, k1] = table[i]!;
+    if (y <= y1) {
+      const [y0, k0] = table[i - 1]!;
+      return k0 + ((k1 - k0) * (y - y0)) / (y1 - y0);
+    }
+  }
+  return table[table.length - 1]![1];
+}
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Scales a path around the centre line: x' = 100 + (x - 100) * k(y). The
+ * paths use only absolute M, L, Q and Z, so every number pair is a point.
+ */
+export function warpPath(d: string, widthOf: (y: number) => number = widthAt): string {
+  return d.replace(/(-?[\d.]+)[\s,]+(-?[\d.]+)/g, (_, x: string, y: string) => {
+    const py = Number(y);
+    return `${round(100 + (Number(x) - 100) * widthOf(py))} ${y}`;
+  });
+}
+
+const warpShape = <T extends BodyShape>(shape: T): T => ({ ...shape, d: warpPath(shape.d) });
+
+/** Shoulder-length hair behind the head, drawn in the silhouette colour. */
+const FEMALE_HAIR: BodyShape = {
+  d: 'M80 28 Q78 4 100 4 Q122 4 120 28 Q121 48 126 62 Q112 68 108 58 L92 58 Q88 68 74 62 Q79 48 80 28 Z',
+  mirrored: false,
+};
+
+export type Body = {
+  head: typeof HEAD;
+  silhouette: readonly BodyShape[];
+  zones: Record<BodySide, readonly MuscleZone[]>;
+  lines: Record<BodySide, readonly BodyShape[]>;
+};
+
+const MALE_BODY: Body = { head: HEAD, silhouette: SILHOUETTE, zones: ZONES, lines: DETAIL_LINES };
+
+const FEMALE_BODY: Body = {
+  head: HEAD,
+  silhouette: [FEMALE_HAIR, ...SILHOUETTE.map(warpShape)],
+  zones: { front: FRONT.map(warpShape), back: BACK.map(warpShape) },
+  lines: {
+    front: DETAIL_LINES.front.map(warpShape),
+    back: DETAIL_LINES.back.map(warpShape),
+  },
+};
+
+/** The figure to draw for a profile's sex; computed once. */
+export function bodyFor(sex: Sex | undefined): Body {
+  return sex === 'female' ? FEMALE_BODY : MALE_BODY;
 }
