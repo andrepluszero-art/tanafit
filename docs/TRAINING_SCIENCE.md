@@ -767,3 +767,16 @@ manubrio da 3 kg. Risultato: niente tirata a corpo libero e tirata caricata 10 s
 - Andrea, prima settimana: `Inverted_Row` 4 x 8, 4 x 8, 4 x 8 al posto dei rematori da 3 kg;
   serie caricate 12 di tirata contro 12 di spinta. Chin-Up e Pullups tornano da soli quando
   la stima (con RIR più basso nelle settimane dopo) raggiunge il minimo.
+
+### L'esercizio misurato dal test vince sulla scelta per livello
+
+Deciso da Andrea il 2026-12-04 (correzione della decisione 22): se il test ha misurato un
+esercizio a ripetizioni con un valore almeno pari al minimo del suo range (`repRange(...).min`
+per l'obiettivo), lo slot del suo schema prende proprio quell'esercizio, non la variante più
+facile che sceglierebbe `LEVEL_CHAIN`. Esempio: 12 rematori inversi (tirata L1) danno
+`Inverted_Row`, non più `Towel_Row`; 3 rematori inversi (sotto il minimo) lasciano `Towel_Row`.
+Vale dopo la scelta a mano dell'utente (`swaps`) e prima di `LEVEL_CHAIN`; l'esercizio deve
+comunque essere fattibile (attrezzi, regole della persona, schema non già usato). Gli esercizi a
+tempo (plank) restano alla scelta per livello. Le soglie dei livelli non cambiano.
+Effetto collaterale: un uomo con 6-14 piegamenti a terra (L1) riceve `Pushups`, non più
+`Knee_Push-Up`. Golden invariati.

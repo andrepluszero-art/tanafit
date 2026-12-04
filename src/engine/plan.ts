@@ -18,7 +18,7 @@ import {
 } from './constants';
 import { addDays, weekday } from './dates';
 import { hasEquipment } from './equipment';
-import { canPlan, levelsAt } from './fitnessTest';
+import { canPlan, levelsAt, testedExercise } from './fitnessTest';
 import type {
   AutoTemplateId,
   Catalog,
@@ -134,7 +134,10 @@ export function isFavored(exercise: Exercise, favored: ReadonlySet<MuscleId>): b
 /** Picks one exercise per slot of a template. Slots nothing fits are dropped. */
 export function fillTemplate(
   template: AutoTemplateId,
-  input: Pick<EngineInput, 'equipment' | 'swaps' | 'excluded' | 'focus' | 'profile'>,
+  input: Pick<
+    EngineInput,
+    'equipment' | 'swaps' | 'excluded' | 'focus' | 'profile' | 'fitnessTest'
+  >,
   catalog: Catalog,
 ): SlotPick[] {
   const pool = catalog.list.filter((e) => !input.excluded[e.id]);
@@ -220,6 +223,18 @@ export function fillTemplate(
     }
 
     const free = options.filter((e) => !isUsed(e));
+    if (!pick) {
+      // The exercise the test measured, done at least as many times as the bottom of its range:
+      // that one, not an easier variant chosen by the level (Andrea, 2026-12-04).
+      const tested = testedExercise(zoneOfPattern(pattern), input.fitnessTest);
+      const exercise = tested && free.find((e) => e.id === tested.id);
+      if (
+        exercise?.type === 'reps' &&
+        tested &&
+        tested.value >= repRange(exercise, input.profile.goal).min
+      )
+        pick = exercise;
+    }
     if (!pick) {
       const chainId = level <= 1 ? LEVEL_CHAIN[pattern]?.[level] : undefined;
       pick = free.find((e) => e.id === chainId);

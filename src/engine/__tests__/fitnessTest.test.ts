@@ -234,11 +234,17 @@ describe('plan after a test with inverted rows only', () => {
     expect(ids).not.toContain('Chin-Up');
     expect(ids).not.toContain('Pullups');
   });
-  it('prescribes a row of the easy end of the chain to who did 12 rows', () => {
+  it('prescribes the inverted row itself to who did 12 rows (at least the minimum of its range)', () => {
     const ids = planFor(12);
-    expect(ids.some((id) => id === 'Inverted_Row' || id === 'Towel_Row')).toBe(true);
+    expect(ids).toContain('Inverted_Row');
+    expect(ids).not.toContain('Towel_Row');
     expect(ids).not.toContain('Chin-Up');
     expect(ids).not.toContain('Pullups');
+  });
+  it('keeps the easier towel row for who did fewer rows than the minimum of the range', () => {
+    const ids = planFor(3);
+    expect(ids).not.toContain('Inverted_Row');
+    expect(ids).toContain('Towel_Row');
   });
 });
 

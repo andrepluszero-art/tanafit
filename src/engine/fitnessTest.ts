@@ -136,6 +136,14 @@ const HARDER_FACTOR = 0.6; // stima (spec v2 §6.3), per step harder in the chai
 const EASIER_FACTOR = 1.5; // stima (spec v2 §6.3), per step easier in the chain
 
 /** The exercise actually performed in the test of a zone, with the measured value. */
+export function testedExercise(
+  zone: Zone,
+  test: FitnessTestResult | null | undefined,
+): { id: string; value: number } | undefined {
+  const m = test ? measured(zone, test) : undefined;
+  return m && { id: m.id, value: m.value };
+}
+
 function measured(
   zone: Zone,
   test: FitnessTestResult,
