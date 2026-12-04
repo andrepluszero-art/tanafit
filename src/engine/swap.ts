@@ -18,19 +18,37 @@ export function swapAudience(
   };
 }
 
+/** Progression chains of the other exercises of a session (the one being replaced does not count). */
+function chainsOfOthers(
+  session: { readonly items: readonly Pick<PlanItem, 'exerciseId'>[] },
+  replacedId: string | undefined,
+  catalog: Catalog,
+): Set<string> {
+  return new Set(
+    session.items
+      .filter((other) => other.exerciseId !== replacedId)
+      .flatMap((other) => catalog.byId.get(other.exerciseId) ?? [])
+      .map((e) => chainKey(e, catalog.byId)),
+  );
+}
+
 /**
  * Every exercise the user may put into a slot by hand: same movement pattern,
  * doable with the owned equipment and not excluded, and allowed to the person
- * (`who`: level of the zone, under 14). Includes the current one.
+ * (`who`: level of the zone, under 14). Includes the current one. With the
+ * `session`, variants of a progression chain that another exercise of it is in
+ * are left out (the chain of the exercise being replaced is free).
  */
 export function slotAlternatives(
-  item: Pick<PlanItem, 'pattern'>,
+  item: Pick<PlanItem, 'pattern'> & { exerciseId?: string },
   input: SwapInput,
   catalog: Catalog,
   who: Who = {},
+  session?: { readonly items: readonly Pick<PlanItem, 'exerciseId'>[] },
 ): Exercise[] {
+  const chains = session ? chainsOfOthers(session, item.exerciseId, catalog) : new Set<string>();
   return candidates(item.pattern, input.equipment, catalog.list, new Set(), who).filter(
-    (e) => !input.excluded[e.id],
+    (e) => !input.excluded[e.id] && !chains.has(chainKey(e, catalog.byId)),
   );
 }
 
@@ -49,15 +67,8 @@ export function swapPool(
 ): Exercise[] {
   const current = catalog.byId.get(item.exerciseId);
   const inSession = new Set(session.items.map((other) => other.exerciseId));
-  // The chain of the exercise being replaced is free: the new one takes its place.
-  const chains = new Set(
-    session.items
-      .filter((other) => other.exerciseId !== item.exerciseId)
-      .flatMap((other) => catalog.byId.get(other.exerciseId) ?? [])
-      .map((e) => chainKey(e, catalog.byId)),
-  );
-  const pool = slotAlternatives(item, input, catalog, who).filter(
-    (e) => !inSession.has(e.id) && !chains.has(chainKey(e, catalog.byId)),
+  const pool = slotAlternatives(item, input, catalog, who, session).filter(
+    (e) => !inSession.has(e.id),
   );
   const sameMuscles = pool.filter((e) => e.primary.some((m) => current?.primary.includes(m)));
   return sameMuscles.length > 0 ? sameMuscles : pool;

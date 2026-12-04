@@ -17,6 +17,32 @@ describe('slotAlternatives', () => {
   });
 });
 
+describe('slotAlternatives: with the session', () => {
+  const input = makeInput();
+  const knee = { pattern: 'push_horizontal' as const, exerciseId: 'Knee_Push-Up' };
+  const bench = { pattern: 'push_horizontal' as const, exerciseId: 'Dumbbell_Bench_Press' };
+
+  it('leaves out chains already in the session, but keeps the chain of the exercise being replaced', () => {
+    const ids = slotAlternatives(bench, input, catalog, {}, { items: [knee, bench] }).map(
+      (e) => e.id,
+    );
+    expect(ids).toContain('Dumbbell_Bench_Press');
+    for (const id of ['Pushups', 'Incline_Push-Up', 'Wall_Push-Up', 'Push-Ups_With_Feet_Elevated'])
+      expect(ids).not.toContain(id);
+    // The exercise in the slot keeps its own chain: its siblings stay on offer.
+    const own = slotAlternatives(knee, input, catalog, {}, { items: [knee, bench] }).map(
+      (e) => e.id,
+    );
+    expect(own).toContain('Pushups');
+    expect(own).toContain('Knee_Push-Up');
+  });
+
+  it('is unchanged without a session', () => {
+    const ids = slotAlternatives(bench, input, catalog).map((e) => e.id);
+    expect(ids).toContain('Pushups');
+  });
+});
+
 describe('swapPool', () => {
   const input = makeInput();
   const session = buildPlan(input, catalog).sessions[0]!;

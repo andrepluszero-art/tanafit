@@ -40,6 +40,7 @@ export function TechniqueDetails({
     { equipment, excluded },
     CATALOG,
     swapAudience(profile, item.pattern),
+    session,
   );
 
   return (
