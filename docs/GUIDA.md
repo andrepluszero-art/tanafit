@@ -52,7 +52,9 @@ tua stima è sotto le ripetizioni minime: parti dalla variante più facile. Se q
 stessa sessione, l'esercizio più difficile si toglie, e lo vedi scritto. Se invece l'esercizio
 a corpo libero è quello che hai misurato nel test (per esempio le trazioni) e scende a una
 variante più facile (il rematore inverso) che avrebbe lo stesso schema di un altro esercizio,
-è quello misurato a restare e l'altro si toglie, con l'avviso scritto.
+è quello misurato a restare e l'altro si toglie, con l'avviso scritto. E se nel test hai fatto un
+esercizio almeno tante volte quanto il minimo del suo range (per esempio 12 rematori inversi), il
+piano ti dà proprio quello, non una variante più facile, con le ripetizioni che lo sforzo permette.
 
 In una sessione non ci sono mai due esercizi dello stesso schema di movimento (per esempio due
 piegamenti): se la scheda ne prevede due, il secondo diventa un esercizio di un altro schema della
@@ -63,7 +65,7 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
 
 ## 2. Il primo allenamento
 
-1. Nella schermata **Piano** trovi in alto la scheda di **Oggi** ("Oggi: Full body A, 44 min, 6 esercizi";
+1. Nella schermata **Piano** trovi in alto la scheda di **Oggi** ("Oggi: Full body A, 45 min, 6 esercizi";
    se oggi non c'è sessione, la prossima con la sua data): tocca **Inizia**. Con **Cambia** scegli
    un'altra sessione non ancora fatta di questa settimana da fare oggi (se era una sessione già
    passata, il resto del piano si sposta come con il banner "sessione saltata"). **Vedi il piano
