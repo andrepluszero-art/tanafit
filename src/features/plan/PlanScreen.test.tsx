@@ -338,3 +338,63 @@ describe('PlanScreen: weekly summary', () => {
     vi.setSystemTime(new Date(2026, 9, 14, 12));
   });
 });
+
+describe('PlanScreen: the Today card', () => {
+  const card = () => screen.getByRole('heading', { level: 1 }).closest('section')!;
+  const atEnd = () => vi.setSystemTime(new Date(2026, 9, 14, 12));
+
+  it('says what to do today, with duration and number of exercises', () => {
+    vi.setSystemTime(new Date(2026, 9, 19, 12));
+    render(<PlanScreen />);
+    expect(card()).toHaveTextContent('Today: Full body A, 44 min, 6 exercises');
+    atEnd();
+  });
+
+  it('shows the next session with its date when nothing is planned today', () => {
+    render(<PlanScreen />);
+    expect(card()).toHaveTextContent('Next: Full body A, Mon, Oct 19, 44 min, 6 exercises');
+    // No other session in this week: nothing to change.
+    expect(within(card()).queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
+    expect(within(card()).getByRole('button', { name: 'See the full plan' })).toBeVisible();
+  });
+
+  it('lets the user start another session of this week today', async () => {
+    vi.setSystemTime(new Date(2026, 9, 19, 12));
+    render(<PlanScreen />);
+    await userEvent.click(within(card()).getByRole('button', { name: 'Change' }));
+    const choices = within(card()).getByRole('group', {
+      name: 'Do another session of this week today',
+    });
+    const buttons = within(choices).getAllByRole('button');
+    expect(buttons).toHaveLength(2);
+    await userEvent.click(buttons[1]!);
+    expect(window.location.hash).toBe('#/allenamento/2026-10-23');
+    // A session still to come: the plan does not move.
+    expect(store().state.shifts).toEqual([]);
+    atEnd();
+  });
+
+  it('moves a missed session of this week to today, as the missed banner does', async () => {
+    vi.setSystemTime(new Date(2026, 9, 21, 12));
+    render(<PlanScreen />);
+    await userEvent.click(within(card()).getByRole('button', { name: 'Change' }));
+    const choices = within(card()).getByRole('group', {
+      name: 'Do another session of this week today',
+    });
+    await userEvent.click(within(choices).getAllByRole('button')[0]!);
+    expect(store().state.shifts).toEqual([{ at: '2026-10-19', days: 2 }]);
+    expect(window.location.hash).toBe('#/allenamento/2026-10-19');
+    atEnd();
+  });
+
+  it('does not offer sessions already done', async () => {
+    vi.setSystemTime(new Date(2026, 9, 19, 12));
+    actions.toggleSessionDone('2026-10-21');
+    render(<PlanScreen />);
+    await userEvent.click(within(card()).getByRole('button', { name: 'Change' }));
+    expect(
+      within(within(card()).getByRole('group', { name: /another session/ })).getAllByRole('button'),
+    ).toHaveLength(1);
+    atEnd();
+  });
+});

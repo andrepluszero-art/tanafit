@@ -441,7 +441,17 @@
     },
     "allSessions": "All sessions",
     "emptyCustom": "You have no plan yet: create your first training day.",
-    "editCustom": "My plans"
+    "editCustom": "My plans",
+    "today": {
+      "summary_other": "Today: {{name}}, {{minutes}} min, {{count}} exercises",
+      "summary_one": "Today: {{name}}, {{minutes}} min, {{count}} exercise",
+      "next_other": "Next: {{name}}, {{date}}, {{minutes}} min, {{count}} exercises",
+      "next_one": "Next: {{name}}, {{date}}, {{minutes}} min, {{count}} exercise",
+      "change": "Change",
+      "changeTitle": "Do another session of this week today",
+      "changeItem": "{{name}}, {{date}}",
+      "fullPlan": "See the full plan"
+    }
   },
   "exercise": {
     "compound": "compound",

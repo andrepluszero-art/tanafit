@@ -13,6 +13,7 @@ import { routeHref } from '@/lib/router';
 import { useElementWidth } from '@/lib/useElementWidth';
 import { CATALOG, sessionProgress, useAppStore } from '@/store';
 
+import { TodayChange } from './TodayChange';
 import styles from './TodayHero.module.css';
 import { useSessionLabels } from './useSessionLabels';
 
@@ -35,7 +36,15 @@ function visiblePhotos(count: number, width: number): number {
 }
 
 /** The next workout: what it is, how long it takes, and the one button that starts it. */
-export function TodayHero({ session, today }: { session: LoadedSession; today: IsoDate }) {
+export function TodayHero({
+  session,
+  sessions,
+  today,
+}: {
+  session: LoadedSession;
+  sessions: readonly LoadedSession[];
+  today: IsoDate;
+}) {
   const { t } = useTranslation();
   const format = useFormat();
   const labels = useSessionLabels();
@@ -113,6 +122,14 @@ export function TodayHero({ session, today }: { session: LoadedSession; today: I
           label={t('plan.hero.withRest')}
         />
       </StatGrid>
+      <p className={styles.summary}>
+        {t(session.date === today ? 'plan.today.summary' : 'plan.today.next', {
+          name: labels.name(session),
+          date: format.date(session.date),
+          minutes: session.minutes,
+          count: exercises.length,
+        })}
+      </p>
       <ButtonLink
         variant="primary"
         block
@@ -121,6 +138,7 @@ export function TodayHero({ session, today }: { session: LoadedSession; today: I
         <Icon name="play" />
         {t(started ? 'plan.hero.resume' : 'plan.hero.start')}
       </ButtonLink>
+      <TodayChange current={session} sessions={sessions} today={today} />
     </section>
   );
 }

@@ -125,7 +125,7 @@ export function PlanScreen() {
           )}
 
           {upcoming ? (
-            <TodayHero session={upcoming} today={today} />
+            <TodayHero session={upcoming} sessions={plan.sessions} today={today} />
           ) : (
             <Section title={t('plan.blockDone.title')} description={t('plan.blockDone.body')} />
           )}
@@ -148,7 +148,9 @@ export function PlanScreen() {
           <WeekStrip sessions={plan.sessions} today={today} />
           <VolumePanel volume={volume} />
 
-          <h2 className={styles.heading}>{t('plan.allSessions')}</h2>
+          <h2 id="all-sessions" className={styles.heading}>
+            {t('plan.allSessions')}
+          </h2>
           <WeekList sessions={plan.sessions} today={today} />
           <NextBlockPanel sessions={plan.sessions} today={today} />
         </>

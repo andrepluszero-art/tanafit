@@ -63,7 +63,11 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
 
 ## 2. Il primo allenamento
 
-1. Nella schermata **Piano** trovi in alto la sessione di **Oggi**: tocca **Inizia**.
+1. Nella schermata **Piano** trovi in alto la scheda di **Oggi** ("Oggi: Full body A, 44 min, 6 esercizi";
+   se oggi non c'è sessione, la prossima con la sua data): tocca **Inizia**. Con **Cambia** scegli
+   un'altra sessione non ancora fatta di questa settimana da fare oggi (se era una sessione già
+   passata, il resto del piano si sposta come con il banner "sessione saltata"). **Vedi il piano
+   completo** scorre alla lista di tutte le sessioni.
 2. Compare l'avviso **Fai qualche minuto di riscaldamento**: toccando **Ho fatto, inizia** parte
    il cronometro. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
    puoi salvare l'allenamento com'è o scartarlo. **Scarta** chiede conferma ("Le serie già fatte

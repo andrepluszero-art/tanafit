@@ -441,7 +441,17 @@
     },
     "allSessions": "Tutte le sessioni",
     "emptyCustom": "Non hai ancora nessuna scheda: crea il tuo primo giorno di allenamento.",
-    "editCustom": "Le mie schede"
+    "editCustom": "Le mie schede",
+    "today": {
+      "summary_other": "Oggi: {{name}}, {{minutes}} min, {{count}} esercizi",
+      "summary_one": "Oggi: {{name}}, {{minutes}} min, {{count}} esercizio",
+      "next_other": "Prossima: {{name}}, {{date}}, {{minutes}} min, {{count}} esercizi",
+      "next_one": "Prossima: {{name}}, {{date}}, {{minutes}} min, {{count}} esercizio",
+      "change": "Cambia",
+      "changeTitle": "Fai oggi un'altra sessione di questa settimana",
+      "changeItem": "{{name}}, {{date}}",
+      "fullPlan": "Vedi il piano completo"
+    }
   },
   "exercise": {
     "compound": "multiarticolare",
