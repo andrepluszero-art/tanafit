@@ -450,3 +450,19 @@ describe('SettingsScreen: workout voice', () => {
     }
   });
 });
+
+describe('SettingsScreen: Signal link', () => {
+  it('saves the link as soon as it is pasted, also with the sentence Signal puts around it', async () => {
+    render(<SettingsScreen />);
+    const panel = section('Messages for the den');
+    await userEvent.click(within(panel).getByRole('radio', { name: 'Favourite chat' }));
+    const field = within(panel).getByLabelText('Signal chat link');
+    fireEvent.change(field, {
+      target: { value: 'Unisciti al gruppo su Signal: https://signal.group/#CjQKIabc' },
+    });
+    expect(state().social.chatLink).toBe('https://signal.group/#CjQKIabc');
+    expect(field).toHaveValue('https://signal.group/#CjQKIabc');
+    fireEvent.change(field, { target: { value: '' } });
+    expect(state().social.chatLink).toBeNull();
+  });
+});

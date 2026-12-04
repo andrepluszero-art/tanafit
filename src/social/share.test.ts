@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { shareText } from './share';
+import { findChatLink, shareText } from './share';
 
 const LINK = 'https://signal.group/#abc';
 
@@ -29,11 +29,20 @@ describe('shareText, share mode', () => {
     expect(await shareText('ciao', 'share', null)).toBe('cancelled');
   });
 
-  it('falls back to manual when it fails or it is missing', async () => {
+  it('falls back to manual when it fails', async () => {
     stub({ share: vi.fn().mockRejectedValue(new Error('boom')) });
     expect(await shareText('ciao', 'share', null)).toBe('manual');
+  });
+
+  it('says the phone cannot share from here when the share sheet is missing (http)', async () => {
     stub({});
-    expect(await shareText('ciao', 'share', null)).toBe('manual');
+    expect(await shareText('ciao', 'share', null)).toBe('noShare');
+  });
+
+  it('opens the saved chat link when the share sheet is missing', async () => {
+    const open = stub({});
+    expect(await shareText('ciao', 'share', LINK)).toBe('openedNoCopy');
+    expect(open).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
   });
 });
 
@@ -58,11 +67,11 @@ describe('shareText, chat mode', () => {
     expect(open).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
   });
 
-  it('goes manual when there is no link to open, with or without the clipboard', async () => {
+  it('says the link is missing when there is none to open, with or without the clipboard', async () => {
     const open = stub(clipboard(vi.fn().mockResolvedValue(undefined)));
-    expect(await shareText('ciao', 'chat', null)).toBe('manual');
+    expect(await shareText('ciao', 'chat', null)).toBe('noLink');
     stub({});
-    expect(await shareText('ciao', 'chat', null)).toBe('manual');
+    expect(await shareText('ciao', 'chat', null)).toBe('noLink');
     expect(open).not.toHaveBeenCalled();
   });
 
@@ -73,7 +82,26 @@ describe('shareText, chat mode', () => {
     'javascript:alert(1)',
   ])('never opens a link that is not allowed (%s)', async (link) => {
     const open = stub(clipboard(vi.fn().mockResolvedValue(undefined)));
-    expect(await shareText('ciao', 'chat', link)).toBe('manual');
+    expect(await shareText('ciao', 'chat', link)).toBe('noLink');
     expect(open).not.toHaveBeenCalled();
+  });
+});
+
+describe('findChatLink', () => {
+  it('takes the Signal link out of what was pasted', () => {
+    expect(findChatLink(' https://signal.group/#CjQKIabc_-x ')).toBe(
+      'https://signal.group/#CjQKIabc_-x',
+    );
+    expect(findChatLink('Unisciti al mio gruppo Signal: https://signal.group/#CjQK%3D\n')).toBe(
+      'https://signal.group/#CjQK%3D',
+    );
+    expect(findChatLink('https://signal.me/#eu/abc')).toBe('https://signal.me/#eu/abc');
+  });
+
+  it('finds nothing in other links or plain text', () => {
+    expect(findChatLink('https://evil.example/signal.group/#x')).toBeNull();
+    expect(findChatLink('http://signal.group/#x')).toBeNull();
+    expect(findChatLink('ciao')).toBeNull();
+    expect(findChatLink('')).toBeNull();
   });
 });

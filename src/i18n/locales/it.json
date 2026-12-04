@@ -1052,7 +1052,9 @@
       "regenerate": "Rigenera",
       "skip": "Salta",
       "manual": "Non riesco ad aprire Signal da qui. Seleziona il testo qui sopra, copialo e incollalo nella chat.",
-      "openedNoCopy": "Ho aperto Signal, ma da qui non posso copiare il messaggio. Seleziona il testo qui sopra, copialo e incollalo nella chat."
+      "openedNoCopy": "Ho aperto Signal, ma da qui non posso copiare il messaggio. Seleziona il testo qui sopra, copialo e incollalo nella chat.",
+      "noShare": "Da qui il telefono non permette di condividere (succede quando l'app non è aperta da https, per esempio nella prova in rete locale). Seleziona il testo qui sopra e copialo, oppure in Impostazioni → Messaggi per la tana scegli «Chat preferita» e salva il link del gruppo Signal.",
+      "noLink": "Manca il link della chat di Signal: aggiungilo in Impostazioni → Messaggi per la tana. Intanto seleziona il testo qui sopra e copialo."
     },
     "weekly": {
       "title": "Riepilogo della settimana.",

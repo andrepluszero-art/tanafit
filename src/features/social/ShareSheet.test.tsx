@@ -130,7 +130,31 @@ describe('ShareSheet', () => {
       render(<ShareSheet {...props} kind="finish" />);
       await user.click(screen.getByRole('button', { name: 'Send' }));
       expect(open).not.toHaveBeenCalled();
-      expect(await screen.findByRole('status')).toHaveTextContent('Select the text above');
+      expect(await screen.findByRole('status')).toHaveTextContent('Signal chat link is missing');
+    });
+  });
+
+  describe('on a phone that cannot share from here (http)', () => {
+    it('says so, instead of a generic failure, when no chat link is saved', async () => {
+      const user = userEvent.setup();
+      actions.setSocial({ displayName: 'Anna' });
+      vi.stubGlobal('navigator', {});
+      render(<ShareSheet {...props} kind="finish" />);
+      await user.click(screen.getByRole('button', { name: 'Send' }));
+      expect(await screen.findByRole('status')).toHaveTextContent('cannot share from here');
+    });
+
+    it('opens the saved Signal link even in share mode', async () => {
+      const user = userEvent.setup();
+      const LINK = 'https://signal.group/#abc';
+      actions.setSocial({ displayName: 'Anna', chatLink: LINK });
+      const open = vi.fn();
+      vi.stubGlobal('open', open);
+      vi.stubGlobal('navigator', {});
+      render(<ShareSheet {...props} kind="finish" />);
+      await user.click(screen.getByRole('button', { name: 'Send' }));
+      expect(open).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
+      expect(await screen.findByRole('status')).toHaveTextContent('Signal is open, but');
     });
   });
 });

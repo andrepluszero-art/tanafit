@@ -173,5 +173,9 @@ Impostazioni → la tua tana:
   Se il telefono non permette di copiare (succede quando l'app è aperta da un indirizzo `http`, non
   `https`), l'app apre comunque Signal e lascia il testo sullo schermo: selezionalo, copialo e
   incollalo nella chat. Il messaggio di fine allenamento è breve: nome e minuti.
+  Puoi incollare anche tutto il testo che Signal copia insieme al link («Unisciti al gruppo…»):
+  l'app tiene solo il link e lo salva subito.
+- Aperta da `http` (la prova in rete locale) il menu di condivisione non c'è: se hai salvato un
+  link l'app apre quello, altrimenti te lo dice e lascia il testo da copiare.
 
 TanaFit non è un consiglio medico: in caso di dubbi su salute o esercizi, chiedi a un professionista.

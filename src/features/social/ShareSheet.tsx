@@ -38,7 +38,9 @@ export function ShareSheet({ kind, context, weeklyFor, extra, onClose }: Props) 
     pickVariant(kind, social.recent[kind] ?? [], Math.random),
   );
   const [draft, setDraft] = useState('');
-  const [notice, setNotice] = useState<'manual' | 'openedNoCopy' | null>(null);
+  const [notice, setNotice] = useState<'manual' | 'noShare' | 'noLink' | 'openedNoCopy' | null>(
+    null,
+  );
 
   if (!social.displayName) {
     return (
@@ -74,8 +76,8 @@ export function ShareSheet({ kind, context, weeklyFor, extra, onClose }: Props) 
   const send = async () => {
     const result = await shareText(text, social.shareMode, social.chatLink);
     if (result === 'cancelled') return;
-    if (result === 'manual') {
-      setNotice('manual');
+    if (result === 'manual' || result === 'noShare' || result === 'noLink') {
+      setNotice(result);
       return;
     }
     actions.markShared(kind, index, weeklyFor);

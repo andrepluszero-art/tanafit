@@ -1052,7 +1052,9 @@
       "regenerate": "Another one",
       "skip": "Skip",
       "manual": "Signal could not be opened from here. Select the text above, copy it and paste it into the chat.",
-      "openedNoCopy": "Signal is open, but the message cannot be copied from here. Select the text above, copy it and paste it into the chat."
+      "openedNoCopy": "Signal is open, but the message cannot be copied from here. Select the text above, copy it and paste it into the chat.",
+      "noShare": "The phone cannot share from here (this happens when the app is not opened over https, for example in a local network test). Select the text above and copy it, or in Settings → Messages for the den choose “Favourite chat” and save the Signal group link.",
+      "noLink": "The Signal chat link is missing: add it in Settings → Messages for the den. Meanwhile select the text above and copy it."
     },
     "weekly": {
       "title": "Weekly summary.",
