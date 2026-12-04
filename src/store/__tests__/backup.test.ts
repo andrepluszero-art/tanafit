@@ -53,7 +53,7 @@ describe('backup files', () => {
     expect((backup.state as { loadScale: number }).loadScale).toBe(0.9);
     expect(backup.history).toHaveLength(6);
     expect(backup.setLogs).toEqual([
-      { sessionId: '2026-10-19', sets: { Goblet_Squat: [expect.any(Number), null, null] } },
+      { sessionId: '2026-10-19', sets: { Goblet_Squat: [expect.any(Number), null] } },
     ]);
     expect(backup.photos).toHaveLength(1);
     expect(backup.workouts).toEqual([WORKOUT]);

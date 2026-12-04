@@ -6,7 +6,7 @@ import { actions, derivePlan, plannedTarget, useAppStore } from '@/store';
 
 import { FinishView } from './FinishView';
 
-// The sample plan starts on Monday 2026-10-19 with "Full body A" (17 sets, 6 exercises).
+// The sample plan starts on Monday 2026-10-19 with "Full body A" (14 sets, 6 exercises).
 const FIRST = '2026-10-19';
 const MIN = 60_000;
 const state = () => useAppStore.getState().state;
@@ -51,8 +51,8 @@ describe('FinishView', () => {
   it('does not store an absurd duration for a workout left open', () => {
     const startedAt = workoutDone(5 * 60);
     render(<FinishView session={session()} startedAt={startedAt} />);
-    // Twice the planned 45 minutes at most.
-    expect(useAppStore.getState().workouts[0]?.minutes).toBe(90);
+    // Twice the planned 43 minutes at most.
+    expect(useAppStore.getState().workouts[0]?.minutes).toBe(86);
   });
 
   it('uses the duration it is given when the workout is saved as it is', () => {
@@ -102,7 +102,7 @@ describe('FinishView', () => {
   it('summarises the duration and the sets done out of the planned ones', () => {
     const startedAt = workoutDone(40);
     render(<FinishView session={session()} startedAt={startedAt} />);
-    expect(screen.getByText('40 min · 17 of 17 sets')).toBeVisible();
+    expect(screen.getByText('40 min · 14 of 14 sets')).toBeVisible();
   });
 
   it('counts the sets not done against the planned ones', () => {
@@ -110,7 +110,7 @@ describe('FinishView', () => {
     const first = session().items[0]!;
     actions.logSet(FIRST, first.exerciseId, 0, null, []);
     render(<FinishView session={session()} startedAt={startedAt} />);
-    expect(screen.getByText('40 min · 16 of 17 sets')).toBeVisible();
+    expect(screen.getByText('40 min · 13 of 14 sets')).toBeVisible();
   });
 
   it('keeps the message for the den short: only the minutes', () => {

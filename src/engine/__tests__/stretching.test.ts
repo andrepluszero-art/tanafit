@@ -1,0 +1,209 @@
+import { describe, expect, it } from 'vitest';
+
+import { buildCoolDown, buildWarmUp, warmCoolSeconds } from '../stretching';
+import type { LoadedItem, LoadedSession, Prescription } from '../types';
+import { catalog } from './helpers';
+
+const reps = (n: number): Prescription => ({ type: 'reps', reps: n, capacity: n, edited: false });
+
+function item(exerciseId: string, sets: number, prescription: Prescription = reps(10)): LoadedItem {
+  const exercise = catalog.byId.get(exerciseId);
+  if (!exercise) throw new Error(`Unknown exercise ${exerciseId}`);
+  return {
+    key: 'FA|0',
+    pattern: exercise.patterns[0] ?? 'core',
+    exerciseId,
+    sets,
+    reps: { min: 8, target: 10, max: 12 },
+    rest: 60,
+    prescription,
+  };
+}
+
+function session(items: LoadedItem[]): LoadedSession {
+  return {
+    id: '2026-10-12',
+    date: '2026-10-12',
+    shift: 0,
+    week: 0,
+    template: 'FA',
+    deload: false,
+    rir: 2,
+    minutes: 45,
+    items,
+  };
+}
+
+const weighted = (
+  patch: Partial<Extract<Prescription, { type: 'weighted' }>> = {},
+): Prescription => ({
+  type: 'weighted',
+  weight: 20,
+  reps: 9,
+  options: [2, 5, 8, 10, 12, 14, 20, 24],
+  capacity: 30,
+  edited: false,
+  ...patch,
+});
+
+const total = (moves: { seconds: number }[]) => moves.reduce((sum, m) => sum + m.seconds, 0);
+
+describe('warmCoolSeconds', () => {
+  it('is 3 + 3 minutes up to 30 and 5 + 5 above', () => {
+    expect(warmCoolSeconds(20)).toEqual({ warmUp: 180, coolDown: 180 });
+    expect(warmCoolSeconds(30)).toEqual({ warmUp: 180, coolDown: 180 });
+    expect(warmCoolSeconds(31)).toEqual({ warmUp: 300, coolDown: 300 });
+    expect(warmCoolSeconds(60)).toEqual({ warmUp: 300, coolDown: 300 });
+  });
+});
+
+describe('buildWarmUp', () => {
+  const full = session([
+    item('Bodyweight_Squat', 3),
+    item('Pushups', 3),
+    item('Pullups', 3),
+    item('Plank', 3, { type: 'timed', seconds: 40, capacity: 40, edited: false }),
+  ]);
+
+  it('maps the patterns to moves in slot order', () => {
+    const { moves } = buildWarmUp(full, catalog, 45);
+    expect(moves.slice(0, 4).map((m) => m.stretchId)).toEqual([
+      'Standing_Hip_Circles',
+      'Dynamic_Chest_Stretch',
+      'Dynamic_Back_Stretch',
+      'Cat_Stretch',
+    ]);
+  });
+
+  it('never repeats a move and never exceeds the time', () => {
+    for (const minutes of [20, 30, 31, 45, 60]) {
+      const { moves, lightSet } = buildWarmUp(full, catalog, minutes);
+      const ids = moves.map((m) => m.stretchId);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(total(moves) + (lightSet ? 45 : 0)).toBeLessThanOrEqual(
+        warmCoolSeconds(minutes).warmUp,
+      );
+      for (const m of moves) {
+        expect(m.seconds).toBeGreaterThanOrEqual(30);
+        expect(m.seconds).toBeLessThanOrEqual(40);
+      }
+    }
+  });
+
+  it('lengthens the moves, then adds general ones, when the patterns are few', () => {
+    const one = session([item('Pushups', 3)]);
+    const { moves } = buildWarmUp(one, catalog, 45); // 300 - 45 = 255 s
+    expect(moves[0]).toEqual({ stretchId: 'Dynamic_Chest_Stretch', seconds: 40 });
+    expect(moves[1]?.stretchId).toBe('Front_Leg_Raises'); // empty targets first
+    expect(moves.length).toBeGreaterThan(2);
+    expect(total(moves)).toBeLessThanOrEqual(255);
+  });
+
+  it('keeps only the moves that fit a short warm-up', () => {
+    const { moves } = buildWarmUp(full, catalog, 20); // 180 - 45 = 135 s
+    expect(moves).toHaveLength(3);
+    expect(moves.map((m) => m.stretchId)).toEqual([
+      'Standing_Hip_Circles',
+      'Dynamic_Chest_Stretch',
+      'Dynamic_Back_Stretch',
+    ]);
+  });
+
+  it('has no light set for an empty session', () => {
+    const { moves, lightSet } = buildWarmUp(session([]), catalog, 45);
+    expect(lightSet).toBeNull();
+    expect(moves.length).toBeGreaterThan(0);
+  });
+
+  describe('light set', () => {
+    it('halves the reps, rounding up', () => {
+      const s = session([item('Pushups', 3, reps(11))]);
+      expect(buildWarmUp(s, catalog, 45).lightSet).toEqual({ exerciseId: 'Pushups', reps: 6 });
+    });
+
+    it('halves the seconds of a timed exercise', () => {
+      const s = session([
+        item('Plank', 3, { type: 'timed', seconds: 35, capacity: 35, edited: false }),
+      ]);
+      expect(buildWarmUp(s, catalog, 45).lightSet).toEqual({ exerciseId: 'Plank', seconds: 18 });
+    });
+
+    it('uses the first ramp-up set of a weighted exercise', () => {
+      const s = session([
+        item(
+          'Barbell_Squat',
+          3,
+          weighted({
+            warmup: [
+              { weight: 10, reps: 8 },
+              { weight: 14, reps: 5 },
+            ],
+          }),
+        ),
+      ]);
+      expect(buildWarmUp(s, catalog, 45).lightSet).toEqual({
+        exerciseId: 'Barbell_Squat',
+        weight: 10,
+        reps: 8,
+      });
+    });
+
+    it('otherwise takes the lightest option of at least half the weight', () => {
+      const s = session([item('Barbell_Squat', 3, weighted())]);
+      expect(buildWarmUp(s, catalog, 45).lightSet).toEqual({
+        exerciseId: 'Barbell_Squat',
+        weight: 10,
+        reps: 5,
+      });
+    });
+
+    it('falls back to the first option when none reaches half the weight', () => {
+      const s = session([item('Barbell_Squat', 3, weighted({ weight: 40, options: [2, 5, 8] }))]);
+      expect(buildWarmUp(s, catalog, 45).lightSet?.weight).toBe(2);
+    });
+  });
+});
+
+describe('buildCoolDown', () => {
+  it('orders by sets, ties by dataset order, and doubles unilateral stretches', () => {
+    const s = session([
+      item('Bodyweight_Squat', 4), // quads 4: unilateral stretch, 60 s
+      item('Plank', 3), // abs 3
+      item('Pushups', 3), // chest 3
+      item('Pullups', 1), // lats 1: unilateral, 60 s
+    ]);
+    expect(buildCoolDown(s, catalog, 45)).toEqual([
+      { stretchId: 'On_Your_Side_Quad_Stretch', seconds: 60, perSide: true },
+      { stretchId: 'Elbows_Back', seconds: 30, perSide: false },
+      { stretchId: 'Overhead_Stretch', seconds: 30, perSide: false },
+      { stretchId: 'One_Arm_Against_Wall', seconds: 60, perSide: true },
+    ]);
+  });
+
+  it('stops before exceeding the time and does not pad', () => {
+    const s = session([item('Bodyweight_Squat', 4), item('Pushups', 3), item('Pullups', 2)]);
+    // 30 min: 180 s -> quads 60 + chest 30 + lats 60 = 150 fits; add abs 30 = 180 fits exactly
+    const withAbs = session([...s.items, item('Plank', 1)]);
+    const cool = buildCoolDown(withAbs, catalog, 30);
+    expect(total(cool)).toBe(180);
+    // one more muscle would overflow: stop there
+    const hamstring = catalog.list.find((e) => e.primary.includes('hamstrings'));
+    if (!hamstring) throw new Error('no hamstring exercise');
+    const more = session([...withAbs.items, item(hamstring.id, 1)]);
+    expect(total(buildCoolDown(more, catalog, 30))).toBeLessThanOrEqual(180);
+    // a short session is not padded
+    expect(buildCoolDown(session([item('Pushups', 3)]), catalog, 60)).toHaveLength(1);
+  });
+
+  it('dedupes a stretch shared by two muscles', () => {
+    const curl = catalog.byId.get('Hammer_Curls');
+    expect(curl?.primary).toEqual(['biceps']);
+    const s = session([item('Pushups', 3), item('Hammer_Curls', 3)]);
+    expect(buildCoolDown(s, catalog, 45).map((r) => r.stretchId)).toEqual(['Elbows_Back']);
+  });
+
+  it('skips a muscle that has no stretch', () => {
+    const s = session([item('Seated_Dumbbell_Palms-Up_Wrist_Curl', 5), item('Pushups', 2)]);
+    expect(buildCoolDown(s, catalog, 45).map((r) => r.stretchId)).toEqual(['Elbows_Back']);
+  });
+});

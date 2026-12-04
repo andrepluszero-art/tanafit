@@ -20,10 +20,10 @@ describe('SessionScreen: overview', () => {
   it('introduces the session and explains the prescribed effort', () => {
     render(<SessionScreen sessionId={FIRST} />);
     expect(screen.getByRole('heading', { level: 1, name: 'Full body A' })).toBeInTheDocument();
-    expect(screen.getByText('Set 1 of 17')).toBeInTheDocument();
+    expect(screen.getByText('Set 1 of 14')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Week 1 · Introduction · 17 working sets · Squat & chest press focus · Mon, Oct 19 · about 45 min',
+        'Week 1 · Introduction · 14 working sets · Squat & chest press focus · Mon, Oct 19 · about 43 min',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('3 reps in reserve.')).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe('SessionScreen: overview', () => {
 
   it('explains a deload session differently', () => {
     render(<SessionScreen sessionId="2026-11-09" />);
-    expect(screen.getByText(/^Week 4 · Deload · 13 working sets/)).toBeInTheDocument();
+    expect(screen.getByText(/^Week 4 · Deload · 12 working sets/)).toBeInTheDocument();
     expect(screen.getByText('Deload.')).toBeInTheDocument();
     expect(screen.getByText(/about 90% of the calculated weight/)).toBeInTheDocument();
   });
@@ -353,7 +353,7 @@ describe('SessionScreen: overview of the sets', () => {
   it('counts the sets logged in the workout mode in the progress', () => {
     useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, 6, 6] } } });
     render(<SessionScreen sessionId={FIRST} />);
-    expect(screen.getByText('Set 4 of 17')).toBeInTheDocument();
+    expect(screen.getByText('Set 4 of 14')).toBeInTheDocument();
   });
 
   it('marks the session as done by hand and takes it back', async () => {

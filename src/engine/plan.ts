@@ -19,6 +19,7 @@ import {
 import { addDays, weekday } from './dates';
 import { hasEquipment } from './equipment';
 import { canPlan, levelsAt, testedExercise } from './fitnessTest';
+import { warmCoolSeconds } from './stretching';
 import type {
   AutoTemplateId,
   Catalog,
@@ -263,15 +264,17 @@ export function fillTemplate(
   return picks;
 }
 
-/** Estimated duration of a session in seconds: warm-up, sets, rests, transitions. */
+/** Estimated duration of a session in seconds: warm-up and cool-down, sets, rests, transitions. */
 function sessionSeconds(
   exercises: readonly Exercise[],
   sets: readonly number[],
   goal: Goal,
   teen: boolean,
+  budgetMinutes: number,
 ): number {
   const firstHeavy = exercises.findIndex((e) => e.type === 'weighted' && e.compound);
-  let seconds: number = TIMING.warmUp;
+  const { warmUp, coolDown } = warmCoolSeconds(budgetMinutes);
+  let seconds = warmUp + coolDown;
   exercises.forEach((exercise, i) => {
     const n = sets[i] ?? 0;
     if (n === 0) return;
@@ -314,7 +317,8 @@ export function fitToTime(
   const levels = exercises.map((e) => input.profile.levels[zoneOf(e)]);
   // Level 0 starts with one set and may get a second; level 1 gets two; above that v1 rules.
   const start = levels.map((l) => (l === 0 ? 1 : 2));
-  const cost = (): number => sessionSeconds(exercises, sets, goal, isTeen(input.profile.age));
+  const cost = (): number =>
+    sessionSeconds(exercises, sets, goal, isTeen(input.profile.age), input.schedule.minutes);
 
   // 1. Keep as many exercises as fit with two sets each, most important first.
   const lowZone = Math.min(...levels) <= 1;
@@ -417,6 +421,7 @@ export function balancePull(
       items.map((i) => i.sets),
       goal,
       teen,
+      input.schedule.minutes,
     );
   const fits = (row: (typeof rows)[number]) => {
     row.item.sets++;
@@ -478,7 +483,7 @@ function customId(weekdayIndex: number): TemplateId {
 /** The user's own day as a template. Unknown exercises are skipped. */
 function customTemplate(
   day: CustomDay,
-  input: Pick<EngineInput, 'swaps' | 'equipment' | 'excluded'>,
+  input: Pick<EngineInput, 'swaps' | 'equipment' | 'excluded' | 'schedule'>,
   catalog: Catalog,
   minor: boolean,
 ): TemplatePlan & Own {
@@ -486,7 +491,8 @@ function customTemplate(
   const items: TemplatePlan['items'] = [];
   const reps = new Map<string, RepRange>();
   const rest = new Map<string, number>();
-  let seconds: number = TIMING.warmUp;
+  const { warmUp, coolDown } = warmCoolSeconds(input.schedule.minutes);
+  let seconds = warmUp + coolDown;
   day.items.forEach((item, index) => {
     const key = slotKey(template, index);
     const swapped = catalog.byId.get(input.swaps[key] ?? '');

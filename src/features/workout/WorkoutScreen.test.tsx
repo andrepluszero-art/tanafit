@@ -9,8 +9,8 @@ import { WorkoutScreen } from './WorkoutScreen';
 
 vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
 
-// The sample plan starts on Monday 2026-10-19 with "Full body A" (17 sets, 6 exercises: squat 3,
-// bench press 2, row 4, deadlift 3, pullover 3, plank 2).
+// The sample plan starts on Monday 2026-10-19 with "Full body A" (14 sets, 6 exercises: squat 3,
+// bench press 2, row 3, deadlift 2, pullover 2, plank 2).
 const FIRST = '2026-10-19';
 const state = () => useAppStore.getState().state;
 const logs = () => useAppStore.getState().setLogs[FIRST];
@@ -198,12 +198,12 @@ describe('WorkoutScreen: logging a set', () => {
     const done = {
       Goblet_Squat: [6, 6, 6],
       Dumbbell_Bench_Press: [6, 6],
-      'One-Arm_Dumbbell_Row': [6, 6, 6, 6],
-      'Stiff-Legged_Dumbbell_Deadlift': [6, 6, 6],
+      'One-Arm_Dumbbell_Row': [6, 6, 6],
+      'Stiff-Legged_Dumbbell_Deadlift': [6, 6],
     };
     useAppStore.setState({
       setLogs: {
-        [FIRST]: { ...done, 'Straight-Arm_Dumbbell_Pullover': [6, 6, null], Plank: [30, 30] },
+        [FIRST]: { ...done, 'Straight-Arm_Dumbbell_Pullover': [6, null], Plank: [30, 30] },
       },
     });
     begin();
@@ -279,7 +279,7 @@ describe('WorkoutScreen: reopening', () => {
     click('Save it as it is');
     expect(state().active).toBeNull();
     expect(useAppStore.getState().workouts).toHaveLength(1);
-    expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 45 });
+    expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 43 });
   });
 
   it('after 12 hours "Discard" asks first, then drops the workout and the sets already logged', () => {
@@ -325,11 +325,10 @@ describe('WorkoutScreen: leaving', () => {
 });
 
 describe('WorkoutScreen: skipping an exercise and correcting the last set', () => {
-  const sixes = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, [6, 6, 6]]));
   const allButSquat = {
-    ...sixes(['Stiff-Legged_Dumbbell_Deadlift']),
+    'Stiff-Legged_Dumbbell_Deadlift': [6, 6],
     Dumbbell_Bench_Press: [6, 6],
-    'One-Arm_Dumbbell_Row': [6, 6, 6, 6],
+    'One-Arm_Dumbbell_Row': [6, 6, 6],
     Plank: [30, 30],
   };
   const failSquat = () => {
@@ -339,7 +338,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
 
   it('does not come back to a skipped exercise: the workout ends and logs nothing for it', () => {
     useAppStore.setState({
-      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, 6, null] } },
+      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, null] } },
     });
     begin();
     failSquat();
@@ -355,7 +354,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
 
   it('ends the workout when the skipped exercise was the only one left', () => {
     useAppStore.setState({
-      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, 6, 6] } },
+      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, 6] } },
     });
     begin();
     failSquat();
@@ -372,7 +371,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
         [FIRST]: {
           ...allButSquat,
           Goblet_Squat: [6, 6, 6],
-          'Straight-Arm_Dumbbell_Pullover': [6, 6, null],
+          'Straight-Arm_Dumbbell_Pullover': [6, null],
         },
       },
     });
@@ -383,7 +382,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
     click('One less');
     click('One less');
     click('Log 4');
-    expect(logs()?.['Straight-Arm_Dumbbell_Pullover']).toEqual([6, 6, 4]);
+    expect(logs()?.['Straight-Arm_Dumbbell_Pullover']).toEqual([6, 4]);
     expect(state().overrides[`Straight-Arm_Dumbbell_Pullover|${FIRST}`]).toEqual({ reps: 4 });
     expect(
       useAppStore.getState().history.find((e) => e.exerciseId === 'Straight-Arm_Dumbbell_Pullover')

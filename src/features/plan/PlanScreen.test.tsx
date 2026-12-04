@@ -67,8 +67,8 @@ describe('PlanScreen', () => {
     expect(hero).toHaveTextContent('+2');
     for (const [value, label] of [
       ['6', 'exercises'],
-      ['17', 'working sets'],
-      ['45′', 'with rest'],
+      ['14', 'working sets'],
+      ['43′', 'with rest'],
     ]) {
       expect(within(hero).getByText(label!).previousElementSibling).toHaveTextContent(value!);
     }
@@ -122,8 +122,8 @@ describe('PlanScreen', () => {
     expect(sessions).toHaveLength(3);
     expect(sessions[0]).toHaveAttribute('href', '#/session/2026-10-19');
     expect(sessions[0]).toHaveTextContent('Full body A');
-    expect(sessions[0]).toHaveTextContent('6 exercises · 17 sets · ~45 min');
-    expect(within(week(4)).getAllByRole('link')[0]).toHaveTextContent('6 exercises · 13 sets');
+    expect(sessions[0]).toHaveTextContent('6 exercises · 14 sets · ~43 min');
+    expect(within(week(4)).getAllByRole('link')[0]).toHaveTextContent('6 exercises · 12 sets');
   });
 
   it('ticks a session off, records it and moves on to the next one', async () => {
@@ -150,7 +150,7 @@ describe('PlanScreen', () => {
     useAppStore.setState({ setLogs: { '2026-10-19': { Goblet_Squat: [10, 10] } } });
     render(<PlanScreen />);
     expect(screen.getAllByRole('link', { name: /Full body A/ })[0]).toHaveTextContent(
-      '2 of 17 sets · 6 exercises',
+      '2 of 14 sets · 6 exercises',
     );
   });
 
@@ -197,7 +197,7 @@ describe('PlanScreen', () => {
     expect(volume).toHaveTextContent('10–20 sets, the optimal range for the “muscle gain” goal');
     const rows = within(volume).getAllByRole('listitem');
     expect(rows[0]).toHaveTextContent('Shoulders');
-    expect(rows[0]).toHaveTextContent('16');
+    expect(rows[0]).toHaveTextContent('13');
     expect(within(volume).getByRole('link', { name: 'Muscle map →' })).toHaveAttribute(
       'href',
       '#/exercises?mode=plan',
@@ -219,7 +219,7 @@ describe('PlanScreen', () => {
     expect(hero).toHaveTextContent('RIR 3');
     expect(hero).toHaveTextContent('Focus su squat e distensioni per il petto · manubri, panca');
     expect(within(hero).getByText('serie di lavoro').previousElementSibling).toHaveTextContent(
-      '17',
+      '14',
     );
     expect(within(hero).getByRole('link', { name: "Inizia l'allenamento" })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Blocco 1 · 4 settimane' })).toHaveTextContent(
@@ -228,7 +228,7 @@ describe('PlanScreen', () => {
     expect(screen.getByRole('region', { name: 'Settimana 4' })).toHaveTextContent(
       'Scarico · meno serie, pesi più leggeri',
     );
-    expect(screen.getAllByText(/6 esercizi · 17 serie · ~45 min/)[0]).toBeInTheDocument();
+    expect(screen.getAllByText(/6 esercizi · 14 serie · ~43 min/)[0]).toBeInTheDocument();
   });
 });
 
@@ -355,13 +355,13 @@ describe('PlanScreen: the Today card', () => {
   it('says what to do today, with duration and number of exercises', () => {
     vi.setSystemTime(new Date(2026, 9, 19, 12));
     render(<PlanScreen />);
-    expect(card()).toHaveTextContent('Today: Full body A, 45 min, 6 exercises');
+    expect(card()).toHaveTextContent('Today: Full body A, 43 min, 6 exercises');
     atEnd();
   });
 
   it('shows the next session with its date when nothing is planned today', () => {
     render(<PlanScreen />);
-    expect(card()).toHaveTextContent('Next: Full body A, Mon, Oct 19, 45 min, 6 exercises');
+    expect(card()).toHaveTextContent('Next: Full body A, Mon, Oct 19, 43 min, 6 exercises');
     // No other session in this week: nothing to change.
     expect(within(card()).queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
     expect(within(card()).getByRole('button', { name: 'See the full plan' })).toBeVisible();

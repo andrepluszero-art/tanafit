@@ -247,7 +247,7 @@ describe('session selectors', () => {
     };
     expect(completedSets(logs, first.id, squat)).toBe(3);
     expect(completedSets({}, first.id, squat)).toBe(0);
-    expect(sessionProgress(first, logs)).toEqual({ done: 4, total: 17 });
+    expect(sessionProgress(first, logs)).toEqual({ done: 4, total: 14 });
   });
 
   it('knows when the block is over', () => {

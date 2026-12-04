@@ -183,7 +183,7 @@ export type SlotPick = {
 
 export type TemplatePlan = {
   items: (SlotPick & { sets: number })[];
-  /** Estimated duration in minutes, warm-up included. */
+  /** Estimated duration in minutes, warm-up and cool-down included. */
   minutes: number;
 };
 
@@ -208,7 +208,7 @@ export type Session = {
   deload: boolean;
   /** Reps in reserve prescribed for this week. */
   rir: number;
-  /** Estimated duration in minutes. */
+  /** Estimated duration in minutes, warm-up and cool-down included. */
   minutes: number;
   items: PlanItem[];
 };

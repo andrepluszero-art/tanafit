@@ -98,7 +98,7 @@ describe('ExercisesScreen: overview', () => {
     expect(detail).toHaveTextContent('The pectoralis major.');
     expect(detail).toHaveTextContent('10–20');
     expect(within(detail).getByText('planned a week').previousElementSibling).toHaveTextContent(
-      '8.5',
+      '7',
     );
     expect(within(detail).getByText('since trained').previousElementSibling).toHaveTextContent('—');
     expect(
@@ -298,7 +298,7 @@ describe('ExercisesScreen: plan mode', () => {
     expect(ranked).toHaveTextContent('10–20 sets a week for a large muscle');
     const rows = within(ranked).getAllByRole('button');
     expect(rows).toHaveLength(17);
-    expect(rows[0]).toHaveTextContent('Shoulders16');
+    expect(rows[0]).toHaveTextContent('Shoulders13');
     expect(rows.at(-1)).toHaveTextContent('0');
   });
 
