@@ -770,19 +770,18 @@ manubrio da 3 kg. Risultato: niente tirata a corpo libero e tirata caricata 10 s
 
 ### L'esercizio misurato dal test vince sulla scelta per livello
 
-Deciso da Andrea il 2026-12-04 (correzione della decisione 22): se il test ha misurato un
-esercizio a ripetizioni con un valore almeno pari al minimo del suo range (`repRange(...).min`
-per l'obiettivo), lo slot del suo schema prende proprio quell'esercizio, non la variante più
-facile che sceglierebbe `LEVEL_CHAIN`. Esempio: 12 rematori inversi (tirata L1) danno
-`Inverted_Row`, non più `Towel_Row`; 3 rematori inversi (sotto il minimo) lasciano `Towel_Row`.
+Deciso da Andrea il 2026-12-04 (correzione della decisione 22), precisato il 2026-12-05: se il
+test ha misurato un esercizio a ripetizioni e le ripetizioni che la prima settimana permette (quelle
+misurate meno le 3 di riserva) arrivano almeno al minimo del suo range (`repRange(...).min` per
+l'obiettivo), lo slot del suo schema prende proprio quell'esercizio, non la variante più facile che
+sceglierebbe `LEVEL_CHAIN`. Esempio: 12 rematori inversi (tirata L1, 12 − 3 = 9 ≥ 8) danno
+`Inverted_Row`, non più `Towel_Row`; 3 rematori inversi lasciano `Towel_Row`. Sotto il minimo vale la
+regola generale: variante più facile, mai ripetizioni sotto il range (8 piegamenti a terra danno
+`Knee_Push-Up`; da 11 in su `Pushups`).
 Vale dopo la scelta a mano dell'utente (`swaps`) e prima di `LEVEL_CHAIN`; l'esercizio deve
 comunque essere fattibile (attrezzi, regole della persona, schema non già usato). Gli esercizi a
-tempo (plank) restano alla scelta per livello. Le soglie dei livelli non cambiano.
-Anche `computeLoads` lo tiene: finché la stima è ancora quella del test (`source: 'auto'`) non
-scende lungo la catena, e prescrive le ripetizioni che lo sforzo (RIR) permette, anche sotto il
-minimo del range (8 piegamenti misurati danno `Pushups` 2 x 5). Dopo serie registrate valgono le
-regole di sempre. Effetto collaterale: un uomo con 6-14 piegamenti a terra (L1) riceve `Pushups`,
-non più `Knee_Push-Up`. Golden invariati.
+tempo (plank) restano alla scelta per livello. Le soglie dei livelli non cambiano. `computeLoads`
+non ha eccezioni per l'esercizio misurato.
 
 ### Il pullover non conta come tirata nel pareggio
 

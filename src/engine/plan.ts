@@ -38,6 +38,9 @@ import type {
   ZoneLevel,
 } from './types';
 
+/** Reps in reserve of the first week of a block: what the measured reps leave for a working set. */
+const FIRST_WEEK_RIR = BLOCK_WITH_DELOAD[0] as number;
+
 export function slotKey(template: TemplateId, index: number): SlotKey {
   return `${template}|${index}`;
 }
@@ -225,14 +228,16 @@ export function fillTemplate(
 
     const free = options.filter((e) => !isUsed(e));
     if (!pick) {
-      // The exercise the test measured, done at least as many times as the bottom of its range:
-      // that one, not an easier variant chosen by the level (Andrea, 2026-12-04).
+      // The exercise the test measured, when the reps the first week allows (the measured ones
+      // minus the reps in reserve) reach the bottom of its range: that one, not an easier variant
+      // chosen by the level. Below that, the general rule: the level's easier variant (Andrea,
+      // 2026-12-04 and 2026-12-05).
       const tested = testedExercise(zoneOfPattern(pattern), input.fitnessTest);
       const exercise = tested && free.find((e) => e.id === tested.id);
       if (
         exercise?.type === 'reps' &&
         tested &&
-        tested.value >= repRange(exercise, input.profile.goal).min
+        tested.value - FIRST_WEEK_RIR >= repRange(exercise, input.profile.goal).min
       )
         pick = exercise;
     }

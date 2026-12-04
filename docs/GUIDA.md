@@ -55,8 +55,8 @@ stessa sessione, l'esercizio più difficile si toglie, e lo vedi scritto. Se inv
 a corpo libero è quello che hai misurato nel test (per esempio le trazioni) e scende a una
 variante più facile (il rematore inverso) che avrebbe lo stesso schema di un altro esercizio,
 è quello misurato a restare e l'altro si toglie, con l'avviso scritto. E se nel test hai fatto un
-esercizio almeno tante volte quanto il minimo del suo range (per esempio 12 rematori inversi), il
-piano ti dà proprio quello, non una variante più facile, con le ripetizioni che lo sforzo permette.
+esercizio abbastanza volte da restare nel suo range anche tenendo 3 ripetizioni di riserva (per
+esempio 12 rematori inversi), il piano ti dà proprio quello, non una variante più facile.
 
 In una sessione non ci sono mai due esercizi dello stesso schema di movimento (per esempio due
 piegamenti): se la scheda ne prevede due, il secondo diventa un esercizio di un altro schema della

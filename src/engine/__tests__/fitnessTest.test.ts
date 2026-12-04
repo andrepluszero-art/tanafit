@@ -249,16 +249,30 @@ describe('plan after a test with inverted rows only', () => {
 });
 
 describe('plan after a test with floor push-ups at level 1', () => {
-  it('prescribes the push-up itself, not the knee push-up, to a man who did 8', () => {
-    const result = test({ push: { variant: 'floor', reps: 8 } });
+  const idsFor = (reps: number) => {
+    const result = test({ push: { variant: 'floor', reps } });
     const levels = levelsFromTest(result, 'male', 30);
-    expect(levels.push).toBe(1);
     const input = makeInput({ fitnessTest: result, profile: { ...makeInput().profile, levels } });
-    const ids = computeLoads(buildPlan(input, catalog), input, catalog)
-      .sessions.flatMap((s) => s.items)
-      .map((i) => i.exerciseId);
-    expect(ids).toContain('Pushups');
-    expect(ids).not.toContain('Knee_Push-Up');
+    // The horizontal push slot of the first week: the one the test decides.
+    return computeLoads(buildPlan(input, catalog), input, catalog)
+      .sessions.filter((s) => s.week === 0)
+      .flatMap((s) => s.items)
+      .filter((i) => i.pattern === 'push_horizontal');
+  };
+
+  it('gives the easier variant to a man whose working sets would fall under the range (8 measured)', () => {
+    const ids = idsFor(8).map((i) => i.exerciseId);
+    expect(ids).not.toContain('Pushups');
+    expect(ids).toContain('Knee_Push-Up');
+  });
+
+  it('gives the push-up itself when the measured reps leave the range minimum (11 measured)', () => {
+    const items = idsFor(11);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((i) => i.exerciseId === 'Pushups')).toBe(true);
+    for (const item of items)
+      if (item.prescription.type === 'reps')
+        expect(item.prescription.reps).toBeGreaterThanOrEqual(item.reps.min);
   });
 });
 

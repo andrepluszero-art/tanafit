@@ -11,7 +11,7 @@ import {
   TIMED_MIN_SECONDS,
 } from './constants';
 import { availableWeights, hasEquipment } from './equipment';
-import { capacityFromTest, levelsAt, testedExercise } from './fitnessTest';
+import { capacityFromTest, levelsAt } from './fitnessTest';
 import { balancePull, candidates, isFavored, maxSets, repRange, restSeconds } from './plan';
 import { changesForNext, HARD_CUT, shouldDropSet } from './setFeedback';
 import type {
@@ -332,18 +332,9 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         // variant of its chain, never below range.min either (there is nothing easier to go to).
         const floor = easiest ? item.reps.min : 1;
         const reps = Math.max(floor, 1, Math.min(start, planned, item.reps.max));
-        // The exercise the test measured at least range.min times, still on that estimate: kept, at
-        // the reps the effort allows, even under range.min (Andrea, 2026-12-04).
-        const tested = testedExercise(zoneOf(exercise), input.fitnessTest);
-        const measuredHere =
-          anchor.source === 'auto' && tested?.id === exercise.id && tested.value >= item.reps.min;
         // Not the easiest variant and the estimate (deload left out) is under range.min: an easier one (spec v2 §6.4).
         const tooHard =
-          !easiest &&
-          !measuredHere &&
-          !applied &&
-          start === Infinity &&
-          Math.round(current - rir) < item.reps.min;
+          !easiest && !applied && start === Infinity && Math.round(current - rir) < item.reps.min;
 
         if (applied) {
           const done = applied.reps ?? reps;
