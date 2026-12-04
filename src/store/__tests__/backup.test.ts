@@ -84,6 +84,53 @@ describe('backup files', () => {
     expect(usePhotoStore.getState().photos).toHaveLength(1);
   });
 
+  it('keeps every v2 field: test with the pull, safety, levels over time, easier swaps, feedback, voice', async () => {
+    applyPatch((s) => ({
+      state: {
+        ...s.state,
+        fitnessTest: {
+          date: '2026-10-01',
+          push: { variant: 'floor', reps: 20 },
+          pull: { variant: 'pullup', reps: 5 },
+          chairStand: 20,
+          bridge: 15,
+          plank: { variant: 'floor', seconds: 60 },
+        },
+        safety: { flagged: false, date: '2026-10-01' },
+        minorAck: '2026-10-01',
+        profile: {
+          ...s.state.profile,
+          levelHistory: [
+            { from: '2026-11-02', levels: { push: 3, pull: 2, legs: 2, posterior: 2, core: 2 } },
+          ],
+        },
+        easierSwaps: [
+          {
+            exerciseId: 'Pushups',
+            easierId: 'Knee_Push-Up',
+            from: '2026-10-19',
+            until: '2026-10-21',
+          },
+        ],
+        endFeedback: { '2026-10-21': 'hard' },
+        voice: false,
+        social: {
+          ...s.state.social,
+          displayName: 'Andrea',
+          shareMode: 'chat',
+          chatLink: 'https://signal.group/#abc',
+        },
+      },
+    }));
+    const before = useAppStore.getState().state;
+    const text = JSON.stringify(await createBackup());
+    applyPatch((s) => ({
+      state: { ...s.state, fitnessTest: null, easierSwaps: [], endFeedback: {} },
+    }));
+    await restoreBackup(parseBackup(text));
+    expect(useAppStore.getState().state).toEqual(before);
+  });
+
   it.each([
     ['text that is not JSON', 'hello'],
     ['JSON of another shape', '{"some":"thing"}'],
