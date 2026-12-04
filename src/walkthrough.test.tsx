@@ -514,6 +514,14 @@ describe.each(PROFILES)('walkthrough: $name', (p) => {
     );
     expect(screen.getByText(/^Prossima volta: /)).toBeVisible();
 
+    // Cool-down: the stretches one after the other, then back to the end of the workout
+    click(/^Inizia il defaticamento/);
+    scan('cool-down');
+    expect(screen.getByRole('timer')).toBeVisible();
+    for (let i = 0; i < 20 && screen.queryByRole('button', { name: 'Avanti' }); i++)
+      click('Avanti');
+    expect(screen.getByText(/^Defaticamento fatto/)).toBeVisible();
+
     // Share on Signal: first the name, then the system share sheet
     await user.click(screen.getByRole('button', { name: 'Condividi su Signal' }));
     expect(screen.getByRole('heading', { name: 'Messaggio per la tana' })).toBeVisible();
