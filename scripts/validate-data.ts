@@ -49,6 +49,24 @@ if (!result.success) {
     }
   }
 
+  // Spoken explanations (spec v2 §7.4): only known exercises, short, and one for every exercise
+  // the engine can pick (not swap-only, or part of a progression chain).
+  const cuesPath = join(root, 'src', 'data', 'voiceCues.json');
+  const cues = JSON.parse(readFileSync(cuesPath, 'utf8')) as Record<string, unknown>;
+  for (const [id, text] of Object.entries(cues)) {
+    if (!ids.has(id)) errors.push(`voiceCues: ${id}: no such exercise`);
+    if (typeof text !== 'string' || text.trim() === '') errors.push(`voiceCues: ${id}: empty text`);
+    else if (text.split(/\s+/).length > 40) errors.push(`voiceCues: ${id}: more than 40 words`);
+  }
+  const inChain = new Set(
+    exercises.flatMap((e) =>
+      e.progression ? [e.id, ...Object.values(e.progression).filter((v) => v !== undefined)] : [],
+    ),
+  );
+  for (const e of exercises)
+    if ((!e.swapOnly || inChain.has(e.id)) && !(e.id in cues))
+      errors.push(`voiceCues: ${e.id}: missing spoken explanation`);
+
   if (errors.length === 0) {
     console.log(`✓ ${exercises.length} exercises are valid, all photos present\n`);
     for (const pattern of PATTERN_IDS) {
