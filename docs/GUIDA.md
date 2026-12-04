@@ -75,7 +75,9 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    per gli esercizi di oggi (circa 35 secondi l'uno, con foto, conto alla rovescia, voce e **Come si
    fa**; **Avanti** passa al successivo, **Pausa** ferma il tempo), poi una **serie leggera** del primo
    esercizio (metà ripetizioni; coi pesi un peso più leggero): **Fatto, iniziamo**. Gli adulti
-   possono toccare **Salta il riscaldamento**; per i minorenni il riscaldamento non si salta. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
+   possono toccare **Salta il riscaldamento**; per i minorenni il riscaldamento non si salta: niente **Avanti**, ogni
+   movimento dura tutto il suo tempo e **Fatto, iniziamo** si attiva dopo 20 secondi. Se esci prima
+   della prima serie, il riscaldamento riparte da capo. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
    puoi salvare l'allenamento com'è o scartarlo. **Scarta** chiede conferma ("Le serie già fatte
    verranno cancellate."): le serie di quella sessione non contano per i progressi.
 3. Si va **un esercizio per schermata**: nome, "Serie 2 di 3", ripetizioni e peso, "Dopo: ...".
@@ -158,7 +160,7 @@ serie, ripetizioni minime e massime, recupero. I giorni senza scheda sono di rip
 
 - **Annuncia**: scegli giorno e ora; prepara il messaggio per la tana e scarica un evento da
   aggiungere al calendario, con promemoria.
-- **Solo stretching**: nella schermata Piano, per i giorni di riposo. Circa 17 minuti: tutti i
+- **Solo stretching**: nella schermata Piano, per i giorni di riposo. Circa 18 minuti: tutti i
   movimenti di mobilità e poi tutti gli allungamenti, guidati come nel riscaldamento. Non si salva
   nello storico. Fermati se senti dolore, giramenti di testa o fiato corto.
 - **Cardio**: corsa, cyclette o tapis roulant, con cronometro oppure inserimento a mano (durata, km).
