@@ -237,10 +237,10 @@
     }
   },
   "phase": {
-    "intro": "Introduzione",
-    "working": "Lavoro",
-    "peak": "Picco",
-    "deload": "Scarico"
+    "intro": "Partenza leggera",
+    "working": "Allenamento pieno",
+    "peak": "Settimana più impegnativa",
+    "deload": "Settimana leggera"
   },
   "notes": {
     "useEasierVariant": "Anche il peso più leggero è un po' pesante: fai meno ripetizioni e sali gradualmente, oppure scegli una variante più facile.",
@@ -321,9 +321,9 @@
       "minutes": "Durata di una sessione",
       "start": "Inizio del piano",
       "length": "Durata",
-      "deload": "Settimana di scarico",
+      "deload": "Settimana leggera ogni 4",
       "deloadOn": "Ogni 4ª settimana",
-      "deloadOff": "Nessuno scarico",
+      "deloadOff": "Nessuna settimana leggera",
       "mode": "Schede",
       "modeAuto": "Generala per me",
       "modeCustom": "Creo la mia",
@@ -360,7 +360,7 @@
       "unchanged": "Gli esercizi del piano non sono cambiati.",
       "unchangedAdded": "Gli esercizi del piano non sono cambiati: quelli già presenti vanno meglio, ma le nuove opzioni sono disponibili per le sostituzioni e nella libreria."
     },
-    "about": "Esercizi, foto e istruzioni arrivano dal database aperto Free Exercise DB (Unlicense). Il calcolo usa la formula di Epley per il massimale stimato (1RM), prescrive lo sforzo come ripetizioni in riserva (RIR) e fa salire il carico solo in base a ciò che fai davvero. TanaFit non è un consiglio medico.",
+    "about": "Esercizi, foto e istruzioni arrivano dal database aperto Free Exercise DB (Unlicense). Il calcolo usa la formula di Epley per il massimale stimato (1RM), prescrive lo sforzo come ripetizioni di riserva (quante ne potresti fare ancora a fine serie) e fa salire il carico solo in base a ciò che fai davvero. TanaFit non è un consiglio medico.",
     "excluded": {
       "title": "Esercizi esclusi",
       "about": "Non vengono usati in nessun allenamento. Premi su uno per rimetterlo.",
@@ -394,12 +394,12 @@
       "next": "Prossima sessione",
       "week": "settimana {{week}}",
       "about": "circa {{minutes}} min",
-      "rir_one": "{{count}} ripetizione in riserva",
-      "rir_other": "{{count}} ripetizioni in riserva",
-      "deload": "scarico",
+      "rir_one": "{{count}} ripetizione di riserva",
+      "rir_other": "{{count}} ripetizioni di riserva",
+      "deload": "settimana leggera",
       "start": "Inizia l'allenamento",
       "resume": "Continua l'allenamento",
-      "rirChip": "RIR {{rir}}",
+      "rirChip": "{{rir}} di riserva",
       "more": "+{{count}}",
       "exercises_one": "esercizio",
       "exercises_other": "esercizi",
@@ -413,7 +413,7 @@
       "body": "Hai spuntato tutte le sessioni. Premi «Inizia il blocco successivo» in fondo alla pagina: il nuovo piano riparte dai pesi che hai raggiunto."
     },
     "week": "Settimana {{week}}",
-    "phaseRir": "{{phase}} · {{rir}} in riserva",
+    "phaseRir": "{{phase}} · {{rir}} ripetizioni di riserva",
     "phaseDeload": "{{phase}} · meno serie, pesi più leggeri",
     "session": {
       "about": "~{{minutes}} min",
@@ -459,7 +459,8 @@
       "changeTitle": "Fai oggi un'altra sessione di questa settimana",
       "changeItem": "{{name}}, {{date}}",
       "fullPlan": "Vedi il piano completo"
-    }
+    },
+    "startsLater": "Il piano parte da lunedì {{date}}: le settimane contano da lunedì. Fino ad allora puoi fare Solo stretching o cardio."
   },
   "exercise": {
     "compound": "multiarticolare",
@@ -499,11 +500,11 @@
     "workingSets_one": "{{count}} serie di lavoro",
     "workingSets_other": "{{count}} serie di lavoro",
     "rir": {
-      "title_one": "{{count}} ripetizione in riserva.",
-      "title_other": "{{count}} ripetizioni in riserva.",
+      "title_one": "{{count}} ripetizione di riserva.",
+      "title_other": "{{count}} ripetizioni di riserva.",
       "body": "Il peso è scelto in modo che, dopo l'ultima ripetizione, ne potresti fare ancora {{count}}. Se è stato più facile o più duro, inserisci qui sotto i numeri reali.",
-      "deloadTitle": "Scarico.",
-      "deloadBody": "Meno serie e circa il 90% del peso calcolato. Chiudi ogni serie con 4 ripetizioni in riserva: articolazioni e sistema nervoso recuperano prima del blocco successivo."
+      "deloadTitle": "Settimana leggera.",
+      "deloadBody": "Meno serie e circa il 90% del peso calcolato. Chiudi ogni serie con 4 ripetizioni di riserva: articolazioni e muscoli recuperano prima delle settimane successive."
     },
     "warmup": "Riscaldamento guidato all'inizio e defaticamento alla fine: sono compresi nella durata.",
     "notice": {
@@ -517,7 +518,7 @@
     "card": {
       "position": "{{index}} · {{kind}}",
       "rest": "Recupero {{time}}",
-      "reserve": "RIR {{count}}",
+      "reserve": "{{count}} di riserva",
       "e1rm": "≈1RM {{weight}} kg",
       "e1rmPerHand": "≈1RM {{weight}} kg per mano",
       "e1rmHelp": "Cos'è?",
@@ -592,10 +593,10 @@
     }
   },
   "phaseShort": {
-    "intro": "Intro",
-    "working": "Lavoro",
-    "peak": "Picco",
-    "deload": "Scarico"
+    "intro": "Partenza",
+    "working": "Pieno",
+    "peak": "Più dura",
+    "deload": "Leggera"
   },
   "missed": {
     "titlePlan": "Hai saltato {{name}} del {{date}}.",
@@ -615,8 +616,8 @@
     "intro": "Serie, ripetizioni e carico di ogni esercizio su tutto il piano. La linea continua è quello che hai fatto, quella tratteggiata è quello che il piano prevede. Premi su una data per aprire quella sessione.",
     "explainTitle": "Cos'è l'≈1RM?",
     "explainBody": "È il massimale stimato: il peso più alto che potresti sollevare una volta sola in un esercizio con una buona tecnica. Non devi mai testarlo; si calcola con la formula di Epley:",
-    "explainFormula": "1RM ≈ peso × (1 + (ripetizioni + ripetizioni in riserva) / 30)",
-    "explainExample": "Per esempio, 20 kg per 10 ripetizioni con 2 in riserva: 20 × (1 + 12 / 30) = 28 kg. Per gli esercizi con due manubri si conta per mano.",
+    "explainFormula": "1RM ≈ peso × (1 + (ripetizioni + ripetizioni di riserva) / 30)",
+    "explainExample": "Per esempio, 20 kg per 10 ripetizioni con 2 di riserva: 20 × (1 + 12 / 30) = 28 kg. Per gli esercizi con due manubri si conta per mano.",
     "explainWhy": "Pesi e ripetizioni cambiano da una sessione all'altra, e l'1RM li trasforma in un unico numero per la forza. Se l'1RM cresce, stai diventando più forte. Il calcolatore lo aggiorna solo con le serie che hai fatto davvero e lo usa per scegliere i pesi delle sessioni dopo, con prudenza. Gli esercizi senza peso mostrano invece un limite: le ripetizioni o i secondi che potresti fare fino al cedimento.",
     "empty": "Nel piano non ci sono ancora esercizi.",
     "unit": {
@@ -649,7 +650,7 @@
       "load": "Carico",
       "e1rm": "≈1RM",
       "limit": "Limite",
-      "deload": "scarico"
+      "deload": "leggera"
     },
     "show": "Mostra i progressi di {{name}}",
     "sessionDetails": "Progressi e piano per {{weeks}}"
@@ -992,8 +993,8 @@
       "screenOn": "Tieni lo schermo acceso: a schermo bloccato voce e timer possono fermarsi."
     },
     "voice": {
-      "on": "Voce: sì",
-      "off": "Voce: no"
+      "on": "Voce: accesa",
+      "off": "Voce: spenta"
     },
     "speak": {
       "set": "{{name}}. Serie {{n}} di {{total}}.",
@@ -1015,8 +1016,8 @@
       "mediaTitle": "Allenamento in corso"
     },
     "theme": {
-      "on": "Tema scuro: sì",
-      "off": "Tema scuro: no"
+      "on": "Tema scuro: acceso",
+      "off": "Tema scuro: spento"
     },
     "guided": {
       "step": "{{n}} di {{total}}",

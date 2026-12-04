@@ -23,7 +23,7 @@ describe('SessionScreen: overview', () => {
     expect(screen.getByText('Set 1 of 14')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Week 1 · Introduction · 14 working sets · Squat & chest press focus · Mon, Oct 19 · about 43 min',
+        'Week 1 · Easy start · 14 working sets · Squat & chest press focus · Mon, Oct 19 · about 43 min',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('3 reps in reserve.')).toBeInTheDocument();
@@ -36,8 +36,8 @@ describe('SessionScreen: overview', () => {
 
   it('explains a deload session differently', () => {
     render(<SessionScreen sessionId="2026-11-09" />);
-    expect(screen.getByText(/^Week 4 · Deload · 12 working sets/)).toBeInTheDocument();
-    expect(screen.getByText('Deload.')).toBeInTheDocument();
+    expect(screen.getByText(/^Week 4 · Light week · 12 working sets/)).toBeInTheDocument();
+    expect(screen.getByText('Light week.')).toBeInTheDocument();
     expect(screen.getByText(/about 90% of the calculated weight/)).toBeInTheDocument();
   });
 
@@ -58,7 +58,7 @@ describe('SessionScreen: exercise card', () => {
     expect(squat).toHaveTextContent('2 kg');
     expect(squat).toHaveTextContent('The photos show a kettlebell and you have a dumbbell');
     expect(squat).toHaveTextContent('Rest 1:45');
-    expect(squat).toHaveTextContent('RIR 3');
+    expect(squat).toHaveTextContent('3 in reserve');
     expect(squat).toHaveTextContent('≈1RM 20 kg');
     expect(squat).not.toHaveTextContent('Warm-up sets');
     expect(squat).not.toHaveTextContent('Not enough weight');

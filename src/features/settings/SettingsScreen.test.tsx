@@ -169,7 +169,7 @@ describe('SettingsScreen: schedule', () => {
   it('changes the plan length, deload and start without ending the sample mode', async () => {
     render(<SettingsScreen />);
     await userEvent.click(screen.getByRole('radio', { name: '8 weeks' }));
-    await userEvent.click(screen.getByRole('radio', { name: 'No deload' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'No light week' }));
     fireEvent.change(screen.getByLabelText('Plan start'), { target: { value: '2026-11-02' } });
 
     expect(state().schedule).toMatchObject({ weeks: 8, deload: false, start: '2026-11-02' });

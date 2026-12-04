@@ -251,6 +251,7 @@ function Workout({
         <div className={styles.grow} />
         <Button
           variant="ghost"
+          aria-pressed={workoutTheme === 'dark'}
           onClick={() => setWorkoutTheme(workoutTheme === 'dark' ? 'app' : 'dark')}
         >
           {t(workoutTheme === 'dark' ? 'workout.theme.on' : 'workout.theme.off')}
@@ -450,7 +451,12 @@ function Workout({
         <Button size="sm" onClick={() => setLeaving(true)}>
           {t('workout.run.exit')}
         </Button>
-        <Button size="sm" disabled={!voice.available} onClick={voice.toggle}>
+        <Button
+          size="sm"
+          disabled={!voice.available}
+          aria-pressed={voice.enabled}
+          onClick={voice.toggle}
+        >
           {t(voice.enabled ? 'workout.voice.on' : 'workout.voice.off')}
         </Button>
         <span>{progress}</span>

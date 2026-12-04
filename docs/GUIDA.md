@@ -67,7 +67,9 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
 
 ## 2. Il primo allenamento
 
-1. Nella schermata **Piano** trovi in alto la scheda di **Oggi** ("Oggi: Full body A, 45 min, 6 esercizi";
+1. Se hai creato il piano a metà settimana, parte dal lunedì dopo: una riga in alto lo dice, e
+   fino ad allora puoi fare **Solo stretching** o cardio.
+   Nella schermata **Piano** trovi in alto la scheda di **Oggi** ("Oggi: Full body A, 45 min, 6 esercizi";
    se oggi non c'è sessione, la prossima con la sua data): tocca **Inizia**. Con **Cambia** scegli
    un'altra sessione non ancora fatta di questa settimana da fare oggi (se era una sessione già
    passata, il resto del piano si sposta come con il banner "sessione saltata"). **Vedi il piano
@@ -76,7 +78,7 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    **Inizia il riscaldamento** fa partire il cronometro e guida alcuni movimenti di mobilità scelti
    per gli esercizi di oggi (circa 35 secondi l'uno, con foto, conto alla rovescia, voce e **Come si
    fa**; **Avanti** passa al successivo, **Pausa** ferma il tempo), poi una **serie leggera** del primo
-   esercizio (metà ripetizioni; coi pesi un peso più leggero): **Fatto, iniziamo**. Gli adulti
+   esercizio (metà ripetizioni; coi pesi un peso più leggero; se è a tempo, con il conto alla rovescia: **Via**): **Fatto, iniziamo**. Gli adulti
    possono toccare **Salta il riscaldamento**; per i minorenni il riscaldamento non si salta: niente **Avanti**, ogni
    movimento dura tutto il suo tempo e **Fatto, iniziamo** si attiva dopo 20 secondi. Se esci prima
    della prima serie, il riscaldamento riparte da capo. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
@@ -97,7 +99,7 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    - Gli esercizi a tempo hanno un conto alla rovescia con un suono a 3-2-1 e allo zero.
    - **Vibrazione** (dove il telefono la ha, di solito Android): breve vibrazione allo zero del
      conto alla rovescia e alla fine del recupero. È silenziosa e non si spegne.
-   - **Voce**: in alto trovi **Voce: sì / no**. Quando è accesa (lo è di default, se il telefono sa
+   - **Voce**: in alto trovi **Voce: accesa / spenta**. Quando è accesa (lo è di default, se il telefono sa
      parlare) l'app dice il nome dell'esercizio, "Serie 2 di 3" e quante ripetizioni o secondi; negli
      esercizi a tempo "Via", "3, 2, 1" e "Fine"; nel recupero "Recupero 90 secondi", "10 secondi" e
      "3, 2, 1"; ogni tanto una breve parola di incoraggiamento (mai durante il conto alla rovescia).
@@ -118,7 +120,7 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      più batteria.
    - **Leggibilità da lontano**: in allenamento nome dell'esercizio, numeri e tasto principale sono
      grandi (numeri oltre 90 px, tasto alto almeno 72 px) e il testo secondario è almeno 18 px. Puoi
-     scegliere il **tema scuro** solo per l'allenamento: nella schermata iniziale (**Tema scuro: sì/no**)
+     scegliere il **tema scuro** solo per l'allenamento: nella schermata iniziale (**Tema scuro: acceso/spento**)
      o in Impostazioni → Allenamento. Di default segue il tema dell'app; finito l'allenamento torna
      quello di prima. Con il movimento ridotto attivo sul telefono non ci sono animazioni.
    - **Precedente** e **Successivo** per spostarti, **Esci** (con conferma) per fermarti: le serie fatte restano salvate. In
@@ -132,7 +134,8 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    dice. Poi puoi **Condividere su Signal**.
    Sotto c'è il **Defaticamento** (3 o 5 minuti): **Inizia il defaticamento** guida un allungamento
    per i muscoli più lavorati, 30 secondi l'uno (60 se si fa un lato alla volta: a metà la voce dice
-   "Cambia lato"). Si può saltare.
+   "Cambia lato"). Si può saltare. Se lo finisci, i suoi minuti si aggiungono alla durata salvata.
+   Se chiudi l'app prima di farlo, lo ritrovi nella pagina della sessione per tutto il giorno.
 6. La risposta Facile/Giusto/Duro serve anche a stimare le kcal (fatica 3, 6 o 9 su 10).
 
 ## 3. Regolare la scheda automatica

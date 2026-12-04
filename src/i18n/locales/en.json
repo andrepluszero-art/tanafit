@@ -237,10 +237,10 @@
     }
   },
   "phase": {
-    "intro": "Introduction",
-    "working": "Working",
-    "peak": "Peak",
-    "deload": "Deload"
+    "intro": "Easy start",
+    "working": "Full training",
+    "peak": "Hardest week",
+    "deload": "Light week"
   },
   "notes": {
     "useEasierVariant": "Even the lightest weight is on the heavy side: do fewer reps and build up gradually, or pick an easier variation.",
@@ -321,9 +321,9 @@
       "minutes": "Time per session",
       "start": "Plan start",
       "length": "Length",
-      "deload": "Deload week",
+      "deload": "A light week every 4",
       "deloadOn": "Every 4th week",
-      "deloadOff": "No deload",
+      "deloadOff": "No light week",
       "mode": "Plan",
       "modeAuto": "Generate it for me",
       "modeCustom": "I make my own",
@@ -360,7 +360,7 @@
       "unchanged": "The exercises in the plan did not change.",
       "unchangedAdded": "The exercises in the plan did not change: what is already there fits better, but new options are available for swapping and in the library."
     },
-    "about": "Exercises, photos and instructions come from the open Free Exercise DB (Unlicense). The calculation uses the Epley formula for the estimated one-rep max, prescribes effort as reps in reserve (RIR) and raises the load only according to what you actually do. TanaFit is not medical advice.",
+    "about": "Exercises, photos and instructions come from the open Free Exercise DB (Unlicense). The calculation uses the Epley formula for the estimated one-rep max, prescribes effort as reps in reserve (how many more you could do at the end of a set) and raises the load only according to what you actually do. TanaFit is not medical advice.",
     "excluded": {
       "title": "Excluded exercises",
       "about": "They are not used in any workout. Press one to bring it back.",
@@ -396,10 +396,10 @@
       "about": "about {{minutes}} min",
       "rir_one": "{{count}} rep in reserve",
       "rir_other": "{{count}} reps in reserve",
-      "deload": "deload",
+      "deload": "light week",
       "start": "Start workout",
       "resume": "Continue workout",
-      "rirChip": "RIR {{rir}}",
+      "rirChip": "{{rir}} in reserve",
       "more": "+{{count}}",
       "exercises_one": "exercise",
       "exercises_other": "exercises",
@@ -459,7 +459,8 @@
       "changeTitle": "Do another session of this week today",
       "changeItem": "{{name}}, {{date}}",
       "fullPlan": "See the full plan"
-    }
+    },
+    "startsLater": "The plan starts on Monday {{date}}: weeks count from Monday. Until then you can do Stretching only or cardio."
   },
   "exercise": {
     "compound": "compound",
@@ -502,7 +503,7 @@
       "title_one": "{{count}} rep in reserve.",
       "title_other": "{{count}} reps in reserve.",
       "body": "The weight is chosen so that after the last rep you could still do {{count}} more. If it felt easier or harder, enter the real numbers below.",
-      "deloadTitle": "Deload.",
+      "deloadTitle": "Light week.",
       "deloadBody": "Fewer sets and about 90% of the calculated weight. Finish every set with 4 reps in reserve: your joints and nervous system recover before the next block."
     },
     "warmup": "A guided warm-up at the start and a cool-down at the end: both are included in the duration.",
@@ -517,7 +518,7 @@
     "card": {
       "position": "{{index}} · {{kind}}",
       "rest": "Rest {{time}}",
-      "reserve": "RIR {{count}}",
+      "reserve": "{{count}} in reserve",
       "e1rm": "≈1RM {{weight}} kg",
       "e1rmPerHand": "≈1RM {{weight}} kg per hand",
       "e1rmHelp": "What is this?",
@@ -592,10 +593,10 @@
     }
   },
   "phaseShort": {
-    "intro": "Intro",
-    "working": "Work",
-    "peak": "Peak",
-    "deload": "Deload"
+    "intro": "Start",
+    "working": "Full",
+    "peak": "Hardest",
+    "deload": "Light"
   },
   "missed": {
     "titlePlan": "You missed {{name}} on {{date}}.",
@@ -649,7 +650,7 @@
       "load": "Load",
       "e1rm": "≈1RM",
       "limit": "Limit",
-      "deload": "deload"
+      "deload": "light"
     },
     "show": "Show the progress of {{name}}",
     "sessionDetails": "Progress and plan for {{weeks}}"

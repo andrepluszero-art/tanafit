@@ -60,7 +60,12 @@ export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false }
             {skipLabel}
           </Button>
         )}
-        <Button size="sm" disabled={!voice.available} onClick={voice.toggle}>
+        <Button
+          size="sm"
+          disabled={!voice.available}
+          aria-pressed={voice.enabled}
+          onClick={voice.toggle}
+        >
           {t(voice.enabled ? 'workout.voice.on' : 'workout.voice.off')}
         </Button>
         <span>{t('workout.guided.step', { n: index + 1, total: steps.length })}</span>

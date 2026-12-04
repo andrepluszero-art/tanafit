@@ -36,7 +36,7 @@ describe('ProgressScreen', () => {
       'Oct 193 × 62 kg20',
       'Oct 263 × 62 kg20',
       'Nov 23 × 62 kg20',
-      'Nov 9 · deload2 × 62 kg20',
+      'Nov 9 · light2 × 62 kg20',
     ]);
     expect(rows[1]).toHaveAttribute('aria-current', 'true');
     expect(within(table).getByRole('link', { name: 'Oct 26' })).toHaveAttribute(
@@ -112,6 +112,6 @@ describe('ProgressScreen', () => {
         .getAllByRole('columnheader')
         .map((th) => th.textContent),
     ).toEqual(['Data', 'Serie', 'Carico', '≈1RM']);
-    expect(card).toHaveTextContent('scarico');
+    expect(card).toHaveTextContent('leggera');
   });
 });

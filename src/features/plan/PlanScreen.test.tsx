@@ -21,6 +21,17 @@ describe('PlanScreen', () => {
     );
   });
 
+  it('explains that a plan made mid-week starts on the next Monday', () => {
+    render(<PlanScreen />);
+    expect(screen.getByText(/^The plan starts on Monday Oct 19/)).toBeVisible();
+  });
+
+  it('says nothing about the start once the plan has begun', () => {
+    actions.setPlanShape({ start: '2026-10-12' });
+    render(<PlanScreen />);
+    expect(screen.queryByText(/^The plan starts on Monday/)).toBeNull();
+  });
+
   it('offers to restore a backup from another phone', () => {
     render(<PlanScreen />);
     expect(
@@ -51,8 +62,8 @@ describe('PlanScreen', () => {
     render(<PlanScreen />);
     const hero = screen.getByRole('region', { name: 'Full body A' });
     expect(within(hero).getByRole('heading', { level: 1 })).toHaveTextContent('Full body A');
-    expect(hero).toHaveTextContent('Mon, Oct 19 · week 1 · Introduction');
-    expect(hero).toHaveTextContent('RIR 3');
+    expect(hero).toHaveTextContent('Mon, Oct 19 · week 1 · Easy start');
+    expect(hero).toHaveTextContent('3 in reserve');
     expect(hero).toHaveTextContent('Squat & chest press focus · dumbbells, bench');
     expect(
       within(hero)
@@ -97,9 +108,9 @@ describe('PlanScreen', () => {
     const block = screen.getByRole('region', { name: 'Block 1 · 4 weeks' });
     expect(block).toHaveTextContent('0 / 12 done');
     const weeks = within(block).getAllByRole('listitem');
-    expect(weeks.map((week) => week.textContent)).toEqual(['Intro', 'Work', 'Peak', 'Deload']);
+    expect(weeks.map((week) => week.textContent)).toEqual(['Start', 'Full', 'Hardest', 'Light']);
     expect(weeks[0]).toHaveAttribute('aria-current', 'step');
-    expect(weeks[0]).toHaveAccessibleName('Week 1, Intro: 0 of 3 sessions done');
+    expect(weeks[0]).toHaveAccessibleName('Week 1, Start: 0 of 3 sessions done');
   });
 
   it('shows the current week with today and the training days', () => {
@@ -121,10 +132,10 @@ describe('PlanScreen', () => {
   it('lists every week with its phase and sessions', () => {
     render(<PlanScreen />);
     const week = (n: number) => screen.getByRole('region', { name: `Week ${n}` });
-    expect(week(1)).toHaveTextContent('Introduction · 3 in reserve');
-    expect(week(2)).toHaveTextContent('Working · 2 in reserve');
-    expect(week(3)).toHaveTextContent('Peak · 1 in reserve');
-    expect(week(4)).toHaveTextContent('Deload · fewer sets, lighter weights');
+    expect(week(1)).toHaveTextContent('Easy start · 3 in reserve');
+    expect(week(2)).toHaveTextContent('Full training · 2 in reserve');
+    expect(week(3)).toHaveTextContent('Hardest week · 1 in reserve');
+    expect(week(4)).toHaveTextContent('Light week · fewer sets, lighter weights');
 
     const sessions = within(week(1)).getAllByRole('link');
     expect(sessions).toHaveLength(3);
@@ -223,8 +234,8 @@ describe('PlanScreen', () => {
     await i18n.changeLanguage('it');
     render(<PlanScreen />);
     const hero = screen.getByRole('region', { name: 'Total body A' });
-    expect(hero).toHaveTextContent('settimana 1 · Introduzione');
-    expect(hero).toHaveTextContent('RIR 3');
+    expect(hero).toHaveTextContent('settimana 1 · Partenza leggera');
+    expect(hero).toHaveTextContent('3 di riserva');
     expect(hero).toHaveTextContent('Focus su squat e distensioni per il petto · manubri, panca');
     expect(within(hero).getByText('serie di lavoro').previousElementSibling).toHaveTextContent(
       '14',
@@ -234,7 +245,7 @@ describe('PlanScreen', () => {
       '0 / 12 fatte',
     );
     expect(screen.getByRole('region', { name: 'Settimana 4' })).toHaveTextContent(
-      'Scarico · meno serie, pesi più leggeri',
+      'Settimana leggera · meno serie, pesi più leggeri',
     );
     expect(screen.getAllByText(/6 esercizi · 14 serie · ~43 min/)[0]).toBeInTheDocument();
   });

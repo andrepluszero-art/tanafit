@@ -10,6 +10,7 @@ import { addDays, countInWeek, weekStart } from '@/engine';
 import { RetestReminder } from '@/features/onboarding/RetestReminder';
 import { AnnounceDialog } from '@/features/social/AnnounceDialog';
 import { ShareSheet } from '@/features/social/ShareSheet';
+import { useFormat } from '@/i18n/useFormat';
 import { routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
 import { weeklyKind } from '@/social/messages';
@@ -29,6 +30,9 @@ export function PlanScreen() {
   const today = useToday();
   const { plan, volume } = usePlan();
   const setupDone = useAppStore((store) => store.state.setupDone);
+  const format = useFormat();
+  // A plan made mid-week starts on the next Monday: said once, so the empty days are not a puzzle.
+  const start = useAppStore((store) => store.state.schedule.start);
   const upcoming = useAppStore((store) => nextSession(plan.sessions, store.state, today));
   const active = useAppStore((store) => store.state.active);
   const planMode = useAppStore((store) => store.state.planMode);
@@ -124,6 +128,12 @@ export function PlanScreen() {
         <>
           {missed && (
             <MissedBanner session={missed} sessions={plan.sessions} today={today} context="plan" />
+          )}
+
+          {today < start && (
+            <p className={styles.startsLater}>
+              {t('plan.startsLater', { date: format.date(start, 'dayMonth') })}
+            </p>
           )}
 
           {upcoming ? (
