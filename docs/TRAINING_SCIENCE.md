@@ -778,5 +778,8 @@ facile che sceglierebbe `LEVEL_CHAIN`. Esempio: 12 rematori inversi (tirata L1) 
 Vale dopo la scelta a mano dell'utente (`swaps`) e prima di `LEVEL_CHAIN`; l'esercizio deve
 comunque essere fattibile (attrezzi, regole della persona, schema non già usato). Gli esercizi a
 tempo (plank) restano alla scelta per livello. Le soglie dei livelli non cambiano.
-Effetto collaterale: un uomo con 6-14 piegamenti a terra (L1) riceve `Pushups`, non più
-`Knee_Push-Up`. Golden invariati.
+Anche `computeLoads` lo tiene: finché la stima è ancora quella del test (`source: 'auto'`) non
+scende lungo la catena, e prescrive le ripetizioni che lo sforzo (RIR) permette, anche sotto il
+minimo del range (8 piegamenti misurati danno `Pushups` 2 x 5). Dopo serie registrate valgono le
+regole di sempre. Effetto collaterale: un uomo con 6-14 piegamenti a terra (L1) riceve `Pushups`,
+non più `Knee_Push-Up`. Golden invariati.

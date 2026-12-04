@@ -248,6 +248,20 @@ describe('plan after a test with inverted rows only', () => {
   });
 });
 
+describe('plan after a test with floor push-ups at level 1', () => {
+  it('prescribes the push-up itself, not the knee push-up, to a man who did 8', () => {
+    const result = test({ push: { variant: 'floor', reps: 8 } });
+    const levels = levelsFromTest(result, 'male', 30);
+    expect(levels.push).toBe(1);
+    const input = makeInput({ fitnessTest: result, profile: { ...makeInput().profile, levels } });
+    const ids = computeLoads(buildPlan(input, catalog), input, catalog)
+      .sessions.flatMap((s) => s.items)
+      .map((i) => i.exerciseId);
+    expect(ids).toContain('Pushups');
+    expect(ids).not.toContain('Knee_Push-Up');
+  });
+});
+
 describe('testExerciseFor and canPlan', () => {
   it('names the canonical test exercise of a zone', () => {
     expect(testExerciseFor('push')).toBe('Pushups');
