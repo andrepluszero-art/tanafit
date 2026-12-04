@@ -172,6 +172,7 @@ export const AppStateSchema = z.object({
         easierId: z.string().min(1),
         from: IsoDateSchema,
         until: IsoDateSchema.optional(),
+        undone: z.boolean().optional(),
       }),
     )
     .optional(),

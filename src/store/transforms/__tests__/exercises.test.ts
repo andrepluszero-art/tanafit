@@ -11,6 +11,7 @@ import {
   restoreExercise,
   swapExercise,
   swapToEasier,
+  undoEasierSwap,
 } from '../exercises';
 import { toggleSessionDone } from '../sessions';
 import { logSet } from '../tracking';
@@ -142,6 +143,47 @@ describe('easier variant after 0 reps (dated swap)', () => {
     expect(s.setLogs[b.id]?.Goblet_Squat).toBeUndefined();
     expect(s.state.overrides[`Goblet_Squat|${b.id}`]).toBeUndefined();
     expect(s.history.some((e) => e.exerciseId === 'Goblet_Squat')).toBe(false);
+  });
+
+  it('can be undone from the current session on: the past stays, the original keeps its estimate', () => {
+    let s = apply(base, swapToEasier(base, a.id, 'Goblet_Squat', 'Bodyweight_Squat'));
+    s = apply(s, undoEasierSwap(s, c.id, 'Goblet_Squat'));
+    const previous = sessions[sessions.findIndex((x) => x.id === c.id) - 1]!;
+    expect(s.state.easierSwaps).toEqual([
+      {
+        exerciseId: 'Goblet_Squat',
+        easierId: 'Bodyweight_Squat',
+        from: a.id,
+        until: previous.id,
+        undone: true,
+      },
+    ]);
+    expect(idsOf(s, b.id)).toContain('Bodyweight_Squat');
+    expect(idsOf(s, c.id)).toContain('Goblet_Squat');
+    expect(idsOf(s, c.id)).not.toContain('Bodyweight_Squat');
+    // No "restored" notice and the same prescription as if the swap had never happened.
+    const plan = derivePlan(s.state).plan;
+    expect(plan.sessions.flatMap((x) => x.notices ?? []).some((n) => n.kind === 'restored')).toBe(
+      false,
+    );
+    const squat = (snap: Snapshot) =>
+      derivePlan(snap.state)
+        .plan.sessions.find((x) => x.id === c.id)!
+        .items.find((i) => i.exerciseId === 'Goblet_Squat')!.prescription;
+    expect(squat(s)).toEqual(squat(base));
+  });
+
+  it('undone in the very session it was chosen in: no swap is left and the easier logs go', () => {
+    let s = apply(base, swapToEasier(base, b.id, 'Goblet_Squat', 'Bodyweight_Squat'));
+    s = apply(s, logSet(s, b.id, 'Bodyweight_Squat', 0, 5));
+    s = apply(s, undoEasierSwap(s, b.id, 'Goblet_Squat'));
+    expect(s.state.easierSwaps).toEqual([]);
+    expect(idsOf(s, b.id)).toContain('Goblet_Squat');
+    expect(s.setLogs[b.id]?.Bodyweight_Squat).toBeUndefined();
+  });
+
+  it('does nothing when there is no open swap for the exercise', () => {
+    expect(undoEasierSwap(base, b.id, 'Goblet_Squat')).toEqual({});
   });
 
   it('ends when the easier variant reached range.max in all sets for 2 sessions in a row', () => {

@@ -525,6 +525,8 @@
       "details": "Technique and replacement",
       "choose": "Replace in this template",
       "auto": "Automatic",
+      "undoEasier": "Back to {{name}}",
+      "undoEasierHint": "Ends the easier variant from this session on. Past sessions stay as recorded.",
       "exclude": "Remove from all workouts",
       "excludeHint": "For exercises that are uncomfortable or painful. You can bring them back in the settings.",
       "randomLabel_one": "Swap for another exercise, {{count}} option",

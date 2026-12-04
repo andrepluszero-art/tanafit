@@ -525,6 +525,8 @@
       "details": "Tecnica e sostituzione",
       "choose": "Sostituisci in questa scheda",
       "auto": "Automatico",
+      "undoEasier": "Torna a {{name}}",
+      "undoEasierHint": "Chiude la variante più facile da questa sessione in poi. Le sessioni passate restano come sono.",
       "exclude": "Togli da tutti gli allenamenti",
       "excludeHint": "Per gli esercizi scomodi o che fanno male. Puoi rimetterli nelle impostazioni.",
       "randomLabel_one": "Sostituisci con un altro esercizio, {{count}} opzione",

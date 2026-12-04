@@ -4,20 +4,35 @@ import { Button } from '@/components/Button';
 import { Disclosure } from '@/components/Disclosure';
 import { Muted, Row, Stack } from '@/components/Layout';
 import type { Exercise } from '@/data';
-import { type LoadedItem, slotAlternatives, swapAudience } from '@/engine';
+import { type LoadedItem, type LoadedSession, slotAlternatives, swapAudience } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { actions, CATALOG, useAppStore } from '@/store';
 
 import styles from './TechniqueDetails.module.css';
 
 /** Step-by-step technique, manual replacement and the option to exclude the exercise. */
-export function TechniqueDetails({ exercise, item }: { exercise: Exercise; item: LoadedItem }) {
+export function TechniqueDetails({
+  exercise,
+  item,
+  session,
+}: {
+  exercise: Exercise;
+  item: LoadedItem;
+  session: LoadedSession;
+}) {
   const { t } = useTranslation();
   const text = useExerciseText();
   const equipment = useAppStore((store) => store.state.equipment);
   const excluded = useAppStore((store) => store.state.excluded);
   const swapped = useAppStore((store) => item.key in store.state.swaps);
   const profile = useAppStore((store) => store.state.profile);
+  // An easier variant chosen after 0 reps is still running: its original can be brought back.
+  const easierSwap = useAppStore((store) =>
+    store.state.easierSwaps?.find(
+      (w) => w.easierId === item.exerciseId && w.until === undefined && w.from <= session.id,
+    ),
+  );
+  const original = easierSwap && CATALOG.byId.get(easierSwap.exerciseId);
 
   const steps = text.instructions(exercise);
   const alternatives = slotAlternatives(
@@ -35,6 +50,20 @@ export function TechniqueDetails({ exercise, item }: { exercise: Exercise; item:
         ))}
       </ol>
       <Muted small>{t('exercise.source', { name: exercise.name.en })}</Muted>
+
+      {easierSwap && original && (
+        <Stack gap={2}>
+          <Row>
+            <Button
+              size="sm"
+              onClick={() => actions.undoEasierSwap(session.id, easierSwap.exerciseId)}
+            >
+              {t('session.swap.undoEasier', { name: text.name(original) })}
+            </Button>
+          </Row>
+          <Muted small>{t('session.swap.undoEasierHint')}</Muted>
+        </Stack>
+      )}
 
       {alternatives.length > 1 && (
         <Stack gap={2} role="group" aria-label={t('session.swap.choose')}>

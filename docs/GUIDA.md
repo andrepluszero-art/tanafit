@@ -66,6 +66,10 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      La variante originale torna da sola quando con quella più facile arrivi al massimo delle
      ripetizioni in tutte le serie per 2 sessioni di fila (3 tra i 14 e i 17 anni): riparte dal minimo e
      l'app te lo dice.
+     Se hai scelto la variante più facile per errore, apri **Tecnica e sostituzione** nella scheda
+     dell'esercizio nella pagina della sessione e tocca **Torna a ...**: da quella sessione in poi
+     torna l'originale con la stima che aveva prima (le sessioni passate restano come sono, nessun
+     avviso).
    - Gli esercizi a tempo hanno un conto alla rovescia con un suono a 3-2-1 e allo zero.
    - **Precedente** e **Successivo** per spostarti, **Esci** (con conferma) per fermarti: le serie fatte restano salvate. In
      quella finestra c'è anche **Scarta allenamento**: chiede conferma e cancella le serie già fatte.

@@ -113,8 +113,16 @@ export type FocusGroup =
  * An easier variant used instead of `exerciseId` from the session `from` on (chosen after 0 reps).
  * Sessions before `from` keep the original. `until` is the last session with the easier one: the
  * original comes back after it (the easier one reached the range maximum in all sets in a row).
+ * `undone`: the user took the swap back (it was a mistake): the original returns from its old
+ * estimate, without a fresh start at range.min and without a notice.
  */
-export type EasierSwap = { exerciseId: string; easierId: string; from: IsoDate; until?: IsoDate };
+export type EasierSwap = {
+  exerciseId: string;
+  easierId: string;
+  from: IsoDate;
+  until?: IsoDate;
+  undone?: boolean;
+};
 
 /** Everything the engine needs to know about the user. */
 export type EngineInput = {

@@ -482,6 +482,37 @@ describe('computeLoads: easier variant chosen after 0 reps', () => {
     expect(pushups[0]!.notices?.some((n) => n.kind === 'restored')).toBe(true);
   });
 
+  it('an undone swap returns the original from the next session, from its old estimate and without a notice', () => {
+    const input: EngineInput = {
+      ...base,
+      easierSwaps: [
+        {
+          exerciseId: 'Pushups',
+          easierId: 'Knee_Push-Up',
+          from: first,
+          until: second,
+          undone: true,
+        },
+      ],
+    };
+    const loaded = load(input);
+    const back = loaded.sessions.find((s) => s.id === third)!;
+    expect(back.items.find((i) => i.exerciseId === 'Pushups')!.prescription).toEqual(
+      load(base)
+        .sessions.find((s) => s.id === third)!
+        .items.find((i) => i.exerciseId === 'Pushups')!.prescription,
+    );
+    expect(
+      loaded.sessions.flatMap((s) => s.notices ?? []).filter((n) => n.kind === 'restored'),
+    ).toEqual([]);
+    // The sessions with the easier variant stay as they were.
+    expect(
+      loaded.sessions
+        .find((s) => s.id === second)!
+        .items.some((i) => i.exerciseId === 'Knee_Push-Up'),
+    ).toBe(true);
+  });
+
   it('keeps the easier variant when it is already in the session', () => {
     const loaded = load({
       ...base,

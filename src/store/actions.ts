@@ -50,6 +50,7 @@ export const actions = {
 
   swapExercise: bind(exercises.swapExercise),
   swapToEasier: bind(exercises.swapToEasier),
+  undoEasierSwap: bind(exercises.undoEasierSwap),
   excludeExercise: bind(exercises.excludeExercise),
   restoreExercise: bind(exercises.restoreExercise),
   editPrescription: bind(exercises.editPrescription),

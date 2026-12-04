@@ -432,7 +432,8 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           session.id > w.until &&
           !restored.has(w),
       );
-      if (back) {
+      if (back?.undone) restored.add(back);
+      else if (back) {
         // The original is back after the easier variant: a fresh start at range.min, like after a level-up.
         restored.add(back);
         capacity[original.id] = {

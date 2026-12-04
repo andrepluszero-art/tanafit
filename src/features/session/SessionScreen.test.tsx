@@ -265,6 +265,23 @@ describe('SessionScreen: replacing exercises', () => {
     expect(state().swaps).toEqual({ 'FA|0': 'Bodyweight_Squat' });
   });
 
+  it('while an easier variant is active, "Back to" the original ends it from this session on', async () => {
+    useAppStore.setState({
+      state: {
+        ...state(),
+        easierSwaps: [{ exerciseId: 'Goblet_Squat', easierId: 'Bodyweight_Squat', from: FIRST }],
+      },
+    });
+    render(<SessionScreen sessionId={FIRST} />);
+    expect(
+      screen.queryByRole('article', { name: 'Dumbbell Goblet Squat' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Back to Dumbbell Goblet Squat' }));
+    expect(state().easierSwaps).toEqual([]);
+    expect(card('Dumbbell Goblet Squat')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Back to/ })).not.toBeInTheDocument();
+  });
+
   it('says so when there is nothing to replace an exercise with', () => {
     for (const id of ['db', 'bench', 'bands', 'box', 'bar'] as const) actions.toggleEquipment(id);
     for (const exercise of ['Calf_Raises_-_With_Bands']) actions.excludeExercise(exercise);

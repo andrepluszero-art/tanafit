@@ -72,6 +72,41 @@ export function swapToEasier(
   };
 }
 
+/**
+ * Takes an easier-variant swap back (it was chosen by mistake): the original returns from the
+ * current session on, from the estimate it had before; the past sessions stay as recorded. What was
+ * logged for the easier variant in this session is dropped. The swap that started in this very
+ * session simply disappears.
+ */
+export function undoEasierSwap(
+  { state, history, setLogs }: Snapshot,
+  sessionId: IsoDate,
+  exerciseId: string,
+): Patch {
+  const swap = state.easierSwaps?.find(
+    (w) => w.exerciseId === exerciseId && w.until === undefined && w.from <= sessionId,
+  );
+  if (!swap) return {};
+  const sessions = derivePlan(state).plan.sessions;
+  const before = sessions.filter((s) => s.id < sessionId).at(-1)?.id;
+  const easierSwaps = (state.easierSwaps ?? []).flatMap((w) =>
+    w !== swap ? [w] : before && before >= w.from ? [{ ...w, until: before, undone: true }] : [],
+  );
+  const { [swap.easierId]: _dropped, ...kept } = setLogs[sessionId] ?? {};
+  return {
+    state: {
+      ...state,
+      easierSwaps,
+      overrides: without(state.overrides, overrideKey(swap.easierId, sessionId)),
+    },
+    setLogs:
+      Object.keys(kept).length > 0
+        ? { ...setLogs, [sessionId]: kept }
+        : without(setLogs, sessionId),
+    history: history.filter((e) => !(e.sessionId === sessionId && e.exerciseId === swap.easierId)),
+  };
+}
+
 /** Removes an exercise from every workout until it is restored. */
 export function excludeExercise({ state }: Snapshot, exerciseId: string): Patch {
   return { state: { ...state, excluded: { ...state.excluded, [exerciseId]: true } } };

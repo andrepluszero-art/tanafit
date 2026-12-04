@@ -172,7 +172,7 @@ export function ExerciseCard({
 
       <PrescriptionEditor exercise={exercise} item={item} sessionId={session.id} />
       {details}
-      <TechniqueDetails exercise={exercise} item={item} />
+      <TechniqueDetails exercise={exercise} item={item} session={session} />
     </article>
   );
 }
