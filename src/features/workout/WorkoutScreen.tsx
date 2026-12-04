@@ -6,6 +6,7 @@ import { Dialog } from '@/components/Dialog';
 import { Muted } from '@/components/Layout';
 import type { Exercise } from '@/data';
 import { type IsoDate, type LoadedItem, type LoadedSession, nextSetTarget } from '@/engine';
+import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { DiscardDialog } from '@/features/session/DiscardDialog';
@@ -383,6 +384,7 @@ function Workout({
           }}
           say={voice.say}
           cheer={cheer}
+          photo={<ExercisePhoto exercise={exercise} large className={styles.photo} />}
           onFix={() => {
             if (!last) return;
             rest.stop();
@@ -470,6 +472,7 @@ function Workout({
               .join(' ')}
           />
           <h1 className={styles.name}>{text.name(exercise)}</h1>
+          <ExercisePhoto exercise={exercise} large className={styles.photo} />
           <p className={styles.setLabel}>
             {t('workout.run.set', { n: pos.set + 1, total: item.sets })}
           </p>

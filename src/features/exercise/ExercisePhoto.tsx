@@ -13,6 +13,8 @@ type Props = {
   exercise: Exercise;
   /** A still thumbnail of the start position instead of the animation. */
   still?: boolean;
+  /** Bigger overlays, readable at 1-2 m during the guided workout. */
+  large?: boolean;
   className?: string;
 };
 
@@ -20,7 +22,7 @@ type Props = {
  * The photos of an exercise, cross-fading between the start and the end
  * position. Pressing it opens the full-screen viewer.
  */
-export function ExercisePhoto({ exercise, still = false, className }: Props) {
+export function ExercisePhoto({ exercise, still = false, large = false, className }: Props) {
   const { t } = useTranslation();
   const text = useExerciseText();
   const [open, setOpen] = useState(false);
@@ -29,7 +31,7 @@ export function ExercisePhoto({ exercise, still = false, className }: Props) {
     <>
       <button
         type="button"
-        className={cx(styles.photo, still && styles.still, className)}
+        className={cx(styles.photo, still && styles.still, large && styles.large, className)}
         aria-label={t('exercise.photo.open', { name: text.name(exercise) })}
         onClick={() => setOpen(true)}
       >

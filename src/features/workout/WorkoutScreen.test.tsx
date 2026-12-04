@@ -52,6 +52,21 @@ describe('WorkoutScreen: start', () => {
     expect(screen.getAllByText('Exercise 1 of 6').length).toBeGreaterThan(0);
   });
 
+  it('shows the photos of the exercise during the set and of the next one during the rest', () => {
+    begin();
+    expect(
+      screen.getByRole('button', {
+        name: 'Open the photos of “Dumbbell Goblet Squat” full screen',
+      }),
+    ).toBeVisible();
+    click('All done (6)');
+    expect(
+      within(screen.getByRole('timer')).getByRole('button', {
+        name: 'Open the photos of “Dumbbell Goblet Squat” full screen',
+      }),
+    ).toBeVisible();
+  });
+
   it('has no effort rating, no prescription editor and no keyboard field', () => {
     begin();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();

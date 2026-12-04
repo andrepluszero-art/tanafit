@@ -134,3 +134,10 @@
   min-height: 3.5rem;
   font-size: 1.125rem; /* stima, spec §9.3 */
 }
+
+/* The exercise photos, as big as the screen allows without pushing the counter away (stima). */
+.photo {
+  width: min(100%, 48dvh);
+  margin-inline: auto;
+  border-radius: var(--radius-m);
+}

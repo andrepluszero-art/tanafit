@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/Button';
@@ -20,10 +20,22 @@ type Props = {
   say?: Say;
   /** A short encouragement said before the rest announcement. */
   cheer?: string | null;
+  /** The photos of what comes next, to get ready during the rest. */
+  photo?: ReactNode;
 };
 
 /** The automatic rest between sets: big clock, what comes next, and a way to correct the last set. */
-export function RestView({ remaining, notice, after, onAdjust, onSkip, onFix, say, cheer }: Props) {
+export function RestView({
+  remaining,
+  notice,
+  after,
+  onAdjust,
+  onSkip,
+  onFix,
+  say,
+  cheer,
+  photo,
+}: Props) {
   const { t } = useTranslation();
   const first = useRef(remaining);
   const opening = useRef([cheer, t('workout.speak.rest', { count: remaining })]);
@@ -48,6 +60,7 @@ export function RestView({ remaining, notice, after, onAdjust, onSkip, onFix, sa
         </p>
       )}
       <p className={styles.secondary}>{after}</p>
+      {photo}
       <div className={styles.adjust}>
         <Button aria-label={t('session.timer.minusLabel')} onClick={() => onAdjust(-15)}>
           {t('session.timer.minus')}
