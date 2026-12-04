@@ -1,4 +1,4 @@
-import { zoneOf, zoneOfPattern } from '@/data';
+import { chainKey, zoneOf, zoneOfPattern } from '@/data';
 import type { Exercise, MuscleId, PatternId } from '@/data/schema';
 
 import {
@@ -139,7 +139,10 @@ export function fillTemplate(
 ): SlotPick[] {
   const pool = catalog.list.filter((e) => !input.excluded[e.id]);
   const { slots, variant } = TEMPLATES[template];
+  // Chains already in the template: two variants of one progression never share a session.
   const used = new Set<string>();
+  const usedChains = new Set<string>();
+  const isUsed = (e: Exercise) => used.has(e.id) || usedChains.has(chainKey(e, catalog.byId));
   const picks: SlotPick[] = [];
   const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
   const minor = input.profile.age !== null && input.profile.age < 14;
@@ -164,7 +167,7 @@ export function fillTemplate(
       for (let k = 0; k < focusPatterns.length; k++) {
         const next = focusPatterns[(variant + k) % focusPatterns.length];
         const found = next && find(next);
-        if (found?.some((e) => !used.has(e.id)) && next) {
+        if (found?.some((e) => !isUsed(e)) && next) {
           pattern = next;
           options = found;
           break;
@@ -189,13 +192,13 @@ export function fillTemplate(
       swap &&
       allowed(swap, { level: input.profile.levels[zoneOf(swap)], minor }) &&
       hasEquipment(swap, input.equipment) &&
-      !used.has(swap.id) &&
+      !isUsed(swap) &&
       !input.excluded[swap.id]
     ) {
       pick = swap;
     }
 
-    const free = options.filter((e) => !used.has(e.id));
+    const free = options.filter((e) => !isUsed(e));
     if (!pick) {
       const chainId = level <= 1 ? LEVEL_CHAIN[pattern]?.[level] : undefined;
       pick = free.find((e) => e.id === chainId);
@@ -216,6 +219,7 @@ export function fillTemplate(
 
     if (!pick) return;
     used.add(pick.id);
+    usedChains.add(chainKey(pick, catalog.byId));
     picks.push({ key, pattern, exerciseId: pick.id });
   });
 

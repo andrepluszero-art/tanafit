@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { exercisePhotoUrl, EXERCISES, getExercise, requireExercise, zoneOf } from './exercises';
+import {
+  chainKey,
+  exercisePhotoUrl,
+  EXERCISES,
+  getExercise,
+  requireExercise,
+  zoneOf,
+} from './exercises';
 import { ExerciseSchema, MUSCLE_IDS, PATTERN_IDS } from './schema';
 
 describe('exercise catalog', () => {
@@ -171,5 +178,30 @@ describe('exercise schema', () => {
     ['an unknown field', { calories: 100 }],
   ])('rejects %s', (_label, patch) => {
     expect(ExerciseSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
+  });
+});
+
+describe('chainKey', () => {
+  it('is the easiest member of the progression chain, the same for every member', () => {
+    const push = [
+      'Wall_Push-Up',
+      'Incline_Push-Up',
+      'Knee_Push-Up',
+      'Pushups',
+      'Push-Ups_With_Feet_Elevated',
+    ];
+    const keys = push.map((id) => chainKey(requireExercise(id)));
+    expect(new Set(keys).size).toBe(1);
+    expect(keys[0]).toBe('Wall_Push-Up');
+    expect(chainKey(requireExercise('Pullups'))).toBe(chainKey(requireExercise('Towel_Row')));
+  });
+
+  it('is the exercise itself when it has no links, and never merges unlinked exercises', () => {
+    const alone = EXERCISES.find((e) => !e.progression?.easier && !e.progression?.harder);
+    expect(alone).toBeDefined();
+    expect(chainKey(alone!)).toBe(alone!.id);
+    expect(chainKey(requireExercise('Goblet_Squat'))).not.toBe(
+      chainKey(requireExercise('Pushups')),
+    );
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { requireExercise, zoneOf, zoneOfPattern } from '@/data';
+import { chainKey, requireExercise, zoneOf, zoneOfPattern } from '@/data';
 
 import { ageFactor, baselineCapacity, bodyWeightAtStart } from '../baseline';
 import {
@@ -84,6 +84,21 @@ describe('computeLoads: parity with the prototype', () => {
 
   it.each(scenarios)('$name', ({ name, input }) => {
     expect(encode(load(input))).toEqual(golden[name]);
+  });
+});
+
+describe('computeLoads: one chain per session', () => {
+  it('does not replace a too heavy press with a member of a chain already in the session', () => {
+    const { input } = scenarios.find((s) => s.name.startsWith('heavy advanced man'))!;
+    const loaded = load(input);
+    for (const s of loaded.sessions) {
+      const ids = s.items.map((i) => i.exerciseId);
+      const chains = ids.map((id) => chainKey(requireExercise(id), catalog.byId));
+      expect(new Set(chains).size, `${s.id}: ${ids.join(', ')}`).toBe(chains.length);
+      expect(ids.includes('Pushups') && ids.includes('Knee_Push-Up'), s.id).toBe(false);
+      for (const n of s.notices ?? [])
+        if (n.kind === 'replaced') expect(n.replacedBy, s.id).not.toBe('Pushups');
+    }
   });
 });
 

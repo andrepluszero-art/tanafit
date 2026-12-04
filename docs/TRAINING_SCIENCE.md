@@ -607,3 +607,30 @@ troppo pesante per ora."
   byte per byte). Cambiano 8 scenari, perché le stime iniziali a corpo libero
   sotto `range.min` ora passano alla variante più facile (per esempio
   `Single_Leg_Glute_Bridge` → `Butt_Lift_Bridge`, `Chin-Up` → `Inverted_Row`).
+
+### Una sola variante per catena in ogni sessione
+
+- Regola: due esercizi della stessa catena di progressione (`progression.easier/harder`,
+  per esempio `Wall_Push-Up` → … → `Push-Ups_With_Feet_Elevated`, o `Towel_Row` → … →
+  `Pullups`) non stanno mai nella stessa sessione. L'identità della catena è
+  `chainKey` (`src/data/exercises.ts`): l'id del membro più facile; senza
+  collegamenti l'esercizio è una catena a sé.
+- Dove vale: `fillTemplate` (anche per le scelte a mano salvate in `swaps`),
+  `replacement()` e il ripiego a corpo libero di `easierVariant()` in `loads.ts`,
+  e `swapPool` (il pulsante "un altro esercizio"; la catena dell'esercizio che si
+  sta sostituendo resta libera). Scendere lungo la catena dello stesso esercizio
+  (`chainEasier`) resta permesso, perché sostituisce quella voce. La regola
+  `covered` resta come rete di sicurezza. Non coperta: la lista manuale di
+  `slotAlternatives` (TechniqueDetails) non conosce la sessione e può ancora
+  offrire un'altra variante della catena.
+- Prima: la sessione FA di Andrea aveva sia `Push-Ups_With_Feet_Elevated` sia
+  `Pushups` (il ragazzo di 16 anni aveva lo stesso difetto); ora no.
+- Golden: `plan.golden.json` e `volume.golden.json` non cambiano (nessuno scenario
+  aveva due membri di una catena nei modelli). `loads.golden.json` cambia solo in
+  "heavy advanced man with dumbbells too heavy to start" (in realtà una donna di
+  71 anni principiante con manubri da 12 kg: il nome fuorviante resta): il
+  `Standing_Dumbbell_Press` troppo pesante non diventa più `Pushups` (stessa catena
+  di `Knee_Push-Up`, poi tolto da `covered`) ma `Push-Up_Wide`, 4 ripetizioni,
+  in coda alle sessioni al posto dei `Pushups` spariti. Rigenerato con uno script
+  temporaneo con lo stesso `encode`, verificato prima sul motore vecchio (stesso
+  file byte per byte).

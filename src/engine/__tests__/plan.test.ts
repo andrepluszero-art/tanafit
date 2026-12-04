@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { requireExercise } from '@/data';
+import { chainKey, requireExercise } from '@/data';
 
 import { GOALS, TEMPLATES } from '../constants';
 import {
@@ -233,6 +233,21 @@ describe('fillTemplate', () => {
       const ids = fill(template, { equipment: ALL_EQUIPMENT }).map((p) => p.exerciseId);
       expect(new Set(ids).size, template).toBe(ids.length);
     }
+  });
+
+  it('never picks two members of one progression chain in one template', () => {
+    const inputs = [
+      makeInput({ equipment: ALL_EQUIPMENT }),
+      andreaInput(['chest', 'back']),
+      ...scenarios.map((s) => s.input),
+    ];
+    for (const input of inputs)
+      for (const template of Object.keys(TEMPLATES) as TemplateId[]) {
+        const chains = fillTemplate(template, input, catalog).map((p) =>
+          chainKey(requireExercise(p.exerciseId), catalog.byId),
+        );
+        expect(new Set(chains).size, template).toBe(chains.length);
+      }
   });
 
   it('rotates variants so A, B and C days pick different exercises for a pattern', () => {

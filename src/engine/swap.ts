@@ -1,4 +1,4 @@
-import { zoneOfPattern } from '@/data';
+import { chainKey, zoneOfPattern } from '@/data';
 import type { Exercise } from '@/data/schema';
 
 import { levelsAt } from './fitnessTest';
@@ -36,7 +36,8 @@ export function slotAlternatives(
 
 /**
  * Candidates for the "another exercise" button: alternatives that are not
- * already in the session, narrowed to the ones that train the same primary
+ * already in the session (nor a variant of the same progression chain as
+ * another exercise of it), narrowed to the ones that train the same primary
  * muscles whenever there are any.
  */
 export function swapPool(
@@ -48,7 +49,16 @@ export function swapPool(
 ): Exercise[] {
   const current = catalog.byId.get(item.exerciseId);
   const inSession = new Set(session.items.map((other) => other.exerciseId));
-  const pool = slotAlternatives(item, input, catalog, who).filter((e) => !inSession.has(e.id));
+  // The chain of the exercise being replaced is free: the new one takes its place.
+  const chains = new Set(
+    session.items
+      .filter((other) => other.exerciseId !== item.exerciseId)
+      .flatMap((other) => catalog.byId.get(other.exerciseId) ?? [])
+      .map((e) => chainKey(e, catalog.byId)),
+  );
+  const pool = slotAlternatives(item, input, catalog, who).filter(
+    (e) => !inSession.has(e.id) && !chains.has(chainKey(e, catalog.byId)),
+  );
   const sameMuscles = pool.filter((e) => e.primary.some((m) => current?.primary.includes(m)));
   return sameMuscles.length > 0 ? sameMuscles : pool;
 }

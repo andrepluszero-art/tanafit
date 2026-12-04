@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { zoneOf } from '@/data';
+import { chainKey, zoneOf } from '@/data';
 
 import { TIMED_MIN_SECONDS } from '../constants';
 import { levelsFromTest } from '../fitnessTest';
@@ -149,6 +149,17 @@ describe('profili di prova (spec v2 §6.6)', () => {
       expect(rows.length).toBeGreaterThan(0);
     });
 
+    it(`${name}: mai due varianti della stessa catena nella stessa sessione`, () => {
+      const loaded = computeLoads(buildPlan(input, catalog), input, catalog);
+      for (const s of loaded.sessions) {
+        const chains = s.items.map((i) => chainKey(catalog.byId.get(i.exerciseId)!, catalog.byId));
+        expect(
+          new Set(chains).size,
+          `${s.id}: ${s.items.map((i) => i.exerciseId).join(', ')}`,
+        ).toBe(chains.length);
+      }
+    });
+
     it(`${name}: nessuna ripetizione sopra range.max`, () => {
       for (const s of weeks.get(name) ?? [])
         for (const item of s.items) {
@@ -260,16 +271,30 @@ describe('profili di prova (spec v2 §6.6)', () => {
         }
   });
 
-  it('profilo 1: il rematore inverso sotto il minimo si toglie se il rematore con asciugamano è già nella sessione', () => {
-    const notices = weekOf('1').flatMap((s) => s.notices ?? []);
-    expect(notices).toContainEqual({
+  it('profilo 1: il rematore inverso sotto il minimo si toglie se il rematore con asciugamano è già nella sessione (rete di sicurezza)', () => {
+    // Il piano non mette più due varianti della stessa catena nella stessa sessione: la sessione è forzata a mano.
+    const plan = buildPlan(andrea, catalog);
+    const towel = plan.sessions
+      .flatMap((s) => s.items)
+      .find((i) => i.exerciseId === 'Towel_Row' || i.pattern === 'pull_horizontal')!;
+    const sessions = plan.sessions.map((s, n) =>
+      n === 0
+        ? {
+            ...s,
+            items: [
+              { ...towel, exerciseId: 'Towel_Row' },
+              { ...towel, exerciseId: 'Inverted_Row' },
+            ],
+          }
+        : s,
+    );
+    const first = computeLoads({ ...plan, sessions }, andrea, catalog).sessions[0]!;
+    expect(first.notices).toContainEqual({
       kind: 'covered',
       exerciseId: 'Inverted_Row',
       replacedBy: 'Towel_Row',
     });
-    for (const s of weekOf('1'))
-      if (s.notices?.some((n) => n.kind === 'covered' && n.exerciseId === 'Inverted_Row'))
-        expect(s.items.map((i) => i.exerciseId)).not.toContain('Inverted_Row');
+    expect(first.items.map((i) => i.exerciseId)).not.toContain('Inverted_Row');
   });
 
   it('profilo 1: lo stacco rumeno con i manubri di Andrea parte dal minimo del range, non sotto', () => {

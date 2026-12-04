@@ -1,4 +1,4 @@
-import { zoneOfPattern } from '@/data';
+import { chainKey, zoneOfPattern } from '@/data';
 import { type Exercise, PATTERN_IDS } from '@/data/schema';
 
 import { baselineCapacity } from './baseline';
@@ -124,6 +124,16 @@ export function overrideKey(exerciseId: string, sessionId: string): OverrideKey 
   return `${exerciseId}|${sessionId}`;
 }
 
+/** The progression chains of the exercises in `ids`. */
+function chainsOf(ids: ReadonlySet<string>, catalog: Catalog): Set<string> {
+  const chains = new Set<string>();
+  for (const id of ids) {
+    const exercise = catalog.byId.get(id);
+    if (exercise) chains.add(chainKey(exercise, catalog.byId));
+  }
+  return chains;
+}
+
 /**
  * An easier exercise to use instead of `exercise` when even the lightest
  * weight is too heavy: its `progression.easier`, else a bodyweight exercise of
@@ -144,7 +154,11 @@ function easierVariant(
     hasEquipment(e, input.equipment);
   const easier = catalog.byId.get(exercise.progression?.easier ?? '');
   if (doable(easier)) return easier;
-  const pool = catalog.list.filter((e) => e.type !== 'weighted' && doable(e));
+  // Across the pattern: never a variant of a chain already in the session (its own chain is covered above).
+  const chains = chainsOf(taken, catalog);
+  const pool = catalog.list.filter(
+    (e) => e.type !== 'weighted' && doable(e) && !chains.has(chainKey(e, catalog.byId)),
+  );
   return candidates(pattern, input.equipment, pool, new Set(), { level: 1 })[0];
 }
 
@@ -377,8 +391,14 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       const level = levelsAt(input.profile, session.id)[zone];
       const minor = input.profile.age !== null && input.profile.age < 14;
       const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
+      // Never another variant of a chain already in the session.
+      const chains = chainsOf(taken, catalog);
       const pool = catalog.list.filter(
-        (e) => e.id !== original.id && !taken.has(e.id) && !input.excluded[e.id],
+        (e) =>
+          e.id !== original.id &&
+          !taken.has(e.id) &&
+          !chains.has(chainKey(e, catalog.byId)) &&
+          !input.excluded[e.id],
       );
       const patterns = [item.pattern, ...PATTERN_IDS.filter((p) => p !== item.pattern)].filter(
         (p) => zoneOfPattern(p) === zone,

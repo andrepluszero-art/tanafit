@@ -23,6 +23,25 @@ export function requireExercise(id: string): Exercise {
 }
 
 /**
+ * The identity of the progression chain of an exercise: the id of its easiest
+ * member (following `progression.easier`). Exercises without links are their own chain.
+ */
+export function chainKey(
+  exercise: Exercise,
+  byId: { get(id: string): Exercise | undefined } = { get: getExercise },
+): string {
+  const seen = new Set<string>();
+  let current = exercise;
+  while (!seen.has(current.id)) {
+    seen.add(current.id);
+    const easier = byId.get(current.progression?.easier ?? '');
+    if (!easier) break;
+    current = easier;
+  }
+  return current.id;
+}
+
+/**
  * URL of an exercise photo: frame 0 is the start position, frame 1 the end.
  * `base` is the public base path of the app and ends with a slash.
  */

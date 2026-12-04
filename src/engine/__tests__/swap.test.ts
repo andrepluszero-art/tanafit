@@ -28,6 +28,18 @@ describe('swapPool', () => {
     }
   });
 
+  it('leaves out variants of a progression chain that another exercise of the session is in', () => {
+    const knee = { pattern: 'push_horizontal' as const, exerciseId: 'Knee_Push-Up' };
+    const bench = { pattern: 'push_horizontal' as const, exerciseId: 'Dumbbell_Bench_Press' };
+    const pool = swapPool({ items: [knee, bench] }, bench, input, catalog).map((e) => e.id);
+    expect(pool.length).toBeGreaterThan(0);
+    for (const id of ['Pushups', 'Incline_Push-Up', 'Wall_Push-Up', 'Push-Ups_With_Feet_Elevated'])
+      expect(pool).not.toContain(id);
+    // Replacing the push-up itself may offer its own chain.
+    const own = swapPool({ items: [knee, bench] }, knee, input, catalog).map((e) => e.id);
+    expect(own).toContain('Pushups');
+  });
+
   it('prefers exercises that train the same primary muscles', () => {
     const row = session.items.find((i) => i.pattern === 'pull_horizontal')!;
     const current = requireExercise(row.exerciseId);
