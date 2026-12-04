@@ -4,7 +4,7 @@ import { chainKey, zoneOf } from '@/data';
 
 import { TIMED_MIN_SECONDS } from '../constants';
 import { levelsFromTest } from '../fitnessTest';
-import { balanceLoadedWeeks, computeLoads } from '../loads';
+import { balanceLoadedWeeks, computeLoads, overrideKey } from '../loads';
 import { buildPlan } from '../plan';
 import type { EngineInput, FitnessTestResult, LoadedItem, LoadedSession, Sex } from '../types';
 import { optimalWeeklySets, weeklyVolume } from '../volume';
@@ -402,5 +402,33 @@ describe('ribilanciamento tirata/spinta dopo i carichi', () => {
     expect(sets(doneFirst)).toBe(sets(bumped));
     const later = balanceLoadedWeeks(bumped, { ...andrea, today: week[1]!.id }, catalog);
     expect(sets(later)).toBe(sets(bumped));
+  });
+
+  it("confronta la data (non l'id) e non tocca una sessione con serie registrate", () => {
+    const week = computeLoads(buildPlan(andrea, catalog), andrea, catalog).sessions.filter(
+      (s) => s.week === 0,
+    );
+    const first = week[0]!;
+    const push = first.items.findIndex((i) => zoneOf(catalog.byId.get(i.exerciseId)!) === 'push');
+    const bump = (s: LoadedSession): LoadedSession => ({
+      ...s,
+      items: s.items.map((i, n) => (n === push ? { ...i, sets: i.sets + 1 } : i)),
+    });
+    const sets = (sessions: LoadedSession[]) => sessions[0]!.items[push]!.sets;
+    const today = week[1]!.id;
+    // The id is before today but the session was shifted to a later date: it is still to do.
+    const shifted = [bump({ ...first, date: week.at(-1)!.date }), ...week.slice(1)];
+    const free = balanceLoadedWeeks(shifted, { ...andrea, today }, catalog);
+    expect(sets(free)).toBeLessThan(sets(shifted));
+    // The opposite: a later id shifted to a date before today is gone by.
+    const gone = [bump({ ...first, id: '2099-01-01', date: '2026-01-01' }), ...week.slice(1)];
+    expect(sets(balanceLoadedWeeks(gone, { ...andrea, today }, catalog))).toBe(sets(gone));
+    // A session with something logged (an override) is the one running: frozen.
+    const bumped = [bump(first), ...week.slice(1)];
+    const logged = {
+      ...andrea,
+      overrides: { [overrideKey(first.items[0]!.exerciseId, first.id)]: { reps: 5 } },
+    };
+    expect(sets(balanceLoadedWeeks(bumped, logged, catalog))).toBe(sets(bumped));
   });
 });

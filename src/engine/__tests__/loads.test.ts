@@ -480,6 +480,58 @@ describe('computeLoads: la catena misurata nel test ha la precedenza sullo schem
   );
 });
 
+describe('computeLoads: lo spostamento non tocca ciò che è già registrato', () => {
+  const input = makeInput({
+    equipment: { bar: true, db: true },
+    equipmentConfig: { ...makeInput().equipmentConfig, db: [3, 10] },
+    fitnessTest: {
+      date: '2026-10-12',
+      push: null,
+      chairStand: null,
+      bridge: null,
+      plank: null,
+      pull: { variant: 'pullup', reps: 5 },
+    },
+  });
+  const forced = (ids: string[], overrides: EngineInput['overrides']) => {
+    const withOverrides = { ...input, overrides };
+    const plan = buildPlan(withOverrides, catalog);
+    const model = plan.sessions[0]!.items[0]!;
+    const sessions = plan.sessions.map((s, n) =>
+      n === 0
+        ? {
+            ...s,
+            items: ids.map((id) => ({
+              ...model,
+              exerciseId: id,
+              pattern: requireExercise(id).patterns[0]!,
+            })),
+          }
+        : s,
+    );
+    return computeLoads({ ...plan, sessions }, withOverrides, catalog).sessions[0]!;
+  };
+
+  it.each([
+    ['prima', ['One-Arm_Dumbbell_Row', 'Pullups']],
+    ['dopo', ['Pullups', 'One-Arm_Dumbbell_Row']],
+  ])('un esercizio con serie registrate non esce (%s) e non nascono doppioni', (_where, ids) => {
+    const first = forced(ids, {
+      [overrideKey('One-Arm_Dumbbell_Row', buildPlan(input, catalog).sessions[0]!.id)]: {
+        reps: 8,
+        weight: 10,
+      },
+    });
+    const done = first.items.map((i) => i.exerciseId);
+    expect(done).toContain('One-Arm_Dumbbell_Row');
+    expect(first.notices?.some((n) => n.kind === 'displaced')).not.toBe(true);
+    const chains = done.map((id) => chainKey(requireExercise(id), catalog.byId));
+    expect(new Set(chains).size).toBe(chains.length);
+    const patterns = done.flatMap((id) => requireExercise(id).patterns);
+    expect(new Set(patterns).size).toBe(patterns.length);
+  });
+});
+
 describe('computeLoads: easier variant chosen after 0 reps', () => {
   const base = makeInput({ equipment: {}, carried: { Pushups: 30, 'Knee_Push-Up': 30 } });
   const withPushups = (input: EngineInput) =>

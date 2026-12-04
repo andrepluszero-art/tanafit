@@ -238,6 +238,8 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
     const sessionResults = new Map<string, SetResult>();
     let warmupPending = true;
     const taken = new Set(session.items.map((item) => item.exerciseId));
+    // Planned exercises not loaded yet: only these can be pushed out by a measured chain.
+    const unprocessed = new Set(taken);
 
     const build = (exercise: Exercise, item: PlanItem): Prescription => {
       const id = exercise.id;
@@ -447,6 +449,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
     const displaced = new Map<string, string>();
 
     const loadItem = (planned: PlanItem): LoadedItem[] => {
+      unprocessed.delete(planned.exerciseId);
       const pushedOutBy = displaced.get(planned.exerciseId);
       if (pushedOutBy) {
         notices.push({
@@ -522,8 +525,12 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         // The easier step must not repeat the pattern of another exercise of the session.
         const own = [original, start];
         // A measured exercise does not give way to one that was not measured.
+        // Never one already loaded, nor one with something recorded in this session.
         const yields = (id: string): boolean =>
-          measuredByTest(start) && !measuredByTest(catalog.byId.get(id));
+          measuredByTest(start) &&
+          !measuredByTest(catalog.byId.get(id)) &&
+          unprocessed.has(id) &&
+          !input.overrides[overrideKey(id, session.id)];
         const clashes = (e: Exercise | undefined): boolean => {
           const held = new Set([...taken].filter((id) => !yields(id)));
           const busy = patternsOf(held, [...own, step], catalog);
@@ -688,7 +695,9 @@ export function balanceLoadedWeeks(
     );
     for (const s of week) {
       // Past sessions stay as they were: done, or already gone by (spec v2 §6.5, Andrea 2026-12-04).
-      if (input.done?.[s.id] || (input.today !== undefined && s.id < input.today)) continue;
+      // The date, not the id: a shifted session keeps its id. One with something recorded is the running one.
+      if (input.done?.[s.id] || (input.today !== undefined && s.date < input.today)) continue;
+      if (s.items.some((item) => input.overrides[overrideKey(item.exerciseId, s.id)])) continue;
       balanced.set(
         s.id,
         s.items.map((item, i) => ({
