@@ -6,7 +6,7 @@ import { cueFor } from '@/features/workout/cueFor';
 import { TIMED_MIN_SECONDS } from '../constants';
 import { levelsFromTest } from '../fitnessTest';
 import { balanceLoadedWeeks, computeLoads, overrideKey } from '../loads';
-import { buildPlan } from '../plan';
+import { balanceZone, buildPlan } from '../plan';
 import type { EngineInput, FitnessTestResult, LoadedItem, LoadedSession, Sex } from '../types';
 import { optimalWeeklySets, weeklyVolume } from '../volume';
 import { andreaInput, catalog, makeInput } from './helpers';
@@ -142,8 +142,8 @@ function weeklyPushPull(input: EngineInput): { push: number; pull: number } {
   const totals = { push: 0, pull: 0 };
   for (const id of plan.split)
     for (const item of plan.templates[id]?.items ?? []) {
-      const zone = zoneOf(catalog.byId.get(item.exerciseId)!);
-      if (zone === 'push' || zone === 'pull') totals[zone] += item.sets;
+      const zone = balanceZone(catalog.byId.get(item.exerciseId)!);
+      if (zone) totals[zone] += item.sets;
     }
   return totals;
 }
@@ -162,8 +162,8 @@ describe('profili di prova (spec v2 §6.6)', () => {
       const totals = { push: 0, pull: 0 };
       for (const s of weeks.get(name) ?? [])
         for (const item of s.items) {
-          const zone = zoneOf(catalog.byId.get(item.exerciseId)!);
-          if (zone === 'push' || zone === 'pull') totals[zone] += item.sets;
+          const zone = balanceZone(catalog.byId.get(item.exerciseId)!);
+          if (zone) totals[zone] += item.sets;
         }
       expect(totals.pull, `spinta ${totals.push}`).toBeGreaterThanOrEqual(totals.push);
     });

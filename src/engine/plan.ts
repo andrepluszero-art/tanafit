@@ -398,8 +398,8 @@ export function balancePull(
   const rows = [...week].flatMap(([id, items]) =>
     items.flatMap((item) => {
       const exercise = exerciseOf(item.exerciseId);
-      const zone = zoneOf(exercise);
-      if (zone !== 'push' && zone !== 'pull') return [];
+      const zone = balanceZone(exercise);
+      if (!zone) return [];
       const level = input.profile.levels[zone];
       const focus = isFavored(exercise, favored);
       return [{ id, items, item, exercise, zone, level, focus, times: times(id) }];
@@ -445,6 +445,16 @@ export function balancePull(
       return [id, { items, minutes: Math.round(seconds(items) / 60) }];
     }),
   );
+}
+
+/**
+ * The side an exercise counts for in "pull sets >= push sets": its zone, but a pull-pattern exercise
+ * that mainly trains the chest (the straight-arm pullover) counts for neither (Andrea, 2026-12-04).
+ */
+export function balanceZone(exercise: Exercise): 'push' | 'pull' | undefined {
+  const zone = zoneOf(exercise);
+  if (zone === 'push') return zone;
+  return zone === 'pull' && !exercise.primary.includes('chest') ? zone : undefined;
 }
 
 /** A deload session drops one set per exercise, but never below two. */

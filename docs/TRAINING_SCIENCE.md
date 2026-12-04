@@ -783,3 +783,22 @@ scende lungo la catena, e prescrive le ripetizioni che lo sforzo (RIR) permette,
 minimo del range (8 piegamenti misurati danno `Pushups` 2 x 5). Dopo serie registrate valgono le
 regole di sempre. Effetto collaterale: un uomo con 6-14 piegamenti a terra (L1) riceve `Pushups`,
 non più `Knee_Push-Up`. Golden invariati.
+
+### Il pullover non conta come tirata nel pareggio
+
+Deciso da Andrea il 2026-12-04 (decisione 8): `Straight-Arm_Dumbbell_Pullover` (muscolo primario
+`chest`, schema `pull_vertical` nei dati) non conta come tirata in "serie di tirata >= serie di
+spinta". Regola generale in `balanceZone()`: un esercizio della zona `pull` con `chest` tra i
+primari non conta né per la tirata né per la spinta. Vale per `balancePull` e quindi anche per
+`balanceLoadedWeeks`. Il pullover resta sceglibile: renderlo `swapOnly` faceva scegliere le
+trazioni ai livelli 2-3 con la sbarra, e senza test misurato le trazioni scendevano lungo la catena
+fino a sparire (avviso `covered`) nel profilo di esempio.
+
+- Effetto: dove c'è il pullover la spinta perde serie e la tirata vera ne guadagna (profilo di
+  esempio FA: panca 3 → 2, rematore 3 → 4; petto 9,5 → 8,5 serie a settimana).
+- Caso limite: 4 giorni da 20 minuti con manubri, panca e sbarra. Il tempo non lascia spazio a
+  un'altra serie di tirata e la spinta è già al minimo (2 serie): la tirata resta sotto (2 contro 6).
+  Il test dell'invariante lo accetta solo quando ogni spinta è già al minimo e il budget è ≤ 20 min.
+- Golden: `plan.golden.json` e `volume.golden.json` rigenerati (11 scenari) con lo script
+  temporaneo che riusa `encode` e layout dei test, verificato prima byte per byte; `loads.golden.json`
+  non cambia.

@@ -4,6 +4,7 @@ import { chainKey, requireExercise, zoneOf, zoneOfPattern } from '@/data';
 
 import { GOALS, TEMPLATES } from '../constants';
 import {
+  balanceZone,
   buildPlan,
   candidates,
   fillTemplate,
@@ -54,9 +55,32 @@ describe('buildPlan: weekly pull sets are at least the push sets', () => {
     const totals = { push: 0, pull: 0 };
     for (const id of plan.split)
       for (const item of plan.templates[id]?.items ?? []) {
-        const zone = zoneOf(requireExercise(item.exerciseId));
-        if (zone === 'push' || zone === 'pull') totals[zone] += item.sets;
+        const zone = balanceZone(requireExercise(item.exerciseId));
+        if (zone) totals[zone] += item.sets;
       }
+    if (totals.pull >= totals.push) return;
+    // Only when the balance is stuck: every push exercise already at its starting sets, and the time
+    // budget leaves no room for another pull set (the 20 minute plan, whose pull slot is a pullover).
+    expect(input.schedule.minutes).toBeLessThanOrEqual(20);
+    for (const id of plan.split)
+      for (const item of plan.templates[id]?.items ?? []) {
+        const exercise = requireExercise(item.exerciseId);
+        if (balanceZone(exercise) === 'push')
+          expect(item.sets).toBe(input.profile.levels[zoneOf(exercise)] === 0 ? 1 : 2);
+      }
+  });
+
+  it('does not count the straight-arm pullover (a chest exercise) as pull', () => {
+    const input = makeInput({ equipment: { db: true, bench: true } });
+    const plan = buildPlan(input, catalog);
+    const ids = plan.split.flatMap((id) => plan.templates[id]?.items ?? []);
+    expect(ids.map((i) => i.exerciseId)).toContain('Straight-Arm_Dumbbell_Pullover');
+    expect(balanceZone(requireExercise('Straight-Arm_Dumbbell_Pullover'))).toBeUndefined();
+    const totals = { push: 0, pull: 0 };
+    for (const item of ids) {
+      const zone = balanceZone(requireExercise(item.exerciseId));
+      if (zone) totals[zone] += item.sets;
+    }
     expect(totals.pull).toBeGreaterThanOrEqual(totals.push);
   });
 
@@ -206,8 +230,8 @@ describe('buildPlan: calendar and block structure', () => {
     const plan = buildPlan(makeInput(), catalog);
     const normal = plan.sessions.find((s) => s.week === 0 && s.template === 'FA');
     const deload = plan.sessions.find((s) => s.week === 3 && s.template === 'FA');
-    expect(normal?.items.map((i) => i.sets)).toEqual([3, 3, 3, 3, 3, 2]);
-    expect(deload?.items.map((i) => i.sets)).toEqual([2, 2, 2, 2, 2, 2]);
+    expect(normal?.items.map((i) => i.sets)).toEqual([3, 2, 4, 3, 3, 2]);
+    expect(deload?.items.map((i) => i.sets)).toEqual([2, 2, 3, 2, 2, 2]);
   });
 
   it('keeps session ids stable when sessions are shifted', () => {
