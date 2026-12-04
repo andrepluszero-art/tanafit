@@ -505,7 +505,7 @@
       "deloadTitle": "Scarico.",
       "deloadBody": "Meno serie e circa il 90% del peso calcolato. Chiudi ogni serie con 4 ripetizioni in riserva: articolazioni e sistema nervoso recuperano prima del blocco successivo."
     },
-    "warmup": "Riscaldati per 5 minuti: salta la corda o marcia sul posto, fai dei cerchi con le articolazioni, poi 10 squat e 10 piegamenti sulle braccia con le mani in rialzo.",
+    "warmup": "Riscaldamento guidato all'inizio e defaticamento alla fine: sono compresi nella durata.",
     "notice": {
       "replaced": "Al posto di {{name}} c'è {{other}}: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
       "dropped": "Tolto: {{name}}. Il peso più leggero, {{kg}} kg, è troppo pesante per ora.",

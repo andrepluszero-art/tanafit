@@ -136,7 +136,7 @@ function Workout({
   const rest = useRestTimer();
   const state = useAppStore((store) => store.state);
   const { equipment, active } = state;
-  // Minors cannot skip the warm-up (spec v2 �7.5).
+  // Minors cannot skip the warm-up (spec v2 §7.5).
   const minor = state.profile.age !== null && state.profile.age < 18;
   const warmUp = useMemo(
     () => buildWarmUp(session, CATALOG, state.schedule.minutes),
@@ -170,6 +170,8 @@ function Workout({
   const [notice, setNotice] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [discarding, setDiscarding] = useState(false);
+  // When the warm-up began: the start of the workout once the first set comes.
+  const warmStart = useRef<number | null>(null);
 
   const discardDialog = (
     <DiscardDialog
@@ -219,10 +221,25 @@ function Workout({
     );
   }
 
+  // The workout is saved as started only when the first set comes: leaving during the warm-up (a
+  // reload, the back button) brings the warm-up back, so a minor cannot get past it that way. The
+  // clock still counts from the start of the warm-up.
+  const toWork = () => {
+    actions.startWorkout(
+      { kind: 'strength', sessionId: session.id },
+      warmStart.current ?? Date.now(),
+    );
+    setPhase('work');
+  };
+
   if (phase === 'warmup') {
     const warmMinutes = Math.round(warmCoolSeconds(state.schedule.minutes).warmUp / 60);
     const begin = (next: Phase) => {
-      actions.startWorkout({ kind: 'strength', sessionId: session.id }, Date.now());
+      if (next === 'work') {
+        toWork();
+        return;
+      }
+      warmStart.current = Date.now();
       setPhase(next);
     };
     return (
@@ -256,9 +273,10 @@ function Workout({
   if (phase === 'moves') {
     return (
       <GuidedSteps
-        steps={warmUp.moves.map((move) => ({ ...move, perSide: false }))}
-        onDone={() => setPhase(warmUp.lightSet ? 'light' : 'work')}
-        onSkip={minor ? undefined : () => setPhase('work')}
+        steps={warmUp.moves}
+        onDone={() => (warmUp.lightSet ? setPhase('light') : toWork())}
+        onSkip={minor ? undefined : toWork}
+        locked={minor}
         skipLabel={t('workout.warmup.skip')}
       />
     );
@@ -291,9 +309,7 @@ function Workout({
         <p className={styles.dose}>{dose}</p>
         <p className={styles.secondary}>{t('workout.warmup.lightBody')}</p>
         <div className={styles.grow} />
-        <Button variant="primary" className={styles.main} onClick={() => setPhase('work')}>
-          {t('workout.warmup.lightDone')}
-        </Button>
+        <LightSetDone minor={minor} onDone={toWork} label={t('workout.warmup.lightDone')} />
       </div>
     );
   }
@@ -592,4 +608,30 @@ function Announce({ text, say }: { text: string; say: Say }) {
   const first = useRef(text);
   useEffect(() => say(first.current), [say]);
   return null;
+}
+
+/** Seconds a minor waits before the light set can be marked done: enough to actually do it. stima */
+const LIGHT_SET_SECONDS = 20;
+
+/** "Done" for the light set; for a minor it unlocks only after the set could have been done. */
+function LightSetDone({
+  minor,
+  onDone,
+  label,
+}: {
+  minor: boolean;
+  onDone: () => void;
+  label: string;
+}) {
+  const [ready, setReady] = useState(!minor);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setReady(true), LIGHT_SET_SECONDS * 1000);
+    return () => clearTimeout(timer);
+  }, [ready]);
+  return (
+    <Button variant="primary" className={styles.main} disabled={!ready} onClick={onDone}>
+      {label}
+    </Button>
+  );
 }

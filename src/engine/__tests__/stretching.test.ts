@@ -86,8 +86,9 @@ describe('buildWarmUp', () => {
         warmCoolSeconds(minutes).warmUp,
       );
       for (const m of moves) {
-        expect(m.seconds).toBeGreaterThanOrEqual(30);
-        expect(m.seconds).toBeLessThanOrEqual(40);
+        const perSide = m.seconds / (m.perSide ? 2 : 1);
+        expect(perSide).toBeGreaterThanOrEqual(30);
+        expect(perSide).toBeLessThanOrEqual(40);
       }
     }
   });
@@ -95,7 +96,7 @@ describe('buildWarmUp', () => {
   it('lengthens the moves, then adds general ones, when the patterns are few', () => {
     const one = session([item('Pushups', 3)]);
     const { moves } = buildWarmUp(one, catalog, 45); // 300 - 45 = 255 s
-    expect(moves[0]).toEqual({ stretchId: 'Dynamic_Chest_Stretch', seconds: 40 });
+    expect(moves[0]).toEqual({ stretchId: 'Dynamic_Chest_Stretch', seconds: 40, perSide: false });
     expect(moves[1]?.stretchId).toBe('Front_Leg_Raises'); // empty targets first
     expect(moves.length).toBeGreaterThan(2);
     expect(total(moves)).toBeLessThanOrEqual(255);
@@ -224,8 +225,10 @@ describe('buildStretchOnly', () => {
   it('gives 35 s to a move and 30 s to a stretch, doubled and per side when unilateral', () => {
     for (const move of moves) {
       const stretch = STRETCHES.find((s) => s.id === move.stretchId)!;
-      expect(move.perSide).toBe(stretch.kind === 'stretch' && stretch.unilateral);
-      expect(move.seconds).toBe(stretch.kind === 'mobility' ? 35 : stretch.unilateral ? 60 : 30);
+      expect(move.perSide).toBe(stretch.unilateral);
+      expect(move.seconds).toBe(
+        (stretch.kind === 'mobility' ? 35 : 30) * (stretch.unilateral ? 2 : 1),
+      );
     }
   });
 

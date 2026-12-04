@@ -36,11 +36,14 @@ afterEach(() => {
 });
 
 describe('WorkoutScreen: start', () => {
-  it('opens with the warm-up intro and starts the clock on "Start the warm-up"', () => {
+  it('opens with the warm-up intro and saves the workout as started at the first set', () => {
     render(<WorkoutScreen sessionId={FIRST} />);
     expect(screen.getByText(/Before you start: a few moves/)).toBeVisible();
     expect(state().active).toBeNull();
     click(/^Start the warm-up \(\d+ min\)$/);
+    // Saved as started only at the first set, so leaving during the warm-up brings it back.
+    expect(state().active).toBeNull();
+    click('Skip the warm-up');
     expect(state().active).toMatchObject({ kind: 'strength', sessionId: FIRST });
   });
 
@@ -77,11 +80,35 @@ describe('WorkoutScreen: start', () => {
     expect(screen.queryByRole('button', { name: 'Skip the warm-up' })).not.toBeInTheDocument();
     click(/^Start the warm-up/);
     expect(screen.queryByRole('button', { name: 'Skip the warm-up' })).not.toBeInTheDocument();
-    const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
-    for (let i = 0; i < total; i++) click('Next');
-    expect(screen.queryByRole('button', { name: 'Skip the warm-up' })).not.toBeInTheDocument();
+    // No "Next" either: every move runs its whole time.
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
+    for (let i = 0; i < 400 && !screen.queryByRole('button', { name: "Done, let's go" }); i++) {
+      expect(screen.queryByRole('button', { name: 'Skip the warm-up' })).not.toBeInTheDocument();
+      advance(1);
+    }
+    expect(screen.getByRole('button', { name: "Done, let's go" })).toBeDisabled();
+    advance(20);
     click("Done, let's go");
     expect(screen.getByText('Set 1 of 3')).toBeVisible();
+  });
+
+  it('brings the warm-up back when the screen is left before the first set', () => {
+    actions.setProfile({ age: 16 });
+    const { unmount } = render(<WorkoutScreen sessionId={FIRST} />);
+    click(/^Start the warm-up/);
+    expect(state().active).toBeNull();
+    unmount();
+    render(<WorkoutScreen sessionId={FIRST} />);
+    expect(screen.getByRole('button', { name: /^Start the warm-up/ })).toBeVisible();
+  });
+
+  it('counts the workout time from the start of the warm-up', () => {
+    render(<WorkoutScreen sessionId={FIRST} />);
+    const began = Date.now();
+    click(/^Start the warm-up/);
+    advance(60);
+    click('Skip the warm-up');
+    expect(state().active?.startedAt).toBe(began);
   });
 
   it('shows one exercise per screen with where the user is and what comes next', () => {

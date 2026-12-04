@@ -10,7 +10,8 @@ export function warmCoolSeconds(budgetMinutes: number): { warmUp: number; coolDo
   return { warmUp: seconds, coolDown: seconds };
 }
 
-export type WarmUpMove = { stretchId: string; seconds: number };
+/** `seconds` is the total, twice the move time when it is done one side at a time (`perSide`). */
+export type WarmUpMove = { stretchId: string; seconds: number; perSide: boolean };
 
 export type LightSet = { exerciseId: string; reps?: number; seconds?: number; weight?: number };
 
@@ -60,16 +61,17 @@ export function buildWarmUp(
     // Fewer moves than the time holds: lengthen each (up to the maximum), then add general moves.
     seconds = Math.min(moveMaxSeconds, Math.floor(time / ids.length));
   }
-  const moves: WarmUpMove[] = ids.map((stretchId) => ({ stretchId, seconds }));
+  const moves: WarmUpMove[] = ids.map((stretchId) => ({ stretchId, seconds, perSide: false }));
   let left = time - moves.reduce((sum, m) => sum + m.seconds, 0);
   const general = [
     ...MOBILITY.filter((m) => m.targets.length === 0),
     ...MOBILITY.filter((m) => m.targets.length > 0),
   ].filter((m) => !used.has(m.id));
   for (const move of general) {
-    if (left < moveSeconds) break;
-    moves.push({ stretchId: move.id, seconds: moveSeconds });
-    left -= moveSeconds;
+    const cost = moveSeconds * (move.unilateral ? 2 : 1);
+    if (left < cost) continue;
+    moves.push({ stretchId: move.id, seconds: cost, perSide: move.unilateral });
+    left -= cost;
   }
   return { moves, lightSet };
 }
@@ -111,15 +113,15 @@ export function buildCoolDown(
 }
 
 /**
- * The "stretching only" routine for rest days: every mobility move (35 s each), then every static
+ * The "stretching only" routine for rest days: every mobility move (35 s each, per side when unilateral), then every static
  * stretch (30 s, twice that and per side when unilateral), in dataset order.
  */
 export function buildStretchOnly(): CoolDownStretch[] {
   return [
     ...STRETCHES.filter((s) => s.kind === 'mobility').map((s) => ({
       stretchId: s.id,
-      seconds: WARM_COOL.moveSeconds,
-      perSide: false,
+      seconds: WARM_COOL.moveSeconds * (s.unilateral ? 2 : 1),
+      perSide: s.unilateral,
     })),
     ...STRETCHES.filter((s) => s.kind === 'stretch').map((s) => ({
       stretchId: s.id,

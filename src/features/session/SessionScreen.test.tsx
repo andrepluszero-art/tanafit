@@ -27,7 +27,7 @@ describe('SessionScreen: overview', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('3 reps in reserve.')).toBeInTheDocument();
-    expect(screen.getByText(/Warm up for 5 minutes/)).toBeInTheDocument();
+    expect(screen.getByText(/A guided warm-up at the start/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Back to the plan/ })).toHaveAttribute(
       'href',
       '#/plan',

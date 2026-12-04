@@ -215,10 +215,15 @@ const click = (name: string | RegExp) => {
   scan(`after "${String(name)}"`);
 };
 
-/** The whole warm-up, the way a minor has to do it: the moves, then the light set. */
+/** The whole warm-up: the moves, then the light set. */
 function warmUp() {
   click(/^Inizia il riscaldamento/);
-  while (!screen.queryByRole('button', { name: 'Fatto, iniziamo' })) click('Avanti');
+  // A minor has no "Avanti": the moves run their whole time (fake timers needed then).
+  while (!screen.queryByRole('button', { name: 'Fatto, iniziamo' })) {
+    if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
+    else advance(5);
+  }
+  if (screen.getByRole('button', { name: 'Fatto, iniziamo' }).hasAttribute('disabled')) advance(20);
   click('Fatto, iniziamo');
 }
 const clickTimes = (name: string, times: number) => {

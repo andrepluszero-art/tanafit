@@ -23,13 +23,15 @@ type Props = {
   /** A way out of the whole list; the button is hidden when this is not given. */
   onSkip?: () => void;
   skipLabel?: string;
+  /** No "Next": every step runs its whole time (the warm-up of a minor). */
+  locked?: boolean;
 };
 
 /**
  * Runs timed steps one after the other: name, photos, a big countdown and the voice. A step
  * moves on by itself when its time is over; "Next" moves on at once.
  */
-export function GuidedSteps({ steps, onDone, onSkip, skipLabel }: Props) {
+export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false }: Props) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const voice = useVoice();
@@ -67,7 +69,7 @@ export function GuidedSteps({ steps, onDone, onSkip, skipLabel }: Props) {
         key={index}
         step={step}
         onEnd={advance}
-        onNext={advance}
+        onNext={locked ? undefined : advance}
         say={voice.say}
         locale={voice.locale}
       />
@@ -84,7 +86,7 @@ function StepView({
 }: {
   step: GuidedStep;
   onEnd: () => void;
-  onNext: () => void;
+  onNext?: () => void;
   say: Say;
   locale: string;
 }) {
@@ -93,6 +95,9 @@ function StepView({
   const stretch = getStretch(step.stretchId);
   const [left, setLeft] = useState(step.seconds);
   const [paused, setPaused] = useState(false);
+  // The name of a new step takes the focus, so screen readers announce it.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
   const switched = step.perSide && left <= step.seconds / 2;
 
   // The clock counts whole seconds while it is not paused.
@@ -126,7 +131,9 @@ function StepView({
   const steps = text.instructions(stretch);
   return (
     <div className={styles.rest} role="timer" aria-label={t('session.timer.label')}>
-      <h1 className={styles.name}>{text.name(stretch)}</h1>
+      <h1 className={styles.name} tabIndex={-1} ref={heading}>
+        {text.name(stretch)}
+      </h1>
       <ExercisePhoto exercise={stretch} large className={styles.photo} />
       {step.perSide && (
         <p className={styles.setLabel}>{t('workout.guided.side', { n: switched ? 2 : 1 })}</p>
@@ -152,9 +159,11 @@ function StepView({
           ))}
         </ol>
       </details>
-      <Button variant="primary" className={styles.main} onClick={onNext}>
-        {t('workout.guided.next')}
-      </Button>
+      {onNext && (
+        <Button variant="primary" className={styles.main} onClick={onNext}>
+          {t('workout.guided.next')}
+        </Button>
+      )}
       <Button onClick={() => setPaused(!paused)}>
         {t(paused ? 'workout.guided.resume' : 'workout.guided.pause')}
       </Button>

@@ -505,7 +505,7 @@
       "deloadTitle": "Deload.",
       "deloadBody": "Fewer sets and about 90% of the calculated weight. Finish every set with 4 reps in reserve: your joints and nervous system recover before the next block."
     },
-    "warmup": "Warm up for 5 minutes: skip rope or march on the spot, circle your joints, then do 10 squats and 10 incline push-ups.",
+    "warmup": "A guided warm-up at the start and a cool-down at the end: both are included in the duration.",
     "notice": {
       "replaced": "{{name}} replaced by {{other}}: the lightest weight, {{kg}} kg, is too heavy for now.",
       "dropped": "{{name}} removed: the lightest weight, {{kg}} kg, is too heavy for now.",
