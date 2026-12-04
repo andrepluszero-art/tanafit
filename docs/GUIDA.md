@@ -78,7 +78,7 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    **Inizia il riscaldamento** fa partire il cronometro e guida alcuni movimenti di mobilità scelti
    per gli esercizi di oggi (circa 35 secondi l'uno, con foto, conto alla rovescia, voce e **Come si
    fa**; **Avanti** passa al successivo, **Pausa** ferma il tempo), poi una **serie leggera** del primo
-   esercizio (metà ripetizioni; coi pesi un peso più leggero; se è a tempo, con il conto alla rovescia: **Via**): **Fatto, iniziamo**. Gli adulti
+   esercizio (metà ripetizioni; coi pesi un peso più leggero; se è a tempo, con il conto alla rovescia: **Parti**): **Fatto, iniziamo**. Gli adulti
    possono toccare **Salta il riscaldamento**; per i minorenni il riscaldamento non si salta: niente **Avanti**, ogni
    movimento dura tutto il suo tempo e **Fatto, iniziamo** si attiva dopo 20 secondi. Se esci prima
    della prima serie, il riscaldamento riparte da capo. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
