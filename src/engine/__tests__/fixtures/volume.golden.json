@@ -16,9 +16,9 @@
 "heavy advanced man with dumbbells too heavy to start": {"quads":6,"glutes":7,"hamstrings":8,"chest":6,"shoulders":9,"triceps":5,"middle_back":6,"lats":3,"biceps":3,"lower_back":2,"calves":2},
 "twelve weeks with deloads": {"quads":9,"calves":6,"glutes":10.5,"hamstrings":12,"chest":9.5,"shoulders":17.5,"triceps":10,"middle_back":6,"biceps":3,"lats":4,"lower_back":3,"abs":6},
 "no training days": {},
-"no body weight log, EZ bar and bench": {"quads":11,"glutes":13,"hamstrings":11.5,"chest":10,"shoulders":6.5,"triceps":8,"lower_back":9,"abs":11,"biceps":5,"forearms":2.5,"calves":6.5},
+"no body weight log, EZ bar and bench": {"quads":10,"glutes":11,"hamstrings":9.5,"chest":9,"shoulders":6,"triceps":6.5,"middle_back":9,"lats":4.5,"biceps":9.5,"lower_back":6,"abs":10.5,"forearms":2.5,"calves":3},
 "four days with a 20 minute budget": {"chest":8,"shoulders":7,"triceps":5,"middle_back":2,"biceps":1,"lats":3,"quads":4,"calves":5.5,"glutes":4.5,"hamstrings":7,"lower_back":2.5},
-"exercise ball, medicine ball and dip bars, endurance": {"quads":9,"glutes":15,"hamstrings":13.5,"chest":12,"shoulders":9,"triceps":10.5,"lower_back":15,"middle_back":3,"abs":10.5,"calves":6},
+"exercise ball, medicine ball and dip bars, endurance": {"quads":9,"glutes":10.5,"hamstrings":9,"chest":12,"shoulders":9,"triceps":10.5,"middle_back":10.5,"lats":4.5,"biceps":4.5,"lower_back":6,"abs":10.5,"calves":6},
 "ignored swaps: unavailable, excluded, duplicate and unknown ids": {"quads":9,"calves":6,"glutes":10.5,"hamstrings":12,"chest":9.5,"shoulders":17.5,"triceps":10,"middle_back":6,"biceps":3,"lats":4,"lower_back":3,"abs":6},
 "dumbbells and kettlebells together, five days": {"triceps":15.5,"chest":6.5,"shoulders":28.5,"middle_back":10,"biceps":8,"lats":5,"forearms":1.5,"quads":15,"calves":13.5,"glutes":19.5,"hamstrings":18,"lower_back":3,"abs":8,"traps":3},
 "three days starting mid-week": {"quads":9,"calves":6,"glutes":10.5,"hamstrings":12,"chest":9.5,"shoulders":17.5,"triceps":10,"middle_back":6,"biceps":3,"lats":4,"lower_back":3,"abs":6}

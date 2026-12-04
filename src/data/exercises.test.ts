@@ -38,6 +38,16 @@ describe('exercise catalog', () => {
     }
   });
 
+  it('does not tag a lower-back extension as a pull pattern', () => {
+    // Superman was pull_horizontal in v1: it occupied the pull pattern of a session without pulling.
+    expect(getExercise('Superman')?.patterns).toEqual(['hinge']);
+    for (const e of EXERCISES.filter((x) => x.primary.includes('lower_back')))
+      expect(
+        e.patterns.some((p) => p.startsWith('pull_')),
+        e.id,
+      ).toBe(false);
+  });
+
   it('names both implements whenever implement-specific names are given', () => {
     for (const e of EXERCISES.filter((x) => x.implementNames)) {
       const implementsUsed = new Set(e.equipment.flat());

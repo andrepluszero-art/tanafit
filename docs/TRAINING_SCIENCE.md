@@ -665,3 +665,23 @@ troppo pesante per ora."
   `volume.golden.json` (3) rigenerati con uno script temporaneo che riusa
   `encode` e layout dei file di test, verificato prima: lo stesso layout
   riproduce i tre file attuali byte per byte.
+
+### Superman non occupa lo schema della tirata
+
+- Causa: nei dati v1 `Superman` (estensione dei lombari, muscolo primario
+  `lower_back`) aveva lo schema `pull_horizontal`. Con la regola "un solo
+  esercizio per schema" occupava lo schema della tirata senza tirare, e nel piano di
+  Andrea il `Towel_Row` della sessione FB cadeva come "già coperto".
+- Correzione dei dati: `Superman` passa a `hinge` (come le altre estensioni dei
+  lombari) ed è `swapOnly`: sceglie solo se non resta altro per lo schema, così
+  non scalza lo stacco rumeno di chi ha già i manubri (il focus "schiena" include
+  `lower_back` e lo avrebbe messo per primo). Zona: da `pull` a `posterior`.
+- Effetto: nella prima settimana di Andrea FB ha il rematore con i
+  manubri al posto di `Superman`. Senza attrezzi (donna sedentaria, ragazza di 13
+  anni) lo slot `hinge`, che prima restava vuoto, ora ha `Superman` 2 x 10; senza
+  attrezzi lo slot della tirata prende `Towel_Row` al posto di `Superman`.
+- Golden: `plan`, `loads` e `volume` rigenerati (2 scenari su 23 per `plan` e `volume`, 3
+  per `loads`: "no body weight log, EZ bar and bench", "exercise ball, medicine
+  ball and dip bars, endurance" e, solo in `loads`, "heavy advanced man with
+  dumbbells too heavy to start") con lo script temporaneo che riusa `encode` e
+  layout dei test, verificato prima byte per byte.

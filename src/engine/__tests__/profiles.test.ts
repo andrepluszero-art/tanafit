@@ -308,6 +308,14 @@ describe('profili di prova (spec v2 §6.6)', () => {
     expect(first.items.map((i) => i.exerciseId)).not.toContain('Inverted_Row');
   });
 
+  it('profilo 1: ogni sessione ha una tirata (Superman non occupa lo schema della tirata)', () => {
+    for (const s of weekOf('1'))
+      expect(
+        s.items.some((i) => zoneOf(catalog.byId.get(i.exerciseId)!) === 'pull'),
+        s.id,
+      ).toBe(true);
+  });
+
   it('profilo 1: lo stacco rumeno con i manubri di Andrea parte dal minimo del range, non sotto', () => {
     const rdl = weekOf('1').flatMap((s) =>
       s.items.filter((i) => i.exerciseId === 'Stiff-Legged_Dumbbell_Deadlift'),
