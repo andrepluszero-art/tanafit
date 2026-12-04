@@ -486,7 +486,8 @@
       "dropped": "{{name}} removed: the lightest weight, {{kg}} kg, is too heavy for now.",
       "easier": "{{name}} replaced by {{other}}: your estimate is below the minimum reps, so you start from the easier variant.",
       "restored": "{{name}} is back: you reached the maximum reps on {{other}}. Start again from the minimum.",
-      "covered": "{{name}} left out: your estimate is below the minimum reps and the easier variant, {{other}}, is already in this session."
+      "covered": "{{name}} left out: your estimate is below the minimum reps and the easier variant, {{other}}, is already in this session.",
+      "displaced": "{{name}} left out: {{other}}, which you measured in the test, takes its movement pattern."
     },
     "card": {
       "position": "{{index}} · {{kind}}",

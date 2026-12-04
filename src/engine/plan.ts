@@ -127,7 +127,7 @@ function allowed(e: Exercise, { level = 2, minor = false }: Who): boolean {
   );
 }
 
-function isFavored(exercise: Exercise, favored: ReadonlySet<MuscleId>): boolean {
+export function isFavored(exercise: Exercise, favored: ReadonlySet<MuscleId>): boolean {
   return exercise.primary.some((m) => favored.has(m));
 }
 
@@ -271,7 +271,7 @@ function sessionSeconds(
  * The most sets an exercise gets in a session: 2 at level 0-1 (ACSM, spec v2 §6.4), 3 above, 4 for
  * compounds and favored muscles unless the goal is endurance.
  */
-function maxSets(level: ZoneLevel, exercise: Exercise, focus: boolean, goal: Goal): number {
+export function maxSets(level: ZoneLevel, exercise: Exercise, focus: boolean, goal: Goal): number {
   if (level <= 1) return 2;
   return (exercise.compound || focus) && goal !== 'endurance' ? 4 : 3;
 }

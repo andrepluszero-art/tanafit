@@ -747,3 +747,23 @@ bicipiti, spalle posteriori, trapezi, avambracci) sono almeno quelle di spinta (
 - Golden: `plan`, `loads` e `volume` rigenerati (script temporaneo, layout dei test).
   Cambiano quasi tutti gli scenari con i pieni corpo (`FA`/`FB`) o `UA`: spalle e tricipiti
   scendono di 1,5-3,5 serie a settimana, la schiena sale di 3.
+
+### La tirata misurata nel test ha la precedenza (`displaced`)
+
+Caso di Andrea (5 trazioni, rematore inverso 10): a RIR 3 la stima di Pullups e Chin-Up è
+sotto il minimo del range, la catena scende fino a `Inverted_Row`, ma `Inverted_Row` veniva
+tolto ("covered") perché lo schema `pull_horizontal` era già occupato da un rematore con
+manubrio da 3 kg. Risultato: niente tirata a corpo libero e tirata caricata 10 serie contro
+15 di spinta. Stima della sbarra e della catena (spec v2 §6.3), scelta di prudenza.
+
+- In `computeLoads` gli esercizi la cui catena è misurata dal test (`capacityFromTest`
+  definito) si elaborano per primi; scendendo di catena non cedono lo schema a un esercizio
+  non misurato: questo esce dalla sessione con l'avviso `displaced` (testo it/en) e al
+  posto suo resta l'esercizio misurato, che eredita le sue serie entro `maxSets`.
+- Dopo il caricamento, per ogni settimana senza scarico (non nei piani personali), si
+  rifà il passo `balancePull` sul risultato: la tirata caricata è almeno la spinta anche
+  quando un esercizio è tolto o sostituito. Limiti già esistenti: tirata fino a `maxSets`
+  e al tempo della sessione; spinta mai sotto 2 serie (1 al livello 0).
+- Andrea, prima settimana: `Inverted_Row` 4 x 8, 4 x 8, 4 x 8 al posto dei rematori da 3 kg;
+  serie caricate 12 di tirata contro 12 di spinta. Chin-Up e Pullups tornano da soli quando
+  la stima (con RIR più basso nelle settimane dopo) raggiunge il minimo.

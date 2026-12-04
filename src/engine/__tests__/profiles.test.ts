@@ -156,6 +156,17 @@ describe('profili di prova (spec v2 §6.6)', () => {
       expect(pull).toBeGreaterThan(0);
     });
 
+    it(`${name}: nella prima settimana caricata le serie di tirata sono almeno quelle di spinta`, () => {
+      // Lo stesso vincolo sul risultato di computeLoads, non solo sul piano: esercizi tolti o sostituiti contano.
+      const totals = { push: 0, pull: 0 };
+      for (const s of weeks.get(name) ?? [])
+        for (const item of s.items) {
+          const zone = zoneOf(catalog.byId.get(item.exerciseId)!);
+          if (zone === 'push' || zone === 'pull') totals[zone] += item.sets;
+        }
+      expect(totals.pull, `spinta ${totals.push}`).toBeGreaterThanOrEqual(totals.push);
+    });
+
     it(`${name}: prima settimana`, () => {
       const rows = (weeks.get(name) ?? []).flatMap((s) =>
         s.items.map((item) => ({
@@ -329,6 +340,21 @@ describe('profili di prova (spec v2 §6.6)', () => {
       replacedBy: 'Towel_Row',
     });
     expect(first.items.map((i) => i.exerciseId)).not.toContain('Inverted_Row');
+  });
+
+  it('profilo 1: la tirata misurata nel test (5 trazioni) dà il rematore inverso nel range, non un rematore con manubrio da 3 kg', () => {
+    const items = weekOf('1').flatMap((s) => s.items);
+    const rows = items.filter((i) => i.exerciseId === 'Inverted_Row');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const item of rows) {
+      expect(item.prescription.type).toBe('reps');
+      const reps = item.prescription.type === 'reps' ? item.prescription.reps : 0;
+      expect(reps).toBeGreaterThanOrEqual(item.reps.min);
+      expect(reps).toBeLessThanOrEqual(item.reps.max);
+    }
+    // Chin-up e trazioni solo se la stima arriva al minimo del range (qui no: 5 trazioni, RIR 3).
+    expect(items.map((i) => i.exerciseId)).not.toContain('Pullups');
+    expect(items.map((i) => i.exerciseId)).not.toContain('Chin-Up');
   });
 
   it('profilo 1: ogni sessione ha una tirata (Superman non occupa lo schema della tirata)', () => {

@@ -432,6 +432,54 @@ describe('computeLoads: bodyweight variants below the range (spec v2 6.4)', () =
   });
 });
 
+describe('computeLoads: la catena misurata nel test ha la precedenza sullo schema', () => {
+  const input = makeInput({
+    equipment: { bar: true, db: true },
+    equipmentConfig: { ...makeInput().equipmentConfig, db: [3, 10] },
+    fitnessTest: {
+      date: '2026-10-12',
+      push: null,
+      chairStand: null,
+      bridge: null,
+      plank: null,
+      pull: { variant: 'pullup', reps: 5 },
+    },
+  });
+  const forced = (ids: string[]) => {
+    const plan = buildPlan(input, catalog);
+    const model = plan.sessions[0]!.items[0]!;
+    const sessions = plan.sessions.map((s, n) =>
+      n === 0
+        ? {
+            ...s,
+            items: ids.map((id) => ({
+              ...model,
+              exerciseId: id,
+              pattern: requireExercise(id).patterns[0]!,
+            })),
+          }
+        : s,
+    );
+    return computeLoads({ ...plan, sessions }, input, catalog).sessions[0]!;
+  };
+
+  it.each([
+    ['prima', ['One-Arm_Dumbbell_Row', 'Pullups']],
+    ['dopo', ['Pullups', 'One-Arm_Dumbbell_Row']],
+  ])(
+    'le trazioni sotto il minimo scendono a Inverted_Row e il rematore con manubrio esce (%s)',
+    (_where, ids) => {
+      const first = forced(ids);
+      expect(first.items.map((i) => i.exerciseId)).toEqual(['Inverted_Row']);
+      expect(first.notices).toContainEqual({
+        kind: 'displaced',
+        exerciseId: 'One-Arm_Dumbbell_Row',
+        replacedBy: 'Inverted_Row',
+      });
+    },
+  );
+});
+
 describe('computeLoads: easier variant chosen after 0 reps', () => {
   const base = makeInput({ equipment: {}, carried: { Pushups: 30, 'Knee_Push-Up': 30 } });
   const withPushups = (input: EngineInput) =>

@@ -275,10 +275,12 @@ export type LoadedItem = PlanItem & { prescription: Prescription; change?: NextS
  * lightest available weight is too heavy for the rep range (`weight` is that
  * lightest weight in kg, per hand for pairs); `easier`: a bodyweight variant
  * swapped for the easier one of its chain because the estimate is below the
- * range; `restored`: the original exercise is back after an easier-variant swap.
+ * range; `restored`: the original exercise is back after an easier-variant swap;
+ * `displaced`: left out because an exercise measured by the fitness test went down its
+ * chain onto the same movement pattern (`replacedBy` is that exercise).
  */
 export type SessionNotice = {
-  kind: 'replaced' | 'dropped' | 'easier' | 'restored' | 'covered';
+  kind: 'replaced' | 'dropped' | 'easier' | 'restored' | 'covered' | 'displaced';
   /** The exercise that was in the plan. */
   exerciseId: string;
   /** The exercise used instead (only when `kind` is "replaced"). */

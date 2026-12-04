@@ -49,7 +49,10 @@ pesante, l'esercizio viene sostituito con un altro della stessa zona o, se non c
 vedi scritto nella sessione e prima dell'allenamento. Lo stesso vale per un esercizio a corpo
 libero che ha una variante più facile (per esempio piegamenti a terra → sulle ginocchia) quando la
 tua stima è sotto le ripetizioni minime: parti dalla variante più facile. Se quella è già nella
-stessa sessione, l'esercizio più difficile si toglie, e lo vedi scritto.
+stessa sessione, l'esercizio più difficile si toglie, e lo vedi scritto. Se invece l'esercizio
+a corpo libero è quello che hai misurato nel test (per esempio le trazioni) e scende a una
+variante più facile (il rematore inverso) che avrebbe lo stesso schema di un altro esercizio,
+è quello misurato a restare e l'altro si toglie, con l'avviso scritto.
 
 In una sessione non ci sono mai due esercizi dello stesso schema di movimento (per esempio due
 piegamenti): se la scheda ne prevede due, il secondo diventa un esercizio di un altro schema della

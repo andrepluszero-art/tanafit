@@ -1,4 +1,4 @@
-import { chainKey, zoneOfPattern } from '@/data';
+import { chainKey, zoneOf, zoneOfPattern } from '@/data';
 import { type Exercise, PATTERN_IDS } from '@/data/schema';
 
 import { baselineCapacity } from './baseline';
@@ -11,10 +11,11 @@ import {
   TIMED_MIN_SECONDS,
 } from './constants';
 import { availableWeights, hasEquipment } from './equipment';
-import { levelsAt } from './fitnessTest';
-import { candidates, repRange, restSeconds } from './plan';
+import { capacityFromTest, levelsAt } from './fitnessTest';
+import { balancePull, candidates, isFavored, maxSets, repRange, restSeconds } from './plan';
 import { changesForNext, HARD_CUT, shouldDropSet } from './setFeedback';
 import type {
+  AutoTemplateId,
   Capacity,
   Catalog,
   EasierSwap,
@@ -30,6 +31,7 @@ import type {
   Prescription,
   RepRange,
   SessionNotice,
+  TemplateId,
   WarmupSet,
 } from './types';
 
@@ -438,8 +440,25 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       return undefined;
     };
 
-    const items = session.items.flatMap((planned): LoadedItem[] => {
+    // An exercise the fitness test measured (it or its chain) is not left out for one that is not (Andrea, 2026-12-04).
+    const measuredByTest = (e: Exercise | undefined): boolean =>
+      !!e && capacityFromTest(e, input.fitnessTest) !== undefined;
+    // Exercises of the session pushed out by a measured one that went down its chain onto their pattern.
+    const displaced = new Map<string, string>();
+
+    const loadItem = (planned: PlanItem): LoadedItem[] => {
+      const pushedOutBy = displaced.get(planned.exerciseId);
+      if (pushedOutBy) {
+        notices.push({
+          kind: 'displaced',
+          exerciseId: planned.exerciseId,
+          replacedBy: pushedOutBy,
+        });
+        return [];
+      }
       let item = planned;
+      // Sets of the exercises this one pushed out: the zone keeps its volume, within the limits of one exercise.
+      let inherited = 0;
       const original = catalog.byId.get(item.exerciseId);
       if (!original) throw new Error(`Unknown exercise id "${item.exerciseId}"`);
       let exercise = original;
@@ -502,8 +521,12 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         let step = exercise;
         // The easier step must not repeat the pattern of another exercise of the session.
         const own = [original, start];
+        // A measured exercise does not give way to one that was not measured.
+        const yields = (id: string): boolean =>
+          measuredByTest(start) && !measuredByTest(catalog.byId.get(id));
         const clashes = (e: Exercise | undefined): boolean => {
-          const busy = patternsOf(taken, [...own, step], catalog);
+          const held = new Set([...taken].filter((id) => !yields(id)));
+          const busy = patternsOf(held, [...own, step], catalog);
           return !!e && e.patterns.some((p) => busy.has(p));
         };
         for (let easier = chainEasier(step, taken, input, catalog); easier && !clashes(easier);) {
@@ -530,6 +553,19 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         }
         // The note was only the signal to look for an easier variant.
         if (prescription.note === 'useEasierVariant') delete prescription.note;
+        if (exercise !== start)
+          for (const id of [...taken])
+            if (
+              yields(id) &&
+              catalog.byId.get(id)?.patterns.some((p) => exercise.patterns.includes(p))
+            ) {
+              taken.delete(id);
+              displaced.set(id, exercise.id);
+              inherited = Math.max(
+                inherited,
+                session.items.find((other) => other.exerciseId === id)?.sets ?? 0,
+              );
+            }
         if (exercise !== start) {
           // A weighted exercise that was replaced and then went down the chain: one notice, the final exercise.
           const earlier = notices.find((n) => n.kind === 'replaced' && n.replacedBy === start.id);
@@ -553,6 +589,17 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         warmupPending = false;
       }
       let sets = item.sets;
+      if (inherited > sets) {
+        const level = levelsAt(input.profile, session.id)[zoneOf(exercise)];
+        const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
+        sets = Math.min(
+          inherited,
+          Math.max(
+            sets,
+            maxSets(level, exercise, isFavored(exercise, favored), input.profile.goal),
+          ),
+        );
+      }
       const change = effect
         ? changesForNext(effect.feedback, effect.underTarget, exercise, sets)
         : undefined;
@@ -585,7 +632,19 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
           ...(change && change.kind !== 'none' && { change }),
         },
       ];
-    });
+    };
+
+    // Measured exercises first, so what they push out is known before the rest is worked out; the session keeps its order.
+    const loaded: LoadedItem[][] = [];
+    session.items
+      .map((planned, index) => ({ planned, index }))
+      .sort(
+        (a, b) =>
+          Number(!measuredByTest(catalog.byId.get(a.planned.exerciseId))) -
+          Number(!measuredByTest(catalog.byId.get(b.planned.exerciseId))),
+      )
+      .forEach(({ planned, index }) => (loaded[index] = loadItem(planned)));
+    const items = loaded.flat();
 
     if (finished) {
       recent.push(items.flatMap((i) => sessionResults.get(i.exerciseId) ?? []));
@@ -595,7 +654,48 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
     return { ...session, items, ...(notices.length > 0 && { notices }) };
   });
 
-  return { ...plan, sessions, capacity };
+  return {
+    ...plan,
+    sessions: input.planMode === 'custom' ? sessions : balanceLoadedWeeks(sessions, input, catalog),
+    capacity,
+  };
+}
+
+/**
+ * The rule "pull sets >= push sets" (see `balancePull`) on the loaded weeks: an exercise left out or
+ * replaced while loading (e.g. one pushed out by a measured chain) can break what the plan had balanced.
+ * Deload weeks are left as they are.
+ */
+function balanceLoadedWeeks(
+  sessions: readonly LoadedSession[],
+  input: EngineInput,
+  catalog: Catalog,
+): LoadedSession[] {
+  const byWeek = new Map<number, LoadedSession[]>();
+  for (const s of sessions) byWeek.set(s.week, [...(byWeek.get(s.week) ?? []), s]);
+  const balanced = new Map<string, LoadedItem[]>();
+  for (const week of byWeek.values()) {
+    if (week.some((s) => s.deload)) continue;
+    // The sessions of the week stand in for the templates, each once.
+    const templates = new Map(
+      week.map((s) => [s.id as AutoTemplateId, { items: s.items, minutes: 0 }]),
+    );
+    const done = balancePull(
+      templates,
+      week.map((s) => s.id as TemplateId),
+      input,
+      catalog,
+    );
+    for (const s of week)
+      balanced.set(
+        s.id,
+        s.items.map((item, i) => ({
+          ...item,
+          sets: done.get(s.id as AutoTemplateId)?.items[i]?.sets ?? item.sets,
+        })),
+      );
+  }
+  return sessions.map((s) => (balanced.has(s.id) ? { ...s, items: balanced.get(s.id)! } : s));
 }
 
 /** The next session after `sessionId` that contains the exercise, with its item. */

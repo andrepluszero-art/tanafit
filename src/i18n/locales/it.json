@@ -486,7 +486,8 @@
       "dropped": "{{name}} tolto: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
       "easier": "{{name}} sostituito da {{other}}: la tua stima è sotto le ripetizioni minime, quindi parti dalla variante più facile.",
       "restored": "{{name}} è tornato: hai raggiunto le ripetizioni massime con {{other}}. Riparti dal minimo.",
-      "covered": "{{name}} tolto: la tua stima è sotto le ripetizioni minime e la variante più facile, {{other}}, è già in questa sessione."
+      "covered": "{{name}} tolto: la tua stima è sotto le ripetizioni minime e la variante più facile, {{other}}, è già in questa sessione.",
+      "displaced": "{{name}} tolto: {{other}}, che hai misurato nel test, prende il suo posto nello stesso schema di movimento."
     },
     "card": {
       "position": "{{index}} · {{kind}}",
