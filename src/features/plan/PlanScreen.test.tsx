@@ -387,6 +387,15 @@ describe('PlanScreen: the Today card', () => {
     atEnd();
   });
 
+  it('does not offer another session today when one was already done today', () => {
+    vi.setSystemTime(new Date(2026, 9, 19, 12));
+    actions.toggleSessionDone('2026-10-19');
+    render(<PlanScreen />);
+    expect(within(card()).queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
+    expect(within(card()).getByRole('button', { name: 'See the full plan' })).toBeVisible();
+    atEnd();
+  });
+
   it('does not offer sessions already done', async () => {
     vi.setSystemTime(new Date(2026, 9, 19, 12));
     actions.toggleSessionDone('2026-10-21');

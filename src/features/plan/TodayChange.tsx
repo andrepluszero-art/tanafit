@@ -39,6 +39,9 @@ export function TodayChange({ current, sessions, today }: Props) {
       !isFinished(state, other.id),
   );
 
+  // One session a day: after the one done today, "Change" would start a second one.
+  const doneToday = sessions.some((other) => other.date === today && !!state.done[other.id]);
+
   const pick = (session: LoadedSession) => {
     if (session.date < today) actions.moveSessionToToday(session.id, today);
     navigate({ name: 'allenamento', sessionId: session.id });
@@ -47,7 +50,7 @@ export function TodayChange({ current, sessions, today }: Props) {
   return (
     <div className={styles.extras}>
       <div className={styles.links}>
-        {others.length > 0 && (
+        {others.length > 0 && !doneToday && (
           <Button size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
             {t('plan.today.change')}
           </Button>
@@ -60,7 +63,7 @@ export function TodayChange({ current, sessions, today }: Props) {
           {t('plan.today.fullPlan')}
         </Button>
       </div>
-      {open && others.length > 0 && (
+      {open && others.length > 0 && !doneToday && (
         <div role="group" aria-label={t('plan.today.changeTitle')} className={styles.choices}>
           <p className={styles.focus}>{t('plan.today.changeTitle')}</p>
           {others.map((session) => (
