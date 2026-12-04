@@ -802,3 +802,12 @@ fino a sparire (avviso `covered`) nel profilo di esempio.
 - Golden: `plan.golden.json` e `volume.golden.json` rigenerati (11 scenari) con lo script
   temporaneo che riusa `encode` e layout dei test, verificato prima byte per byte; `loads.golden.json`
   non cambia.
+
+### Le sessioni passate tengono le serie bilanciate
+
+Trovato dal collaudo (2026-12-04): `balanceLoadedWeeks` saltava le sessioni fatte, passate o con
+serie registrate, che così tornavano alle serie di prima del pareggio (Andrea: rematore inverso
+4 serie mostrate e fatte, 3 dopo il salvataggio; "14 di 14 serie" invece di 15). Ora il pareggio si
+calcola su tutta la settimana; le sessioni ferme prendono quelle serie e un secondo passaggio
+bilancia le altre senza toccarle (`balancePull(..., fixed)`). Se nella settimana cambia qualcosa
+dopo, una sessione passata può ancora cambiare: da rivedere se succede.

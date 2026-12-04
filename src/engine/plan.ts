@@ -381,6 +381,8 @@ export function balancePull(
   split: readonly TemplateId[],
   input: Pick<EngineInput, 'profile' | 'schedule' | 'focus'>,
   catalog: Catalog,
+  /** Templates whose sets count in the totals but are never changed (sessions already gone by). */
+  fixed: ReadonlySet<AutoTemplateId> = new Set(),
 ): Map<AutoTemplateId, TemplatePlan> {
   const { goal } = input.profile;
   const favored = new Set(input.focus.flatMap((group) => FOCUS_GROUPS[group]));
@@ -402,7 +404,9 @@ export function balancePull(
       if (!zone) return [];
       const level = input.profile.levels[zone];
       const focus = isFavored(exercise, favored);
-      return [{ id, items, item, exercise, zone, level, focus, times: times(id) }];
+      return [
+        { id, items, item, exercise, zone, level, focus, times: times(id), fixed: fixed.has(id) },
+      ];
     }),
   );
   const total = (zone: 'push' | 'pull') =>
@@ -425,7 +429,10 @@ export function balancePull(
     const grow = rows
       .filter(
         (r) =>
-          r.zone === 'pull' && r.item.sets < maxSets(r.level, r.exercise, r.focus, goal) && fits(r),
+          !r.fixed &&
+          r.zone === 'pull' &&
+          r.item.sets < maxSets(r.level, r.exercise, r.focus, goal) &&
+          fits(r),
       )
       .sort((a, b) => Number(b.focus) - Number(a.focus) || a.item.sets - b.item.sets)[0];
     if (grow) {
@@ -433,7 +440,7 @@ export function balancePull(
       continue;
     }
     const trim = rows
-      .filter((r) => r.zone === 'push' && r.item.sets > (r.level === 0 ? 1 : 2))
+      .filter((r) => !r.fixed && r.zone === 'push' && r.item.sets > (r.level === 0 ? 1 : 2))
       .sort((a, b) => Number(a.focus) - Number(b.focus) || b.item.sets - a.item.sets)[0];
     if (!trim) break;
     trim.item.sets--;

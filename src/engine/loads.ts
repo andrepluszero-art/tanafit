@@ -692,29 +692,43 @@ export function balanceLoadedWeeks(
   const balanced = new Map<string, LoadedItem[]>();
   for (const week of byWeek.values()) {
     if (week.some((s) => s.deload)) continue;
+    const split = week.map((s) => s.id as TemplateId);
     // The sessions of the week stand in for the templates, each once.
-    const templates = new Map(
-      week.map((s) => [s.id as AutoTemplateId, { items: s.items, minutes: 0 }]),
+    const asTemplates = (items: (s: LoadedSession) => LoadedItem[]) =>
+      new Map(week.map((s) => [s.id as AutoTemplateId, { items: items(s), minutes: 0 }]));
+    // Past sessions are not rebalanced again (spec v2 §6.5, Andrea 2026-12-04): done, gone by (the
+    // date, not the id: a shifted session keeps its id) or with something recorded (the running one).
+    const frozen = new Set(
+      week
+        .filter(
+          (s) =>
+            input.done?.[s.id] ||
+            (input.today !== undefined && s.date < input.today) ||
+            s.items.some((item) => input.overrides[overrideKey(item.exerciseId, s.id)]),
+        )
+        .map((s) => s.id as AutoTemplateId),
     );
-    const done = balancePull(
-      templates,
-      week.map((s) => s.id as TemplateId),
+    // They keep the balanced sets they were shown with, not the sets from before the balance;
+    // the others are balanced around them, without changing them.
+    const whole = balancePull(
+      asTemplates((s) => s.items),
+      split,
       input,
       catalog,
     );
-    for (const s of week) {
-      // Past sessions stay as they were: done, or already gone by (spec v2 §6.5, Andrea 2026-12-04).
-      // The date, not the id: a shifted session keeps its id. One with something recorded is the running one.
-      if (input.done?.[s.id] || (input.today !== undefined && s.date < input.today)) continue;
-      if (s.items.some((item) => input.overrides[overrideKey(item.exerciseId, s.id)])) continue;
-      balanced.set(
-        s.id,
-        s.items.map((item, i) => ({
-          ...item,
-          sets: done.get(s.id as AutoTemplateId)?.items[i]?.sets ?? item.sets,
-        })),
-      );
-    }
+    const setsOf = (plan: Map<AutoTemplateId, TemplatePlan>, s: LoadedSession) =>
+      s.items.map((item, i) => ({
+        ...item,
+        sets: plan.get(s.id as AutoTemplateId)?.items[i]?.sets ?? item.sets,
+      }));
+    const done = balancePull(
+      asTemplates((s) => (frozen.has(s.id as AutoTemplateId) ? setsOf(whole, s) : s.items)),
+      split,
+      input,
+      catalog,
+      frozen,
+    );
+    for (const s of week) balanced.set(s.id, setsOf(done, s));
   }
   return sessions.map((s) => (balanced.has(s.id) ? { ...s, items: balanced.get(s.id)! } : s));
 }

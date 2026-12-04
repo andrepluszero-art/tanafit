@@ -389,7 +389,7 @@ describe('profili di prova (spec v2 §6.6)', () => {
 });
 
 describe('ribilanciamento tirata/spinta dopo i carichi', () => {
-  it('non cambia le serie delle sessioni già fatte o passate', () => {
+  it('le sessioni già fatte o passate tengono le serie bilanciate con cui erano mostrate', () => {
     const week = computeLoads(buildPlan(andrea, catalog), andrea, catalog).sessions.filter(
       (s) => s.week === 0,
     );
@@ -410,9 +410,14 @@ describe('ribilanciamento tirata/spinta dopo i carichi', () => {
       { ...andrea, done: { [first.id]: true } },
       catalog,
     );
-    expect(sets(doneFirst)).toBe(sets(bumped));
+    // Frozen, it keeps the balanced sets it was shown with (not the sets from before the balance)…
+    expect(sets(doneFirst)).toBe(sets(free));
     const later = balanceLoadedWeeks(bumped, { ...andrea, today: week[1]!.id }, catalog);
-    expect(sets(later)).toBe(sets(bumped));
+    expect(sets(later)).toBe(sets(free));
+    // …and the other sessions are balanced around it, without changing it.
+    const total = (sessions: LoadedSession[]) =>
+      sessions.flatMap((s) => s.items).reduce((sum, i) => sum + i.sets, 0);
+    expect(total(doneFirst)).toBe(total(free));
   });
 
   it("confronta la data (non l'id) e non tocca una sessione con serie registrate", () => {
@@ -433,13 +438,17 @@ describe('ribilanciamento tirata/spinta dopo i carichi', () => {
     expect(sets(free)).toBeLessThan(sets(shifted));
     // The opposite: a later id shifted to a date before today is gone by.
     const gone = [bump({ ...first, id: '2099-01-01', date: '2026-01-01' }), ...week.slice(1)];
-    expect(sets(balanceLoadedWeeks(gone, { ...andrea, today }, catalog))).toBe(sets(gone));
+    expect(sets(balanceLoadedWeeks(gone, { ...andrea, today }, catalog))).toBe(
+      sets(balanceLoadedWeeks(gone, andrea, catalog)),
+    );
     // A session with something logged (an override) is the one running: frozen.
     const bumped = [bump(first), ...week.slice(1)];
     const logged = {
       ...andrea,
       overrides: { [overrideKey(first.items[0]!.exerciseId, first.id)]: { reps: 5 } },
     };
-    expect(sets(balanceLoadedWeeks(bumped, logged, catalog))).toBe(sets(bumped));
+    expect(sets(balanceLoadedWeeks(bumped, logged, catalog))).toBe(
+      sets(balanceLoadedWeeks(bumped, andrea, catalog)),
+    );
   });
 });
