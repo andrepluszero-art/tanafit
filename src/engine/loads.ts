@@ -666,7 +666,7 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
  * replaced while loading (e.g. one pushed out by a measured chain) can break what the plan had balanced.
  * Deload weeks are left as they are.
  */
-function balanceLoadedWeeks(
+export function balanceLoadedWeeks(
   sessions: readonly LoadedSession[],
   input: EngineInput,
   catalog: Catalog,
@@ -686,7 +686,9 @@ function balanceLoadedWeeks(
       input,
       catalog,
     );
-    for (const s of week)
+    for (const s of week) {
+      // Past sessions stay as they were: done, or already gone by (spec v2 §6.5, Andrea 2026-12-04).
+      if (input.done?.[s.id] || (input.today !== undefined && s.id < input.today)) continue;
       balanced.set(
         s.id,
         s.items.map((item, i) => ({
@@ -694,6 +696,7 @@ function balanceLoadedWeeks(
           sets: done.get(s.id as AutoTemplateId)?.items[i]?.sets ?? item.sets,
         })),
       );
+    }
   }
   return sessions.map((s) => (balanced.has(s.id) ? { ...s, items: balanced.get(s.id)! } : s));
 }

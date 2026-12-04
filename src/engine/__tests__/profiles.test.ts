@@ -4,7 +4,7 @@ import { chainKey, zoneOf } from '@/data';
 
 import { TIMED_MIN_SECONDS } from '../constants';
 import { levelsFromTest } from '../fitnessTest';
-import { computeLoads } from '../loads';
+import { balanceLoadedWeeks, computeLoads } from '../loads';
 import { buildPlan } from '../plan';
 import type { EngineInput, FitnessTestResult, LoadedItem, LoadedSession, Sex } from '../types';
 import { optimalWeeklySets, weeklyVolume } from '../volume';
@@ -374,5 +374,33 @@ describe('profili di prova (spec v2 §6.6)', () => {
       expect(item.reps.min).toBe(6);
       expect(item.prescription).toMatchObject({ type: 'weighted', weight: 3, reps: item.reps.min });
     }
+  });
+});
+
+describe('ribilanciamento tirata/spinta dopo i carichi', () => {
+  it('non cambia le serie delle sessioni già fatte o passate', () => {
+    const week = computeLoads(buildPlan(andrea, catalog), andrea, catalog).sessions.filter(
+      (s) => s.week === 0,
+    );
+    const first = week[0]!;
+    // One more push set in the first session: balancing would take it back.
+    const push = first.items.findIndex((i) => zoneOf(catalog.byId.get(i.exerciseId)!) === 'push');
+    expect(push).toBeGreaterThanOrEqual(0);
+    const bumped = week.map((s) =>
+      s === first
+        ? { ...s, items: s.items.map((i, n) => (n === push ? { ...i, sets: i.sets + 1 } : i)) }
+        : s,
+    );
+    const sets = (sessions: LoadedSession[]) => sessions[0]!.items[push]!.sets;
+    const free = balanceLoadedWeeks(bumped, andrea, catalog);
+    expect(sets(free)).toBeLessThan(sets(bumped));
+    const doneFirst = balanceLoadedWeeks(
+      bumped,
+      { ...andrea, done: { [first.id]: true } },
+      catalog,
+    );
+    expect(sets(doneFirst)).toBe(sets(bumped));
+    const later = balanceLoadedWeeks(bumped, { ...andrea, today: week[1]!.id }, catalog);
+    expect(sets(later)).toBe(sets(bumped));
   });
 });
