@@ -32,6 +32,7 @@ import type {
   RepRange,
   SessionNotice,
   TemplateId,
+  TemplatePlan,
   WarmupSet,
 } from './types';
 
@@ -702,7 +703,7 @@ export function balanceLoadedWeeks(
       week
         .filter(
           (s) =>
-            input.done?.[s.id] ||
+            !!input.done?.[s.id] ||
             (input.today !== undefined && s.date < input.today) ||
             s.items.some((item) => input.overrides[overrideKey(item.exerciseId, s.id)]),
         )
