@@ -130,7 +130,8 @@ function ChangeSummary({ change }: { change: Change }) {
   );
 }
 
-export function EquipmentPanel() {
+/** `quiet`: no summary of what changed in the plan (the first launch, before there is a plan). */
+export function EquipmentPanel({ quiet = false }: { quiet?: boolean }) {
   const { t } = useTranslation();
   const equipment = useAppStore((store) => store.state.equipment);
   const [change, setChange] = useState<Change | null>(null);
@@ -155,7 +156,7 @@ export function EquipmentPanel() {
           </CheckChip>
         ))}
       </Row>
-      {change && <ChangeSummary change={change} />}
+      {!quiet && change && <ChangeSummary change={change} />}
       {equipment.db && <WeightListField kind="db" />}
       {equipment.kb && <WeightListField kind="kb" />}
       {equipment.bb && <BarFields kind="bb" />}

@@ -250,6 +250,13 @@ async function firstLaunch(p: Profile) {
     expect(screen.queryByRole('heading', { name: 'Usala con un genitore' })).toBeNull();
   }
 
+  // Equipment and days: nothing is ticked on a first launch; the user ticks what they own
+  expect(screen.getByRole('heading', { name: 'Attrezzi e giorni' })).toBeVisible();
+  expect(Object.values(state().equipment).some(Boolean)).toBe(false);
+  scan('setup');
+  configure(p);
+  click('Avanti');
+
   // Safety: every answer is "No" (a woman is also asked about pregnancy)
   const total = p.sex === 'female' ? 7 : 6;
   for (let n = 1; n <= total; n++) {
@@ -258,8 +265,8 @@ async function firstLaunch(p: Profile) {
   }
   expect(state().safety).toEqual({ flagged: false, date: MONDAY });
 
-  // The test. The sample profile owns a bar, so the pull-up test is offered to everyone.
-  expect(screen.getByText(/^Prova 1 di \d$/)).toBeVisible();
+  // The test: the pull-up test only for who ticked the bar.
+  expect(screen.getByText(`Prova 1 di ${p.owns.includes('bar') ? 5 : 4}`)).toBeVisible();
   await runTests(p);
   expect(await screen.findByRole('heading', { name: 'Test salvato' })).toBeVisible();
   scan('test done');

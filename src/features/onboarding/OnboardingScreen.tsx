@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Banner } from '@/components/Banner';
@@ -9,6 +9,8 @@ import { NumberInput } from '@/components/NumberInput';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Segmented } from '@/components/Segmented';
 import { type FitnessTestResult, levelsAt, type Sex, type Zone } from '@/engine';
+import { EquipmentPanel } from '@/features/settings/EquipmentPanel';
+import { SchedulePanel } from '@/features/settings/SchedulePanel';
 import { navigate, type OnboardingStep } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
 import { actions, needsMinorAck, useAppStore } from '@/store';
@@ -32,6 +34,7 @@ type Step =
   | { k: 'welcome' }
   | { k: 'age' }
   | { k: 'minor' }
+  | { k: 'setup' }
   | { k: 'safety'; i: number }
   | { k: 'flagged' }
   | { k: 'test'; i: number }
@@ -78,7 +81,22 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
       return;
     }
     setAgeMissing(false);
-    setStep(needsMinorAck(current) ? { k: 'minor' } : { k: 'safety', i: 0 });
+    setStep(needsMinorAck(current) ? { k: 'minor' } : setupStep());
+  };
+
+  // On a first launch the equipment starts empty: the user ticks what they really own, so nobody
+  // gets a plan for gear they lack (the sample state owns a full home gym). Once only.
+  const cleared = useRef(false);
+  const setupStep = (): Step => {
+    const { state } = useAppStore.getState();
+    if (state.safety !== null || state.fitnessTest !== null)
+      return stepAfterMinor() ?? { k: 'done' };
+    if (!cleared.current) {
+      cleared.current = true;
+      for (const [id, owned] of Object.entries(state.equipment))
+        if (owned) actions.toggleEquipment(id as keyof typeof state.equipment);
+    }
+    return { k: 'setup' };
   };
 
   const questions = safetyQuestions(profile.sex);
@@ -182,12 +200,27 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
               variant="primary"
               onClick={() => {
                 actions.confirmMinor(today);
-                const next = stepAfterMinor();
-                if (next) setStep(next);
+                const next = setupStep();
+                if (next.k !== 'done') setStep(next);
                 else navigate({ name: 'plan' });
               }}
             >
               {t('onboarding.minor.confirm')}
+            </Button>
+          </div>
+        </Page>
+      );
+
+    case 'setup':
+      return (
+        <Page>
+          <ScreenTitle title={t('onboarding.setup.title')} intro={t('onboarding.setup.intro')} />
+          <EquipmentPanel quiet />
+          <SchedulePanel basic />
+          <div className={styles.actions}>
+            {backButton({ k: 'age' })}
+            <Button variant="primary" onClick={() => setStep(stepAfterMinor() ?? { k: 'done' })}>
+              {t('onboarding.next')}
             </Button>
           </div>
         </Page>

@@ -1119,6 +1119,10 @@
       "sexWhy": "The test results are read differently for men and women.",
       "missing": "Enter your age to continue (from 10 to 110)."
     },
+    "setup": {
+      "title": "Equipment and days",
+      "intro": "Tick only the equipment you really have at home (none is fine: you start with bodyweight), the days you train and how long a session lasts. You can change them any time in Settings."
+    },
     "minor": {
       "title": "Use it with a parent",
       "body": "Under 14, TanaFit is used together with a parent or another adult. Only bodyweight exercises, and a gentle level.",

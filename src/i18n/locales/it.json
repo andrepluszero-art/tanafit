@@ -1119,6 +1119,10 @@
       "sexWhy": "I risultati del test si leggono in modo diverso per uomini e donne.",
       "missing": "Inserisci la tua età per continuare (da 10 a 110)."
     },
+    "setup": {
+      "title": "Attrezzi e giorni",
+      "intro": "Segna solo gli attrezzi che hai davvero a casa (nessuno va benissimo: si parte a corpo libero), i giorni in cui ti alleni e quanto dura una sessione. Puoi cambiarli quando vuoi in Impostazioni."
+    },
     "minor": {
       "title": "Usala con un genitore",
       "body": "Sotto i 14 anni TanaFit si usa insieme a un genitore o a un altro adulto. Solo esercizi a corpo libero e un livello dolce.",

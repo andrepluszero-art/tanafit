@@ -27,6 +27,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  tickBar = false;
   navigate({ name: 'plan' }, { replace: true });
   vi.mocked(beep).mockClear();
 });
@@ -37,6 +38,14 @@ const click = (name: string | RegExp) => userEvent.click(screen.getByRole('butto
 async function enterAge(age: string) {
   await userEvent.click(screen.getByRole('button', { name: 'Next' })); // welcome
   await userEvent.type(screen.getByLabelText('Age'), age);
+}
+
+let tickBar = false;
+/** The equipment and days step of a first launch: ticks the bar when the test needs it. */
+async function passSetup() {
+  expect(screen.getByRole('heading', { name: 'Equipment and days' })).toBeVisible();
+  if (tickBar) await userEvent.click(screen.getByRole('checkbox', { name: 'Pull-up bar' }));
+  await click('Next');
 }
 
 async function answerSafety(answers: ('Yes' | 'No')[]) {
@@ -84,7 +93,22 @@ describe('first launch', () => {
     render(<App />);
     await enterAge('30');
     await click('Next');
+    await passSetup();
     expect(state().profile.age).toBe(30);
+    expect(screen.getByText('Question 1 of 6')).toBeVisible();
+  });
+
+  it('asks the equipment and the days after the age, starting with no equipment', async () => {
+    render(<App />);
+    await enterAge('30');
+    await click('Next');
+    expect(screen.getByRole('heading', { name: 'Equipment and days' })).toBeVisible();
+    expect(Object.values(state().equipment).some(Boolean)).toBe(false);
+    for (const box of screen.getAllByRole('checkbox', { name: /bar|Dumbbells/ }))
+      expect(box).not.toBeChecked();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Pull-up bar' }));
+    expect(state().equipment.bar).toBe(true);
+    await click('Next');
     expect(screen.getByText('Question 1 of 6')).toBeVisible();
   });
 
@@ -105,6 +129,7 @@ describe('first launch', () => {
     expect(screen.getByRole('heading', { name: 'Use it with a parent' })).toBeVisible();
     expect(state().minorAck).toBeNull();
     await click('A parent is with me');
+    await passSetup();
     expect(state().minorAck).toBe(TEST_TODAY);
     expect(screen.getByText('Question 1 of 6')).toBeVisible();
   });
@@ -113,6 +138,7 @@ describe('first launch', () => {
     render(<App />);
     await enterAge('30');
     await click('Next');
+    await passSetup();
     for (let n = 1; n <= 6; n++) {
       expect(screen.getByText(`Question ${n} of 6`)).toBeVisible();
       if (n === 2) {
@@ -131,6 +157,7 @@ describe('first launch', () => {
     await enterAge('30');
     await userEvent.click(screen.getByRole('radio', { name: 'Female' }));
     await click('Next');
+    await passSetup();
     for (let n = 1; n <= 7; n++) {
       expect(screen.getByText(`Question ${n} of 7`)).toBeVisible();
       const pregnancy = /pregnant/i.test(
@@ -146,6 +173,7 @@ describe('first launch', () => {
     render(<App />);
     await enterAge('30');
     await click('Next');
+    await passSetup();
     for (let n = 1; n <= 6; n++) {
       expect(screen.getByRole('heading', { level: 2 }).textContent).not.toMatch(/pregnant/i);
       await click('No');
@@ -157,6 +185,7 @@ describe('first launch', () => {
     render(<App />);
     await enterAge('30');
     await click('Next');
+    await passSetup();
     await answerSafety(['No', 'No', 'Yes']);
     expect(
       screen.getByRole('heading', { name: 'Before you start, talk to your doctor' }),
@@ -180,6 +209,7 @@ describe('first launch', () => {
     render(<App />);
     await enterAge('30');
     await click('Next');
+    await passSetup();
     await answerSafety(ALL_NO);
 
     expect(screen.getByText('Test 1 of 4')).toBeVisible(); // no bar: no pull-up test
@@ -221,6 +251,7 @@ describe('first launch', () => {
     render(<App />);
     await enterAge('30');
     await click('Next');
+    await passSetup();
     await answerSafety(ALL_NO);
     for (let i = 0; i < 20; i++) await click('One more');
     await click('Next');
@@ -240,6 +271,7 @@ describe('first launch', () => {
     render(<App />);
     await enterAge('30');
     await click('Next');
+    await passSetup();
     await answerSafety(ALL_NO);
     for (let i = 0; i < 20; i++) await click('One more');
     await click('Next');
@@ -256,6 +288,7 @@ describe('first launch', () => {
     await enterAge('12');
     await click('Next');
     await click('A parent is with me');
+    await passSetup();
     await answerSafety(ALL_NO);
     await userEvent.click(screen.getByRole('radio', { name: 'On the floor' }));
     for (let i = 0; i < 30; i++) await click('One more');
@@ -269,15 +302,15 @@ describe('first launch', () => {
 });
 
 describe('pull-up test (only with the bar)', () => {
-  const withBar = () =>
-    useAppStore.setState((s) => ({
-      state: { ...s.state, equipment: { ...s.state.equipment, bar: true } },
-    }));
+  const withBar = () => {
+    tickBar = true;
+  };
 
   async function toPullStep() {
     render(<App />);
     await enterAge('30');
     await click('Next');
+    await passSetup();
     await answerSafety(ALL_NO);
     expect(screen.getByText('Test 1 of 5')).toBeVisible();
     await click('Skip this test'); // push-ups

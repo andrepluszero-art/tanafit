@@ -12,7 +12,8 @@ import { useFormat } from '@/i18n/useFormat';
 import { routeHref } from '@/lib/router';
 import { actions, PLAN_WEEKS, SESSION_MINUTES, useAppStore } from '@/store';
 
-export function SchedulePanel() {
+/** `basic`: only the days and the length of a session (the first launch). */
+export function SchedulePanel({ basic = false }: { basic?: boolean }) {
   const { t } = useTranslation();
   const format = useFormat();
   const schedule = useAppStore((store) => store.state.schedule);
@@ -22,22 +23,24 @@ export function SchedulePanel() {
 
   return (
     <Section title={t('settings.schedule.title')}>
-      <Segmented
-        legend={t('settings.schedule.mode')}
-        showLegend
-        value={planMode}
-        onChange={(mode) => actions.setPlanMode(mode)}
-        options={[
-          { value: 'auto', label: t('settings.schedule.modeAuto') },
-          { value: 'custom', label: t('settings.schedule.modeCustom') },
-        ]}
-      />
-      {planMode === 'custom' && (
+      {!basic && (
+        <Segmented
+          legend={t('settings.schedule.mode')}
+          showLegend
+          value={planMode}
+          onChange={(mode) => actions.setPlanMode(mode)}
+          options={[
+            { value: 'auto', label: t('settings.schedule.modeAuto') },
+            { value: 'custom', label: t('settings.schedule.modeCustom') },
+          ]}
+        />
+      )}
+      {!basic && planMode === 'custom' && (
         <ButtonLink href={routeHref({ name: 'schede' })}>
           {t('settings.schedule.editPlan')}
         </ButtonLink>
       )}
-      {planMode === 'auto' && (
+      {!basic && planMode === 'auto' && (
         <Fieldset legend={t('settings.schedule.focus')}>
           <Grid>
             {(Object.keys(FOCUS_GROUPS) as FocusGroup[]).map((group) => (
@@ -91,41 +94,45 @@ export function SchedulePanel() {
           />
         )}
       </Field>
-      <Grid>
-        <Field label={t('settings.schedule.start')}>
-          {(control) => (
-            <Input
-              {...control}
-              type="date"
-              value={schedule.start}
-              onChange={(event) => {
-                if (isIsoDate(event.target.value))
-                  actions.setPlanShape({ start: event.target.value });
-              }}
-            />
-          )}
-        </Field>
-      </Grid>
-      <Segmented
-        legend={t('settings.schedule.length')}
-        showLegend
-        value={schedule.weeks}
-        onChange={(weeks) => actions.setPlanShape({ weeks })}
-        options={PLAN_WEEKS.map((weeks) => ({
-          value: weeks,
-          label: t('units.weeks', { count: weeks }),
-        }))}
-      />
-      <Segmented
-        legend={t('settings.schedule.deload')}
-        showLegend
-        value={schedule.deload}
-        onChange={(deload) => actions.setPlanShape({ deload })}
-        options={[
-          { value: true, label: t('settings.schedule.deloadOn') },
-          { value: false, label: t('settings.schedule.deloadOff') },
-        ]}
-      />
+      {!basic && (
+        <>
+          <Grid>
+            <Field label={t('settings.schedule.start')}>
+              {(control) => (
+                <Input
+                  {...control}
+                  type="date"
+                  value={schedule.start}
+                  onChange={(event) => {
+                    if (isIsoDate(event.target.value))
+                      actions.setPlanShape({ start: event.target.value });
+                  }}
+                />
+              )}
+            </Field>
+          </Grid>
+          <Segmented
+            legend={t('settings.schedule.length')}
+            showLegend
+            value={schedule.weeks}
+            onChange={(weeks) => actions.setPlanShape({ weeks })}
+            options={PLAN_WEEKS.map((weeks) => ({
+              value: weeks,
+              label: t('units.weeks', { count: weeks }),
+            }))}
+          />
+          <Segmented
+            legend={t('settings.schedule.deload')}
+            showLegend
+            value={schedule.deload}
+            onChange={(deload) => actions.setPlanShape({ deload })}
+            options={[
+              { value: true, label: t('settings.schedule.deloadOn') },
+              { value: false, label: t('settings.schedule.deloadOff') },
+            ]}
+          />
+        </>
+      )}
     </Section>
   );
 }

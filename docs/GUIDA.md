@@ -18,6 +18,8 @@ cancellati.
 
 1. All'inizio l'app chiede **età** e **sesso**. L'età è obbligatoria: senza non c'è piano.
    Sotto i 14 anni serve la conferma di un adulto e il piano è solo a corpo libero.
+   Subito dopo, **Attrezzi e giorni**: all'inizio nessun attrezzo è segnato, segna solo quelli
+   che hai davvero (nessuno va benissimo), i giorni in cui ti alleni e quanto dura una sessione.
 2. Poi alcune **domande di sicurezza** (dolore al petto, svenimenti, cuore o pressione, ossa e
    articolazioni, gravidanza solo se hai indicato il sesso femminile, limiti dati dal medico). Se rispondi **sì** a una, il piano non
    parte: puoi **Rifare le domande** quando vuoi. TanaFit non sostituisce il parere di un medico.
@@ -32,8 +34,8 @@ cancellati.
    il **sesso** nel Profilo, i livelli si ricalcolano dal test già fatto (se una zona è già salita
    con gli allenamenti, tiene il livello più alto); valgono dal giorno dopo, le sessioni già
    pianificate non cambiano.
-5. Nelle **Impostazioni** inserisci altezza, obiettivo, peso, giorni di allenamento, durata di una
-   sessione e attrezzi che hai in casa (con i pesi dei manubri).
+5. Nelle **Impostazioni** inserisci altezza, obiettivo e peso; lì puoi cambiare anche giorni,
+   durata e attrezzi (con i pesi dei manubri).
 6. Alla voce **Schede** scegli:
    - **Generala per me**: l'app costruisce un piano di più settimane adatto ai tuoi attrezzi e al
      tuo tempo;
