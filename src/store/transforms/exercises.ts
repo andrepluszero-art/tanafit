@@ -76,7 +76,8 @@ export function swapToEasier(
  * Takes an easier-variant swap back (it was chosen by mistake): the original returns from the
  * current session on, from the estimate it had before; the past sessions stay as recorded. What was
  * logged for the easier variant in this session is dropped. The swap that started in this very
- * session simply disappears.
+ * session simply disappears. Refused (no-op) when a session already done, from this one on, used
+ * the swap.
  */
 export function undoEasierSwap(
   { state, history, setLogs }: Snapshot,
@@ -87,6 +88,9 @@ export function undoEasierSwap(
     (w) => w.exerciseId === exerciseId && w.until === undefined && w.from <= sessionId,
   );
   if (!swap) return {};
+  // Taking the swap back from a session on rewrites it: refused when a session already done from
+  // there on used the swap (its logs and history would be erased or orphaned).
+  if (Object.keys(state.done).some((id) => id >= sessionId && id >= swap.from)) return {};
   const sessions = derivePlan(state).plan.sessions;
   const before = sessions.filter((s) => s.id < sessionId).at(-1)?.id;
   const easierSwaps = (state.easierSwaps ?? []).flatMap((w) =>

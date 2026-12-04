@@ -182,6 +182,19 @@ describe('easier variant after 0 reps (dated swap)', () => {
     expect(s.setLogs[b.id]?.Bodyweight_Squat).toBeUndefined();
   });
 
+  it('refuses to undo from a session when a done session from it on used the swap', () => {
+    let s = apply(base, swapToEasier(base, a.id, 'Goblet_Squat', 'Bodyweight_Squat'));
+    s = apply(s, logSet(s, a.id, 'Bodyweight_Squat', 0, 5));
+    s = apply(s, logSet(s, b.id, 'Bodyweight_Squat', 0, 5));
+    s = apply(s, toggleSessionDone(s, a.id));
+    s = apply(s, toggleSessionDone(s, b.id));
+    // Both are done: undoing from either would erase what was logged and orphan the other.
+    expect(undoEasierSwap(s, a.id, 'Goblet_Squat')).toEqual({});
+    expect(undoEasierSwap(s, b.id, 'Goblet_Squat')).toEqual({});
+    // A session after the last done one can still take it back.
+    expect(undoEasierSwap(s, c.id, 'Goblet_Squat').state?.easierSwaps?.[0]?.undone).toBe(true);
+  });
+
   it('does nothing when there is no open swap for the exercise', () => {
     expect(undoEasierSwap(base, b.id, 'Goblet_Squat')).toEqual({});
   });

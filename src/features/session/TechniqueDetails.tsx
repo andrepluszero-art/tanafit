@@ -6,6 +6,7 @@ import { Muted, Row, Stack } from '@/components/Layout';
 import type { Exercise } from '@/data';
 import { type LoadedItem, type LoadedSession, slotAlternatives, swapAudience } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
+import { useToday } from '@/lib/useToday';
 import { actions, CATALOG, useAppStore } from '@/store';
 
 import styles from './TechniqueDetails.module.css';
@@ -27,10 +28,19 @@ export function TechniqueDetails({
   const swapped = useAppStore((store) => item.key in store.state.swaps);
   const profile = useAppStore((store) => store.state.profile);
   // An easier variant chosen after 0 reps is still running: its original can be brought back.
+  const today = useToday();
+  const sessionDone = useAppStore((store) => !!store.state.done[session.id]);
+  const laterDone = useAppStore((store) =>
+    Object.keys(store.state.done).some((id) => id >= session.id),
+  );
+  // Only for a session not done yet and not in the past: undoing rewrites the logs from it on.
+  const canUndo = !sessionDone && !laterDone && session.id >= today;
   const easierSwap = useAppStore((store) =>
-    store.state.easierSwaps?.find(
-      (w) => w.easierId === item.exerciseId && w.until === undefined && w.from <= session.id,
-    ),
+    canUndo
+      ? store.state.easierSwaps?.find(
+          (w) => w.easierId === item.exerciseId && w.until === undefined && w.from <= session.id,
+        )
+      : undefined,
   );
   const original = easierSwap && CATALOG.byId.get(easierSwap.exerciseId);
 

@@ -282,6 +282,25 @@ describe('SessionScreen: replacing exercises', () => {
     expect(screen.queryByRole('button', { name: /^Back to/ })).not.toBeInTheDocument();
   });
 
+  it('does not offer "Back to" in a session already done or in the past', () => {
+    const swapped = {
+      ...state(),
+      easierSwaps: [
+        { exerciseId: 'Goblet_Squat', easierId: 'Bodyweight_Squat', from: FIRST as string },
+      ],
+    };
+    useAppStore.setState({ state: { ...swapped, done: { [FIRST]: true } } });
+    const { unmount } = render(<SessionScreen sessionId={FIRST} />);
+    expect(screen.queryByRole('button', { name: /^Back to/ })).not.toBeInTheDocument();
+    unmount();
+    // A session before today (2026-10-14), not done.
+    useAppStore.setState({
+      state: { ...swapped, easierSwaps: [{ ...swapped.easierSwaps[0]!, from: '2026-10-05' }] },
+    });
+    render(<SessionScreen sessionId="2026-10-05" />);
+    expect(screen.queryByRole('button', { name: /^Back to/ })).not.toBeInTheDocument();
+  });
+
   it('says so when there is nothing to replace an exercise with', () => {
     for (const id of ['db', 'bench', 'bands', 'box', 'bar'] as const) actions.toggleEquipment(id);
     for (const exercise of ['Calf_Raises_-_With_Bands']) actions.excludeExercise(exercise);
