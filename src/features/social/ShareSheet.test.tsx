@@ -59,4 +59,78 @@ describe('ShareSheet', () => {
     expect(social.recent.weeklyMid).toHaveLength(1);
     expect(social.lastWeeklyFor).toBe('2026-10-12');
   });
+
+  describe('with a saved Signal chat link', () => {
+    const LINK = 'https://signal.group/#abc';
+    const chat = () =>
+      actions.setSocial({ displayName: 'Anna', shareMode: 'chat', chatLink: LINK });
+
+    it('copies the text, opens Signal and closes', async () => {
+      const user = userEvent.setup();
+      chat();
+      const open = vi.fn();
+      vi.stubGlobal('open', open);
+      vi.stubGlobal('navigator', {
+        clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+      });
+      const onClose = vi.fn();
+      render(<ShareSheet {...props} kind="finish" onClose={onClose} />);
+      await user.click(screen.getByRole('button', { name: 'Send' }));
+      expect(open).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('opens Signal even without a clipboard (http), and shows the text to copy', async () => {
+      const user = userEvent.setup();
+      chat();
+      const open = vi.fn();
+      vi.stubGlobal('open', open);
+      vi.stubGlobal('navigator', {});
+      const onClose = vi.fn();
+      render(<ShareSheet {...props} kind="finish" onClose={onClose} />);
+      await user.click(screen.getByRole('button', { name: 'Send' }));
+      expect(open).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
+      expect(await screen.findByRole('status')).toHaveTextContent('Signal is open, but');
+      expect(screen.getByText(/Anna/)).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(useAppStore.getState().state.social.recent.finish).toHaveLength(1);
+    });
+
+    it('opens Signal when the clipboard is denied', async () => {
+      const user = userEvent.setup();
+      chat();
+      const open = vi.fn();
+      vi.stubGlobal('open', open);
+      vi.stubGlobal('navigator', {
+        clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+      });
+      render(<ShareSheet {...props} kind="finish" />);
+      await user.click(screen.getByRole('button', { name: 'Send' }));
+      expect(open).toHaveBeenCalled();
+      expect(await screen.findByRole('status')).toHaveTextContent('Signal is open, but');
+    });
+
+    it('opens nothing and asks to copy by hand when the link is not allowed', async () => {
+      const user = userEvent.setup();
+      // The store refuses such a link, so a stale or hand-edited value is put in directly.
+      useAppStore.setState((store) => ({
+        state: {
+          ...store.state,
+          social: {
+            ...store.state.social,
+            displayName: 'Anna',
+            shareMode: 'chat',
+            chatLink: 'https://evil.example/x',
+          },
+        },
+      }));
+      const open = vi.fn();
+      vi.stubGlobal('open', open);
+      vi.stubGlobal('navigator', {});
+      render(<ShareSheet {...props} kind="finish" />);
+      await user.click(screen.getByRole('button', { name: 'Send' }));
+      expect(open).not.toHaveBeenCalled();
+      expect(await screen.findByRole('status')).toHaveTextContent('Select the text above');
+    });
+  });
 });

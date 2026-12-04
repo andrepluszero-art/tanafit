@@ -936,7 +936,8 @@
       "fixLast": "Correggi l'ultima serie",
       "loweredItemSeconds": "{{name}}: {{done}} s invece di {{planned}} s",
       "share": "Condividi su Signal",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "summary": "{{minutes}} min · {{done}} di {{total}} serie"
     },
     "run": {
       "warmup": "Fai qualche minuto di riscaldamento prima di iniziare",
@@ -1038,7 +1039,8 @@
       "send": "Invia",
       "regenerate": "Rigenera",
       "skip": "Salta",
-      "manual": "Non riesco ad aprire Signal da qui. Seleziona il testo qui sopra, copialo e incollalo nella chat."
+      "manual": "Non riesco ad aprire Signal da qui. Seleziona il testo qui sopra, copialo e incollalo nella chat.",
+      "openedNoCopy": "Ho aperto Signal, ma da qui non posso copiare il messaggio. Seleziona il testo qui sopra, copialo e incollalo nella chat."
     },
     "weekly": {
       "title": "Riepilogo della settimana.",

@@ -46,15 +46,23 @@ describe('shareText, chat mode', () => {
     expect(open).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
   });
 
-  it('goes manual, without opening anything, when the clipboard fails', async () => {
+  it('still opens the chat, and says the text was not copied, when the clipboard fails', async () => {
     const open = stub(clipboard(vi.fn().mockRejectedValue(new Error('denied'))));
-    expect(await shareText('ciao', 'chat', LINK)).toBe('manual');
-    expect(open).not.toHaveBeenCalled();
+    expect(await shareText('ciao', 'chat', LINK)).toBe('openedNoCopy');
+    expect(open).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
   });
 
-  it('goes manual when the clipboard is missing', async () => {
+  it('still opens the chat when the clipboard is missing, as on http', async () => {
     const open = stub({});
-    expect(await shareText('ciao', 'chat', LINK)).toBe('manual');
+    expect(await shareText('ciao', 'chat', LINK)).toBe('openedNoCopy');
+    expect(open).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
+  });
+
+  it('goes manual when there is no link to open, with or without the clipboard', async () => {
+    const open = stub(clipboard(vi.fn().mockResolvedValue(undefined)));
+    expect(await shareText('ciao', 'chat', null)).toBe('manual');
+    stub({});
+    expect(await shareText('ciao', 'chat', null)).toBe('manual');
     expect(open).not.toHaveBeenCalled();
   });
 

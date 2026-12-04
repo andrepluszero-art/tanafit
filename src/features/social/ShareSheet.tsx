@@ -38,7 +38,7 @@ export function ShareSheet({ kind, context, weeklyFor, extra, onClose }: Props) 
     pickVariant(kind, social.recent[kind] ?? [], Math.random),
   );
   const [draft, setDraft] = useState('');
-  const [manual, setManual] = useState(false);
+  const [notice, setNotice] = useState<'manual' | 'openedNoCopy' | null>(null);
 
   if (!social.displayName) {
     return (
@@ -75,10 +75,15 @@ export function ShareSheet({ kind, context, weeklyFor, extra, onClose }: Props) 
     const result = await shareText(text, social.shareMode, social.chatLink);
     if (result === 'cancelled') return;
     if (result === 'manual') {
-      setManual(true);
+      setNotice('manual');
       return;
     }
     actions.markShared(kind, index, weeklyFor);
+    if (result === 'openedNoCopy') {
+      // Signal is open: the sheet stays, with the text to copy.
+      setNotice('openedNoCopy');
+      return;
+    }
     onClose();
   };
 
@@ -88,9 +93,9 @@ export function ShareSheet({ kind, context, weeklyFor, extra, onClose }: Props) 
         <Stack>
           {/* Always visible and selectable: the fallback when sharing is not possible. */}
           <p className={styles.text}>{text}</p>
-          {manual && (
+          {notice && (
             <Banner role="status" tone="info">
-              {t('social.sheet.manual')}
+              {t(`social.sheet.${notice}`)}
             </Banner>
           )}
           <Button
@@ -105,7 +110,7 @@ export function ShareSheet({ kind, context, weeklyFor, extra, onClose }: Props) 
           <Button
             block
             onClick={() => {
-              setManual(false);
+              setNotice(null);
               setIndex(pickVariant(kind, [...(social.recent[kind] ?? []), index], Math.random));
             }}
           >

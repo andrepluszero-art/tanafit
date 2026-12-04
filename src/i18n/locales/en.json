@@ -936,7 +936,8 @@
       "fixLast": "Correct the last set",
       "loweredItemSeconds": "{{name}}: {{done}} s instead of {{planned}} s",
       "share": "Share on Signal",
-      "close": "Close"
+      "close": "Close",
+      "summary": "{{minutes}} min · {{done}} of {{total}} sets"
     },
     "run": {
       "warmup": "Do a few minutes of warm-up before you start",
@@ -1038,7 +1039,8 @@
       "send": "Send",
       "regenerate": "Another one",
       "skip": "Skip",
-      "manual": "Signal could not be opened from here. Select the text above, copy it and paste it into the chat."
+      "manual": "Signal could not be opened from here. Select the text above, copy it and paste it into the chat.",
+      "openedNoCopy": "Signal is open, but the message cannot be copied from here. Select the text above, copy it and paste it into the chat."
     },
     "weekly": {
       "title": "Weekly summary.",

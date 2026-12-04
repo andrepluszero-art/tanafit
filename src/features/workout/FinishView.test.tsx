@@ -99,6 +99,32 @@ describe('FinishView', () => {
     expect(screen.getByText('Next time: nothing changes')).toBeVisible();
   });
 
+  it('summarises the duration and the sets done out of the planned ones', () => {
+    const startedAt = workoutDone(40);
+    render(<FinishView session={session()} startedAt={startedAt} />);
+    expect(screen.getByText('40 min · 17 of 17 sets')).toBeVisible();
+  });
+
+  it('counts the sets not done against the planned ones', () => {
+    const startedAt = workoutDone(40);
+    const first = session().items[0]!;
+    actions.logSet(FIRST, first.exerciseId, 0, null, []);
+    render(<FinishView session={session()} startedAt={startedAt} />);
+    expect(screen.getByText('40 min · 16 of 17 sets')).toBeVisible();
+  });
+
+  it('keeps the message for the den short: only the minutes', () => {
+    const startedAt = workoutDone(40);
+    useAppStore.setState({
+      state: { ...state(), social: { ...state().social, displayName: 'Anna' } },
+    });
+    render(<FinishView session={session()} startedAt={startedAt} />);
+    click('Share on Signal');
+    const message = screen.getByText(/Anna/, { selector: 'p' });
+    expect(message).toHaveTextContent(/40/);
+    expect(message).not.toHaveTextContent(/kcal|Full body|fatica/i);
+  });
+
   it('lists the sets that were lowered today', () => {
     const startedAt = workoutDone(40, { Goblet_Squat: 4 });
     render(<FinishView session={session()} startedAt={startedAt} />);

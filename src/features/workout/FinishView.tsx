@@ -16,7 +16,7 @@ import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { navigate } from '@/lib/router';
 import { workoutContext } from '@/social/messages';
-import { actions, CATALOG, plannedTarget, useAppStore, usePlan } from '@/store';
+import { actions, CATALOG, plannedTarget, sessionProgress, useAppStore, usePlan } from '@/store';
 
 import { SetInput } from './SetInput';
 import styles from './Workout.module.css';
@@ -68,6 +68,7 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
   const workout = useAppStore((store) => store.workouts.find((w) => w.id === `s:${session.id}`));
   const [sharing, setSharing] = useState(false);
   const [fixing, setFixing] = useState(false);
+  const progress = sessionProgress(session, setLogs);
   const feedback = state.endFeedback[session.id] ?? null;
 
   // Saved once, on arrival: finishing does nothing when no workout is running, so a repeat is harmless.
@@ -147,6 +148,15 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
           {t('workout.end.saved')}
         </p>
       )}
+      {workout && (
+        <p className={styles.dose}>
+          {t('workout.end.summary', {
+            minutes: workout.minutes,
+            done: progress.done,
+            total: progress.total,
+          })}
+        </p>
+      )}
 
       {last && lastItem && lastPlanned !== undefined && lastDone !== null && fixing && (
         <>
@@ -224,7 +234,8 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
       {sharing && workout && (
         <ShareSheet
           kind="finish"
-          context={workoutContext(workout)}
+          // Short on purpose: no calories, effort or session name. stima (spec v2 §9.4)
+          context={{ minutes: workoutContext(workout).minutes }}
           onClose={() => setSharing(false)}
         />
       )}

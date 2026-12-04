@@ -102,7 +102,8 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      quella finestra c'è anche **Scarta allenamento**: chiede conferma e cancella le serie già fatte.
      Lo stesso pulsante è nella pagina della sessione e nel cardio (lì non ci sono serie).
 4. Se in una serie fai meno di quanto previsto (80 % o meno), le serie dopo si abbassano.
-5. Alla fine l'allenamento si **salva da solo** nello storico. Una domanda facoltativa:
+5. Alla fine l'allenamento si **salva da solo** nello storico e il riepilogo mostra la durata e le
+   serie fatte su quelle previste ("40 min · 17 di 17 serie"). Una domanda facoltativa:
    **Facile / Giusto / Duro**. Dopo la risposta l'app dice **cosa cambia la prossima volta** e
    perché (per esempio: "una serie in meno, perché hai detto Duro"). Se sale un livello, te lo
    dice. Poi puoi **Condividere su Signal**.
@@ -156,5 +157,8 @@ Impostazioni → la tua tana:
   gruppo; il testo è già scritto.
 - **Chat preferita**: incolla il link di un amico (`https://signal.me/...`) o del gruppo
   (`https://signal.group/...`); l'app copia il messaggio e apre la chat, tu incolli e invii.
+  Se il telefono non permette di copiare (succede quando l'app è aperta da un indirizzo `http`, non
+  `https`), l'app apre comunque Signal e lascia il testo sullo schermo: selezionalo, copialo e
+  incollalo nella chat. Il messaggio di fine allenamento è breve: nome e minuti.
 
 TanaFit non è un consiglio medico: in caso di dubbi su salute o esercizi, chiedi a un professionista.
