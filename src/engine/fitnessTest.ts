@@ -59,7 +59,8 @@ function byThresholds(value: number, [l1, l2]: readonly [number, number]): ZoneL
  * Starting level of each zone from the initial test. The test gives at most
  * L2 (L3 comes only from progression) and at most L1 under 14. A test not
  * done counts as level 0. The pull level comes from the pull-up test when it
- * was done (only with a bar); otherwise pull = push - 1, minimum 0.
+ * was done (only with a bar); skipped counts as 0; not asked (no bar, old
+ * data) pull = push - 1, minimum 0.
  */
 export function levelsFromTest(
   result: FitnessTestResult | null,
@@ -71,7 +72,12 @@ export function levelsFromTest(
   const push = result?.push ? fit(pushLevel(sex, result.push)) : 0;
   return {
     push,
-    pull: result?.pull ? fit(pullLevel(sex, result.pull)) : (Math.max(0, push - 1) as ZoneLevel),
+    pull: result?.pull
+      ? fit(pullLevel(sex, result.pull))
+      : // Skipped (null): level 0. Not asked (no bar, or old data): push - 1.
+        result?.pull === null
+        ? 0
+        : (Math.max(0, push - 1) as ZoneLevel),
     legs: result?.chairStand != null ? fit(byThresholds(result.chairStand, CHAIR_STAND[sex])) : 0,
     posterior: result?.bridge != null ? fit(byThresholds(result.bridge, BRIDGE)) : 0,
     core: result?.plank ? fit(byThresholds(result.plank.seconds, PLANK[result.plank.variant])) : 0,
@@ -130,19 +136,34 @@ const HARDER_FACTOR = 0.6; // stima (spec v2 §6.3), per step harder in the chai
 const EASIER_FACTOR = 1.5; // stima (spec v2 §6.3), per step easier in the chain
 
 /** The exercise actually performed in the test of a zone, with the measured value. */
-function measured(zone: Zone, test: FitnessTestResult): { id: string; value: number } | undefined {
+function measured(
+  zone: Zone,
+  test: FitnessTestResult,
+): { id: string; value: number; harder: boolean } | undefined {
+  // `harder`: whether the result may be extrapolated to harder variants. An easier variant
+  // (wall/knee push-up, inverted row, knee plank) says nothing about the harder ones: the
+  // person may not manage even one (prudent).
   if (zone === 'push' && test.push)
-    return { id: PUSH_ID[test.push.variant], value: test.push.reps };
+    return {
+      id: PUSH_ID[test.push.variant],
+      value: test.push.reps,
+      harder: test.push.variant === 'floor',
+    };
   if (zone === 'pull' && test.pull)
-    return { id: PULL_ID[test.pull.variant], value: test.pull.reps };
+    return {
+      id: PULL_ID[test.pull.variant],
+      value: test.pull.reps,
+      harder: test.pull.variant === 'pullup',
+    };
   if (zone === 'legs' && test.chairStand != null)
-    return { id: 'Chair_Sit_To_Stand', value: test.chairStand };
+    return { id: 'Chair_Sit_To_Stand', value: test.chairStand, harder: true };
   if (zone === 'posterior' && test.bridge != null)
-    return { id: 'Butt_Lift_Bridge', value: test.bridge };
+    return { id: 'Butt_Lift_Bridge', value: test.bridge, harder: true };
   if (zone === 'core' && test.plank)
     return {
       id: test.plank.variant === 'knees' ? 'Knee_Plank' : 'Plank',
       value: test.plank.seconds,
+      harder: test.plank.variant === 'floor',
     };
   return undefined;
 }
@@ -162,6 +183,7 @@ export function capacityFromTest(
     ['harder', HARDER_FACTOR],
     ['easier', EASIER_FACTOR],
   ] as const) {
+    if (dir === 'harder' && !m.harder) continue;
     let id: string | undefined = m.id;
     for (let step = 0; step <= MAX_STEPS && id; step++) {
       if (id === exercise.id) return m.value * factor ** step;

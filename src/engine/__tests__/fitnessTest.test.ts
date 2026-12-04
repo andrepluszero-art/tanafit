@@ -9,6 +9,8 @@ import {
   testExerciseFor,
 } from '../fitnessTest';
 import { levelChanges, levelUp } from '../levels';
+import { computeLoads } from '../loads';
+import { buildPlan } from '../plan';
 import type {
   FitnessTestResult,
   HistoryEntry,
@@ -171,10 +173,10 @@ describe('levelsFromTest: pull-up bar test (provisional thresholds)', () => {
     expect(pull('male', 'pullup', 20, 13)).toBe(1);
   });
 
-  it('without the test (no bar, or skipped) the pull stays push - 1, minimum 0', () => {
+  it('not asked (no bar, old data) the pull is push - 1, minimum 0; skipped it is 0', () => {
     const levels = (patch: Partial<FitnessTestResult>) => levelsFromTest(test(patch), 'male', 30);
     expect(levels({ push: { variant: 'floor', reps: 15 } }).pull).toBe(1);
-    expect(levels({ push: { variant: 'floor', reps: 15 }, pull: null }).pull).toBe(1);
+    expect(levels({ push: { variant: 'floor', reps: 15 }, pull: null }).pull).toBe(0);
     expect(levels({ push: { variant: 'floor', reps: 1 }, pull: null }).pull).toBe(0);
     expect(levels({ pull: null }).pull).toBe(0);
   });
@@ -187,8 +189,56 @@ describe('levelsFromTest: pull-up bar test (provisional thresholds)', () => {
     expect(capacityFromTest(exercise('Inverted_Row'), measured)).toBe(11.25);
     const rows = test({ pull: { variant: 'row', reps: 10 } });
     expect(capacityFromTest(exercise('Inverted_Row'), rows)).toBe(10);
-    expect(capacityFromTest(exercise('Chin-Up'), rows)).toBeCloseTo(6);
+    expect(capacityFromTest(exercise('Chin-Up'), rows)).toBeUndefined();
+    expect(capacityFromTest(exercise('Pullups'), rows)).toBeUndefined();
+    expect(capacityFromTest(exercise('Towel_Row'), rows)).toBeCloseTo(15);
     expect(capacityFromTest(exercise('Pullups'), test({}))).toBeUndefined();
+  });
+});
+
+describe('capacityFromTest: never towards harder variants than the one tested', () => {
+  const exercise = (id: string) => catalog.byId.get(id)!;
+  it('push: wall and knee results do not reach the floor push-up', () => {
+    const wall = test({ push: { variant: 'wall', reps: 25 } });
+    expect(capacityFromTest(exercise('Wall_Push-Up'), wall)).toBe(25);
+    expect(capacityFromTest(exercise('Knee_Push-Up'), wall)).toBeUndefined();
+    const knees = test({ push: { variant: 'knees', reps: 20 } });
+    expect(capacityFromTest(exercise('Pushups'), knees)).toBeUndefined();
+    expect(capacityFromTest(exercise('Wall_Push-Up'), knees)).toBeGreaterThan(20);
+    const floor = test({ push: { variant: 'floor', reps: 10 } });
+    expect(capacityFromTest(exercise('Knee_Push-Up'), floor)).toBeCloseTo(15);
+  });
+  it('plank: the knee plank does not reach the plank', () => {
+    const knees = test({ plank: { variant: 'knees', seconds: 40 } });
+    expect(capacityFromTest(exercise('Plank'), knees)).toBeUndefined();
+    expect(capacityFromTest(exercise('Knee_Plank'), knees)).toBe(40);
+  });
+});
+
+describe('plan after a test with inverted rows only', () => {
+  const planFor = (reps: number) => {
+    const result = test({
+      push: { variant: 'floor', reps: 15 },
+      pull: { variant: 'row', reps },
+    });
+    const input = makeInput({
+      fitnessTest: result,
+      profile: { ...makeInput().profile, levels: levelsFromTest(result, 'male', 30) },
+    });
+    return computeLoads(buildPlan(input, catalog), input, catalog)
+      .sessions.flatMap((s) => s.items)
+      .map((i) => i.exerciseId);
+  };
+  it('prescribes neither Chin-Up nor Pullups to who did 0 pull-ups and 25 rows', () => {
+    const ids = planFor(25);
+    expect(ids).not.toContain('Chin-Up');
+    expect(ids).not.toContain('Pullups');
+  });
+  it('prescribes a row of the easy end of the chain to who did 12 rows', () => {
+    const ids = planFor(12);
+    expect(ids.some((id) => id === 'Inverted_Row' || id === 'Towel_Row')).toBe(true);
+    expect(ids).not.toContain('Chin-Up');
+    expect(ids).not.toContain('Pullups');
   });
 });
 
