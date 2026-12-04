@@ -13,16 +13,14 @@ cancellati.
 
 ## 1. Primo avvio
 
-> **Attenzione:** la fase 1 non va fatta usare a minorenni finché non c'è il riscaldamento.
-> L'app lo prevede nelle fasi successive.
-
 1. All'inizio l'app chiede **età** e **sesso**. L'età è obbligatoria: senza non c'è piano.
    Sotto i 14 anni serve la conferma di un adulto e il piano è solo a corpo libero.
    Subito dopo, **Attrezzi e giorni**: all'inizio nessun attrezzo è segnato, segna solo quelli
    che hai davvero (nessuno va benissimo), i giorni in cui ti alleni e quanto dura una sessione.
 2. Poi alcune **domande di sicurezza** (dolore al petto, svenimenti, cuore o pressione, ossa e
-   articolazioni, gravidanza solo se hai indicato il sesso femminile, limiti dati dal medico). Se rispondi **sì** a una, il piano non
-   parte: puoi **Rifare le domande** quando vuoi. TanaFit non sostituisce il parere di un medico.
+   articolazioni, gravidanza solo se hai indicato il sesso femminile, limiti dati dal medico). Se rispondi **sì** a una, il piano e il test non
+   partono: puoi fare solo lo **stretching leggero** (tasto **Fai lo stretching leggero**) e
+   **Rifare le domande** quando il medico ti dà il via libera. TanaFit non sostituisce il parere di un medico.
 3. Poi il **test iniziale**, circa 5 minuti: piegamenti (al muro, sulle ginocchia o a terra),
    alzate dalla sedia in 30 secondi, ponte glutei, plank. Fermati se la tecnica peggiora o senti
    dolore, mai a sfinimento. Se hai indicato la **sbarra** tra gli attrezzi c'è una prova in più:
@@ -72,8 +70,12 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    un'altra sessione non ancora fatta di questa settimana da fare oggi (se era una sessione già
    passata, il resto del piano si sposta come con il banner "sessione saltata"). **Vedi il piano
    completo** scorre alla lista di tutte le sessioni.
-2. Compare l'avviso **Fai qualche minuto di riscaldamento**: toccando **Ho fatto, inizia** parte
-   il cronometro. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
+2. **Riscaldamento** (3 minuti fino a sessioni di 30 minuti, 5 oltre; sta dentro la durata scelta):
+   **Inizia il riscaldamento** fa partire il cronometro e guida alcuni movimenti di mobilità scelti
+   per gli esercizi di oggi (circa 35 secondi l'uno, con foto, conto alla rovescia, voce e **Come si
+   fa**; **Avanti** passa al successivo, **Pausa** ferma il tempo), poi una **serie leggera** del primo
+   esercizio (metà ripetizioni; coi pesi un peso più leggero): **Fatto, iniziamo**. Gli adulti
+   possono toccare **Salta il riscaldamento**; per i minorenni il riscaldamento non si salta. Se chiudi l'app, entro 12 ore puoi **Riprendere** dalla serie giusta; dopo
    puoi salvare l'allenamento com'è o scartarlo. **Scarta** chiede conferma ("Le serie già fatte
    verranno cancellate."): le serie di quella sessione non contano per i progressi.
 3. Si va **un esercizio per schermata**: nome, "Serie 2 di 3", ripetizioni e peso, "Dopo: ...".
@@ -124,6 +126,9 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    **Facile / Giusto / Duro**. Dopo la risposta l'app dice **cosa cambia la prossima volta** e
    perché (per esempio: "una serie in meno, perché hai detto Duro"). Se sale un livello, te lo
    dice. Poi puoi **Condividere su Signal**.
+   Sotto c'è il **Defaticamento** (3 o 5 minuti): **Inizia il defaticamento** guida un allungamento
+   per i muscoli più lavorati, 30 secondi l'uno (60 se si fa un lato alla volta: a metà la voce dice
+   "Cambia lato"). Si può saltare.
 6. La risposta Facile/Giusto/Duro serve anche a stimare le kcal (fatica 3, 6 o 9 su 10).
 
 ## 3. Regolare la scheda automatica
@@ -153,6 +158,9 @@ serie, ripetizioni minime e massime, recupero. I giorni senza scheda sono di rip
 
 - **Annuncia**: scegli giorno e ora; prepara il messaggio per la tana e scarica un evento da
   aggiungere al calendario, con promemoria.
+- **Solo stretching**: nella schermata Piano, per i giorni di riposo. Circa 17 minuti: tutti i
+  movimenti di mobilità e poi tutti gli allungamenti, guidati come nel riscaldamento. Non si salva
+  nello storico. Fermati se senti dolore, giramenti di testa o fiato corto.
 - **Cardio**: corsa, cyclette o tapis roulant, con cronometro oppure inserimento a mano (durata, km).
 - **Corpo**: peso e misure. Aggiorna il peso ogni tanto: serve per stimare le kcal.
 - **Progressi**: allenamenti a settimana, settimane consecutive, calendario, durata, kcal, fatica.
