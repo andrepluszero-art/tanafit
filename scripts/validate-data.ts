@@ -63,8 +63,21 @@ if (!result.success) {
       e.progression ? [e.id, ...Object.values(e.progression).filter((v) => v !== undefined)] : [],
     ),
   );
+  // A swap-only exercise is still picked when nothing else of its pattern fits the equipment: so
+  // one that is the only choice for some set of its equipment needs a cue too. (Which other
+  // exercises a plan can end on also depends on the session, so the profile tests check the plans.)
+  const onlyChoice = (e: (typeof exercises)[number]): boolean =>
+    e.equipment.some(
+      (owned) =>
+        !exercises.some(
+          (other) =>
+            !other.swapOnly &&
+            other.patterns.some((p) => e.patterns.includes(p)) &&
+            other.equipment.some((needed) => needed.every((item) => owned.includes(item))),
+        ),
+    );
   for (const e of exercises)
-    if ((!e.swapOnly || inChain.has(e.id)) && !(e.id in cues))
+    if ((!e.swapOnly || inChain.has(e.id) || onlyChoice(e)) && !(e.id in cues))
       errors.push(`voiceCues: ${e.id}: missing spoken explanation`);
 
   if (errors.length === 0) {

@@ -502,12 +502,12 @@
     },
     "warmup": "Riscaldati per 5 minuti: salta la corda o marcia sul posto, fai dei cerchi con le articolazioni, poi 10 squat e 10 piegamenti sulle braccia con le mani in rialzo.",
     "notice": {
-      "replaced": "{{name}} sostituito da {{other}}: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
-      "dropped": "{{name}} tolto: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
-      "easier": "{{name}} sostituito da {{other}}: la tua stima è sotto le ripetizioni minime, quindi parti dalla variante più facile.",
-      "restored": "{{name}} è tornato: hai raggiunto le ripetizioni massime con {{other}}. Riparti dal minimo.",
-      "covered": "{{name}} tolto: la tua stima è sotto le ripetizioni minime e la variante più facile, {{other}}, è già in questa sessione.",
-      "displaced": "{{name}} tolto: {{other}}, che hai misurato nel test, prende il suo posto nello stesso schema di movimento."
+      "replaced": "Al posto di {{name}} c'è {{other}}: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
+      "dropped": "Tolto: {{name}}. Il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
+      "easier": "Al posto di {{name}} c'è {{other}}: la tua stima è sotto le ripetizioni minime, quindi parti dalla variante più facile.",
+      "restored": "Di nuovo in programma: {{name}}. Hai raggiunto le ripetizioni massime con {{other}}, riparti dal minimo.",
+      "covered": "Tolto: {{name}}. La tua stima è sotto le ripetizioni minime e la variante più facile, {{other}}, è già in questa sessione.",
+      "displaced": "Tolto: {{name}}. {{other}} prende il suo posto nello stesso schema di movimento."
     },
     "card": {
       "position": "{{index}} · {{kind}}",
@@ -1005,7 +1005,7 @@
       "tenSeconds": "10 secondi",
       "cheer1": "Continua così",
       "cheer2": "Ottimo lavoro",
-      "cheer3": "Così, ci sei quasi",
+      "cheer3": "Bene, mantieni il ritmo",
       "cheer4": "Bene, un'altra fatta"
     },
     "keepAlive": {
@@ -1163,7 +1163,7 @@
       },
       "pull": {
         "title": "Trazioni",
-        "explain": "Appeso a una sbarra ben fissata, a mani ben salde, tira il mento sopra la sbarra e torna giù con le braccia distese. Quante ne fai con una buona tecnica? Se non ne fai, lascia zero e prosegui.",
+        "explain": "Appenditi a una sbarra ben fissata, con una presa salda, tira il mento sopra la sbarra e torna giù con le braccia distese. Quante ne fai con una buona tecnica? Se non ne fai, lascia zero e prosegui.",
         "row": {
           "title": "Rematore inverso",
           "explain": "Sotto una sbarra ben fissata, a un'altezza che ti permette di stare con il corpo in linea retta, tira il petto verso la sbarra. Quanti ne fai con una buona tecnica? Se non riesci, lascia zero o salta."

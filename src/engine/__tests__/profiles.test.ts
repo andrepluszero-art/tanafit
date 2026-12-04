@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { chainKey, zoneOf } from '@/data';
+import { cueFor } from '@/features/workout/cueFor';
 
 import { TIMED_MIN_SECONDS } from '../constants';
 import { levelsFromTest } from '../fitnessTest';
@@ -165,6 +166,16 @@ describe('profili di prova (spec v2 §6.6)', () => {
           if (zone === 'push' || zone === 'pull') totals[zone] += item.sets;
         }
       expect(totals.pull, `spinta ${totals.push}`).toBeGreaterThanOrEqual(totals.push);
+    });
+
+    it(`${name}: ogni esercizio del piano ha la spiegazione vocale`, () => {
+      const loaded = computeLoads(buildPlan(input, catalog), input, catalog);
+      const missing = new Set(
+        loaded.sessions
+          .flatMap((s) => s.items.map((i) => i.exerciseId))
+          .filter((id) => !cueFor(id, 'it')),
+      );
+      expect([...missing]).toEqual([]);
     });
 
     it(`${name}: prima settimana`, () => {

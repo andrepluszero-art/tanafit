@@ -507,7 +507,7 @@
       "easier": "{{name}} replaced by {{other}}: your estimate is below the minimum reps, so you start from the easier variant.",
       "restored": "{{name}} is back: you reached the maximum reps on {{other}}. Start again from the minimum.",
       "covered": "{{name}} left out: your estimate is below the minimum reps and the easier variant, {{other}}, is already in this session.",
-      "displaced": "{{name}} left out: {{other}}, which you measured in the test, takes its movement pattern."
+      "displaced": "Left out: {{name}}. {{other}} takes its movement pattern."
     },
     "card": {
       "position": "{{index}} · {{kind}}",
@@ -1005,7 +1005,7 @@
       "tenSeconds": "10 seconds",
       "cheer1": "Well done, keep going",
       "cheer2": "Great work",
-      "cheer3": "Nice, almost there",
+      "cheer3": "Nice, keep the pace",
       "cheer4": "Good, another one done"
     },
     "keepAlive": {

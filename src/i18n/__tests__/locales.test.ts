@@ -100,3 +100,31 @@ describe('locale resources', () => {
     }
   });
 });
+
+describe('neutral wording of the Italian texts', () => {
+  const italian = flatten(itLocale);
+  const text = (key: string) => italian.get(key) ?? '';
+
+  it('does not put an exercise name before a gendered participle', () => {
+    for (const key of ['replaced', 'dropped', 'easier', 'restored', 'covered', 'displaced'])
+      expect(text(`session.notice.${key}`)).not.toMatch(
+        /^\{\{name\}\} (tolto|sostituito|tornato|è tornato)/,
+      );
+  });
+
+  it('does not claim that a stepped-down exercise was measured in the test', () => {
+    expect(text('session.notice.displaced')).not.toMatch(/misurato/);
+    expect(flatten(en).get('session.notice.displaced')).not.toMatch(/measured/);
+  });
+
+  it('keeps the cheers neutral about how far along the workout is and who is speaking to', () => {
+    for (const n of [1, 2, 3, 4]) {
+      expect(text(`workout.speak.cheer${n}`)).not.toMatch(/quasi|bravo|brava/i);
+      expect(flatten(en).get(`workout.speak.cheer${n}`)).not.toMatch(/almost/i);
+    }
+  });
+
+  it('asks for the hang in the imperative', () => {
+    expect(text('onboarding.test.pull.explain')).not.toMatch(/^Appeso/);
+  });
+});
