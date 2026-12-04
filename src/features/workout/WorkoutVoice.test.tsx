@@ -88,7 +88,7 @@ describe('Workout voice', () => {
     installSpeech();
     begin();
     click('Next');
-    expect(said().at(-1)).toMatch(/^Dumbbell Bench Press\. Set 1 of 3\./);
+    expect(said().at(-1)).toMatch(/^Dumbbell Bench Press\. Set 1 of 2\./);
     expect(events.at(-2)).toBe('cancel');
   });
 

@@ -51,8 +51,8 @@ describe('FinishView', () => {
   it('does not store an absurd duration for a workout left open', () => {
     const startedAt = workoutDone(5 * 60);
     render(<FinishView session={session()} startedAt={startedAt} />);
-    // Twice the planned 44 minutes at most.
-    expect(useAppStore.getState().workouts[0]?.minutes).toBe(88);
+    // Twice the planned 45 minutes at most.
+    expect(useAppStore.getState().workouts[0]?.minutes).toBe(90);
   });
 
   it('uses the duration it is given when the workout is saved as it is', () => {

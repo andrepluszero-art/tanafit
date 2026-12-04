@@ -68,7 +68,7 @@ describe('PlanScreen', () => {
     for (const [value, label] of [
       ['6', 'exercises'],
       ['17', 'working sets'],
-      ['44′', 'with rest'],
+      ['45′', 'with rest'],
     ]) {
       expect(within(hero).getByText(label!).previousElementSibling).toHaveTextContent(value!);
     }
@@ -122,8 +122,8 @@ describe('PlanScreen', () => {
     expect(sessions).toHaveLength(3);
     expect(sessions[0]).toHaveAttribute('href', '#/session/2026-10-19');
     expect(sessions[0]).toHaveTextContent('Full body A');
-    expect(sessions[0]).toHaveTextContent('6 exercises · 17 sets · ~44 min');
-    expect(within(week(4)).getAllByRole('link')[0]).toHaveTextContent('6 exercises · 12 sets');
+    expect(sessions[0]).toHaveTextContent('6 exercises · 17 sets · ~45 min');
+    expect(within(week(4)).getAllByRole('link')[0]).toHaveTextContent('6 exercises · 13 sets');
   });
 
   it('ticks a session off, records it and moves on to the next one', async () => {
@@ -228,7 +228,7 @@ describe('PlanScreen', () => {
     expect(screen.getByRole('region', { name: 'Settimana 4' })).toHaveTextContent(
       'Scarico · meno serie, pesi più leggeri',
     );
-    expect(screen.getAllByText(/6 esercizi · 17 serie · ~44 min/)[0]).toBeInTheDocument();
+    expect(screen.getAllByText(/6 esercizi · 17 serie · ~45 min/)[0]).toBeInTheDocument();
   });
 });
 
@@ -346,13 +346,13 @@ describe('PlanScreen: the Today card', () => {
   it('says what to do today, with duration and number of exercises', () => {
     vi.setSystemTime(new Date(2026, 9, 19, 12));
     render(<PlanScreen />);
-    expect(card()).toHaveTextContent('Today: Full body A, 44 min, 6 exercises');
+    expect(card()).toHaveTextContent('Today: Full body A, 45 min, 6 exercises');
     atEnd();
   });
 
   it('shows the next session with its date when nothing is planned today', () => {
     render(<PlanScreen />);
-    expect(card()).toHaveTextContent('Next: Full body A, Mon, Oct 19, 44 min, 6 exercises');
+    expect(card()).toHaveTextContent('Next: Full body A, Mon, Oct 19, 45 min, 6 exercises');
     // No other session in this week: nothing to change.
     expect(within(card()).queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
     expect(within(card()).getByRole('button', { name: 'See the full plan' })).toBeVisible();

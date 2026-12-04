@@ -9,7 +9,8 @@ import { WorkoutScreen } from './WorkoutScreen';
 
 vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
 
-// The sample plan starts on Monday 2026-10-19 with "Full body A" (17 sets, 6 exercises).
+// The sample plan starts on Monday 2026-10-19 with "Full body A" (17 sets, 6 exercises: squat 3,
+// bench press 2, row 4, deadlift 3, pullover 3, plank 2).
 const FIRST = '2026-10-19';
 const state = () => useAppStore.getState().state;
 const logs = () => useAppStore.getState().setLogs[FIRST];
@@ -194,14 +195,12 @@ describe('WorkoutScreen: logging a set', () => {
   });
 
   it('ends the workout with the saved end screen after the very last set', () => {
-    const done = Object.fromEntries(
-      [
-        'Goblet_Squat',
-        'Dumbbell_Bench_Press',
-        'One-Arm_Dumbbell_Row',
-        'Stiff-Legged_Dumbbell_Deadlift',
-      ].map((id) => [id, [6, 6, 6]]),
-    );
+    const done = {
+      Goblet_Squat: [6, 6, 6],
+      Dumbbell_Bench_Press: [6, 6],
+      'One-Arm_Dumbbell_Row': [6, 6, 6, 6],
+      'Stiff-Legged_Dumbbell_Deadlift': [6, 6, 6],
+    };
     useAppStore.setState({
       setLogs: {
         [FIRST]: { ...done, 'Straight-Arm_Dumbbell_Pullover': [6, 6, null], Plank: [30, 30] },
@@ -280,7 +279,7 @@ describe('WorkoutScreen: reopening', () => {
     click('Save it as it is');
     expect(state().active).toBeNull();
     expect(useAppStore.getState().workouts).toHaveLength(1);
-    expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 44 });
+    expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 45 });
   });
 
   it('after 12 hours "Discard" asks first, then drops the workout and the sets already logged', () => {
@@ -328,7 +327,9 @@ describe('WorkoutScreen: leaving', () => {
 describe('WorkoutScreen: skipping an exercise and correcting the last set', () => {
   const sixes = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, [6, 6, 6]]));
   const allButSquat = {
-    ...sixes(['Dumbbell_Bench_Press', 'One-Arm_Dumbbell_Row', 'Stiff-Legged_Dumbbell_Deadlift']),
+    ...sixes(['Stiff-Legged_Dumbbell_Deadlift']),
+    Dumbbell_Bench_Press: [6, 6],
+    'One-Arm_Dumbbell_Row': [6, 6, 6, 6],
     Plank: [30, 30],
   };
   const failSquat = () => {

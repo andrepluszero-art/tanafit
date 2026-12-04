@@ -23,7 +23,7 @@ describe('SessionScreen: overview', () => {
     expect(screen.getByText('Set 1 of 17')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Week 1 · Introduction · 17 working sets · Squat & chest press focus · Mon, Oct 19 · about 44 min',
+        'Week 1 · Introduction · 17 working sets · Squat & chest press focus · Mon, Oct 19 · about 45 min',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('3 reps in reserve.')).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe('SessionScreen: overview', () => {
 
   it('explains a deload session differently', () => {
     render(<SessionScreen sessionId="2026-11-09" />);
-    expect(screen.getByText(/^Week 4 · Deload · 12 working sets/)).toBeInTheDocument();
+    expect(screen.getByText(/^Week 4 · Deload · 13 working sets/)).toBeInTheDocument();
     expect(screen.getByText('Deload.')).toBeInTheDocument();
     expect(screen.getByText(/about 90% of the calculated weight/)).toBeInTheDocument();
   });

@@ -98,7 +98,7 @@ describe('ExercisesScreen: overview', () => {
     expect(detail).toHaveTextContent('The pectoralis major.');
     expect(detail).toHaveTextContent('10–20');
     expect(within(detail).getByText('planned a week').previousElementSibling).toHaveTextContent(
-      '9.5',
+      '8.5',
     );
     expect(within(detail).getByText('since trained').previousElementSibling).toHaveTextContent('—');
     expect(
