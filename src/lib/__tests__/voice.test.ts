@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cancel, isVoiceAvailable, speak } from '../voice';
+import { cancel, isVoiceAvailable, setVoicePref, speak, voicesFor } from '../voice';
 
 class FakeUtterance {
   voice: unknown = null;
@@ -8,7 +8,9 @@ class FakeUtterance {
   constructor(public text: string) {}
 }
 
-function fake(voices: { lang: string; name: string }[] = []) {
+type V = { lang: string; name: string; voiceURI?: string; localService?: boolean };
+
+function fake(voices: V[] = []) {
   const events: string[] = [];
   const spoken: FakeUtterance[] = [];
   vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
@@ -23,7 +25,10 @@ function fake(voices: { lang: string; name: string }[] = []) {
   return { events, spoken };
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setVoicePref(null);
+});
 
 describe('voice', () => {
   it('cancels the previous announcement before a new one', () => {
@@ -44,6 +49,35 @@ describe('voice', () => {
     expect(spoken[0]?.voice).toBe(voices[1]);
     speak('hi', { lang: 'de-DE' });
     expect(spoken[1]?.voice).toBeNull();
+  });
+
+  it('picks the better Italian voice and never a novelty one (iOS)', () => {
+    const voices = [
+      { lang: 'it-IT', name: 'Grandma (Italiano (Italia))', voiceURI: 'g', localService: true },
+      { lang: 'it-IT', name: 'Alice', voiceURI: 'a', localService: true },
+      { lang: 'it-IT', name: 'Alice (Enhanced)', voiceURI: 'ae', localService: true },
+      { lang: 'it-IT', name: 'Google italiano', voiceURI: 'gi', localService: false },
+    ];
+    const { spoken } = fake(voices);
+    speak('ciao', { lang: 'it-IT' });
+    expect(spoken[0]?.voice).toBe(voices[2]);
+    expect(
+      voicesFor(voices as unknown as SpeechSynthesisVoice[], 'it-IT').map((v) => v.name),
+    ).toEqual(['Alice (Enhanced)', 'Alice', 'Google italiano', 'Grandma (Italiano (Italia))']);
+  });
+
+  it('uses the voice chosen in the settings while it is installed', () => {
+    const voices = [
+      { lang: 'it-IT', name: 'Alice (Enhanced)', voiceURI: 'ae' },
+      { lang: 'it-IT', name: 'Luca', voiceURI: 'l' },
+    ];
+    const { spoken } = fake(voices);
+    setVoicePref('l');
+    speak('ciao', { lang: 'it-IT' });
+    expect(spoken[0]?.voice).toBe(voices[1]);
+    setVoicePref('gone');
+    speak('ciao', { lang: 'it-IT' });
+    expect(spoken[1]?.voice).toBe(voices[0]);
   });
 
   it('reports whether speech exists', () => {

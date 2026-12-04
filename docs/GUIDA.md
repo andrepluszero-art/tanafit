@@ -92,7 +92,15 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      esercizi a tempo "Via", "3, 2, 1" e "Fine"; nel recupero "Recupero 90 secondi", "10 secondi" e
      "3, 2, 1"; ogni tanto una breve parola di incoraggiamento (mai durante il conto alla rovescia).
      **Tieni lo schermo acceso**: a schermo bloccato voce e timer possono fermarsi. La scelta resta
-     salvata. Le spiegazioni parlate dei singoli esercizi arrivano più avanti.
+     salvata. Alla prima serie di ogni esercizio la voce dice anche una spiegazione breve (solo in
+     italiano).
+   - **Quale voce**: l'app sceglie da sola la voce italiana migliore installata sul telefono. In
+     Impostazioni → Allenamento → **Voce della guida** puoi sceglierne un'altra e sentirla con
+     **Prova**. Su iPhone la voce di base può suonare male: scaricane una migliore da Impostazioni
+     → Accessibilità → Contenuto letto → Voci → Italiano (scegli una voce «Migliorata» o
+     «Premium»), poi chiudi e riapri TanaFit.
+   - **Foto**: ogni esercizio mostra le foto della posizione di partenza e di arrivo, anche durante
+     il recupero (quelle dell'esercizio che segue). Toccale per vederle a schermo intero.
    - **Schermo acceso**: durante l'allenamento l'app chiede al telefono di non spegnere lo schermo
      (anche al ritorno nell'app, se esci e rientri). In Impostazioni → Allenamento c'è una prova
      **sperimentale** (spenta di default) che riproduce un audio muto in loop per provare a tenere

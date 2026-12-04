@@ -374,7 +374,12 @@
       "off": "No",
       "theme": "Tema durante l'allenamento",
       "themeApp": "Come l'app",
-      "themeDark": "Sempre scuro"
+      "themeDark": "Sempre scuro",
+      "voice": "Voce della guida",
+      "voiceAuto": "Automatica (la migliore installata)",
+      "voiceTry": "Prova",
+      "voiceSample": "Squat a corpo libero. Serie 1 di 3. 10 ripetizioni.",
+      "voiceHint": "Su iPhone puoi scaricare una voce migliore: Impostazioni → Accessibilità → Contenuto letto → Voci → Italiano, scegli una voce «Migliorata» o «Premium», poi riapri l'app."
     }
   },
   "plan": {

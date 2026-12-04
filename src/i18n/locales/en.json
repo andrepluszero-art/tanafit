@@ -374,7 +374,12 @@
       "off": "No",
       "theme": "Theme during the workout",
       "themeApp": "Like the app",
-      "themeDark": "Always dark"
+      "themeDark": "Always dark",
+      "voice": "Guide voice",
+      "voiceAuto": "Automatic (the best installed)",
+      "voiceTry": "Try",
+      "voiceSample": "Bodyweight squat. Set 1 of 3. 10 reps.",
+      "voiceHint": "On iPhone you can download a better voice: Settings → Accessibility → Spoken Content → Voices, pick an “Enhanced” or “Premium” voice, then reopen the app."
     }
   },
   "plan": {

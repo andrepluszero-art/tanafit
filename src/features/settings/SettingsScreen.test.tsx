@@ -404,3 +404,49 @@ describe('SettingsScreen: workout theme', () => {
     expect(localStorage.getItem('tanafit.workoutTheme')).toBeNull();
   });
 });
+
+describe('SettingsScreen: workout voice', () => {
+  it('lists the installed voices, best first, remembers the choice and plays a sample', async () => {
+    const spoken: { text: string; voice: unknown }[] = [];
+    const voices = [
+      { lang: 'en-US', name: 'Grandpa', voiceURI: 'gp', localService: true },
+      { lang: 'en-US', name: 'Samantha', voiceURI: 's', localService: true },
+      { lang: 'en-US', name: 'Ava (Premium)', voiceURI: 'ap', localService: true },
+    ];
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        voice: unknown = null;
+        lang = '';
+        constructor(public text: string) {}
+      },
+    );
+    vi.stubGlobal('speechSynthesis', {
+      cancel: () => {},
+      speak: (u: { text: string; voice: unknown }) => spoken.push(u),
+      getVoices: () => voices,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+    try {
+      render(<SettingsScreen />);
+      const panel = section('Workout');
+      const picker = within(panel).getByRole('combobox', { name: 'Guide voice' });
+      expect(picker).toHaveTextContent('Automatic (the best installed)');
+      await userEvent.click(picker);
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+        'Automatic (the best installed)',
+        'Ava (Premium)',
+        'Samantha',
+        'Grandpa',
+      ]);
+      await userEvent.click(screen.getByRole('option', { name: 'Samantha' }));
+      expect(localStorage.getItem('tanafit.voice')).toBe('s');
+      await userEvent.click(within(panel).getByRole('button', { name: 'Try' }));
+      expect(spoken.at(-1)).toMatchObject({ voice: voices[1] });
+    } finally {
+      vi.unstubAllGlobals();
+      localStorage.removeItem('tanafit.voice');
+    }
+  });
+});
