@@ -1,6 +1,8 @@
 import type { LoadedItem, LoadedSession } from '@/engine';
 import type { Person, SetLogs } from '@/store';
 
+export { type LastSet, restLeft } from '@/engine';
+
 /** The two people, in the order they take their turns within a set. */
 export const PEOPLE: readonly Person[] = ['me', 'p2'];
 
@@ -125,17 +127,6 @@ export function enterSlot(
 ): Turn | null {
   const inSlot = turns.filter((turn) => turn.slot === slot);
   return inSlot.find((turn) => !isDone(turn, sessionId, logs, skipped)) ?? inSlot.at(-1) ?? null;
-}
-
-/** When a person's last set ended and how long they should rest after it. */
-export type LastSet = { at: number; rest: number };
-
-/**
- * Seconds a person still has to wait before their next set: the rest planned after their last set,
- * minus what already passed (the other's set was their rest). Zero when there is nothing to wait.
- */
-export function restLeft(last: LastSet | undefined, now: number): number {
-  return last ? Math.max(0, Math.ceil(last.rest - (now - last.at) / 1000)) : 0;
 }
 
 /** The time now, in milliseconds (kept apart so that the screen only reads the clock in handlers). */

@@ -272,6 +272,17 @@ describe('PairWorkoutScreen: turns', () => {
     expect(within(screen.getByRole('timer')).getByText('0:10')).toBeVisible();
   });
 
+  it('measures the rest of the first exercise on the clock when the pair comes back to it', () => {
+    begin();
+    doSet(); // Andrea, first exercise, set 1 (time 0)
+    doSet(); // Giulia, first exercise, set 1
+    advance(30);
+    doSet(); // Andrea, second exercise, set 1 (time 30 s)
+    doSet(); // Giulia, second exercise, set 1
+    // Back to Andrea's first exercise: 105 s of rest since his last set there, 30 s have passed
+    expect(within(screen.getByRole('timer')).getByText('1:15')).toBeVisible();
+  });
+
   it('goes in turns: A1 me, A1 partner, A2 me, A2 partner, then back to A1 me', () => {
     begin();
     const order: { who: string; name: string }[] = [];

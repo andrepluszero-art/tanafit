@@ -363,6 +363,26 @@ describe('WorkoutScreen: logging a set', () => {
     expect(screen.getAllByText('Exercise 3 of 6').length).toBeGreaterThan(0);
   });
 
+  it('measures the rest of the first exercise of a pair on the clock, not on estimates', () => {
+    begin();
+    click('All done (6)'); // squat, set 1: rests 1:45
+    click('Skip');
+    advance(60); // the bench press set takes a full minute
+    click(/^All done/);
+    expect(screen.getByRole('timer')).toHaveTextContent('0:45');
+    expect(screen.getByRole('timer')).toHaveTextContent('Next: Dumbbell Goblet Squat');
+  });
+
+  it('goes straight back to the first exercise when its rest already passed on the clock', () => {
+    begin();
+    click('All done (6)');
+    click('Skip');
+    advance(110);
+    click(/^All done/);
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
+  });
+
   it('ends the workout with the saved end screen after the very last set', () => {
     const done = {
       Goblet_Squat: [6, 6, 6],

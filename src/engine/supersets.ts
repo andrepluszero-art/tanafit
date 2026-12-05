@@ -130,6 +130,31 @@ export function restAfterSet(
   return position === 0 ? TIMING.supersetSwitch : returnWait(a, b);
 }
 
+/** When a set ended and how long its exercise must rest after it. */
+export type LastSet = { at: number; rest: number };
+
+/**
+ * Seconds still to wait before a set, measured on the clock: the rest planned after the last set of
+ * the exercise (or of the person), minus what already passed. Zero when there is nothing to wait.
+ */
+export function restLeft(last: LastSet | undefined, now: number): number {
+  return last ? Math.max(0, Math.ceil(last.rest - (now - last.at) / 1000)) : 0;
+}
+
+/**
+ * Seconds to wait before going to the other exercise of a pair, on real time: that exercise must
+ * have rested its planned time since its own last set (`mateLast`, at the time of the call). Going
+ * from the first to the second exercise there is also the short switch.
+ */
+export function restBeforeMate(
+  position: 0 | 1,
+  mateLast: LastSet | undefined,
+  now: number,
+): number {
+  const left = restLeft(mateLast, now);
+  return position === 0 ? Math.max(TIMING.supersetSwitch, left) : left;
+}
+
 /** Seconds of a block of two exercises done in alternation: sets, switches and waits, no set-up. */
 export function alternatingSeconds(a: BlockSide, b: BlockSide): number {
   const rounds = Math.min(a.sets, b.sets);

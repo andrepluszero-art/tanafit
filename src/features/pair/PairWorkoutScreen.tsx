@@ -6,10 +6,9 @@ import { Dialog } from '@/components/Dialog';
 import { Muted } from '@/components/Layout';
 import {
   buildWarmUp,
-  itemSide,
   type LoadedSession,
   nextSetTarget,
-  restAfterSet,
+  restBeforeMate,
   warmCoolSeconds,
 } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
@@ -195,6 +194,8 @@ function PairWorkout({
   const [last, setLast] = useState<{ pos: TurnPos; upcoming: TurnPos; after: string } | null>(null);
   // When each person's last set ended and the rest planned after it: one's set is the other's rest.
   const lastSet = useRef<Partial<Record<Person, LastSet>>>({});
+  // When each exercise of each person last ended, to measure the planned rest on the clock.
+  const ends = useRef<Record<string, LastSet>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [discarding, setDiscarding] = useState(false);
@@ -526,20 +527,22 @@ function PairWorkout({
   const mateExercise = mateItem && CATALOG.byId.get(mateItem.exerciseId);
 
   /**
-   * Rest planned after a set of this person: the short switch inside a pair, the wait that keeps
-   * the planned rest of both exercises after the second one, the normal rest when the other
-   * exercise has no sets left for them. The other person's set counts as rest on top of it.
+   * Rest after a set of this person, measured on the clock: inside a pair the other exercise waits
+   * for its own planned rest since its last set (at least the short switch going to the second),
+   * the normal rest when the other exercise has no sets left for them. The other person's set counts as rest on top of it.
    */
   const restAfter = (skippedNow: PairSkipped, logsAfter: PairLogs): number => {
     if (mate === undefined || !mateItem || !mateExercise) return item.rest;
     const otherLeft =
       !skippedNow[person].includes(mateItem.exerciseId) &&
       logsOf(logsAfter[person], session.id, mateItem).some((done) => done === null);
-    const mine = itemSide(item, exercise);
-    const theirs = itemSide(mateItem, mateExercise);
-    return turn.slot < mate
-      ? restAfterSet(0, mine, theirs, otherLeft)
-      : restAfterSet(1, theirs, mine, otherLeft);
+    if (!otherLeft) return item.rest;
+    // Real time: the other exercise of the pair must have rested its planned time since its own last set.
+    return restBeforeMate(
+      turn.slot < mate ? 0 : 1,
+      ends.current[`${person}:${mateItem.exerciseId}`],
+      clock(),
+    );
   };
 
   const logsNow = (): PairLogs => {
@@ -568,7 +571,9 @@ function PairWorkout({
     if (skippedNow !== skipped) setSkipped(skippedNow);
     personActions.logSet(session.id, item.exerciseId, turn.set, value, still);
     const logsAfter = logsNow();
-    lastSet.current[person] = { at: clock(), rest: restAfter(skippedNow, logsAfter) };
+    const endedAt = clock();
+    lastSet.current[person] = { at: endedAt, rest: restAfter(skippedNow, logsAfter) };
+    ends.current[`${person}:${item.exerciseId}`] = { at: endedAt, rest: item.rest };
     const next = nextOpenTurn(turns, session.id, logsAfter, skippedNow, indexOfPos(turns, pos) + 1);
     if (!next) {
       // Every set is logged: the workout ends here, saved and with what changes next time.

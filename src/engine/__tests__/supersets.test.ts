@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { requireExercise, zoneOf } from '@/data';
 
 import { SUPERSET_EXTRA_VOLUME, TIMING } from '../constants';
-import { buildPlan, repRange, restSeconds, sessionSeconds, setSeconds } from '../plan';
+import { buildPlan, itemSide, repRange, restSeconds, sessionSeconds, setSeconds } from '../plan';
 import {
   alternatingSeconds,
   loadsSpine,
   pairBlocks,
   restAfterSet,
+  restBeforeMate,
+  restLeft,
   returnWait,
   staysStraight,
 } from '../supersets';
@@ -259,5 +261,32 @@ describe('alternatingSeconds', () => {
   it('after a set whose mate has no sets left the rest is the normal one', () => {
     expect(restAfterSet(0, a, b, false)).toBe(90);
     expect(restAfterSet(1, a, b, false)).toBe(60);
+  });
+});
+
+describe('rest measured on the clock', () => {
+  it('is the planned rest minus the time since the last set, never negative', () => {
+    expect(restLeft(undefined, 5000)).toBe(0);
+    expect(restLeft({ at: 0, rest: 105 }, 60_000)).toBe(45);
+    expect(restLeft({ at: 0, rest: 105 }, 200_000)).toBe(0);
+  });
+
+  it('going to the second exercise of a pair keeps at least the short switch', () => {
+    expect(restBeforeMate(0, undefined, 0)).toBe(TIMING.supersetSwitch);
+    expect(restBeforeMate(0, { at: 0, rest: 105 }, 20_000)).toBe(85);
+    expect(restBeforeMate(1, { at: 0, rest: 105 }, 100_000)).toBe(5);
+    expect(restBeforeMate(1, { at: 0, rest: 105 }, 200_000)).toBe(0);
+  });
+
+  it('uses the prescribed seconds of a timed exercise for its set length', () => {
+    const plank = requireExercise('Plank');
+    const rest = { sets: 2, rest: 60, reps: { min: 10, target: 12, max: 15 } };
+    const planned = itemSide({ ...rest }, plank).setSeconds;
+    const prescribed = itemSide(
+      { ...rest, prescription: { type: 'timed', seconds: 20, capacity: 30, edited: false } },
+      plank,
+    ).setSeconds;
+    expect(prescribed).toBe(setSeconds(plank, 12, 20));
+    expect(prescribed).not.toBe(planned);
   });
 });

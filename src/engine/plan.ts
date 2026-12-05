@@ -37,6 +37,7 @@ import type {
   IsoDate,
   OwnedEquipment,
   Plan,
+  Prescription,
   RepRange,
   Session,
   SlotKey,
@@ -81,17 +82,21 @@ export function restSeconds(exercise: Exercise, goal: Goal): number {
 
 /** What the alternating-sets time model needs of a planned item. */
 export function itemSide(
-  item: { sets: number; rest: number; reps: RepRange },
+  item: { sets: number; rest: number; reps: RepRange; prescription?: Prescription },
   exercise: Exercise,
 ): BlockSide {
-  return { sets: item.sets, setSeconds: setSeconds(exercise, item.reps.target), rest: item.rest };
+  const p = item.prescription;
+  // The prescribed reps or seconds when the item has them, else the target of the range.
+  const seconds = p?.type === 'timed' ? p.seconds : undefined;
+  const reps = p && p.type !== 'timed' ? p.reps : item.reps.target;
+  return { sets: item.sets, setSeconds: setSeconds(exercise, reps, seconds), rest: item.rest };
 }
 
-/** Estimated duration of one working set, in seconds. */
-export function setSeconds(exercise: Exercise, reps: number): number {
+/** Estimated duration of one working set, in seconds. `seconds`: the prescribed hold of a timed exercise. */
+export function setSeconds(exercise: Exercise, reps: number, seconds?: number): number {
   const work =
     exercise.type === 'timed'
-      ? exercise.baseline * TIMING.holdFraction
+      ? (seconds ?? exercise.baseline * TIMING.holdFraction)
       : reps * TIMING.secondsPerRep;
   return (work + TIMING.setOverhead) * (exercise.unilateral ? 2 : 1);
 }

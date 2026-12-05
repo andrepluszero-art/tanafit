@@ -7,16 +7,17 @@ import { Muted } from '@/components/Layout';
 import {
   buildWarmUp,
   type IsoDate,
-  itemSide,
+  type LastSet,
   type LoadedSession,
   mateIndex,
   nextSetTarget,
-  restAfterSet,
+  restBeforeMate,
   warmCoolSeconds,
 } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { PartnerOpenChoice } from '@/features/pair/PartnerOpenChoice';
+import { clock } from '@/features/pair/turns';
 import { usePartnerOpen } from '@/features/person/useCouple';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { DiscardDialog } from '@/features/session/DiscardDialog';
@@ -198,6 +199,8 @@ function Workout({
   } | null>(null);
   // Exercises skipped in this workout: out of the order of sets and of the end, nothing logged for them.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
+  // When each exercise last ended and its planned rest: the rest is measured on the clock.
+  const ends = useRef<Record<string, LastSet>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [discarding, setDiscarding] = useState(false);
@@ -440,17 +443,15 @@ function Workout({
   const mateItem = mate === undefined ? undefined : session.items[mate];
   const mateExercise = mateItem && CATALOG.byId.get(mateItem.exerciseId);
 
-  /** Rest after a set of this exercise: the short switch inside a pair, else its normal rest. */
-  const restAfter = (logsNow: SetLogs, still: readonly string[]): number => {
-    if (mate === undefined || !mateItem || !mateExercise) return item.rest;
-    const otherLeft =
-      !still.includes(mateItem.exerciseId) &&
-      logsOf(logsNow, session.id, mateItem).some((done) => done === null);
-    const mine = itemSide(item, exercise);
-    const theirs = itemSide(mateItem, mateExercise);
-    return pos.ex < mate
-      ? restAfterSet(0, mine, theirs, otherLeft)
-      : restAfterSet(1, theirs, mine, otherLeft);
+  /**
+   * Rest before the set that comes next, measured on the clock and not on estimates: inside a pair
+   * the other exercise waits for its own planned rest since its last set (at least the short switch
+   * going to the second one); otherwise the normal rest of this exercise.
+   */
+  const restBefore = (upcoming: Position, now: number): number => {
+    const up = session.items[upcoming.ex];
+    if (mate === undefined || upcoming.ex !== mate || !up) return item.rest;
+    return restBeforeMate(pos.ex < mate ? 0 : 1, ends.current[up.exerciseId], now);
   };
 
   const log = (value: number) => {
@@ -458,6 +459,7 @@ function Workout({
     const still = skipped.filter((id) => id !== item.exerciseId);
     if (still.length !== skipped.length) setSkipped(still);
     actions.logSet(session.id, item.exerciseId, pos.set, value, still);
+    const endedAt = clock();
     const logsNow = useAppStore.getState().setLogs;
     const upcoming = nextOpen(session, logsNow, pos, still, true);
     if (!upcoming) {
@@ -472,7 +474,8 @@ function Workout({
       return;
     }
     const after = afterText(pos, logsNow);
-    const restTime = restAfter(logsNow, still);
+    const restTime = restBefore(upcoming, endedAt);
+    ends.current[item.exerciseId] = { at: endedAt, rest: item.rest };
     setLast({ pos, upcoming, after, rest: restTime });
     // What the next set will be: lowered when the last set of that exercise fell far short.
     const up = session.items[upcoming.ex];
@@ -504,8 +507,13 @@ function Workout({
         : null,
     );
     setPos(upcoming);
-    rest.start(restTime, { title: '', detail: after });
-    setPhase('rest');
+    if (restTime > 0) {
+      rest.start(restTime, { title: '', detail: after });
+      setPhase('rest');
+    } else {
+      rest.stop();
+      setPhase('work');
+    }
   };
 
   const go = (ex: number) => {
@@ -610,8 +618,10 @@ function Workout({
               variant="ghost"
               onClick={() => {
                 setPos(last.upcoming);
-                rest.start(last.rest, { title: '', detail: last.after });
-                setPhase('rest');
+                if (last.rest > 0) {
+                  rest.start(last.rest, { title: '', detail: last.after });
+                  setPhase('rest');
+                } else setPhase('work');
               }}
             >
               {t('workout.run.carryOn')}
