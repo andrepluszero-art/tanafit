@@ -100,6 +100,11 @@
   font-size: 1.5rem;
 }
 
+/* A long label ("Inizia il riscaldamento (5 min)") stays within two lines at 360 px. */
+.mainLong {
+  font-size: var(--display-s);
+}
+
 /* The main button and what goes with it stay at the bottom of the screen, never scrolled away (stima). */
 .confirm {
   position: sticky;

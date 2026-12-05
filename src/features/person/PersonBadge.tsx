@@ -22,8 +22,10 @@ export function PersonBand({ person, prefix }: { person: PersonLabel; prefix?: s
       <span className={styles.bandInitial} aria-hidden="true">
         {person.initial}
       </span>
-      {prefix && <span>{prefix}</span>}
-      <span className={styles.bandName}>{person.name}</span>
+      <span className={styles.bandText}>
+        {prefix && <span className={styles.bandPrefix}>{prefix}</span>}
+        <span className={styles.bandName}>{person.name}</span>
+      </span>
     </p>
   );
 }

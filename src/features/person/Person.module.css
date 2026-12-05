@@ -64,6 +64,18 @@
   border-radius: 50%;
 }
 
+.bandText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* "Turn of" over the name: a clean two-line stack instead of two words pulled apart. */
+.bandPrefix {
+  font-size: var(--text-caption);
+  line-height: 1.2;
+}
+
 .bandName {
   overflow-wrap: anywhere;
 }

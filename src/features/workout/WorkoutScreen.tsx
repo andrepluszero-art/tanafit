@@ -23,6 +23,7 @@ import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { DiscardDialog } from '@/features/session/DiscardDialog';
 import { SessionNotices } from '@/features/session/SessionNotices';
 import { useRestTimer } from '@/features/session/useRestTimer';
+import { cx } from '@/lib/cx';
 import { getKeepAlive, useKeepAlive } from '@/lib/keepAlive';
 import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
@@ -299,7 +300,7 @@ function Workout({
         </Button>
         <Button
           variant="primary"
-          className={styles.main}
+          className={cx(styles.main, styles.mainLong)}
           onClick={() => begin(warmUp.moves.length > 0 ? 'moves' : 'light')}
         >
           {t('workout.warmup.start', { minutes: warmMinutes })}

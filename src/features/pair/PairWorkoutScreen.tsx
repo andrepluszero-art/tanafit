@@ -34,6 +34,7 @@ import {
   MAX_SET,
   RESUME_HOURS,
 } from '@/features/workout/WorkoutScreen';
+import { cx } from '@/lib/cx';
 import { getKeepAlive, useKeepAlive } from '@/lib/keepAlive';
 import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
@@ -352,7 +353,7 @@ function PairWorkout({
         </Button>
         <Button
           variant="primary"
-          className={styles.main}
+          className={cx(styles.main, styles.mainLong)}
           onClick={() => begin(warmUp.moves.length > 0 ? 'moves' : 'light')}
         >
           {t('workout.warmup.start', { minutes: warmMinutes })}

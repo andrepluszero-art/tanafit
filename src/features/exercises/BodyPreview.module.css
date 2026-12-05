@@ -1,16 +1,21 @@
+/* On its own panel and with a darker body than the muscle map: the figure stands out (3:1) in light and dark. */
 .preview {
   display: block;
+  box-sizing: border-box;
   flex: none;
   width: 5.5rem;
   height: auto;
+  padding: var(--space-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-m);
 }
 
 .body {
-  fill: var(--body);
+  fill: var(--ink-muted);
 }
 
 .hair {
-  fill: var(--body-hair);
+  fill: var(--ink);
 }
 
 .zone {
