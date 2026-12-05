@@ -13,7 +13,10 @@ import type { Goal } from './types';
  */
 
 /** What the pairing needs of an exercise. */
-export type Pairable = Pick<Exercise, 'primary' | 'secondary' | 'patterns' | 'type' | 'compound'>;
+export type Pairable = Pick<
+  Exercise,
+  'primary' | 'secondary' | 'patterns' | 'type' | 'compound' | 'equipment'
+>;
 
 type Side = 'push' | 'pull' | 'lower' | 'core';
 
@@ -32,6 +35,20 @@ export function staysStraight(exercise: Pairable, goal: Goal): boolean {
 }
 
 /**
+ * Exercises that load the spine under weight: weighted compound lifts of the legs and the back of
+ * the body (squats, deadlifts, swings, lunges, hip thrusts) and the standing overhead presses
+ * (the seated ones need a bench or a box). A core exercise never goes next to them: a plank or a
+ * side bridge between two heavy lifts would be done on a tired, loaded trunk.
+ */
+export function loadsSpine(exercise: Pairable): boolean {
+  if (exercise.type !== 'weighted' || !exercise.compound) return false;
+  const zone = sideOf(exercise);
+  if (zone === 'lower') return true;
+  const seated = exercise.equipment.every((set) => set.includes('bench') || set.includes('box'));
+  return exercise.patterns.includes('push_vertical') && !seated;
+}
+
+/**
  * Rank of a pair, lower is better: push with pull, then lower body with upper body, then core with
  * anything; -1 when the two should not be alternated. They never share a primary muscle, and the
  * primary muscle of one is not a main secondary of the other (bench press and triceps extension).
@@ -42,6 +59,7 @@ function score(a: Pairable, b: Pairable): number {
   if (shares(a, b) || loads(a, b) || loads(b, a)) return -1;
   const [sa, sb] = [sideOf(a), sideOf(b)];
   if (sa === 'core' && sb === 'core') return -1;
+  if ((sa === 'core' && loadsSpine(b)) || (sb === 'core' && loadsSpine(a))) return -1;
   if ((sa === 'push' && sb === 'pull') || (sa === 'pull' && sb === 'push')) return 0;
   if (sa === 'core' || sb === 'core') return 2;
   return (sa === 'lower') !== (sb === 'lower') ? 1 : -1;
@@ -50,7 +68,9 @@ function score(a: Pairable, b: Pairable): number {
 /**
  * The blocks of a session, as indexes in the order given: a block of two is done in alternation, a
  * block of one is done in a row. Greedy, in session order: each exercise takes the best partner
- * after it. Exercises that cannot be paired well stay alone.
+ * after it. Exercises that cannot be paired well stay alone. A core exercise is never moved before
+ * a spine-loading lift: it pairs only when no such lift comes after the pair's first position, so
+ * otherwise it stays alone at its own place.
  */
 export function pairBlocks(exercises: readonly Pairable[], goal: Goal): number[][] {
   const taken = new Set<number>();
@@ -64,6 +84,11 @@ export function pairBlocks(exercises: readonly Pairable[], goal: Goal): number[]
       for (let j = i + 1; j < exercises.length; j++) {
         const other = exercises[j];
         if (taken.has(j) || !other || staysStraight(other, goal)) continue;
+        if (
+          (sideOf(exercise) === 'core' || sideOf(other) === 'core') &&
+          exercises.some((x, k) => k > i && loadsSpine(x))
+        )
+          continue;
         const s = score(exercise, other);
         if (s >= 0 && s < bestScore) {
           best = j;

@@ -6,6 +6,7 @@ import { SUPERSET_EXTRA_VOLUME, TIMING } from '../constants';
 import { buildPlan, repRange, restSeconds, sessionSeconds, setSeconds } from '../plan';
 import {
   alternatingSeconds,
+  loadsSpine,
   pairBlocks,
   restAfterSet,
   returnWait,
@@ -64,6 +65,50 @@ describe('alternating sets in the plan', () => {
         expect(y.primary.filter((m) => x.secondary.includes(m))).toEqual([]);
       }
     }
+  });
+
+  it.each(inputs)('%s: no core exercise before or next to a spine-loading lift', (_, input) => {
+    for (const [, template] of templatesOf(input)) {
+      const items = template.items.map((item) => requireExercise(item.exerciseId));
+      const lastSpine = items.findLastIndex(loadsSpine);
+      items.forEach((e, i) => {
+        if (zoneOf(e) === 'core') expect(i).toBeGreaterThan(lastSpine);
+      });
+      for (const pair of pairsOf(template.items)) {
+        const [x, y] = pair.map((i) => items[i]!);
+        const cores = [x, y].filter((e) => zoneOf(e!) === 'core');
+        if (cores.length) expect([x, y].some((e) => loadsSpine(e!))).toBe(false);
+      }
+    }
+  });
+
+  it('a core hold never pairs with squats, hinges, swings or standing presses', () => {
+    const core = requireExercise('Plank');
+    for (const id of [
+      'Barbell_Squat',
+      'Goblet_Squat',
+      'Barbell_Deadlift',
+      'Romanian_Deadlift',
+      'One-Arm_Kettlebell_Swings',
+      'Standing_Dumbbell_Press',
+    ]) {
+      expect(pairBlocks([requireExercise(id), core], 'hypertrophy')).toEqual([[0], [1]]);
+    }
+    expect(pairBlocks([requireExercise('Seated_Dumbbell_Press'), core], 'hypertrophy')).toEqual([
+      [0, 1],
+    ]);
+  });
+
+  it('a core exercise pairs only when no spine-loading lift comes after it', () => {
+    const [squat, bench, row, plank] = [
+      'Goblet_Squat',
+      'Dumbbell_Bench_Press',
+      'One-Arm_Dumbbell_Row',
+      'Plank',
+    ].map(requireExercise);
+    // The plank would be moved before the squat: it stays alone.
+    expect(pairBlocks([row!, plank!, squat!], 'hypertrophy')).toContainEqual([1]);
+    expect(pairBlocks([squat!, bench!, row!, plank!], 'hypertrophy')).toContainEqual([2, 3]);
   });
 
   it('a strength plan keeps the heavy weighted compounds straight', () => {
