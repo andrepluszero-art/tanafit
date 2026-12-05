@@ -10,9 +10,21 @@ import {
 } from './messages';
 
 const KINDS = Object.keys(VARIANTS) as MessageKind[];
-const KNOWN = ['nome', 'cosa', 'giorno', 'ora', 'minuti', 'kcal', 'fatica', 'conteggio', 'km'];
+const KNOWN = [
+  'nome',
+  'partner',
+  'cosa',
+  'giorno',
+  'ora',
+  'minuti',
+  'kcal',
+  'fatica',
+  'conteggio',
+  'km',
+];
 const FULL = {
   name: 'Anna',
+  partner: 'Luca',
   what: 'gambe',
   day: 'domani',
   time: '18:30',
@@ -24,9 +36,20 @@ const FULL = {
 };
 
 describe('variants file', () => {
-  it('has 25 variants for each of the 7 kinds', () => {
-    expect(KINDS).toHaveLength(7);
-    for (const kind of KINDS) expect(VARIANTS[kind]).toHaveLength(25);
+  it('has 25 variants for each of the 7 usual kinds and 10 for the pair workout', () => {
+    expect(KINDS).toHaveLength(8);
+    for (const kind of KINDS) expect(VARIANTS[kind]).toHaveLength(kind === 'pair' ? 10 : 25);
+  });
+
+  it('names both people in every pair variant, with the minutes', () => {
+    for (const text of VARIANTS.pair) {
+      expect(text).toContain('{partner}');
+      expect(text).toContain('{minuti}');
+      const out = renderMessage(text, { name: 'Andrea', partner: 'Giulia', minutes: 44 });
+      expect(out).toMatch(/Andrea/);
+      expect(out).toMatch(/Giulia/);
+      expect(out).toMatch(/44/);
+    }
   });
 
   it('uses only known placeholders, balanced optional parts, third person', () => {

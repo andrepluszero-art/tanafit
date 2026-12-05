@@ -80,6 +80,18 @@
     "Sessione in archivio: {minuti} minuti per {nome}[[ e {kcal} kcal]]. Tana rispettata.",
     "Chiuso il cerchio: {nome} esce dalla tana dopo {minuti} minuti[[, con fatica {fatica} su 10]]. 🐻"
   ],
+  "pair": [
+    "{nome} e {partner}: allenamento in coppia fatto, {minuti} minuti. 🐻",
+    "Doppia uscita dalla tana: {nome} e {partner} chiudono {minuti} minuti di allenamento insieme. 💪",
+    "{nome} e {partner} hanno sudato insieme per {minuti} minuti. Il branco applaude. 👏",
+    "In due è meglio: {nome} e {partner} hanno finito l'allenamento dopo {minuti} minuti. 🐾",
+    "Dalla tana escono {nome} e {partner}, dopo {minuti} minuti di lavoro in coppia. Missione compiuta!",
+    "{minuti} minuti in coppia per {nome} e {partner}. Il divano può aspettare. 😴",
+    "{nome} e {partner} hanno chiuso la sessione insieme in {minuti} minuti. Tana rispettata.",
+    "Due orsi, un solo ritmo: {nome} e {partner} chiudono dopo {minuti} minuti. 🐻",
+    "{nome} e {partner} si danno il cinque: {minuti} minuti di allenamento insieme. ✋",
+    "Squadra in tana: {nome} e {partner} hanno finito dopo {minuti} minuti di allenamento. Ottimo lavoro! 💪"
+  ],
   "weeklyHigh": [
     "Settimana da furia per {nome}: {conteggio} allenamenti in tana! 🐻",
     "{nome} ha fatto {conteggio} sessioni questa settimana. La tana trema, una furia! 💪",

@@ -3,10 +3,19 @@ import type { WorkoutLog } from '@/store';
 import variants from './variants.it.json';
 
 export type MessageKind =
-  'announce' | 'start' | 'finish' | 'weeklyHigh' | 'weeklyMid' | 'weeklyLow' | 'weeklyZero';
+  | 'announce'
+  | 'start'
+  | 'finish'
+  | 'pair'
+  | 'weeklyHigh'
+  | 'weeklyMid'
+  | 'weeklyLow'
+  | 'weeklyZero';
 
 export type MessageContext = {
   name: string;
+  /** The partner of a pair workout (the message of kind "pair"). */
+  partner?: string;
   what?: string;
   day?: string;
   time?: string;
@@ -17,7 +26,7 @@ export type MessageContext = {
   km?: number;
 };
 
-/** The Italian variants, 25 per kind. */
+/** The Italian variants: 25 per kind, 10 for the pair workout. */
 export const VARIANTS: Record<MessageKind, readonly string[]> = variants;
 
 /** How many of the latest variants are not repeated. */
@@ -43,6 +52,7 @@ const num = (n: number | null | undefined) =>
 export function renderMessage(template: string, ctx: MessageContext): string {
   const values: Record<string, string | undefined> = {
     nome: ctx.name === '' ? undefined : ctx.name,
+    partner: ctx.partner === '' ? undefined : ctx.partner,
     cosa: ctx.what === '' ? undefined : ctx.what,
     giorno: ctx.day,
     ora: ctx.time,

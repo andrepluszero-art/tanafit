@@ -351,3 +351,86 @@ describe('PairWorkoutScreen: resume', () => {
     expect(screen.getByText('Another workout is in progress.')).toBeVisible();
   });
 });
+
+describe('PairWorkoutScreen: end', () => {
+  /** Plays the last set of the session after `minutes` of workout. */
+  function finishAfter(minutes: number) {
+    logAllBut(1);
+    begin();
+    act(() => void vi.advanceTimersByTime(minutes * 60_000));
+    doSet();
+  }
+  const minutesInTitle = () =>
+    Number(/\d+/.exec(screen.getByRole('heading', { name: /^Done together!/ }).textContent)?.[0]);
+
+  it('shows one summary with a row per person: sets done of planned', () => {
+    finishAfter(43);
+    expect(minutesInTitle()).toBeGreaterThanOrEqual(43);
+    expect(minutesInTitle()).toBeLessThanOrEqual(45);
+    const andrea = screen.getByRole('region', { name: 'Andrea' });
+    const giulia = screen.getByRole('region', { name: 'Giulia' });
+    expect(within(andrea).getByText('14 of 14 sets')).toBeVisible();
+    expect(within(giulia).getByText('10 of 10 sets')).toBeVisible();
+    expect(within(giulia).getByText('G')).toBeVisible();
+    expect(screen.getByText('Saved in both histories')).toBeVisible();
+  });
+
+  it('records the same duration for both and each one kcal with their own weight', () => {
+    actions.setBodyWeight(100, TEST_TODAY);
+    actionsFor('p2').setBodyWeight(50, TEST_TODAY);
+    finishAfter(40);
+    const a = get().workouts.find((w) => w.id === `s:${ID}`)!;
+    const b = get().partner!.workouts.find((w) => w.id === `s:${ID}`)!;
+    expect(a.minutes).toBe(minutesInTitle());
+    expect(b.minutes).toBe(a.minutes);
+    expect(a.kcal).toBeGreaterThan(0);
+    expect(a.kcal!).toBeGreaterThan(b.kcal!);
+    expect(a.startedAt).toBe(b.startedAt);
+  });
+
+  it('keeps "Easy / Just right / Hard" personal: it rates only that person', () => {
+    finishAfter(40);
+    const giulia = within(screen.getByRole('group', { name: 'How was it for Giulia?' }));
+    fireEvent.click(giulia.getByRole('button', { name: 'Hard' }));
+    expect(get().partner!.state.endFeedback[ID]).toBe('hard');
+    expect(get().state.endFeedback[ID]).toBeUndefined();
+    expect(get().partner!.workouts.find((w) => w.id === `s:${ID}`)!.rpe).toBe(9);
+    expect(get().workouts.find((w) => w.id === `s:${ID}`)!.rpe).toBeNull();
+    const andrea = within(screen.getByRole('group', { name: 'How was it for Andrea?' }));
+    fireEvent.click(andrea.getByRole('button', { name: 'Easy' }));
+    expect(get().state.endFeedback[ID]).toBe('easy');
+    expect(get().partner!.state.endFeedback[ID]).toBe('hard');
+  });
+
+  it('offers one shared cool-down, added to both workouts', () => {
+    finishAfter(40);
+    fireEvent.click(screen.getByRole('button', { name: 'Start the cool-down' }));
+    const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
+    for (let i = 0; i < total; i++) click('Next');
+    expect(screen.getByText('Cool-down done. Well done!')).toBeVisible();
+    const a = get().workouts.find((w) => w.id === `s:${ID}`)!;
+    const b = get().partner!.workouts.find((w) => w.id === `s:${ID}`)!;
+    expect(a.coolDown).toBeDefined();
+    expect(b.coolDown).toBe(a.coolDown);
+    expect(b.minutes).toBe(a.minutes);
+  });
+
+  it('sends one couple message naming both people and the minutes', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { share });
+    finishAfter(44);
+    click('Share on Signal');
+    const dialog = screen.getByRole('dialog');
+    const text = within(dialog).getByText(/Andrea/).textContent ?? '';
+    expect(text).toMatch(/Giulia/);
+    expect(text).toContain(String(minutesInTitle()));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(share).toHaveBeenCalledWith({ text });
+    expect(get().state.social.recent.pair).toHaveLength(1);
+    expect(get().state.social.recent.finish).toBeUndefined();
+  });
+});
