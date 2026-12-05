@@ -6,6 +6,7 @@ import { beep } from '@/lib/beep';
 import { useCountdown } from '@/lib/useCountdown';
 import { vibrate } from '@/lib/vibrate';
 
+import { LeadIn } from './LeadIn';
 import type { Say } from './useVoice';
 import styles from './Workout.module.css';
 
@@ -68,7 +69,10 @@ export function SetInput({ target, initial, max, timed, countdown, onConfirm, sa
   );
 }
 
-/** Countdown of a timed set, with a beep at 3-2-1 and at zero. */
+/**
+ * A timed set: "Go" starts a 3-2-1-go countdown (voice and big numbers), then the countdown of the
+ * set itself, with a beep at 3-2-1 and at zero.
+ */
 export function Hold({
   seconds,
   onDone,
@@ -82,7 +86,13 @@ export function Hold({
 }) {
   const { t } = useTranslation();
   const { remaining, start } = useCountdown(seconds);
-  const [started, setStarted] = useState(false);
+  const [phase, setPhase] = useState<'idle' | 'lead' | 'hold'>('idle');
+  const started = phase === 'hold';
+  const begin = useCallback(() => {
+    start();
+    setPhase('hold');
+  }, [start]);
+  const cancelLead = useCallback(() => setPhase('idle'), []);
 
   useEffect(() => {
     if (!started) return;
@@ -100,23 +110,18 @@ export function Hold({
 
   return (
     <>
+      {phase === 'lead' && <LeadIn say={say} onDone={begin} onCancel={cancelLead} />}
       <output className={styles.value} aria-live="off">
-        {remaining}
+        {started && remaining === seconds ? t('workout.speak.go') : remaining}
       </output>
       <p className={styles.unit}>{unit}</p>
       <div className={styles.grow} />
-      {!started && (
-        <Button
-          variant="primary"
-          className={styles.main}
-          onClick={() => {
-            start();
-            setStarted(true);
-            say?.(t('workout.speak.go'));
-          }}
-        >
-          {t('workout.run.go')}
-        </Button>
+      {phase === 'idle' && (
+        <div className={styles.confirm}>
+          <Button variant="primary" className={styles.main} onClick={() => setPhase('lead')}>
+            {t('workout.run.go')}
+          </Button>
+        </div>
       )}
     </>
   );

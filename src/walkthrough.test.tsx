@@ -326,7 +326,7 @@ async function runTests(p: Profile) {
         }
         fakeTimers();
         click('Via');
-        wait(30);
+        wait(33);
         expect(screen.queryByText(/s rimasti/)).toBeNull();
         clickTimes('Uno in più', test.chair);
         realTimers();
@@ -352,9 +352,9 @@ async function runTests(p: Profile) {
         fakeTimers();
         click('Via');
         if (test.plank.seconds >= 60) {
-          wait(60);
+          wait(63);
         } else {
-          wait(test.plank.seconds);
+          wait(test.plank.seconds + 3);
           click('Stop');
         }
         expect(screen.getByRole('button', { name: 'Uno in meno' })).toBeVisible();
@@ -411,7 +411,7 @@ function playWorkout(): { sets: number; rests: number; timedSets: number } {
       const remaining = Number(document.querySelector('output')?.textContent);
       expect(remaining).toBeGreaterThan(0);
       fireEvent.click(go);
-      wait(remaining + 1);
+      wait(remaining + 4);
       continue;
     }
     const done = screen.queryByRole('button', { name: /^(Fatte tutte|Fatto) \(/ });

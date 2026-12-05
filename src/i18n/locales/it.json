@@ -968,6 +968,8 @@
       "unitReps": "ripetizioni",
       "unitSeconds": "secondi",
       "go": "Parti",
+      "leadIn": "Conto alla rovescia",
+      "leadInCancel": "Annulla",
       "remaining": "{{count}} secondi",
       "lowered": "Ok, prossima serie {{next}} invece di {{planned}}",
       "loweredSeconds": "Ok, prossima serie {{next}} s invece di {{planned}} s",

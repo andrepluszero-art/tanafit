@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/Button';
 import { Stack } from '@/components/Layout';
+import { LeadIn } from '@/features/workout/LeadIn';
+import { useVoice } from '@/features/workout/useVoice';
 import { beep } from '@/lib/beep';
 import { useCountdown } from '@/lib/useCountdown';
 
@@ -17,11 +19,19 @@ type Props = {
   onConfirm: (value: number) => void;
 };
 
-/** A timed test: countdown with a beep at 3-2-1 and at zero, then the same +/- input as the others. */
+/** A timed test: "3, 2, 1, go" first, then the countdown with a beep at 3-2-1 and at zero, then the same +/- input as the others. */
 export function TimedTest({ seconds, mode, max, onConfirm }: Props) {
   const { t } = useTranslation();
   const { remaining, running, start, stop } = useCountdown(seconds);
+  const { say } = useVoice();
+  const [leading, setLeading] = useState(false);
   const [started, setStarted] = useState(false);
+  const begin = useCallback(() => {
+    start();
+    setLeading(false);
+    setStarted(true);
+  }, [start]);
+  const cancelLead = useCallback(() => setLeading(false), []);
   // Seconds held when Stop was pressed; null while the countdown runs or ran out.
   const [stoppedAt, setStoppedAt] = useState<number | null>(null);
   const [edited, setEdited] = useState<number | null>(null);
@@ -48,19 +58,13 @@ export function TimedTest({ seconds, mode, max, onConfirm }: Props) {
 
   return (
     <Stack gap={4}>
+      {leading && <LeadIn say={say} onDone={begin} onCancel={cancelLead} />}
       <output className={styles.value} aria-live="off">
         {remaining}
       </output>
       <span role="status">{running && t('onboarding.test.remaining', { count: remaining })}</span>
       {!started ? (
-        <Button
-          variant="primary"
-          block
-          onClick={() => {
-            start();
-            setStarted(true);
-          }}
-        >
+        <Button variant="primary" block onClick={() => setLeading(true)}>
           {t('onboarding.test.start')}
         </Button>
       ) : (

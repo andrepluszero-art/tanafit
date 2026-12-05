@@ -251,7 +251,7 @@ async function partnerTests(spec: PartnerSpec) {
       case 'Alzate dalla sedia':
         fakeTimers();
         click('Via');
-        wait(30);
+        wait(33);
         clickTimes('Uno in più', 14);
         realTimers();
         click('Avanti');
@@ -264,7 +264,7 @@ async function partnerTests(spec: PartnerSpec) {
         await user.click(screen.getByRole('radio', { name: 'Sulle ginocchia' }));
         fakeTimers();
         click('Via');
-        wait(25);
+        wait(28);
         click('Stop');
         realTimers();
         click('Avanti');
@@ -319,7 +319,7 @@ function playPair(): string[] {
       const remaining = Number(document.querySelector('output')?.textContent);
       expect(remaining).toBeGreaterThan(0);
       fireEvent.click(go);
-      wait(remaining + 1);
+      wait(remaining + 4);
       continue;
     }
     const done = screen.queryByRole('button', { name: /^(Fatte tutte|Fatto) \(/ });
@@ -347,7 +347,7 @@ function playSolo() {
     if (go) {
       const remaining = Number(document.querySelector('output')?.textContent);
       fireEvent.click(go);
-      wait(remaining + 1);
+      wait(remaining + 4);
       continue;
     }
     const done = screen.queryByRole('button', { name: /^(Fatte tutte|Fatto) \(/ });

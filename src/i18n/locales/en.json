@@ -968,6 +968,8 @@
       "unitReps": "reps",
       "unitSeconds": "seconds",
       "go": "Go",
+      "leadIn": "Countdown",
+      "leadInCancel": "Cancel",
       "remaining": "{{count}} seconds",
       "lowered": "OK, next set {{next}} instead of {{planned}}",
       "loweredSeconds": "OK, next set {{next}} s instead of {{planned}} s",

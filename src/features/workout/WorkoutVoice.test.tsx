@@ -98,6 +98,30 @@ describe('Workout voice', () => {
     expect(events.at(-2)).toBe('cancel');
   });
 
+  it('announces the next set before the 3-2-1-go of a timed set, then the countdown', () => {
+    installSpeech();
+    begin();
+    for (let i = 0; i < 5; i++) click('Next');
+    expect(said().at(-1)).toMatch(/^Plank\. Set 1 of 2\. 30 seconds\./);
+    click('Go');
+    advance(3);
+    expect(said().slice(-4)).toEqual(['3', '2', '1', 'Go']);
+    advance(1);
+    expect(screen.getByText('29', { selector: 'output' })).toBeVisible();
+  });
+
+  it('shows the 3-2-1 on screen with the voice off', () => {
+    installSpeech();
+    actions.setVoice(false);
+    begin();
+    for (let i = 0; i < 5; i++) click('Next');
+    click('Go');
+    expect(screen.getByRole('status', { name: 'Countdown' })).toHaveTextContent('3');
+    advance(1);
+    expect(screen.getByRole('status', { name: 'Countdown' })).toHaveTextContent('2');
+    expect(events.filter((e) => e.startsWith('speak:'))).toEqual([]);
+  });
+
   it('says nothing with the voice off, and the choice is kept', () => {
     installSpeech();
     actions.setVoice(false);

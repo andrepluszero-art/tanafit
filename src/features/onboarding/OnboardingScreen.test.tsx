@@ -421,8 +421,9 @@ describe('TimedTest', () => {
     const onConfirm = vi.fn();
     render(<TimedTest seconds={30} mode="fixed" max={40} onConfirm={onConfirm} />);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-    for (let i = 0; i < 30; i++) act(() => void vi.advanceTimersByTime(1000));
-    expect(vi.mocked(beep).mock.calls.filter(([kind]) => kind === 'tick')).toHaveLength(3);
+    for (let i = 0; i < 33; i++) act(() => void vi.advanceTimersByTime(1000));
+    // 3-2-1 before the start and 3-2-1 before the end
+    expect(vi.mocked(beep).mock.calls.filter(([kind]) => kind === 'tick')).toHaveLength(6);
     expect(beep).toHaveBeenLastCalledWith('end');
     fireEvent.click(screen.getByRole('button', { name: 'One more' }));
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
@@ -434,7 +435,7 @@ describe('TimedTest', () => {
     const onConfirm = vi.fn();
     render(<TimedTest seconds={60} mode="hold" max={60} onConfirm={onConfirm} />);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-    act(() => void vi.advanceTimersByTime(20_000));
+    for (let i = 0; i < 23; i++) act(() => void vi.advanceTimersByTime(1000));
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(onConfirm).toHaveBeenCalledWith(20);

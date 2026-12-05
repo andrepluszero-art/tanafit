@@ -181,6 +181,31 @@ function addPartnerAge(age: number) {
   }));
 }
 
+describe('PairWorkoutScreen: countdown', () => {
+  it('announces the person and the set before the 3-2-1-go of a timed turn', () => {
+    class FakeUtterance {
+      constructor(public text: string) {}
+    }
+    const spoken: string[] = [];
+    vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+    vi.stubGlobal('speechSynthesis', {
+      cancel: () => undefined,
+      speak: (u: FakeUtterance) => spoken.push(u.text),
+      getVoices: () => [],
+    });
+    begin();
+    for (let i = 0; i < 40 && !screen.queryByRole('button', { name: 'Go' }); i++) {
+      if (screen.queryByRole('timer')) advance(120);
+      else click(/^(All done|Done) \(/);
+    }
+    const before = spoken.length;
+    expect(spoken.at(-1)).toMatch(/^\w+'s turn, set \d of \d\. .+ \d+ seconds\./);
+    click('Go');
+    advance(3);
+    expect(spoken.slice(before)).toEqual(['3', '2', '1', 'Go']);
+  });
+});
+
 describe('PairWorkoutScreen: turns', () => {
   it('alternates set by set, with the band, the name, the initial and "Next:"', () => {
     begin();

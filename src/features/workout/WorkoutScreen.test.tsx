@@ -101,6 +101,7 @@ describe('WorkoutScreen: start', () => {
       click(/^Start the warm-up/);
       expect(screen.getByText('25', { selector: 'output' })).toBeVisible();
       click('Go');
+      for (let i = 0; i < 3; i++) advance(1); // 3, 2, 1, go
       advance(5);
       expect(screen.getByText('20', { selector: 'output' })).toBeVisible();
       advance(20);
@@ -116,6 +117,7 @@ describe('WorkoutScreen: start', () => {
       click(/^Start the warm-up/);
       expect(screen.getByRole('button', { name: "Done, let's go" })).toBeDisabled();
       click('Go');
+      for (let i = 0; i < 3; i++) advance(1); // 3, 2, 1, go
       advance(10);
       expect(screen.getByRole('button', { name: "Done, let's go" })).toBeDisabled();
       advance(15);
@@ -374,9 +376,9 @@ describe('WorkoutScreen: timed exercise', () => {
     expect(screen.getByRole('heading', { name: 'Plank' })).toBeVisible();
     click('Go');
     // One second at a time, so that every tick is rendered as it would be on a phone.
-    for (let i = 0; i < 30; i++) advance(1);
+    for (let i = 0; i < 33; i++) advance(1);
     const ticks = vi.mocked(beep).mock.calls.filter(([kind]) => kind === 'tick');
-    expect(ticks).toHaveLength(3);
+    expect(ticks).toHaveLength(6); // 3-2-1 before the set and 3-2-1 before its end
     expect(beep).toHaveBeenLastCalledWith('end');
     click('One less');
     click('Log 29');
@@ -557,7 +559,7 @@ describe('WorkoutScreen: vibration', () => {
     fake.mockClear();
     for (let i = 0; i < 5; i++) click('Next');
     click('Go');
-    for (let i = 0; i < 30; i++) advance(1);
+    for (let i = 0; i < 33; i++) advance(1);
     expect(fake).toHaveBeenCalledWith([200]);
   });
 });
