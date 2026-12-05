@@ -40,6 +40,7 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
   const immersive =
     route.name === 'session' ||
     route.name === 'allenamento' ||
+    route.name === 'coppia' ||
     route.name === 'benvenuto' ||
     route.name === 'stretching';
   useScrollReset(route);
@@ -48,7 +49,10 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
   const inSettings = route.name === 'settings' || route.name === 'schede';
   const [backHref, setBackHref] = useState(routeHref({ name: 'plan' }));
   const currentHref = routeHref(route);
-  if (!inSettings && backHref !== currentHref) setBackHref(currentHref);
+  // The first launch is not a place to come back to: the partner's one is left for the settings
+  // and closing them must not reopen its questions.
+  if (!inSettings && route.name !== 'benvenuto' && backHref !== currentHref)
+    setBackHref(currentHref);
 
   return (
     <>
