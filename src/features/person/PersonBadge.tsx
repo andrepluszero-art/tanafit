@@ -16,12 +16,13 @@ export function PersonBadge({ person, className }: { person: PersonLabel; classN
 }
 
 /** A band across the top of a screen that belongs to one person: colour, initial and name. */
-export function PersonBand({ person }: { person: PersonLabel }) {
+export function PersonBand({ person, prefix }: { person: PersonLabel; prefix?: string }) {
   return (
     <p className={cx(styles.band, styles[`band-${person.color}`])}>
       <span className={styles.bandInitial} aria-hidden="true">
         {person.initial}
       </span>
+      {prefix && <span>{prefix}</span>}
       <span className={styles.bandName}>{person.name}</span>
     </p>
   );

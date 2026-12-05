@@ -20,17 +20,12 @@ import { actions, CATALOG, plannedTarget, sessionProgress, useAppStore, usePlan 
 
 import { CoolDown } from './CoolDown';
 import { SetInput } from './SetInput';
+import { clampMinutes } from './shared';
 import { useCoolDownPlan } from './useCoolDownPlan';
 import styles from './Workout.module.css';
 
 /** Largest value of a set, whatever the plan says: the same cap as `logSet`. stima (spec v2 §7.1) */
 const MAX_SET = 60;
-
-/**
- * A duration longer than this many times the planned minutes is a workout left open, not a
- * real one: it is cut there. stima (spec v2 §7.2: no rule given, most prudent choice).
- */
-const MAX_DURATION_FACTOR = 2;
 
 const ANSWERS: readonly EndFeedback[] = ['easy', 'ok', 'hard'];
 
@@ -41,12 +36,6 @@ const SENTENCES = new Set([
   'easy.plusOneRep',
   'underTarget.dropSet',
 ]);
-
-const clampMinutes = (startedAt: number, planned: number) =>
-  Math.min(
-    Math.max(1, planned) * MAX_DURATION_FACTOR,
-    Math.max(1, Math.round((Date.now() - startedAt) / 60_000)),
-  );
 
 type Props = {
   session: LoadedSession;

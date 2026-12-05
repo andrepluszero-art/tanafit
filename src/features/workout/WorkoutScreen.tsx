@@ -4,11 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Button, ButtonLink } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Muted } from '@/components/Layout';
-import type { Exercise } from '@/data';
 import {
   buildWarmUp,
   type IsoDate,
-  type LoadedItem,
   type LoadedSession,
   nextSetTarget,
   warmCoolSeconds,
@@ -31,15 +29,16 @@ import { FinishView } from './FinishView';
 import { GuidedSteps } from './GuidedSteps';
 import { RestView } from './RestView';
 import { Hold, SetInput } from './SetInput';
+import { easierVariant, logsOf } from './shared';
 import { type Say, useVoice } from './useVoice';
 import styles from './Workout.module.css';
 
 /** A started workout can be resumed within this many hours; later it is saved or discarded (approved plan v2, Task 1.7). */
-const RESUME_HOURS = 12;
+export const RESUME_HOURS = 12;
 /** Largest value of a set, whatever the plan says: the same cap as `logSet`. stima (spec v2 §7.1) */
-const MAX_SET = 60;
+export const MAX_SET = 60;
 /** How many encouragement variants there are in the texts. stima (spec v2 §7.3) */
-const CHEERS = 4;
+export const CHEERS = 4;
 
 type Position = { ex: number; set: number };
 /** What the end of the workout needs: when it started, the set to correct and the skipped exercises. */
@@ -51,9 +50,6 @@ export type Finish = {
 };
 type Phase =
   'warmup' | 'moves' | 'light' | 'resume' | 'stale' | 'busy' | 'work' | 'rest' | 'failed';
-
-const logsOf = (logs: SetLogs, sessionId: string, item: LoadedItem) =>
-  Array.from({ length: item.sets }, (_, i) => logs[sessionId]?.[item.exerciseId]?.[i] ?? null);
 
 /**
  * The first set not logged yet from `from` on, wrapping around and leaving the
@@ -84,18 +80,6 @@ function enter(session: LoadedSession, logs: SetLogs, ex: number): Position {
   if (!item) return { ex: 0, set: 0 };
   const open = logsOf(logs, session.id, item).findIndex((done) => done === null);
   return { ex, set: open === -1 ? item.sets - 1 : open };
-}
-
-/** The easier variant of an exercise, if the user has what it needs. */
-function easierVariant(
-  exercise: Exercise,
-  owned: Record<string, boolean | undefined>,
-): Exercise | undefined {
-  const id = exercise.progression?.easier;
-  const variant = id ? CATALOG.byId.get(id) : undefined;
-  return variant?.equipment.some((alternative) => alternative.every((gear) => owned[gear]))
-    ? variant
-    : undefined;
 }
 
 export function WorkoutScreen({ sessionId }: { sessionId: IsoDate }) {
@@ -615,7 +599,7 @@ function Workout({
 }
 
 /** Says the exercise and set when it appears on screen; the key makes it say it again for the next one. */
-function Announce({ text, say }: { text: string; say: Say }) {
+export function Announce({ text, say }: { text: string; say: Say }) {
   const first = useRef(text);
   useEffect(() => say(first.current), [say]);
   return null;
@@ -628,7 +612,7 @@ const LIGHT_SET_SECONDS = 20;
  * "Done" for the light set. A timed one has its countdown first; for a minor the button unlocks
  * only after the set could have been done: when the countdown ends, or after a fixed wait.
  */
-function LightSetDone({
+export function LightSetDone({
   minor,
   seconds,
   say,

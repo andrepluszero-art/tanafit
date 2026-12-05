@@ -1331,6 +1331,20 @@
     },
     "workout": {
       "title": "Allenamento in coppia"
+    },
+    "run": {
+      "turnOf": "Turno di",
+      "afterSet": "Dopo: {{who}}, serie {{n}} di {{total}}",
+      "afterExercise": "Dopo: {{who}}, {{name}}",
+      "resumeBody": "Riprendi da: {{who}}, {{name}}, serie {{n}} di {{total}}.",
+      "lightFor": "Serie leggera di {{name}}",
+      "warmupLocked": "Il riscaldamento va fatto per intero: uno di voi è minorenne."
+    },
+    "speak": {
+      "turn": "Turno di {{name}}, serie {{n}} di {{total}}."
+    },
+    "end": {
+      "title": "Fatto in coppia! {{minutes}} min"
     }
   }
 }

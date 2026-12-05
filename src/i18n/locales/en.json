@@ -1331,6 +1331,20 @@
     },
     "workout": {
       "title": "Pair workout"
+    },
+    "run": {
+      "turnOf": "Turn of",
+      "afterSet": "Next: {{who}}, set {{n}} of {{total}}",
+      "afterExercise": "Next: {{who}}, {{name}}",
+      "resumeBody": "Pick up from: {{who}}, {{name}}, set {{n}} of {{total}}.",
+      "lightFor": "{{name}}'s light set",
+      "warmupLocked": "The warm-up has to be done in full: one of you is under 18."
+    },
+    "speak": {
+      "turn": "{{name}}'s turn, set {{n}} of {{total}}."
+    },
+    "end": {
+      "title": "Done together! {{minutes}} min"
     }
   }
 }
