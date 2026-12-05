@@ -7,7 +7,9 @@
   color: var(--ink-muted);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  /* Short labels stay on one line; a long translated label wraps instead of widening the page. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .tag {
