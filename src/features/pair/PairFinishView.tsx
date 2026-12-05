@@ -24,6 +24,7 @@ import { navigate } from '@/lib/router';
 import {
   actionsFor,
   CATALOG,
+  engineState,
   type Person,
   plannedTarget,
   sessionProgress,
@@ -234,7 +235,7 @@ function PersonRow({
   const levelNotices = useMemo(() => {
     const before = levelsAt(state.profile, sessionId);
     const after = levelsAt(state.profile, '9999-12-31');
-    return levelChanges(before, after, CATALOG, state).map((change) => {
+    return levelChanges(before, after, CATALOG, engineState(state)).map((change) => {
       const oldExercise = change.oldExerciseId ? CATALOG.byId.get(change.oldExerciseId) : undefined;
       const newExercise = change.newExerciseId ? CATALOG.byId.get(change.newExerciseId) : undefined;
       const base = { zone: t(`zones.${change.zone}`), level: change.to };

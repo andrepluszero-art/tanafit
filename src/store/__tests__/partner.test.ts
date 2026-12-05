@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { weekday } from '@/engine';
+import { zoneOf } from '@/data';
+import { hasEquipment, levelsAt, weekday } from '@/engine';
 import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
 import { actions, actionsFor } from '../actions';
 import { createBackup, parseBackup, restoreBackup } from '../backup';
-import { derivePlan } from '../derived';
+import { CATALOG } from '../catalog';
+import { derivePlan, engineState } from '../derived';
 import { createMemoryPersistence, createMemoryTables, type Persistence } from '../persistence';
 import { addPhoto } from '../photos';
 import {
@@ -21,8 +23,10 @@ import {
   setViewed,
   useAppStore,
 } from '../store';
+import { withLevelUp } from '../transforms/sessions';
 
 const today = '2026-10-14';
+const DIFFICULTY = { beginner: 0, intermediate: 1, expert: 2 } as const;
 const get = () => useAppStore.getState();
 const partnerOf = () => {
   const partner = get().partner;
@@ -454,5 +458,52 @@ describe('backup of two people', () => {
     expect(() => parseBackup(JSON.stringify({ ...backup, format: 5 }))).toThrow(
       expect.objectContaining({ reason: 'tooNew' }),
     );
+  });
+});
+
+describe("the partner trains on the owner's kit", () => {
+  // The owner has nothing but their body; the partner's own state still says "full gym".
+  const poor = {
+    equipment: {},
+    equipmentConfig: createIntermediateSnapshot(today).state.equipmentConfig,
+  };
+  const hardestCore = () =>
+    CATALOG.list
+      .filter((e) => zoneOf(e) === 'core' && e.partner !== 'required' && hasEquipment(e, {}))
+      .reduce((best, e) => (DIFFICULTY[e.level] >= DIFFICULTY[best.level] ? e : best));
+
+  it('raises a level on the hardest exercise of the owner kit, not of the partner own kit', () => {
+    setUpPartner();
+    applyPatch(({ state }) => ({ state: { ...state, ...poor } }));
+    // Sanity: the partner's own state still has the sample gym.
+    expect(partnerOf().state.equipment.db).toBe(true);
+    const hardest = hardestCore();
+    const entry = (date: string) => ({
+      sessionId: date,
+      exerciseId: hardest.id,
+      date,
+      weight: null,
+      reps: 200,
+      sets: 2,
+      capacity: 10,
+      rating: null,
+    });
+    const history = [entry('2026-10-12'), entry('2026-10-14')];
+    const partner = partnerOf().state;
+    const twos = { push: 2, pull: 2, legs: 2, posterior: 2, core: 2 } as const;
+    const intermediate = { ...partner, profile: { ...partner.profile, levels: twos } };
+    const next = withLevelUp(intermediate, history, '2026-10-14');
+    expect(levelsAt(next.profile, '9999-12-31').core).toBe(3);
+  });
+
+  it("engineState gives the partner the owner's kit and leaves the owner alone", () => {
+    setUpPartner();
+    applyPatch(({ state }) => ({ state: { ...state, ...poor } }));
+    const merged = engineState(partnerOf().state);
+    expect(merged.equipment).toEqual({});
+    expect(merged.schedule).toEqual(get().state.schedule);
+    expect(merged.personId).toBe('p2');
+    expect(merged.profile).toBe(partnerOf().state.profile);
+    expect(engineState(get().state)).toBe(get().state);
   });
 });

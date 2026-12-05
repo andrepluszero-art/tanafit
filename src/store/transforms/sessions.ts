@@ -15,7 +15,7 @@ import {
 } from '@/engine';
 
 import { CATALOG } from '../catalog';
-import { derivePlan } from '../derived';
+import { derivePlan, engineState } from '../derived';
 import type { AppState } from '../schema';
 import { completedSets } from '../selectors';
 import type { Patch, SetLogs, Snapshot } from '../types';
@@ -62,7 +62,8 @@ export function withLevelUp(
       levelHistory: state.profile.levelHistory,
       age: state.profile.age,
       goal: state.profile.goal,
-      equipment: state.equipment,
+      // The partner has the kit of the owner, whatever their own state says.
+      equipment: engineState(state).equipment,
     },
     history,
     CATALOG,

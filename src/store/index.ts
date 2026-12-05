@@ -11,7 +11,7 @@ export {
 } from './backup';
 export { CATALOG } from './catalog';
 export { createSampleSnapshot, createSampleState } from './defaults';
-export { type DerivedPlan, derivePlan, usePlan, usePlanFor } from './derived';
+export { type DerivedPlan, derivePlan, engineState, usePlan, usePlanFor } from './derived';
 export { migrateState, StateFormatError } from './migrations';
 export { addPhoto, loadPhotos, removePhoto, resetPhotos, usePhotoStore } from './photos';
 export * from './schema';

@@ -4,6 +4,7 @@ import {
   buildPlan,
   computeLoads,
   type LoadedPlan,
+  pairInput,
   toIsoDate,
   weeklyVolume,
 } from '@/engine';
@@ -53,6 +54,28 @@ export function derivePlan(state: AppState): DerivedPlan {
   const value = { plan, volume: weeklyVolume(plan, CATALOG) };
   caches[person] = { state, host, today, value };
   return value;
+}
+
+/**
+ * A person's state as the engine sees it. The partner trains on the owner's kit and calendar: the
+ * equipment, its configuration, the schedule, the plan mode and focus come from the owner, as in
+ * their plan (`pairInput`). Use it wherever the partner's state feeds the engine outside of
+ * `derivePlan` (level-ups, level changes); the owner's state is returned as it is.
+ */
+export function engineState(state: AppState): AppState & { zoneFallback?: boolean } {
+  if (state.personId === 'me') return state;
+  const shared = pairInput(useAppStore.getState().state, state);
+  return {
+    ...state,
+    schedule: shared.schedule,
+    equipment: shared.equipment,
+    equipmentConfig: shared.equipmentConfig,
+    shifts: shared.shifts,
+    planMode: shared.planMode,
+    customPlan: shared.customPlan,
+    focus: shared.focus,
+    zoneFallback: shared.zoneFallback,
+  };
 }
 
 /** The current plan of the owner, recomputed whenever the state changes. */
