@@ -65,9 +65,13 @@ export function useCoupleSkipped(
   return skipped && session.date === today && !startedAlone;
 }
 
-/** True when the partner has a strength workout open on this session (a couple workout left halfway). */
+/**
+ * True when the partner, active in the couple, has a strength workout open on this session (a couple
+ * workout left halfway). A deactivated partner is not asked about.
+ */
 export function usePartnerOpen(sessionId: string): boolean {
   return useAppStore((store) => {
+    if (!store.state.partner?.active) return false;
     const open = store.partner?.state.active;
     return open?.kind === 'strength' && open.sessionId === sessionId;
   });

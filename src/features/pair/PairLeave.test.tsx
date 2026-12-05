@@ -12,6 +12,7 @@ import {
   actionsFor,
   addPartner,
   applyPatchFor,
+  deactivatePartner,
   derivePlan,
   setPairDays,
   useAppStore,
@@ -118,6 +119,17 @@ describe('uscire a metà da un allenamento di coppia', () => {
     expect(get().partner!.state.active).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: "Salvalo com'è" }));
     expect(get().partner!.state.done[TEST_TODAY]).toBe(true);
+    expect(screen.getByRole('button', { name: /Salta il riscaldamento/ })).toBeVisible();
+  });
+
+  it('con il partner disattivato il suo workout aperto non viene proposto', () => {
+    actionsFor('p2').startWorkout(
+      { kind: 'strength', sessionId: TEST_TODAY },
+      Date.now() - 600_000,
+    );
+    deactivatePartner();
+    render(<WorkoutScreen sessionId={TEST_TODAY} />);
+    expect(screen.queryByRole('button', { name: "Salvalo com'è" })).toBeNull();
     expect(screen.getByRole('button', { name: /Salta il riscaldamento/ })).toBeVisible();
   });
 

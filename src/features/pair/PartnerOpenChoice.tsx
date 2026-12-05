@@ -27,14 +27,29 @@ export function PartnerOpenChoice({
   /** Inside another screen (the end of the workout) instead of a screen of its own. */
   card?: boolean;
 }) {
-  const { t } = useTranslation();
   const people = usePeople();
-  const labels = useSessionLabels();
   const open = usePartnerOpen(sessionId);
+  if (!open || !people.p2) return null;
+  return <Choice sessionId={sessionId} onResolved={onResolved} card={card} partner={people.p2} />;
+}
+
+/** The choice itself: only mounted for an active partner, so that their own plan is the one used. */
+function Choice({
+  sessionId,
+  onResolved,
+  card,
+  partner,
+}: {
+  sessionId: string;
+  onResolved: (() => void) | undefined;
+  card: boolean;
+  partner: NonNullable<ReturnType<typeof usePeople>['p2']>;
+}) {
+  const { t } = useTranslation();
+  const labels = useSessionLabels();
   const startedAt = useAppStore((store) => store.partner?.state.active?.startedAt ?? 0);
   const session = usePlanFor('p2').plan.sessions.find((s) => s.id === sessionId);
   const [discarding, setDiscarding] = useState(false);
-  if (!open || !people.p2) return null;
 
   return (
     <Stack
@@ -43,9 +58,9 @@ export function PartnerOpenChoice({
       className={card ? undefined : styles.screen}
       aria-label={t('workout.run.staleTitle')}
     >
-      <PersonBadge person={people.p2} />
+      <PersonBadge person={partner} />
       <h1 className={styles.name}>{t('workout.run.staleTitle')}</h1>
-      <p className={styles.dose}>{t('pair.leave.soloBody', { name: people.p2.name })}</p>
+      <p className={styles.dose}>{t('pair.leave.soloBody', { name: partner.name })}</p>
       <Button
         variant="primary"
         className={styles.main}
