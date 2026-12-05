@@ -7,7 +7,6 @@ import {
   type IsoDate,
   levelsAt,
   levelsFromTest,
-  type Profile,
   type Schedule,
   type Sex,
   type Zone,
@@ -34,7 +33,7 @@ function personal(state: AppState, changes: Partial<AppState>): Patch {
   return { state: { ...state, ...changes, setupDone: true } };
 }
 
-export function setProfile({ state }: Snapshot, changes: Partial<Profile>): Patch {
+export function setProfile({ state }: Snapshot, changes: Partial<AppState['profile']>): Patch {
   return personal(state, { profile: { ...state.profile, ...changes } });
 }
 

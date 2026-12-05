@@ -35,7 +35,9 @@ function Shape({ shape, className }: { shape: BodyShape; className?: string | un
  */
 export function BodyFigure({ side, label, tierOf, selected, onSelect, zoneLabel }: Props) {
   const sex = useAppStore((store) => store.state.profile.sex);
-  const body = bodyFor(sex);
+  const shape = useAppStore((store) => store.state.profile.shape);
+  const build = useAppStore((store) => store.state.profile.build);
+  const body = bodyFor(sex, shape, build);
   return (
     <svg
       className={styles.figure}

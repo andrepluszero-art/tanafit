@@ -1,5 +1,6 @@
 import type { MuscleId } from '@/data';
 import type { Sex } from '@/engine';
+import type { BodyBuildId, BodyShapeId } from '@/store/schema';
 
 /**
  * A stylized 2D figure for the muscle map, drawn in a 200 × 450 box with the
@@ -252,6 +253,104 @@ const ARM_DX: Record<Sex, Table> = {
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
+/** The axis of the left arm, from the shoulder to the hand: x at y. */
+const ARM_AXIS = { x0: 50, y0: 90, x1: 44, y1: 250 };
+const armAxisAt = (y: number) =>
+  ARM_AXIS.x0 + ((ARM_AXIS.x1 - ARM_AXIS.x0) * (y - ARM_AXIS.y0)) / (ARM_AXIS.y1 - ARM_AXIS.y0);
+
+/** How far the arm follows the torso when the body gets wider, in drawing units per unit of width. */
+const ARM_FOLLOW = 40;
+
+export type Factors = { shoulders: number; waist: number; hips: number; thighs: number };
+
+/**
+ * The shapes: four factors (shoulders, waist, hips, thighs) relative to the default figure of the
+ * sex. Hourglass is the default of the woman, inverted triangle that of the man. They change only
+ * the drawing.
+ */
+export const SHAPE_FACTORS: Record<Sex, Record<BodyShapeId, Factors>> = {
+  female: {
+    hourglass: { shoulders: 1, waist: 1, hips: 1, thighs: 1 },
+    pear: { shoulders: 0.94, waist: 1.03, hips: 1.07, thighs: 1.07 },
+    invertedTriangle: { shoulders: 1.08, waist: 1.05, hips: 0.91, thighs: 0.94 },
+    rectangle: { shoulders: 1, waist: 1.14, hips: 0.94, thighs: 0.97 },
+    apple: { shoulders: 1.02, waist: 1.24, hips: 0.97, thighs: 0.98 },
+  },
+  male: {
+    invertedTriangle: { shoulders: 1, waist: 1, hips: 1, thighs: 1 },
+    // Draft values were 0.97 / 0.95 / 1.05 / 1.03 and 0.95 / 1.08 / 1.0 / 1.0: the waist and the
+    // shoulder-to-hip balance are pushed a little further so that the two read differently.
+    hourglass: { shoulders: 0.98, waist: 0.91, hips: 1.08, thighs: 1.05 },
+    pear: { shoulders: 0.92, waist: 1.03, hips: 1.08, thighs: 1.06 },
+    rectangle: { shoulders: 0.94, waist: 1.1, hips: 0.98, thighs: 0.98 },
+    apple: { shoulders: 0.97, waist: 1.2, hips: 1, thighs: 0.99 },
+  },
+};
+
+/** The factors as a table along the height of the body: 1 above the shoulders and below the knee. */
+function shapeTable({ shoulders: S, waist: V, hips: F, thighs: C }: Factors): Table {
+  return [
+    [0, 1],
+    [60, 1],
+    [80, S],
+    [115, S],
+    [150, (S + V) / 2],
+    [175, V],
+    [195, (V + F) / 2],
+    [220, F],
+    [260, C],
+    [330, (C + 1) / 2],
+    [400, 1],
+    [450, 1],
+  ];
+}
+
+/** The builds: a width table and how much the arms get thicker around their axis. */
+export const BUILDS: Record<BodyBuildId, { width: Table; arm: number }> = {
+  slim: {
+    width: [
+      [0, 1],
+      [60, 0.97],
+      [80, 0.9],
+      [150, 0.88],
+      [180, 0.87],
+      [230, 0.88],
+      [330, 0.86],
+      [450, 0.9],
+    ],
+    arm: 0.8,
+  },
+  athletic: {
+    width: [
+      [0, 1],
+      [450, 1],
+    ],
+    arm: 1,
+  },
+  sturdy: {
+    width: [
+      [0, 1],
+      [55, 1.02],
+      [80, 1.05],
+      [110, 1.07],
+      [150, 1.17],
+      [185, 1.22],
+      [215, 1.13],
+      [260, 1.13],
+      [330, 1.06],
+      [400, 1.04],
+      [450, 1],
+    ],
+    arm: 1.18,
+  },
+};
+
+export const DEFAULT_SHAPE: Record<Sex, BodyShapeId> = {
+  female: 'hourglass',
+  male: 'invertedTriangle',
+};
+export const DEFAULT_BUILD: BodyBuildId = 'athletic';
+
 /** Rewrites the x of every point of a path. The paths use only absolute M, L, Q and Z. */
 function mapX(d: string, xOf: (x: number, y: number) => number): string {
   return d.replace(/(-?[\d.]+)[\s,]+(-?[\d.]+)/g, (_, x: string, y: string) => {
@@ -285,12 +384,24 @@ export type Body = {
   lines: Record<BodySide, readonly BodyShape[]>;
 };
 
-function buildBody(sex: Sex): Body {
+function buildBody(sex: Sex, shape: BodyShapeId, build: BodyBuildId): Body {
   const female = sex === 'female';
-  const widthOf = (y: number) => interpolate(female ? FEMALE_WIDTH : MALE_WIDTH, y);
-  const dxOf = (y: number) => interpolate(ARM_DX[sex], y);
-  /** Arms are moved, not scaled: the point keeps its distance from the axis of the arm. */
-  const armX = (x: number, y: number) => x + dxOf(y);
+  const sexTable = female ? FEMALE_WIDTH : MALE_WIDTH;
+  const shapeFactors = shapeTable(SHAPE_FACTORS[sex][shape]);
+  const { width: buildTable, arm: thickness } = BUILDS[build];
+  /** Both factors of the look at a height. */
+  const lookAt = (y: number) => interpolate(shapeFactors, y) * interpolate(buildTable, y);
+  const widthOf = (y: number) => interpolate(sexTable, y) * lookAt(y);
+  /**
+   * Arms are moved, not scaled with the torso: the point is thickened around the axis of the arm
+   * and the whole arm follows the width of the body at its height.
+   */
+  const armX = (x: number, y: number) => {
+    const axis = armAxisAt(y);
+    return (
+      axis + (x - axis) * thickness + interpolate(ARM_DX[sex], y) - ARM_FOLLOW * (lookAt(y) - 1)
+    );
+  };
   const draw = <T extends BodyShape>(shape: T): T => ({
     ...shape,
     d: shape.arm ? mapX(shape.d, armX) : warpPath(shape.d, widthOf),
@@ -304,9 +415,21 @@ function buildBody(sex: Sex): Body {
   };
 }
 
-const BODIES: Record<Sex, Body> = { male: buildBody('male'), female: buildBody('female') };
+const cache = new Map<string, Body>();
 
-/** The figure to draw for a profile's sex; computed once. */
-export function bodyFor(sex: Sex | undefined): Body {
-  return BODIES[sex === 'female' ? 'female' : 'male'];
+/**
+ * The figure to draw for a profile: sex, shape and build (the default of the sex and the athletic
+ * build when absent). Computed once per combination.
+ */
+export function bodyFor(sex: Sex | undefined, shape?: BodyShapeId, build?: BodyBuildId): Body {
+  const s: Sex = sex === 'female' ? 'female' : 'male';
+  const sh = shape ?? DEFAULT_SHAPE[s];
+  const bu = build ?? DEFAULT_BUILD;
+  const key = `${s}/${sh}/${bu}`;
+  let body = cache.get(key);
+  if (!body) {
+    body = buildBody(s, sh, bu);
+    cache.set(key, body);
+  }
+  return body;
 }

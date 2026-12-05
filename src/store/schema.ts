@@ -16,8 +16,16 @@ const positive = z.number().positive().finite();
 
 const ZoneLevelSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
 
+/** Look of the avatar (drawing only: the engine never reads it). */
+export const BODY_SHAPES = ['hourglass', 'pear', 'invertedTriangle', 'rectangle', 'apple'] as const;
+export const BODY_BUILDS = ['slim', 'athletic', 'sturdy'] as const;
+
 export const ProfileSchema = z.object({
   sex: z.enum(['male', 'female']),
+  /** Shape of the avatar; absent means the default of the sex. */
+  shape: z.enum(BODY_SHAPES).optional(),
+  /** Build of the avatar; absent means athletic. */
+  build: z.enum(BODY_BUILDS).optional(),
   /** Null until the user says it; the plan is not generated without it (Task 1.3). */
   age: z.number().min(10).max(110).nullable(),
   heightCm: z.number().min(100).max(250),
@@ -285,6 +293,8 @@ export const PhotoSchema = z.object({
 
 export type AppState = z.infer<typeof AppStateSchema>;
 export type Partner = z.infer<typeof PartnerSchema>;
+export type BodyShapeId = (typeof BODY_SHAPES)[number];
+export type BodyBuildId = (typeof BODY_BUILDS)[number];
 export type WorkoutLog = z.infer<typeof WorkoutLogSchema>;
 export type Measurement = z.infer<typeof MeasurementSchema>;
 export type Girth = (typeof GIRTHS)[number];
