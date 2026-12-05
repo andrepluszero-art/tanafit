@@ -91,7 +91,12 @@ export function toggleTrainingDay({ state }: Snapshot, day: number): Patch {
   const days = state.schedule.days.includes(day)
     ? state.schedule.days.filter((d) => d !== day)
     : [...state.schedule.days, day].sort((a, b) => a - b);
-  return personal(state, { schedule: { ...state.schedule, days } });
+  // Days trained together are always among the owner's training days.
+  const partner = state.partner && {
+    ...state.partner,
+    pairDays: state.partner.pairDays.filter((d) => days.includes(d)),
+  };
+  return personal(state, { schedule: { ...state.schedule, days }, ...(partner && { partner }) });
 }
 
 export function setSessionMinutes({ state }: Snapshot, minutes: number): Patch {
@@ -140,7 +145,17 @@ export function saveCustomDay({ state }: Snapshot, day: CustomDay): Patch {
 }
 
 export function deleteCustomDay({ state }: Snapshot, weekday: number): Patch {
-  return { state: { ...state, customPlan: state.customPlan.filter((d) => d.weekday !== weekday) } };
+  const partner = state.partner && {
+    ...state.partner,
+    pairDays: state.partner.pairDays.filter((d) => d !== weekday),
+  };
+  return {
+    state: {
+      ...state,
+      customPlan: state.customPlan.filter((d) => d.weekday !== weekday),
+      ...(partner && { partner }),
+    },
+  };
 }
 
 /** Remembers when the last backup file was saved or shared. */

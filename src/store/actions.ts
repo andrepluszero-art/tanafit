@@ -1,4 +1,6 @@
-import { applyPatch } from './store';
+import type { IsoDate } from '@/engine';
+
+import { applyPatchFor, type Person, useAppStore } from './store';
 import * as body from './transforms/body';
 import * as exercises from './transforms/exercises';
 import * as onboarding from './transforms/onboarding';
@@ -9,67 +11,91 @@ import * as tracking from './transforms/tracking';
 import * as workouts from './transforms/workouts';
 import type { Patch, Snapshot } from './types';
 
-/** Turns a pure transform into an action that updates and persists the store. */
-function bind<Args extends unknown[]>(transform: (snapshot: Snapshot, ...args: Args) => Patch) {
-  return (...args: Args): void => applyPatch((snapshot) => transform(snapshot, ...args));
-}
-
 /**
- * Everything the UI can do to the stored data. Each action is a pure
+ * Everything the UI can do to the stored data of one person. Each action is a pure
  * transform from `./transforms` bound to the store.
  */
-export const actions = {
-  setProfile: bind(settings.setProfile),
-  setSex: bind(settings.setSex),
-  setBodyWeight: bind(settings.setBodyWeight),
-  setLoadScale: bind(settings.setLoadScale),
-  nudgeLoadScale: bind(settings.nudgeLoadScale),
-  toggleTrainingDay: bind(settings.toggleTrainingDay),
-  setSessionMinutes: bind(settings.setSessionMinutes),
-  setFocus: bind(settings.setFocus),
-  setPlanShape: bind(settings.setPlanShape),
-  toggleEquipment: bind(settings.toggleEquipment),
-  setEquipmentConfig: bind(settings.setEquipmentConfig),
-  markBackedUp: bind(settings.markBackedUp),
-  setVoice: bind(settings.setVoice),
-  resetAdjustments: bind(settings.resetAdjustments),
-  setPlanMode: bind(settings.setPlanMode),
-  saveCustomDay: bind(settings.saveCustomDay),
-  deleteCustomDay: bind(settings.deleteCustomDay),
+function createActions(person: Person) {
+  /** Turns a pure transform into an action that updates and persists the person's data. */
+  function bind<Args extends unknown[]>(transform: (snapshot: Snapshot, ...args: Args) => Patch) {
+    return (...args: Args): void =>
+      applyPatchFor(person, (snapshot) => transform(snapshot, ...args));
+  }
 
-  setAgeAndSex: bind(onboarding.setAgeAndSex),
-  confirmMinor: bind(onboarding.confirmMinor),
-  saveSafety: bind(onboarding.saveSafety),
-  saveFitnessTest: bind(onboarding.saveFitnessTest),
+  return {
+    setProfile: bind(settings.setProfile),
+    setSex: bind(settings.setSex),
+    setBodyWeight: bind(settings.setBodyWeight),
+    setLoadScale: bind(settings.setLoadScale),
+    nudgeLoadScale: bind(settings.nudgeLoadScale),
+    toggleTrainingDay: bind(settings.toggleTrainingDay),
+    setSessionMinutes: bind(settings.setSessionMinutes),
+    setFocus: bind(settings.setFocus),
+    setPlanShape: bind(settings.setPlanShape),
+    toggleEquipment: bind(settings.toggleEquipment),
+    setEquipmentConfig: bind(settings.setEquipmentConfig),
+    markBackedUp: bind(settings.markBackedUp),
+    setVoice: bind(settings.setVoice),
+    resetAdjustments: bind(settings.resetAdjustments),
+    setPlanMode: bind(settings.setPlanMode),
+    saveCustomDay: bind(settings.saveCustomDay),
+    deleteCustomDay: bind(settings.deleteCustomDay),
 
-  toggleSessionDone: bind(sessions.toggleSessionDone),
-  completeSession: bind(sessions.completeSession),
-  startNextBlock: bind(sessions.startNextBlock),
-  moveSessionToToday: bind(sessions.moveSessionToToday),
-  skipSession: bind(sessions.skipSession),
-  unskipSession: bind(sessions.unskipSession),
+    setAgeAndSex: bind(onboarding.setAgeAndSex),
+    confirmMinor: bind(onboarding.confirmMinor),
+    saveSafety: bind(onboarding.saveSafety),
+    saveFitnessTest: bind(onboarding.saveFitnessTest),
 
-  swapExercise: bind(exercises.swapExercise),
-  swapToEasier: bind(exercises.swapToEasier),
-  undoEasierSwap: bind(exercises.undoEasierSwap),
-  excludeExercise: bind(exercises.excludeExercise),
-  restoreExercise: bind(exercises.restoreExercise),
-  editPrescription: bind(exercises.editPrescription),
-  restoreCalculation: bind(exercises.restoreCalculation),
+    toggleSessionDone: bind(sessions.toggleSessionDone),
+    completeSession: bind(sessions.completeSession),
+    startNextBlock: (today: IsoDate): void => {
+      if (person !== 'me') return applyPatchFor(person, (s) => sessions.startNextBlock(s, today));
+      // The active partner's block starts too, from the shared sessions as they are before the owner's
+      // plan restarts (their capacities are carried like the owner's).
+      const { partner, state } = useAppStore.getState();
+      const partnerPatch =
+        partner && state.partner?.active && sessions.startNextBlock(partner, today);
+      applyPatchFor('me', (s) => sessions.startNextBlock(s, today));
+      if (partnerPatch) applyPatchFor('p2', () => partnerPatch);
+    },
+    moveSessionToToday: bind(sessions.moveSessionToToday),
+    skipSession: bind(sessions.skipSession),
+    unskipSession: bind(sessions.unskipSession),
 
-  logMeasurement: bind(body.logMeasurement),
-  deleteMeasurement: bind(body.deleteMeasurement),
+    swapExercise: bind(exercises.swapExercise),
+    swapToEasier: bind(exercises.swapToEasier),
+    undoEasierSwap: bind(exercises.undoEasierSwap),
+    excludeExercise: bind(exercises.excludeExercise),
+    restoreExercise: bind(exercises.restoreExercise),
+    editPrescription: bind(exercises.editPrescription),
+    restoreCalculation: bind(exercises.restoreCalculation),
 
-  logSet: bind(tracking.logSet),
-  setEndFeedback: bind(tracking.setEndFeedback),
+    logMeasurement: bind(body.logMeasurement),
+    deleteMeasurement: bind(body.deleteMeasurement),
 
-  startWorkout: bind(workouts.startWorkout),
-  finishWorkout: bind(workouts.finishWorkout),
-  cancelWorkout: bind(workouts.cancelWorkout),
-  discardWorkout: bind(workouts.discardWorkout),
-  addCoolDown: bind(workouts.addCoolDown),
-  logCardio: bind(workouts.logCardio),
+    logSet: bind(tracking.logSet),
+    setEndFeedback: bind(tracking.setEndFeedback),
 
-  setSocial: bind(social.setSocial),
-  markShared: bind(social.markShared),
-};
+    startWorkout: bind(workouts.startWorkout),
+    finishWorkout: bind(workouts.finishWorkout),
+    cancelWorkout: bind(workouts.cancelWorkout),
+    discardWorkout: bind(workouts.discardWorkout),
+    addCoolDown: bind(workouts.addCoolDown),
+    logCardio: bind(workouts.logCardio),
+
+    setSocial: bind(social.setSocial),
+    markShared: bind(social.markShared),
+  };
+}
+
+export type Actions = ReturnType<typeof createActions>;
+
+const byPerson: Partial<Record<Person, Actions>> = {};
+
+/** The actions bound to one person's data. */
+export function actionsFor(person: Person): Actions {
+  return (byPerson[person] ??= createActions(person));
+}
+
+/** The actions of the owner of the phone. */
+export const actions = actionsFor('me');

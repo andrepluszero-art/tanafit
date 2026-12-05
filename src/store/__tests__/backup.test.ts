@@ -46,17 +46,19 @@ describe('backup files', () => {
     const backup = await createBackup(new Date('2026-10-14T10:00:00Z'));
     expect(backup).toMatchObject({
       app: 'tanafit',
-      format: 3,
-      personId: 'me',
+      format: 4,
       exportedAt: '2026-10-14T10:00:00.000Z',
     });
-    expect((backup.state as { loadScale: number }).loadScale).toBe(0.9);
-    expect(backup.history).toHaveLength(6);
-    expect(backup.setLogs).toEqual([
+    expect(backup.people).toHaveLength(1);
+    const [me] = backup.people;
+    expect(me?.personId).toBe('me');
+    expect((me?.state as { loadScale: number }).loadScale).toBe(0.9);
+    expect(me?.history).toHaveLength(6);
+    expect(me?.setLogs).toEqual([
       { sessionId: '2026-10-19', sets: { Goblet_Squat: [expect.any(Number), null] } },
     ]);
-    expect(backup.photos).toHaveLength(1);
-    expect(backup.workouts).toEqual([WORKOUT]);
+    expect(me?.photos).toHaveLength(1);
+    expect(me?.workouts).toEqual([WORKOUT]);
   });
 
   it('survives a round trip through JSON and replaces what is on the device', async () => {
@@ -191,7 +193,11 @@ describe('backup files', () => {
         expect.objectContaining({ reason: 'oldVersion' }),
       );
     }
-    const oldState = { ...backup, state: { ...(backup.state as object), version: 3 } };
+    const [me] = backup.people;
+    const oldState = {
+      ...backup,
+      people: [{ ...me, state: { ...(me?.state as object), version: 3 } }],
+    };
     expect(() => parseBackup(JSON.stringify(oldState))).toThrow(
       expect.objectContaining({ reason: 'oldVersion' }),
     );
@@ -201,9 +207,10 @@ describe('backup files', () => {
   it('recognises backups made by a newer version', async () => {
     const backup = await createBackup();
     const newerFile = JSON.stringify({ ...backup, format: BACKUP_FORMAT + 1 });
+    const [me] = backup.people;
     const newerState = JSON.stringify({
       ...backup,
-      state: { ...(backup.state as object), version: STATE_VERSION + 1 },
+      people: [{ ...me, state: { ...(me?.state as object), version: STATE_VERSION + 1 } }],
     });
     for (const text of [newerFile, newerState]) {
       expect(() => parseBackup(text)).toThrow(expect.objectContaining({ reason: 'tooNew' }));

@@ -1,4 +1,4 @@
-export { actions } from './actions';
+export { type Actions, actions, actionsFor } from './actions';
 export {
   BACKUP_FORMAT,
   BackupError,
@@ -11,18 +11,26 @@ export {
 } from './backup';
 export { CATALOG } from './catalog';
 export { createSampleSnapshot, createSampleState } from './defaults';
-export { type DerivedPlan, derivePlan, usePlan } from './derived';
+export { type DerivedPlan, derivePlan, usePlan, usePlanFor } from './derived';
 export { migrateState, StateFormatError } from './migrations';
 export { addPhoto, loadPhotos, removePhoto, resetPhotos, usePhotoStore } from './photos';
 export * from './schema';
 export * from './selectors';
 export {
+  addPartner,
   applyPatch,
+  applyPatchFor,
+  deactivatePartner,
+  deletePartner,
   flushStore,
+  getPartnerPersistence,
   getPersistence,
   initStore,
+  type Person,
+  reactivatePartner,
   resetAllData,
   restoreData,
+  setViewed,
   type StoreState,
   type StoreStatus,
   useAppStore,

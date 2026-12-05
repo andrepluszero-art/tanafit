@@ -144,6 +144,19 @@ export const FitnessTestSchema = z.object({
   plank: z.object({ variant: z.enum(['knees', 'floor']), seconds: count }).nullable(),
 });
 
+/**
+ * The second person who trains with the owner of the phone (couple mode). Only the owner's state
+ * holds it; the partner's own data is stored under `personId`. `active: false`: removed but kept.
+ */
+export const PartnerSchema = z.object({
+  personId: z.literal('p2'),
+  name: z.string().min(1).max(30),
+  since: IsoDateSchema,
+  /** Weekdays (0 = Monday) trained together: a subset of the owner's training days. */
+  pairDays: z.array(z.int().min(0).max(6)),
+  active: z.boolean(),
+});
+
 export const AppStateSchema = z.object({
   version: z.literal(STATE_VERSION),
   /** The person this state belongs to; the other rows of the database carry the same id. */
@@ -207,6 +220,8 @@ export const AppStateSchema = z.object({
     lastWeeklyFor: IsoDateSchema.nullable(),
   }),
   lastBackupAt: z.number().nullable(),
+  /** Couple mode (optional: absent means no partner). */
+  partner: PartnerSchema.nullable().optional(),
   /** Spoken guide in the workout (optional: absent means on where the browser can speak). */
   voice: z.boolean().optional(),
   /** The workout in progress, so reopening the app resumes it. */
@@ -269,6 +284,7 @@ export const PhotoSchema = z.object({
 });
 
 export type AppState = z.infer<typeof AppStateSchema>;
+export type Partner = z.infer<typeof PartnerSchema>;
 export type WorkoutLog = z.infer<typeof WorkoutLogSchema>;
 export type Measurement = z.infer<typeof MeasurementSchema>;
 export type Girth = (typeof GIRTHS)[number];

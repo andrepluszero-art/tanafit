@@ -21,13 +21,15 @@ applyTheme(getTheme());
 // Version 1 data is dropped; without IndexedDB there is nothing to drop and initStore falls back to memory.
 void resetV1Database()
   .catch(() => false)
-  .then((v1Reset) =>
-    initStore({
-      persistence: createDexiePersistence(new TanafitDb()),
+  .then((v1Reset) => {
+    const db = new TanafitDb();
+    return initStore({
+      persistence: createDexiePersistence(db),
+      partnerPersistence: createDexiePersistence(db, 'p2'),
       today: toIsoDate(new Date()),
       v1Reset,
-    }),
-  );
+    });
+  });
 
 // Make sure the last edits are written before the page goes away.
 window.addEventListener('pagehide', () => void flushStore());
