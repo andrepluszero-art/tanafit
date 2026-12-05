@@ -188,7 +188,11 @@ vede nulla di tutto questo.
    **test iniziale**. Sotto i 14 anni serve la conferma di un genitore (**Un genitore è con ...**) e
    il piano è solo a corpo libero, come per chi usa l'app senza partner. In cima a ogni schermata una
    fascia mostra di chi si tratta: colore, iniziale e nome. Attrezzi, giorni e durata sono quelli
-   che hai già scelto tu: al partner non si chiedono. Se il partner risponde **sì** a una domanda
+   che hai già scelto tu: al partner non si chiedono. Nella schermata del peso il partner sceglie
+   anche il **suo obiettivo** (**Obiettivo di ...**: **Aumento muscolare**, **Forza**, **Resistenza e
+   definizione**). Cambia solo le sue ripetizioni e i suoi recuperi; le regole per chi ha meno di 14
+   anni restano le stesse. Si può cambiare quando vuoi in Impostazioni → **Allenarsi in due**,
+   **Obiettivo di ...**. Se il partner risponde **sì** a una domanda
    di sicurezza, per ora non può allenarsi in coppia: prima ne parla con un medico, poi in
    Impostazioni → **Allenarsi in due** tocca **Rifai le domande**. Se il primo avvio resta a metà,
    lì trovi **Continua il primo avvio**.

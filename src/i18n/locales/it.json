@@ -1295,6 +1295,7 @@
     "nameMissing": "Scrivi un nome per continuare.",
     "start": "Continua",
     "rename": "Nome del partner",
+    "goal": "Obiettivo di {{name}}",
     "weight": "Peso di {{name}}, kg",
     "weightHint": "Serve per le calorie. Vuoto: niente calorie per {{name}}.",
     "incomplete": "Il primo avvio di {{name}} non è finito: finché non lo si completa, niente allenamenti in coppia.",

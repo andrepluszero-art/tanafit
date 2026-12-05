@@ -309,3 +309,34 @@ describe('peso del partner', () => {
     expect(get().state.bodyWeights).toEqual(owner);
   });
 });
+
+describe('obiettivo del partner', () => {
+  const goalOf = () => get().partner?.state.profile.goal;
+
+  it('si sceglie al primo avvio, insieme al peso, e vale solo per lui', async () => {
+    const owner = get().state.profile.goal;
+    addGiulia();
+    navigate({ name: 'benvenuto', person: 'p2' }, { replace: true });
+    render(<App />);
+    await click('Avanti');
+    await userEvent.type(screen.getByLabelText('Età di Giulia'), '34');
+    await click('Avanti');
+    const group = screen.getByRole('group', { name: 'Obiettivo di Giulia' });
+    await userEvent.click(within(group).getByRole('radio', { name: 'Forza' }));
+    expect(goalOf()).toBe('strength');
+    expect(get().state.profile.goal).toBe(owner);
+  });
+
+  it('si cambia dalle impostazioni, in Allenarsi in due', async () => {
+    const owner = get().state.profile.goal;
+    addGiulia();
+    render(<SettingsScreen />);
+    const section = screen.getByRole('region', { name: 'Allenarsi in due' });
+    const group = within(section).getByRole('group', { name: 'Obiettivo di Giulia' });
+    await userEvent.click(within(group).getByRole('radio', { name: 'Resistenza e definizione' }));
+    expect(goalOf()).toBe('endurance');
+    expect(get().state.profile.goal).toBe(owner);
+    await userEvent.click(within(group).getByRole('radio', { name: 'Aumento muscolare' }));
+    expect(goalOf()).toBe('hypertrophy');
+  });
+});

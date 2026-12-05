@@ -9,6 +9,7 @@ import { NumberInput } from '@/components/NumberInput';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Segmented } from '@/components/Segmented';
 import { type FitnessTestResult, levelsAt, type Sex, type Zone } from '@/engine';
+import { GoalField } from '@/features/person/GoalField';
 import { PersonBand } from '@/features/person/PersonBadge';
 import { getPersonState, usePerson } from '@/features/person/usePerson';
 import { EquipmentPanel } from '@/features/settings/EquipmentPanel';
@@ -236,6 +237,11 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
               />
             )}
           </Field>
+          <GoalField
+            legend={t('pair.goal', { name })}
+            value={profile.goal}
+            onChange={(goal) => actions.setProfile({ goal })}
+          />
           <div className={styles.actions}>
             {backButton({ k: 'age' })}
             <Button onClick={afterWeight}>{tx('weight.skip')}</Button>

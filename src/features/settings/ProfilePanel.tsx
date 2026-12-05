@@ -7,14 +7,14 @@ import { Muted, Row, Stack } from '@/components/Layout';
 import { NumberInput } from '@/components/NumberInput';
 import { Section } from '@/components/Section';
 import { Segmented } from '@/components/Segmented';
-import { type Goal, levelsAt, type Sex, type Zone } from '@/engine';
+import { levelsAt, type Sex, type Zone } from '@/engine';
+import { GoalField } from '@/features/person/GoalField';
 import { routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
 import { actions, latestBodyWeight, useAppStore } from '@/store';
 
 const SEXES: readonly Sex[] = ['male', 'female'];
 const ZONE_LIST: readonly Zone[] = ['push', 'pull', 'legs', 'posterior', 'core'];
-const GOALS: readonly Goal[] = ['hypertrophy', 'strength', 'endurance'];
 
 export function ProfilePanel() {
   const { t } = useTranslation();
@@ -90,12 +90,10 @@ export function ProfilePanel() {
           </ButtonLink>
         </Row>
       </Stack>
-      <Segmented
+      <GoalField
         legend={t('settings.profile.goal')}
-        showLegend
         value={profile.goal}
         onChange={(goal) => actions.setProfile({ goal })}
-        options={GOALS.map((value) => ({ value, label: t(`goal.${value}`) }))}
       />
     </Section>
   );

@@ -1295,6 +1295,7 @@
     "nameMissing": "Write a name to continue.",
     "start": "Continue",
     "rename": "Partner's name",
+    "goal": "{{name}}'s goal",
     "weight": "{{name}}'s weight, kg",
     "weightHint": "Used for calories. Empty: no calories for {{name}}.",
     "incomplete": "{{name}}'s first launch is not finished: until it is, there are no pair workouts.",

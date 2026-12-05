@@ -547,3 +547,23 @@ describe("the partner trains on the owner's kit", () => {
     expect(engineState(get().state)).toBe(get().state);
   });
 });
+
+describe('partner goal', () => {
+  it("changes only the partner's reps and rest, not the owner's plan", () => {
+    setUpPartner();
+    const doses = (state: ReturnType<typeof get>['state']) =>
+      derivePlan(state).plan.sessions.flatMap((s) =>
+        s.items.map((item) => [item.exerciseId, item.reps, item.rest]),
+      );
+    const ownerBefore = doses(get().state);
+    const partnerBefore = doses(partnerOf().state);
+    expect(partnerOf().state.profile.goal).toBe(get().state.profile.goal);
+
+    actionsFor('p2').setProfile({ goal: 'strength' });
+
+    expect(partnerOf().state.profile.goal).toBe('strength');
+    expect(get().state.profile.goal).not.toBe('strength');
+    expect(doses(partnerOf().state)).not.toEqual(partnerBefore);
+    expect(doses(get().state)).toEqual(ownerBefore);
+  });
+});
