@@ -7,8 +7,11 @@ import { Muted } from '@/components/Layout';
 import {
   buildWarmUp,
   type IsoDate,
+  itemSide,
   type LoadedSession,
+  mateIndex,
   nextSetTarget,
+  restAfterSet,
   warmCoolSeconds,
 } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
@@ -63,26 +66,54 @@ type Phase =
   | 'failed';
 
 /**
- * The first set not logged yet from `from` on, wrapping around and leaving the
- * skipped exercises out; null when none is open.
+ * The sets in the order they are done: an exercise at a time, and for two exercises done in
+ * alternation (same `group`) one set of each in turn: A1, A2, A1, A2...; the one with more sets
+ * goes on alone.
+ */
+function turnOrder(session: LoadedSession): Position[] {
+  const order: Position[] = [];
+  const done = new Set<number>();
+  session.items.forEach((item, ex) => {
+    if (done.has(ex)) return;
+    const mate = mateIndex(session.items, ex);
+    const other = mate === undefined ? undefined : session.items[mate];
+    if (mate === undefined || !other || mate < ex) {
+      for (let set = 0; set < item.sets; set++) order.push({ ex, set });
+      return;
+    }
+    done.add(mate);
+    for (let set = 0; set < Math.max(item.sets, other.sets); set++) {
+      if (set < item.sets) order.push({ ex, set });
+      if (set < other.sets) order.push({ ex: mate, set });
+    }
+  });
+  return order;
+}
+
+/**
+ * The first set not logged yet from `from` on (after it when `after`), wrapping around and leaving
+ * the skipped exercises out; null when none is open.
  */
 function nextOpen(
   session: LoadedSession,
   logs: SetLogs,
-  from: Position = { ex: 0, set: 0 },
+  from?: Position,
   skipped: readonly string[] = [],
+  after = false,
 ): Position | null {
-  const all = session.items.flatMap((item, ex) =>
-    skipped.includes(item.exerciseId)
-      ? []
-      : logsOf(logs, session.id, item).map((done, set) => ({ ex, set, done })),
+  const order = turnOrder(session);
+  const at = from ? order.findIndex((p) => p.ex === from.ex && p.set === from.set) : -1;
+  const start = at === -1 ? 0 : at + (after ? 1 : 0);
+  return (
+    [...order.slice(start), ...order.slice(0, start)].find((p) => {
+      const item = session.items[p.ex];
+      return (
+        !!item &&
+        !skipped.includes(item.exerciseId) &&
+        logsOf(logs, session.id, item)[p.set] === null
+      );
+    }) ?? null
   );
-  const start = Math.max(
-    0,
-    all.findIndex((p) => p.ex > from.ex || (p.ex === from.ex && p.set >= from.set)),
-  );
-  const open = [...all.slice(start), ...all.slice(0, start)].find((p) => p.done === null);
-  return open ? { ex: open.ex, set: open.set } : null;
 }
 
 /** Where the user lands on an exercise: its first open set, or its last when all are logged. */
@@ -159,9 +190,12 @@ function Workout({
   );
   const [pos, setPos] = useState<Position>(() => nextOpen(session, setLogs) ?? { ex: 0, set: 0 });
   // The set just logged: where "correct the last set" goes back to, and where the workout goes next.
-  const [last, setLast] = useState<{ pos: Position; upcoming: Position; after: string } | null>(
-    null,
-  );
+  const [last, setLast] = useState<{
+    pos: Position;
+    upcoming: Position;
+    after: string;
+    rest: number;
+  } | null>(null);
   // Exercises skipped in this workout: out of the order of sets and of the end, nothing logged for them.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -248,6 +282,9 @@ function Workout({
         <h1 className={styles.name}>{labels.name(session)}</h1>
         <p className={styles.dose}>{t('workout.warmup.intro')}</p>
         <p className={styles.secondary}>{t('workout.run.screenOn')}</p>
+        {session.items.some((i) => i.group !== undefined) && (
+          <p className={styles.secondary}>{t('workout.run.alternateExplain')}</p>
+        )}
         <SessionNotices session={session} />
         <div className={styles.grow} />
         <Button
@@ -383,13 +420,37 @@ function Workout({
 
   /** What follows the set at `from`: the next set, the next exercise or the end. */
   const afterText = (from: Position, logsNow: SetLogs): string => {
-    const upcoming = nextOpen(session, logsNow, { ex: from.ex, set: from.set + 1 }, skipped);
+    const upcoming = nextOpen(session, logsNow, from, skipped, true);
     const next = upcoming && session.items[upcoming.ex];
     const nextExercise = next && CATALOG.byId.get(next.exerciseId);
     if (!upcoming || !next || !nextExercise) return t('workout.run.afterEnd');
-    return upcoming.ex === from.ex
-      ? t('workout.run.afterSet', { n: upcoming.set + 1, total: next.sets })
+    if (upcoming.ex === from.ex)
+      return t('workout.run.afterSet', { n: upcoming.set + 1, total: next.sets });
+    // Alternating sets: the other exercise of the pair comes up, with its set number.
+    return upcoming.ex === mateIndex(session.items, from.ex)
+      ? t('workout.run.afterAlternate', {
+          name: text.name(nextExercise),
+          n: upcoming.set + 1,
+          total: next.sets,
+        })
       : t('workout.run.afterExercise', { name: text.name(nextExercise) });
+  };
+
+  const mate = mateIndex(session.items, pos.ex);
+  const mateItem = mate === undefined ? undefined : session.items[mate];
+  const mateExercise = mateItem && CATALOG.byId.get(mateItem.exerciseId);
+
+  /** Rest after a set of this exercise: the short switch inside a pair, else its normal rest. */
+  const restAfter = (logsNow: SetLogs, still: readonly string[]): number => {
+    if (mate === undefined || !mateItem || !mateExercise) return item.rest;
+    const otherLeft =
+      !still.includes(mateItem.exerciseId) &&
+      logsOf(logsNow, session.id, mateItem).some((done) => done === null);
+    const mine = itemSide(item, exercise);
+    const theirs = itemSide(mateItem, mateExercise);
+    return pos.ex < mate
+      ? restAfterSet(0, mine, theirs, otherLeft)
+      : restAfterSet(1, theirs, mine, otherLeft);
   };
 
   const log = (value: number) => {
@@ -398,7 +459,7 @@ function Workout({
     if (still.length !== skipped.length) setSkipped(still);
     actions.logSet(session.id, item.exerciseId, pos.set, value, still);
     const logsNow = useAppStore.getState().setLogs;
-    const upcoming = nextOpen(session, logsNow, { ex: pos.ex, set: pos.set + 1 }, still);
+    const upcoming = nextOpen(session, logsNow, pos, still, true);
     if (!upcoming) {
       // Every set is logged: the workout ends here, saved and with what changes next time.
       rest.stop();
@@ -411,13 +472,24 @@ function Workout({
       return;
     }
     const after = afterText(pos, logsNow);
-    setLast({ pos, upcoming, after });
-    const next = nextSetTarget(planned, logsOf(logsNow, session.id, item), timed);
+    const restTime = restAfter(logsNow, still);
+    setLast({ pos, upcoming, after, rest: restTime });
+    // What the next set will be: lowered when the last set of that exercise fell far short.
+    const up = session.items[upcoming.ex];
+    const upTimed = up?.prescription.type === 'timed';
+    const upPlanned =
+      up &&
+      (plannedTarget(state, session.id, up.exerciseId) ??
+        (up.prescription.type === 'timed' ? up.prescription.seconds : up.prescription.reps));
+    const next =
+      up && upPlanned !== undefined
+        ? nextSetTarget(upPlanned, logsOf(logsNow, session.id, up), upTimed)
+        : undefined;
     setNotice(
-      upcoming.ex === pos.ex && next?.reason === 'lowered'
-        ? t(timed ? 'workout.run.loweredSeconds' : 'workout.run.lowered', {
+      next?.reason === 'lowered' && upPlanned !== undefined
+        ? t(upTimed ? 'workout.run.loweredSeconds' : 'workout.run.lowered', {
             next: next.nextTarget,
-            planned,
+            planned: upPlanned,
           })
         : null,
     );
@@ -432,7 +504,7 @@ function Workout({
         : null,
     );
     setPos(upcoming);
-    rest.start(item.rest, { title: '', detail: after });
+    rest.start(restTime, { title: '', detail: after });
     setPhase('rest');
   };
 
@@ -475,6 +547,7 @@ function Workout({
           }}
           say={voice.say}
           cheer={cheer}
+          spokenNext={mate === undefined ? undefined : rest.state.target.detail}
           photo={<ExercisePhoto exercise={exercise} large className={styles.photo} />}
           onFix={() => {
             if (!last) return;
@@ -510,7 +583,7 @@ function Workout({
                 setSkipped(leave);
                 actions.logSet(session.id, item.exerciseId, last.pos.set, null, leave);
                 const logsNow = useAppStore.getState().setLogs;
-                const elsewhere = nextOpen(session, logsNow, { ex: pos.ex + 1, set: 0 }, leave);
+                const elsewhere = nextOpen(session, logsNow, pos, leave, true);
                 setNotice(null);
                 if (elsewhere) {
                   setPos(elsewhere);
@@ -537,7 +610,7 @@ function Workout({
               variant="ghost"
               onClick={() => {
                 setPos(last.upcoming);
-                rest.start(item.rest, { title: '', detail: last.after });
+                rest.start(last.rest, { title: '', detail: last.after });
                 setPhase('rest');
               }}
             >
@@ -567,6 +640,15 @@ function Workout({
           <p className={styles.setLabel}>
             {t('workout.run.set', { n: pos.set + 1, total: item.sets })}
           </p>
+          {mate !== undefined && mateExercise && (
+            <p className={styles.secondary}>
+              {t('workout.run.alternate', {
+                letter: pos.ex < mate ? 'A1' : 'A2',
+                first: text.name(pos.ex < mate ? exercise : mateExercise),
+                second: text.name(pos.ex < mate ? mateExercise : exercise),
+              })}
+            </p>
+          )}
           <p className={styles.dose}>{dose}</p>
           <p className={styles.secondary}>{afterText(pos, setLogs)}</p>
           {notice && (

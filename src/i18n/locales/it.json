@@ -507,6 +507,7 @@
       "deloadBody": "Meno serie e circa il 90% del peso calcolato. Chiudi ogni serie con 4 ripetizioni di riserva: articolazioni e muscoli recuperano prima delle settimane successive."
     },
     "warmup": "Riscaldamento guidato all'inizio e defaticamento alla fine: sono compresi nella durata.",
+    "alternateExplain": "Serie alternate: fai una serie di un esercizio, poi una dell'altro, e così via. Mentre un gruppo di muscoli riposa lavora l'altro: stesso lavoro in meno tempo. Ogni muscolo ha comunque il suo recupero.",
     "notice": {
       "replaced": "Al posto di {{name}} c'è {{other}}: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
       "dropped": "Tolto: {{name}}. Il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
@@ -517,6 +518,7 @@
     },
     "card": {
       "position": "{{index}} · {{kind}}",
+      "alternate": "{{letter}} · alterna con {{name}}",
       "rest": "Recupero {{time}}",
       "reserve": "{{count}} di riserva",
       "e1rm": "≈1RM {{weight}} kg",
@@ -955,6 +957,9 @@
       "afterSet": "Dopo: serie {{n}} di {{total}}",
       "afterExercise": "Dopo: {{name}}",
       "afterEnd": "Dopo: fine dell'allenamento",
+      "afterAlternate": "Dopo: {{name}}, serie {{n}} di {{total}}",
+      "alternate": "{{letter}} · Serie alternate: {{first}} ↔ {{second}}",
+      "alternateExplain": "Serie alternate: fai una serie di un esercizio, poi una dell'altro, e così via. Mentre un gruppo di muscoli riposa lavora l'altro: stesso lavoro in meno tempo. Ogni muscolo ha comunque il suo recupero.",
       "allDone": "Fatte tutte ({{value}})",
       "allDoneSeconds": "Fatto ({{value}} s)",
       "confirm": "Registra {{value}}",

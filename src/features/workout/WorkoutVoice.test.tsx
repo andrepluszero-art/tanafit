@@ -61,13 +61,17 @@ describe('Workout voice', () => {
     begin();
     expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 4. 6 reps.']);
     click('All done (6)');
-    expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 4. 6 reps.', 'Rest 105 seconds']);
-    advance(95);
+    // Alternating sets: the short switch, and the next exercise is announced with the rest.
+    expect(said()).toEqual([
+      'Dumbbell Goblet Squat. Set 1 of 4. 6 reps.',
+      'Rest 30 seconds. Next: Dumbbell Bench Press, set 1 of 2',
+    ]);
+    advance(20);
     expect(said().slice(2)).toEqual(['10 seconds']);
     advance(9);
     expect(said().slice(3)).toEqual(['3', '2', '1']);
     advance(1);
-    expect(said().at(-1)).toBe('Dumbbell Goblet Squat. Set 2 of 4. 6 reps.');
+    expect(said().at(-1)).toMatch(/^Dumbbell Bench Press\. Set 1 of 2\. /);
     // every announcement cuts off the previous one
     expect(events.filter((e) => e === 'cancel')).toHaveLength(said().length);
     expect(events.at(-2)).toBe('cancel');
@@ -78,9 +82,11 @@ describe('Workout voice', () => {
     begin();
     click('All done (6)');
     click('Skip');
-    click('All done (6)');
-    expect(said().at(-1)).toMatch(/^[^.]+\. Rest 105 seconds$/);
-    advance(105);
+    click(/^All done/);
+    expect(said().at(-1)).toMatch(
+      /^[^.]+\. Rest \d+ seconds\. Next: Dumbbell Goblet Squat, set 2 of 4$/,
+    );
+    advance(110);
     expect(said().filter((s) => /^\d$/.test(s))).toEqual(['3', '2', '1']);
   });
 

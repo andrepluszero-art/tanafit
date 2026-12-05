@@ -9,7 +9,7 @@ import { Muted, Page } from '@/components/Layout';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Stopwatch } from '@/components/Stopwatch';
 import type { IsoDate, LoadedSession } from '@/engine';
-import { nextOccurrence } from '@/engine';
+import { mateIndex, nextOccurrence } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { useCoupleOpenSession } from '@/features/person/useCouple';
 import { MissedBanner } from '@/features/plan/MissedBanner';
@@ -192,6 +192,9 @@ function Workout({
       <EffortNote session={session} />
       <SessionNotices session={session} />
       <Muted small>{t('session.warmup')}</Muted>
+      {session.items.some((i) => i.group !== undefined) && (
+        <Muted small>{t('session.alternateExplain')}</Muted>
+      )}
 
       {session.items.map((item, index) => {
         const exercise = CATALOG.byId.get(item.exerciseId);
@@ -199,6 +202,9 @@ function Workout({
         const undo = randomSwap.undoFor(item);
         const replaced = undo && CATALOG.byId.get(undo.from);
         const complete = completedSets(setLogs, session.id, item) >= item.sets;
+        const mate = mateIndex(session.items, index);
+        const mateExercise =
+          mate === undefined ? undefined : CATALOG.byId.get(session.items[mate]?.exerciseId ?? '');
         const upcoming = nextOccurrence(sessions, session.id, item.exerciseId);
         const upcomingDose =
           upcoming &&
@@ -219,6 +225,14 @@ function Workout({
             session={session}
             index={index + 1}
             complete={complete}
+            alternate={
+              mate !== undefined && mateExercise
+                ? t('session.card.alternate', {
+                    letter: index < mate ? 'A1' : 'A2',
+                    name: text.name(mateExercise),
+                  })
+                : undefined
+            }
             details={
               <Disclosure
                 summary={t('progress.sessionDetails', {

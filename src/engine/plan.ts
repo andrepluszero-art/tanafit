@@ -26,7 +26,7 @@ import { addDays, weekday } from './dates';
 import { hasEquipment } from './equipment';
 import { canPlan, levelsAt, testedExercise } from './fitnessTest';
 import { warmCoolSeconds } from './stretching';
-import { alternatingSeconds, pairBlocks } from './supersets';
+import { alternatingSeconds, type BlockSide, pairBlocks } from './supersets';
 import type {
   AutoTemplateId,
   Catalog,
@@ -76,6 +76,14 @@ export function repRange(exercise: Exercise, goal: Goal, teen = false): RepRange
 /** Rest between sets, in seconds. */
 export function restSeconds(exercise: Exercise, goal: Goal): number {
   return exercise.compound ? GOALS[goal].restCompound : GOALS[goal].restIsolation;
+}
+
+/** What the alternating-sets time model needs of a planned item. */
+export function itemSide(
+  item: { sets: number; rest: number; reps: RepRange },
+  exercise: Exercise,
+): BlockSide {
+  return { sets: item.sets, setSeconds: setSeconds(exercise, item.reps.target), rest: item.rest };
 }
 
 /** Estimated duration of one working set, in seconds. */

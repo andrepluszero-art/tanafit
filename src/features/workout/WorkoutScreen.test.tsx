@@ -52,6 +52,11 @@ describe('WorkoutScreen: start', () => {
     expect(state().active).toMatchObject({ kind: 'strength', sessionId: FIRST });
   });
 
+  it('explains alternating sets once, before the start', () => {
+    render(<WorkoutScreen sessionId={FIRST} />);
+    expect(screen.getByText(/^Alternating sets: do one set of an exercise/)).toBeVisible();
+  });
+
   it('lets an adult skip the warm-up at the start and lands on set 1', () => {
     render(<WorkoutScreen sessionId={FIRST} />);
     click('Skip the warm-up');
@@ -160,7 +165,11 @@ describe('WorkoutScreen: start', () => {
     expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
     expect(screen.getByText('Set 1 of 4')).toBeVisible();
     expect(screen.getByText('6 reps · 2 kg')).toBeVisible();
-    expect(screen.getByText('Next: set 2 of 4')).toBeVisible();
+    expect(screen.getByText('Next: Dumbbell Bench Press, set 1 of 2')).toBeVisible();
+    // Alternating sets: the squat and the bench press are done one set after the other.
+    expect(
+      screen.getByText('A1 · Alternating sets: Dumbbell Goblet Squat ↔ Dumbbell Bench Press'),
+    ).toBeVisible();
     expect(screen.getAllByText('Exercise 1 of 6').length).toBeGreaterThan(0);
   });
 
@@ -174,7 +183,7 @@ describe('WorkoutScreen: start', () => {
     click('All done (6)');
     expect(
       within(screen.getByRole('timer')).getByRole('button', {
-        name: 'Open the photos of “Dumbbell Goblet Squat” full screen',
+        name: 'Open the photos of “Dumbbell Bench Press” full screen',
       }),
     ).toBeVisible();
   });
@@ -209,8 +218,9 @@ describe('WorkoutScreen: logging a set', () => {
     click('All done (6)');
     expect(logs()).toEqual({ Goblet_Squat: [6, null, null, null] });
     const timer = screen.getByRole('timer');
-    expect(timer).toHaveTextContent('1:45');
-    expect(timer).toHaveTextContent('Next: set 2 of 4');
+    // Inside a pair the rest is the short switch, not the 1:45 of the exercise.
+    expect(timer).toHaveTextContent('0:30');
+    expect(timer).toHaveTextContent('Next: Dumbbell Bench Press, set 1 of 2');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
@@ -220,6 +230,9 @@ describe('WorkoutScreen: logging a set', () => {
     click('One less');
     click('Log 4');
     expect(logs()?.Goblet_Squat).toEqual([4, null, null, null]);
+    // The bench press comes first; the lowered squat set is announced after it.
+    click('Skip');
+    click(/^All done/);
     expect(screen.getByText('OK, next set 4 instead of 6')).toBeVisible();
     click('Skip');
     expect(screen.getByText('Set 2 of 4')).toBeVisible();
@@ -259,6 +272,18 @@ describe('WorkoutScreen: logging a set', () => {
     expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
   });
 
+  it('goes on straight with the normal rest when the other exercise of the pair is skipped', () => {
+    begin();
+    for (let i = 0; i < 6; i++) click('One less');
+    click('Log 0');
+    click('Skip the exercise');
+    expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
+    click(/^All done/);
+    const timer = screen.getByRole('timer');
+    expect(timer).toHaveTextContent('1:45');
+    expect(timer).toHaveTextContent('Next: set 2 of 2');
+  });
+
   it('offers the easier variant after 0 reps, from this session on only', () => {
     begin();
     for (let i = 0; i < 6; i++) click('One less');
@@ -284,27 +309,42 @@ describe('WorkoutScreen: logging a set', () => {
     click('Log 4');
     expect(logs()?.Goblet_Squat).toEqual([4, null, null, null]);
     expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ reps: 4 });
+    click('Skip');
+    click(/^All done/);
     expect(screen.getByText('OK, next set 4 instead of 6')).toBeVisible();
   });
 
   it('moves on to the next set and then to the next exercise when the rest is over', () => {
     begin();
     click('All done (6)');
-    advance(104);
+    advance(29);
     expect(screen.getByRole('timer')).toBeInTheDocument();
     advance(2);
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    // Alternating sets: after the squat comes the bench press, then the squat again.
+    expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
+    expect(screen.getByText('Set 1 of 2')).toBeVisible();
+
+    click(/^All done/);
+    click('Skip');
+    expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
     expect(screen.getByText('Set 2 of 4')).toBeVisible();
 
+    // Squat 2, bench press 2, squat 3, then the bench press is done: the squat goes on alone.
     click('All done (6)');
     click('Skip');
-    click('All done (6)');
+    click(/^All done/);
     click('Skip');
     click('All done (6)');
-    expect(screen.getByRole('timer')).toHaveTextContent('Next: Dumbbell Bench Press');
+    // The rest is now the normal one of the squat.
+    expect(screen.getByRole('timer')).toHaveTextContent('1:45');
+    expect(screen.getByRole('timer')).toHaveTextContent('Next: set 4 of 4');
     click('Skip');
-    expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
-    expect(screen.getAllByText('Exercise 2 of 6').length).toBeGreaterThan(0);
+    click('All done (6)');
+    expect(screen.getByRole('timer')).toHaveTextContent('Next: One-Arm Dumbbell Row');
+    click('Skip');
+    expect(screen.getByRole('heading', { name: 'One-Arm Dumbbell Row' })).toBeVisible();
+    expect(screen.getAllByText('Exercise 3 of 6').length).toBeGreaterThan(0);
   });
 
   it('ends the workout with the saved end screen after the very last set', () => {
@@ -378,10 +418,10 @@ describe('WorkoutScreen: reopening', () => {
     actions.startWorkout({ kind: 'strength', sessionId: FIRST }, startedAt);
     useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, null, null, null] } } });
     render(<WorkoutScreen sessionId={FIRST} />);
-    expect(screen.getByText('Resume from: Dumbbell Goblet Squat, set 2 of 4.')).toBeVisible();
+    expect(screen.getByText('Resume from: Dumbbell Bench Press, set 1 of 2.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /warm-up/ })).not.toBeInTheDocument();
     click('Resume');
-    expect(screen.getByText('Set 2 of 4')).toBeVisible();
+    expect(screen.getByText('Set 1 of 2')).toBeVisible();
     expect(state().active?.startedAt).toBe(startedAt);
   });
 

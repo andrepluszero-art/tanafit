@@ -20,6 +20,8 @@ type Props = {
   say?: Say;
   /** A short encouragement said before the rest announcement. */
   cheer?: string | null;
+  /** Alternating sets: what comes next, said after the rest announcement. */
+  spokenNext?: string;
   /** The photos of what comes next, to get ready during the rest. */
   photo?: ReactNode;
 };
@@ -34,11 +36,12 @@ export function RestView({
   onFix,
   say,
   cheer,
+  spokenNext,
   photo,
 }: Props) {
   const { t } = useTranslation();
   const first = useRef(remaining);
-  const opening = useRef([cheer, t('workout.speak.rest', { count: remaining })]);
+  const opening = useRef([cheer, t('workout.speak.rest', { count: remaining }), spokenNext]);
 
   // "Recupero 90 secondi" once, then "10 secondi" and "3, 2, 1"; no encouragement near the end.
   useEffect(() => say?.(opening.current.filter(Boolean).join('. ')), [say]);

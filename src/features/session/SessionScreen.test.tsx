@@ -47,6 +47,15 @@ describe('SessionScreen: overview', () => {
   });
 });
 
+describe('SessionScreen: alternating sets', () => {
+  it('explains them and shows each pair on the cards', () => {
+    render(<SessionScreen sessionId={FIRST} />);
+    expect(screen.getByText(/^Alternating sets: do one set of an exercise/)).toBeInTheDocument();
+    expect(screen.getByText('A1 · alternates with Dumbbell Bench Press')).toBeInTheDocument();
+    expect(screen.getByText('A2 · alternates with Dumbbell Goblet Squat')).toBeInTheDocument();
+  });
+});
+
 describe('SessionScreen: exercise card', () => {
   it('shows what to do for a weighted exercise', () => {
     render(<SessionScreen sessionId={FIRST} />);

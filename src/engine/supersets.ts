@@ -122,3 +122,11 @@ export function alternatingSeconds(a: BlockSide, b: BlockSide): number {
   }
   return seconds;
 }
+
+/** The item done in alternation with the one at `index` (same `group`), or undefined when it is done in a row. */
+export function mateIndex(items: readonly { group?: string }[], index: number): number | undefined {
+  const group = items[index]?.group;
+  if (group === undefined) return undefined;
+  const mate = items.findIndex((item, i) => i !== index && item.group === group);
+  return mate === -1 ? undefined : mate;
+}

@@ -26,6 +26,8 @@ type Props = {
   /** Position in the session, starting at 1. */
   index: number;
   complete?: boolean;
+  /** Alternating sets: "A1 · alterna con ...", shown with the chips. */
+  alternate?: string;
   /** The swap button, shown next to the eyebrow. */
   swap?: ReactNode;
   /** A message under the title, for example about a swap that can be undone. */
@@ -46,6 +48,7 @@ export function ExerciseCard({
   session,
   index,
   complete,
+  alternate,
   swap,
   notice,
   children,
@@ -101,6 +104,7 @@ export function ExerciseCard({
         </p>
 
         <p className={styles.chips}>
+          {alternate && <Chip kind="data">{alternate}</Chip>}
           <Chip kind="data">{t('session.card.rest', { time: formatClock(item.rest) })}</Chip>
           <Chip kind="data">{t('session.card.reserve', { count: session.rir })}</Chip>
           {p.type === 'weighted' ? (
