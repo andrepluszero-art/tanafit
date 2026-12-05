@@ -41,20 +41,20 @@ describe('Counter: press and hold', () => {
   it('repeats while held: after 400 ms, then every 150 ms, then every 80 ms', () => {
     render(<Harness />);
     fireEvent.pointerDown(more());
-    expect(value()).toBe('6');
+    expect(value()).toBe('5');
     advance(390);
+    expect(value()).toBe('5');
+    advance(20); // 410 ms: the first repeat
     expect(value()).toBe('6');
-    advance(20); // 410 ms
-    expect(value()).toBe('7');
     advance(300); // 710 ms: steps at 550 and 700
-    expect(value()).toBe('9');
+    expect(value()).toBe('8');
     // 8 slow repeats in all (400 ... 1450 ms), then the fast ones
     advance(740); // 1450 ms
     const slow = Number(value());
     advance(800); // 10 fast steps
     expect(Number(value()) - slow).toBeGreaterThanOrEqual(9);
     fireEvent.pointerUp(more());
-    const stopped = value();
+    const stopped = value(); // letting go after a hold adds nothing
     advance(1000);
     expect(value()).toBe(stopped);
   });
@@ -62,7 +62,7 @@ describe('Counter: press and hold', () => {
   it('vibrates lightly at every step', () => {
     render(<Harness />);
     fireEvent.pointerDown(more());
-    advance(420);
+    advance(560); // steps at 400 and 550
     fireEvent.pointerUp(more());
     expect(vibrate).toHaveBeenCalledTimes(2);
     expect(vibrate).toHaveBeenCalledWith([10]);
@@ -83,11 +83,45 @@ describe('Counter: press and hold', () => {
     render(<Harness />);
     fireEvent.pointerDown(more());
     advance(420);
-    expect(value()).toBe('7');
+    expect(value()).toBe('6');
     stop();
     advance(2000);
-    expect(value()).toBe('7');
+    expect(value()).toBe('6');
     vi.restoreAllMocks();
+  });
+
+  it('counts a tap when the finger is lifted, even after a moment', () => {
+    render(<Harness />);
+    fireEvent.pointerDown(more(), { clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(more(), { clientX: 103, clientY: 102 });
+    advance(300);
+    expect(value()).toBe('5');
+    fireEvent.pointerUp(more(), { clientX: 103, clientY: 102 });
+    expect(value()).toBe('6');
+  });
+
+  it('adds nothing when the finger starts a scroll', () => {
+    render(<Harness />);
+    fireEvent.pointerDown(more(), { clientX: 100, clientY: 100 });
+    advance(100);
+    fireEvent.pointerMove(more(), { clientX: 100, clientY: 130 });
+    fireEvent.pointerUp(more(), { clientX: 100, clientY: 130 });
+    advance(2000);
+    expect(value()).toBe('5');
+    // The browser takes the gesture for a scroll: pointercancel, no step either
+    fireEvent.pointerDown(more(), { clientX: 100, clientY: 100 });
+    fireEvent.pointerCancel(more());
+    advance(2000);
+    expect(value()).toBe('5');
+  });
+
+  it('does not repeat once the finger moved away while held', () => {
+    render(<Harness />);
+    fireEvent.pointerDown(more(), { clientX: 100, clientY: 100 });
+    advance(300);
+    fireEvent.pointerMove(more(), { clientX: 140, clientY: 100 });
+    advance(2000);
+    expect(value()).toBe('5');
   });
 
   it('stops at the limit and at zero', () => {
