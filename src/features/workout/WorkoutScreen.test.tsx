@@ -470,6 +470,10 @@ describe('WorkoutScreen: reopening', () => {
     expect(state().active).toBeNull();
     expect(useAppStore.getState().workouts).toHaveLength(1);
     expect(useAppStore.getState().workouts[0]).toMatchObject({ sessionId: FIRST, minutes: 35 });
+    // Exercises never started are not counted as done.
+    expect(useAppStore.getState().history.map((entry) => entry.exerciseId)).toEqual([
+      'Goblet_Squat',
+    ]);
   });
 
   it('after 12 hours "Discard" asks first, then drops the workout and the sets already logged', () => {

@@ -8,6 +8,7 @@ import { usePartnerOpen } from '@/features/person/useCouple';
 import { usePeople } from '@/features/person/usePerson';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { DiscardDialog } from '@/features/session/DiscardDialog';
+import { neverStarted } from '@/features/workout/shared';
 import styles from '@/features/workout/Workout.module.css';
 import { actionsFor, useAppStore, usePlanFor } from '@/store';
 
@@ -50,6 +51,12 @@ export function PartnerOpenChoice({
         className={styles.main}
         onClick={() => {
           // The planned length when known: how long it stayed open means nothing.
+          // Exercises never started do not count as done.
+          if (session)
+            actionsFor('p2').completeSession(
+              sessionId,
+              neverStarted(session, useAppStore.getState().partner?.setLogs ?? {}),
+            );
           actionsFor('p2').finishWorkout({
             now: Date.now(),
             rpe: null,

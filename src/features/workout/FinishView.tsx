@@ -50,7 +50,9 @@ type Props = {
 };
 
 /** End of a workout: saves it by itself, asks "Easy / Just right / Hard" and says what changes next time. */
-export function FinishView({ session, startedAt, minutes, last, skipped = [] }: Props) {
+const NONE_SKIPPED: readonly string[] = [];
+
+export function FinishView({ session, startedAt, minutes, last, skipped = NONE_SKIPPED }: Props) {
   const { t } = useTranslation();
   const text = useExerciseText();
   const labels = useSessionLabels();
@@ -66,13 +68,17 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
 
   // Saved once, on arrival: finishing does nothing when no workout is running, so a repeat is harmless.
   useEffect(() => {
+    // Exercises skipped (or never started) stay out of the history: marking the session done
+    // without them would record these as done as planned.
+    const now = useAppStore.getState().state;
+    if (now.active && !now.done[session.id]) actions.completeSession(session.id, skipped);
     actions.finishWorkout({
       now: Date.now(),
       rpe: null,
       minutes: minutes ?? clampMinutes(startedAt, session.minutes),
       label: labels.name(session),
     });
-  }, [minutes, startedAt, session, labels]);
+  }, [minutes, startedAt, session, labels, skipped]);
 
   // Levels at this session against the levels now: what went up because of it.
   const levelNotices = useMemo(() => {

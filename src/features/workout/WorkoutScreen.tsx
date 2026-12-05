@@ -35,7 +35,7 @@ import { FinishView } from './FinishView';
 import { GuidedSteps } from './GuidedSteps';
 import { RestView } from './RestView';
 import { Hold, SetInput } from './SetInput';
-import { easierVariant, logsOf } from './shared';
+import { easierVariant, logsOf, neverStarted } from './shared';
 import { type Say, useVoice } from './useVoice';
 import styles from './Workout.module.css';
 
@@ -382,7 +382,12 @@ function Workout({
               className={styles.main}
               onClick={() => {
                 // How long a workout stayed open overnight means nothing: use the planned length.
-                if (active) onFinish({ startedAt: active.startedAt, minutes: session.minutes });
+                if (active)
+                  onFinish({
+                    startedAt: active.startedAt,
+                    minutes: session.minutes,
+                    skipped: neverStarted(session, setLogs),
+                  });
               }}
             >
               {t('workout.run.saveAsIs')}

@@ -144,4 +144,32 @@ describe('uscire a metà da un allenamento di coppia', () => {
     expect(get().partner!.state.active).toBeNull();
     expect(get().partner!.state.done[TEST_TODAY]).toBe(true);
   });
+
+  describe("salvato com'è: gli esercizi mai iniziati non contano", () => {
+    const partnerFirst = () =>
+      derivePlan(get().partner!.state).plan.sessions.find((s) => s.id === TEST_TODAY)!.items[0]!;
+    const startPartner = () => {
+      actionsFor('p2').startWorkout(
+        { kind: 'strength', sessionId: TEST_TODAY },
+        Date.now() - 600_000,
+      );
+      actionsFor('p2').logSet(TEST_TODAY, partnerFirst().exerciseId, 0, 6);
+    };
+    const recorded = () => get().partner!.history.map((entry) => entry.exerciseId);
+
+    it('scegliendo prima di allenarsi da soli', () => {
+      startPartner();
+      render(<WorkoutScreen sessionId={TEST_TODAY} />);
+      fireEvent.click(screen.getByRole('button', { name: "Salvalo com'è" }));
+      expect(get().partner!.state.done[TEST_TODAY]).toBe(true);
+      expect(recorded()).toEqual([partnerFirst().exerciseId]);
+    });
+
+    it('con aperto solo il workout del partner', () => {
+      startPartner();
+      render(<PairWorkoutScreen sessionId={TEST_TODAY} />);
+      fireEvent.click(screen.getByRole('button', { name: "Salvalo com'è" }));
+      expect(recorded()).toEqual([partnerFirst().exerciseId]);
+    });
+  });
 });

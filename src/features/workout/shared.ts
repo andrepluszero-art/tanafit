@@ -1,5 +1,5 @@
 import type { Exercise } from '@/data';
-import type { LoadedItem } from '@/engine';
+import type { LoadedItem, LoadedSession } from '@/engine';
 import { CATALOG, type SetLogs } from '@/store';
 
 /**
@@ -18,6 +18,15 @@ export const clampMinutes = (startedAt: number, planned: number) =>
 /** What was logged for each set of an exercise of a session; null where nothing was. */
 export const logsOf = (logs: SetLogs, sessionId: string, item: LoadedItem) =>
   Array.from({ length: item.sets }, (_, i) => logs[sessionId]?.[item.exerciseId]?.[i] ?? null);
+
+/**
+ * The exercises of a session with no set logged at all: a workout saved "as it is" must not count
+ * them as done (they are passed as skipped, so they leave no record).
+ */
+export const neverStarted = (session: LoadedSession, logs: SetLogs): string[] =>
+  session.items
+    .filter((item) => logsOf(logs, session.id, item).every((done) => done === null))
+    .map((item) => item.exerciseId);
 
 /** The easier variant of an exercise, if the user has what it needs. */
 export function easierVariant(

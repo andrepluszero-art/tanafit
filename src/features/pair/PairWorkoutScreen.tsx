@@ -24,7 +24,7 @@ import { cueFor } from '@/features/workout/cueFor';
 import { GuidedSteps } from '@/features/workout/GuidedSteps';
 import { RestView } from '@/features/workout/RestView';
 import { SetInput } from '@/features/workout/SetInput';
-import { easierVariant, logsOf } from '@/features/workout/shared';
+import { easierVariant, logsOf, neverStarted } from '@/features/workout/shared';
 import { useVoice } from '@/features/workout/useVoice';
 import styles from '@/features/workout/Workout.module.css';
 import {
@@ -42,6 +42,7 @@ import { useWorkoutTheme, useWorkoutThemeSetting } from '@/lib/workoutTheme';
 import {
   actionsFor,
   CATALOG,
+  derivePlan,
   type Person,
   plannedTarget,
   type SetLogs,
@@ -241,6 +242,12 @@ function PairWorkout({
           onClick={() => {
             // The planned length: how long it stayed open means nothing.
             const partnerAt = partnerActive.startedAt;
+            // Exercises never started do not count as done.
+            const theirs = useAppStore.getState().partner;
+            const open =
+              theirs && derivePlan(theirs.state).plan.sessions.find((s) => s.id === openId);
+            if (theirs && open)
+              actionsFor('p2').completeSession(openId, neverStarted(open, theirs.setLogs));
             actionsFor('p2').finishWorkout({
               now: partnerAt + partnerSession.minutes * 60_000,
               rpe: null,
@@ -459,7 +466,10 @@ function PairWorkout({
                   onFinish({
                     startedAt: active.startedAt,
                     minutes: session.minutes,
-                    skipped: NOT_SKIPPED,
+                    skipped: {
+                      me: neverStarted(session, logs.me),
+                      p2: neverStarted(partnerSession, logs.p2),
+                    },
                   });
               }}
             >
