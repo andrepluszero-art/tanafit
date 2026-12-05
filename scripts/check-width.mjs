@@ -135,7 +135,7 @@ const seed = (withPartner) => `(async () => {
     const p = s.actionsFor('p2');
     p.setAgeAndSex(34, 'female');
     p.saveSafety(false, today);
-    p.saveFitnessTest({ date: today, push: { variant: 'knee', reps: 10 }, pull: { variant: 'row', reps: 5 },
+    p.saveFitnessTest({ date: today, push: { variant: 'knees', reps: 10 }, pull: { variant: 'row', reps: 5 },
       chairStand: 12, bridge: 10, plank: { variant: 'floor', seconds: 30 } });
     s.setPairDays([0, 1, 2, 3, 4, 5, 6], me().schedule.days);
   }
@@ -162,9 +162,39 @@ const seedWorkout = (couple) => `(async () => {
   return plan.id;
 })()`;
 
-/** Clicks the first button whose text starts with `label`; false when there is none. */
-const clickButton = (label) => `(() => {
-  const b = [...document.querySelectorAll('button, a')].find((el) => (el.textContent || '').trim().startsWith(${JSON.stringify(label)}));
+/**
+ * The end of a workout: the sets are logged except the first two of the first exercise (so the
+ * rest view, the grid of numbers and the finish screen can be reached by clicking). `couple` does
+ * the same for the partner.
+ */
+const seedLast = (couple) => `(async () => {
+  const s = await import('/src/store/index.ts');
+  const me = () => s.useAppStore.getState().state;
+  const plan = s.derivePlan(me()).plan.sessions[0];
+  const who = ${couple} ? [s.actions, s.actionsFor('p2')] : [s.actions];
+  for (const a of who) {
+    plan.items.forEach((item, index) => {
+      const value = item.prescription.type === 'timed' ? item.prescription.seconds : item.prescription.reps;
+      for (let i = 0; i < item.sets; i++) a.logSet(plan.id, item.exerciseId, i, index === 0 && i < 2 ? null : value);
+    });
+  }
+  return plan.id;
+})()`;
+
+/** The partner has a workout open on the first session and the owner has none (the choice of the owner). */
+const seedPartnerOpen = `(async () => {
+  const s = await import('/src/store/index.ts');
+  const plan = s.derivePlan(s.useAppStore.getState().state).plan.sessions[0];
+  s.actionsFor('p2').startWorkout({ kind: 'strength', sessionId: plan.id }, Date.now() - 600000);
+  return plan.id;
+})()`;
+
+/** Clicks the first button whose text starts with `label` (or is `label`, when exact); false when there is none. */
+const clickButton = (label, exact = false) => `(() => {
+  const b = [...document.querySelectorAll('button, a')].find((el) => {
+    const text = (el.textContent || '').trim();
+    return ${exact} ? text === ${JSON.stringify(label)} : text.startsWith(${JSON.stringify(label)});
+  });
   if (b) b.click();
   return !!b;
 })()`;
@@ -202,11 +232,40 @@ const MEASURE = `(() => {
       }
     }
   }
+  // Titles and buttons whose content is cut by a box with overflow hidden (not an ellipsis on purpose).
+  const clipped = [];
+  const clips = (value) => value === 'hidden' || value === 'clip';
+  for (const el of document.querySelectorAll('h1, h2, h3, button, a')) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    // Inside a closed <details> nothing is shown.
+    const details = el.closest('details');
+    if (details && !details.open && !el.closest('summary')) continue;
+    const label = () => el.tagName.toLowerCase() + ' "' + (el.textContent || '').trim().slice(0, 40) + '"';
+    const own = getComputedStyle(el);
+    if (
+      (clips(own.overflowX) || clips(own.overflowY)) &&
+      own.textOverflow !== 'ellipsis' &&
+      (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+    )
+      clipped.push(label() + ' (cut by itself)');
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const style = getComputedStyle(p);
+      // Inside a list that scrolls, what is out of view is reached by scrolling.
+      if (style.overflowX === 'auto' || style.overflowX === 'scroll') break;
+      if (!clips(style.overflowX) && !clips(style.overflowY)) continue;
+      const box = p.getBoundingClientRect();
+      if (r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)
+        clipped.push(label() + ' (cut by <' + p.tagName.toLowerCase() + ' class="' + p.className + '">)');
+      break;
+    }
+  }
   return {
     width,
     scrollWidth: document.documentElement.scrollWidth,
     out: out.slice(0, 5),
     broken: broken.slice(0, 5),
+    clipped: clipped.slice(0, 5),
   };
 })()`;
 
@@ -226,6 +285,29 @@ const PAIR_ROUTES = ['#/', '#/coppia/{S}', '#/progress', '#/settings', '#/benven
 /** Screens reached by clicking, after the workout was seeded: [hash, ...buttons to click in order]. */
 const WORKOUT_STEPS = ['#/allenamento/{S}', 'Riprendi', 'Parti'];
 const PAIR_WORKOUT_STEPS = ['#/coppia/{S}', 'Riprendi', 'Parti'];
+/**
+ * The end of the workout, after `seedLast`: [name, [labels to try], options]. Each step clicks the
+ * first label found and measures the screen it leads to; an optional step that is not there is
+ * skipped (a rest that did not start), any other missing button is a failure.
+ */
+const END_STEPS = [
+  ['Riprendi', ['Riprendi']],
+  ['rest', ['Fatte tutte']],
+  ['skip rest', ['Salta'], { optional: true }],
+  ['grid', ['Ne ho fatte meno']],
+  ['finish', ['1'], { exact: true }],
+];
+const PAIR_END_STEPS = [
+  ['Riprendi', ['Riprendi']],
+  ['first set', ['Fatte tutte']],
+  ['skip rest 1', ['Salta'], { optional: true }],
+  ['partner set', ['Fatte tutte']],
+  ['skip rest 2', ['Salta'], { optional: true }],
+  ['grid', ['Ne ho fatte meno']],
+  ['number', ['1'], { exact: true }],
+  ['skip rest 3', ['Salta'], { optional: true }],
+  ['finish', ['Fatte tutte']],
+];
 
 const fileName = (label) => label.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
 
@@ -257,6 +339,9 @@ const report = (label, m) => {
   } else if (m.broken.length) {
     failures++;
     console.error(`FAIL ${label}: a word is cut in two: ${m.broken.join(', ')}`);
+  } else if (m.clipped.length) {
+    failures++;
+    console.error(`FAIL ${label}: content cut by a box: ${m.clipped.join(', ')}`);
   } else console.log(`ok   ${label}`);
 };
 for (const width of WIDTHS) {
@@ -271,6 +356,13 @@ for (const width of WIDTHS) {
       await send('Emulation.setEmulatedMedia', {
         features: [{ name: 'prefers-color-scheme', value: theme }],
       });
+      // A fresh page each time: a finished workout of the last round must not carry over.
+      // The data of the last round is dropped from a page that does not hold the database open.
+      await send('Page.navigate', { url: `http://localhost:${PORT}/robots.txt` });
+      await sleep(500);
+      await evaluate(
+        `new Promise((resolve) => { const r = indexedDB.deleteDatabase('tanafit-v2'); r.onsuccess = r.onerror = r.onblocked = () => resolve(true); })`,
+      );
       await send('Page.navigate', { url: `http://localhost:${PORT}/#/` });
       await sleep(3000);
       const sessionId = await evaluate(seed(withPartner));
@@ -284,11 +376,35 @@ for (const width of WIDTHS) {
       }
       // A workout in progress: resume screen, the set (a timed one when the session has one),
       // and the 3-2-1 over it. Seeded in the page, then reached by clicking.
+      if (withPartner) {
+        // The partner has a workout open and the owner none: the owner is asked what to do with it.
+        await evaluate(seedPartnerOpen);
+        const alone = `#/allenamento/${sessionId}`;
+        await evaluate(`location.hash = ${JSON.stringify(alone)}`);
+        await sleep(1200);
+        report(
+          `${width}px ${theme} ${who} ${alone} (partner workout open)`,
+          await measure(`${who}_partner_open_choice`, width, theme),
+        );
+      }
       await evaluate(seedWorkout(withPartner));
+      if (withPartner) {
+        // Both workouts open and the owner lands on the solo screen: "Riprendi in coppia" is offered.
+        const alone = `#/allenamento/${sessionId}`;
+        // Through another page, so that the screen is built again with the workouts open.
+        await evaluate(`location.hash = '#/'`);
+        await sleep(600);
+        await evaluate(`location.hash = ${JSON.stringify(alone)}`);
+        await sleep(1200);
+        report(
+          `${width}px ${theme} ${who} ${alone} (couple workout open)`,
+          await measure(`${who}_solo_screen_couple_open`, width, theme),
+        );
+      }
       const [first, ...clicks] = withPartner ? PAIR_WORKOUT_STEPS : WORKOUT_STEPS;
       const hash = first.replace('{S}', sessionId);
       await evaluate(`location.hash = ${JSON.stringify(hash)}`);
-      await sleep(1500);
+      await sleep(2500);
       report(
         `${width}px ${theme} ${who} ${hash} (workout in progress)`,
         await measure(`${who}_workout_resume`, width, theme),
@@ -309,6 +425,32 @@ for (const width of WIDTHS) {
             `${width}px ${theme} ${who} workout after "${label}"`,
             await measure(`${who}_workout_${label}`, width, theme),
           );
+      }
+      // The end of the workout: rest view, grid of numbers, finish screen (the workout stays open).
+      await evaluate(seedLast(withPartner));
+      await evaluate(`location.hash = '#/'`);
+      await sleep(600);
+      await evaluate(`location.hash = ${JSON.stringify(hash)}`);
+      await sleep(2500);
+      for (const [name, labels, options = {}] of withPartner ? PAIR_END_STEPS : END_STEPS) {
+        let clicked = false;
+        for (const label of labels) {
+          clicked = await evaluate(clickButton(label, options.exact));
+          if (clicked) break;
+        }
+        await sleep(1000);
+        if (!clicked) {
+          if (options.optional) continue;
+          failures++;
+          console.error(
+            `FAIL ${width}px ${theme} ${who}: no "${labels[0]}" button at step "${name}"`,
+          );
+          break;
+        }
+        report(
+          `${width}px ${theme} ${who} end of workout: ${name}`,
+          await measure(`${who}_end_${name}`, width, theme),
+        );
       }
     }
   }
