@@ -172,7 +172,6 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
           <p className={styles.setLabel}>{t('workout.end.fixLast')}</p>
           <SetInput
             target={lastPlanned}
-            initial={lastDone}
             max={Math.min(MAX_SET, 2 * lastPlanned)}
             timed={lastTimed}
             countdown={false}

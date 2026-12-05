@@ -144,7 +144,6 @@ export function PairFinishView({
           <p className={styles.setLabel}>{t('workout.end.fixLast')}</p>
           <SetInput
             target={fixPlanned}
-            initial={fixDone}
             max={Math.min(MAX_SET, 2 * fixPlanned)}
             timed={fixItem.prescription.type === 'timed'}
             countdown={false}

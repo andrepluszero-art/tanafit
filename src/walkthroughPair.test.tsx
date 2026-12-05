@@ -322,7 +322,7 @@ function playPair(): string[] {
       wait(remaining + 4);
       continue;
     }
-    const done = screen.queryByRole('button', { name: /^(Fatte tutte|Fatto) \(/ });
+    const done = screen.queryByRole('button', { name: /^(Fatte tutte|Tenuto tutto) \(/ });
     if (done) {
       turns.push(bandName());
       fireEvent.click(done);
@@ -350,7 +350,7 @@ function playSolo() {
       wait(remaining + 4);
       continue;
     }
-    const done = screen.queryByRole('button', { name: /^(Fatte tutte|Fatto) \(/ });
+    const done = screen.queryByRole('button', { name: /^(Fatte tutte|Tenuto tutto) \(/ });
     if (done) {
       fireEvent.click(done);
       sets++;

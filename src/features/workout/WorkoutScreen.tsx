@@ -659,7 +659,6 @@ function Workout({
           <SetInput
             key={`input:${pos.ex}:${pos.set}:${item.exerciseId}`}
             target={target}
-            initial={loggedHere ?? target}
             max={max}
             timed={timed}
             countdown={loggedHere === null}

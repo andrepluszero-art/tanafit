@@ -30,3 +30,20 @@ export function easierVariant(
     ? variant
     : undefined;
 }
+
+/** Timed sets are picked in steps of this many seconds when the target is above `COARSE_FROM`. stima */
+const SECONDS_STEP = 5;
+const COARSE_FROM = 20;
+
+/** The numbers of the grid: up to the target ("fewer") or above it ("more"), in steps for long holds. */
+export function pickOptions(target: number, max: number, timed: boolean, more: boolean): number[] {
+  const step = timed && target > COARSE_FROM ? SECONDS_STEP : 1;
+  const values: number[] = [];
+  if (more) {
+    for (let v = (Math.floor(target / step) + 1) * step; v <= max; v += step) values.push(v);
+  } else {
+    for (let v = 0; v < target; v += step) values.push(v);
+    values.push(target);
+  }
+  return values;
+}

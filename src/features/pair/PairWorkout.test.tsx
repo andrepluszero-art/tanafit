@@ -97,12 +97,13 @@ const count = (person: Person) =>
 function holdIfTimed() {
   if (screen.queryByRole('button', { name: 'Go' })) {
     click('Go');
-    for (let i = 0; i < 120 && !screen.queryByRole('button', { name: /^Done \(/ }); i++) advance(1);
+    for (let i = 0; i < 120 && !screen.queryByRole('button', { name: /^Held it all \(/ }); i++)
+      advance(1);
   }
 }
 const doSet = () => {
   holdIfTimed();
-  click(/^(All done|Done) \(/);
+  click(/^(All done|Held it all) \(/);
 };
 const band = () => screen.getByText(/^Turn of$/).closest('p')!;
 
@@ -196,13 +197,26 @@ describe('PairWorkoutScreen: countdown', () => {
     begin();
     for (let i = 0; i < 40 && !screen.queryByRole('button', { name: 'Go' }); i++) {
       if (screen.queryByRole('timer')) advance(120);
-      else click(/^(All done|Done) \(/);
+      else click(/^(All done|Held it all) \(/);
     }
     const before = spoken.length;
     expect(spoken.at(-1)).toMatch(/^\w+'s turn, set \d of \d\. .+ \d+ seconds\./);
     click('Go');
     advance(3);
     expect(spoken.slice(before)).toEqual(['3', '2', '1', 'Go']);
+  });
+});
+
+describe('PairWorkoutScreen: fewer', () => {
+  it('logs the tapped number for the person whose turn it is', () => {
+    begin();
+    doSet(); // Andrea
+    expect(within(band()).getByText('Giulia')).toBeVisible();
+    click('I did fewer');
+    click('1');
+    expect(count('p2')).toBe(1);
+    expect(Object.values(logsOf('p2')).flat()).toContain(1);
+    expect(Object.values(logsOf('me')).flat()).not.toContain(1);
   });
 });
 
@@ -314,10 +328,8 @@ describe('PairWorkoutScreen: turns', () => {
 
   it('lets one person skip an exercise after a failed set while the other goes on', () => {
     begin();
-    for (let i = 0; i < 20 && !screen.queryByRole('button', { name: 'Log 0' }); i++) {
-      click('One less');
-    }
-    click('Log 0');
+    click('I did fewer');
+    click('0');
     expect(screen.getByRole('heading', { name: '0 reps: it happens' })).toBeVisible();
     expect(within(band()).getByText('Andrea')).toBeVisible();
     click('Skip the exercise');
@@ -348,13 +360,12 @@ describe('PairWorkoutScreen: turns', () => {
     logAllBut(left);
     begin();
     expect(within(band()).getByText('Giulia')).toBeVisible();
-    for (let i = 0; i < 20 && !screen.queryByRole('button', { name: 'Log 0' }); i++) {
-      click('One less');
-    }
-    click('Log 0');
+    click('I did fewer');
+    click('0');
     click('Skip the exercise');
     for (let i = 0; i < 500 && !screen.queryByRole('heading', { name: /^Done together!/ }); i++) {
-      if (screen.queryAllByRole('button', { name: /^(All done|Done|Go)/ }).length > 0) doSet();
+      if (screen.queryAllByRole('button', { name: /^(All done|Held it all|Go)/ }).length > 0)
+        doSet();
       else advance(5);
     }
     expect(screen.getByRole('heading', { name: /^Done together!/ })).toBeVisible();

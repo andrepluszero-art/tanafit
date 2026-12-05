@@ -7,14 +7,13 @@ import { useCountdown } from '@/lib/useCountdown';
 import { vibrate } from '@/lib/vibrate';
 
 import { LeadIn } from './LeadIn';
+import { pickOptions } from './shared';
 import type { Say } from './useVoice';
 import styles from './Workout.module.css';
 
 type Props = {
   /** What the set aims for. */
   target: number;
-  /** Where the counter starts: the target, or the value being corrected. */
-  initial: number;
   /** Highest allowed value: min(60, 2 × planned). */
   max: number;
   timed: boolean;
@@ -25,46 +24,65 @@ type Props = {
   say?: Say;
 };
 
-/** The one input of a set: a big +/- counter and one main button. */
-export function SetInput({ target, initial, max, timed, countdown, onConfirm, say }: Props) {
+/**
+ * The one input of a set: a big "all done" button that is always on screen, and a small link for
+ * "I did fewer" that opens a grid of numbers to tap once.
+ */
+export function SetInput({ target, max, timed, countdown, onConfirm, say }: Props) {
   const { t } = useTranslation();
-  const [value, setValue] = useState(Math.min(initial, max));
   const [ready, setReady] = useState(!(timed && countdown));
+  const [picking, setPicking] = useState<'fewer' | 'more' | null>(null);
   const finishHold = useCallback(() => setReady(true), []);
   const unit = t(timed ? 'workout.run.unitSeconds' : 'workout.run.unitReps');
+  const all = Math.min(target, max);
 
   if (!ready) return <Hold seconds={target} onDone={finishHold} unit={unit} say={say} />;
 
-  const label =
-    value === target
-      ? t(timed ? 'workout.run.allDoneSeconds' : 'workout.run.allDone', { value })
-      : t('workout.run.confirm', { value });
+  if (picking) {
+    const more = picking === 'more';
+    const values = pickOptions(all, max, timed, more);
+    const title = t(timed ? 'workout.run.pickTitleSeconds' : 'workout.run.pickTitle');
+    return (
+      <>
+        <p className={styles.setLabel}>{title}</p>
+        <div className={styles.numbers} role="group" aria-label={title}>
+          {values.map((value) => (
+            <Button
+              key={value}
+              onClick={() => {
+                setPicking(null);
+                onConfirm(value);
+              }}
+            >
+              {timed ? t('units.seconds', { value }) : value}
+            </Button>
+          ))}
+        </div>
+        <div className={styles.confirm}>
+          {!more && pickOptions(all, max, timed, true).length > 0 && (
+            <Button variant="ghost" onClick={() => setPicking('more')}>
+              {t(timed ? 'workout.run.moreSeconds' : 'workout.run.more')}
+            </Button>
+          )}
+          <Button className={styles.main} onClick={() => setPicking(null)}>
+            {t('workout.run.pickBack')}
+          </Button>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-      <div className={styles.counter}>
-        <Button
-          aria-label={t('workout.run.less')}
-          disabled={value <= 0}
-          onClick={() => setValue((v) => Math.max(0, v - 1))}
-        >
-          −
+      <div className={styles.grow} />
+      <div className={styles.confirm}>
+        <Button variant="primary" className={styles.main} onClick={() => onConfirm(all)}>
+          {t(timed ? 'workout.run.allDoneSeconds' : 'workout.run.allDone', { value: all })}
         </Button>
-        <output className={styles.value} aria-live="polite">
-          {value}
-        </output>
-        <Button
-          aria-label={t('workout.run.more')}
-          disabled={value >= max}
-          onClick={() => setValue((v) => Math.min(max, v + 1))}
-        >
-          +
+        <Button variant="ghost" className={styles.fewer} onClick={() => setPicking('fewer')}>
+          {t(timed ? 'workout.run.fewerSeconds' : 'workout.run.fewer')}
         </Button>
       </div>
-      <p className={styles.unit}>{unit}</p>
-      <div className={styles.grow} />
-      <Button variant="primary" className={styles.main} onClick={() => onConfirm(value)}>
-        {label}
-      </Button>
     </>
   );
 }

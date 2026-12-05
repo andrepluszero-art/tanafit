@@ -386,7 +386,7 @@ function configure(p: Profile) {
 // ---------------------------------------------------------------------------------------------
 // The workout
 
-/** Logs every set with the main button ("Fatte tutte"/"Fatto"), alternating skip and waiting out the rest. */
+/** Logs every set with the main button ("Fatte tutte"/"Tenuto tutto"), alternating skip and waiting out the rest. */
 function playWorkout(): { sets: number; rests: number; timedSets: number } {
   let sets = 0;
   let rests = 0;
@@ -414,7 +414,7 @@ function playWorkout(): { sets: number; rests: number; timedSets: number } {
       wait(remaining + 4);
       continue;
     }
-    const done = screen.queryByRole('button', { name: /^(Fatte tutte|Fatto) \(/ });
+    const done = screen.queryByRole('button', { name: /^(Fatte tutte|Tenuto tutto) \(/ });
     if (done) {
       fireEvent.click(done);
       sets++;

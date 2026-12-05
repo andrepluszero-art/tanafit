@@ -21,7 +21,11 @@ const state = () => useAppStore.getState().state;
 const logs = () => useAppStore.getState().setLogs[FIRST];
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const advance = (seconds: number) => act(() => void vi.advanceTimersByTime(seconds * 1000));
-const counter = () => screen.getByText(/^\d+$/);
+/** "I did fewer", then the number in the grid. */
+const logFewer = (value: number) => {
+  click('I did fewer');
+  click(String(value));
+};
 
 /** Opens the workout and gets past the warm-up notice. */
 function begin() {
@@ -228,9 +232,7 @@ describe('WorkoutScreen: logging a set', () => {
 
   it('lowers the next set when much less was done', () => {
     begin();
-    click('One less');
-    click('One less');
-    click('Log 4');
+    logFewer(4);
     expect(logs()?.Goblet_Squat).toEqual([4, null, null]);
     // The bench press comes first; the lowered squat set is announced after it.
     click('Skip');
@@ -243,30 +245,48 @@ describe('WorkoutScreen: logging a set', () => {
 
   it('does not lower the next set for a little less', () => {
     begin();
-    click('One less');
-    click('Log 5');
+    logFewer(5);
     expect(screen.queryByText(/^OK, next set/)).not.toBeInTheDocument();
     click('Skip');
     expect(screen.getByRole('button', { name: 'All done (6)' })).toBeVisible();
   });
 
-  it('keeps the counter between 0 and twice the plan', () => {
+  it('offers the numbers from 0 to the plan, and up to twice the plan with "I did more"', () => {
     begin();
-    for (let i = 0; i < 20; i++) fireEvent.click(screen.getByRole('button', { name: 'One more' }));
-    expect(counter()).toHaveTextContent('12');
-    expect(screen.getByRole('button', { name: 'One more' })).toBeDisabled();
-    for (let i = 0; i < 20; i++) {
-      const less = screen.getByRole('button', { name: 'One less' });
-      if (!(less as HTMLButtonElement).disabled) fireEvent.click(less);
-    }
-    expect(counter()).toHaveTextContent('0');
-    expect(screen.getByRole('button', { name: 'One less' })).toBeDisabled();
+    click('I did fewer');
+    const grid = screen.getByRole('group', { name: 'How many did you do?' });
+    const numbers = () =>
+      within(grid)
+        .getAllByRole('button')
+        .map((b) => Number(b.textContent));
+    expect(numbers()).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    click('I did more');
+    expect(numbers()).toEqual([7, 8, 9, 10, 11, 12]);
+    click('12');
+    expect(logs()?.Goblet_Squat).toEqual([12, null, null]);
+  });
+
+  it('closes the grid with "Back" without logging anything', () => {
+    begin();
+    click('I did fewer');
+    click('Back');
+    expect(screen.getByRole('button', { name: 'All done (6)' })).toBeVisible();
+    expect(logs()?.Goblet_Squat).toBeUndefined();
+  });
+
+  it('keeps "All done" and "I did fewer" in a bar pinned to the bottom of the screen', () => {
+    begin();
+    const main = screen.getByRole('button', { name: 'All done (6)' });
+    const fewer = screen.getByRole('button', { name: 'I did fewer' });
+    expect(main.parentElement).toBe(fewer.parentElement);
+    expect(main.parentElement?.className).toMatch(/confirm/);
+    expect(screen.queryByRole('button', { name: 'One more' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'One less' })).not.toBeInTheDocument();
   });
 
   it('proposes to skip the exercise after 0 reps', () => {
     begin();
-    for (let i = 0; i < 6; i++) click('One less');
-    click('Log 0');
+    logFewer(0);
     expect(logs()?.Goblet_Squat).toEqual([0, null, null]);
     expect(screen.getByRole('heading', { name: '0 reps: it happens' })).toBeVisible();
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
@@ -276,8 +296,7 @@ describe('WorkoutScreen: logging a set', () => {
 
   it('goes on straight with the normal rest when the other exercise of the pair is skipped', () => {
     begin();
-    for (let i = 0; i < 6; i++) click('One less');
-    click('Log 0');
+    logFewer(0);
     click('Skip the exercise');
     expect(screen.getByRole('heading', { name: 'Dumbbell Bench Press' })).toBeVisible();
     click(/^All done/);
@@ -288,8 +307,7 @@ describe('WorkoutScreen: logging a set', () => {
 
   it('offers the easier variant after 0 reps, from this session on only', () => {
     begin();
-    for (let i = 0; i < 6; i++) click('One less');
-    click('Log 0');
+    logFewer(0);
     click(/^Easier variant/);
     expect(state().easierSwaps).toEqual([
       { exerciseId: 'Goblet_Squat', easierId: 'Bodyweight_Squat', from: FIRST },
@@ -306,9 +324,7 @@ describe('WorkoutScreen: logging a set', () => {
     click('All done (6)');
     click('Correct the last set');
     expect(screen.getByText('Set 1 of 3')).toBeVisible();
-    click('One less');
-    click('One less');
-    click('Log 4');
+    logFewer(4);
     expect(logs()?.Goblet_Squat).toEqual([4, null, null]);
     expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ reps: 4 });
     click('Skip');
@@ -380,9 +396,9 @@ describe('WorkoutScreen: timed exercise', () => {
     const ticks = vi.mocked(beep).mock.calls.filter(([kind]) => kind === 'tick');
     expect(ticks).toHaveLength(6); // 3-2-1 before the set and 3-2-1 before its end
     expect(beep).toHaveBeenLastCalledWith('end');
-    click('One less');
-    click('Log 29');
-    expect(logs()?.Plank).toEqual([29, null]);
+    click('I held less');
+    click('25 s');
+    expect(logs()?.Plank).toEqual([25, null]);
   });
 });
 
@@ -486,8 +502,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
     Plank: [30, 30],
   };
   const failSquat = () => {
-    for (let i = 0; i < 6; i++) click('One less');
-    click('Log 0');
+    logFewer(0);
   };
 
   it('does not come back to a skipped exercise: the workout ends and logs nothing for it', () => {
@@ -533,9 +548,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
     click(/^All done/);
     expect(screen.getByText('Saved in your history')).toBeVisible();
     click('Correct the last set');
-    click('One less');
-    click('One less');
-    click('Log 4');
+    logFewer(4);
     expect(logs()?.['Straight-Arm_Dumbbell_Pullover']).toEqual([6, 4]);
     expect(state().overrides[`Straight-Arm_Dumbbell_Pullover|${FIRST}`]).toEqual({ reps: 4 });
     expect(
@@ -591,6 +604,5 @@ describe('WorkoutScreen: theme and size', () => {
     begin();
     expect(screen.getByRole('heading', { level: 1 }).className).toMatch(/name/);
     expect(screen.getByRole('button', { name: 'All done (6)' }).className).toMatch(/main/);
-    expect(screen.getByText('6', { selector: 'output' }).className).toMatch(/value/);
   });
 });

@@ -774,7 +774,6 @@ function PairWorkout({
           <SetInput
             key={`input:${turn.slot}:${person}:${turn.set}:${item.exerciseId}`}
             target={target}
-            initial={loggedHere ?? target}
             max={max}
             timed={timed}
             countdown={loggedHere === null}
