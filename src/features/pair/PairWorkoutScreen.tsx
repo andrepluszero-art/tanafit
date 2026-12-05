@@ -159,7 +159,11 @@ function PairWorkout({
     () => buildWarmUp(partnerSession, CATALOG, state.schedule.minutes),
     [partnerSession, state.schedule.minutes],
   );
-  const slots = useMemo(() => pairSlots(session, partnerSession), [session, partnerSession]);
+  const goals = { me: state.profile.goal, p2: partnerState.profile.goal };
+  const slots = useMemo(
+    () => pairSlots(session, partnerSession, { me: goals.me, p2: goals.p2 }),
+    [session, partnerSession, goals.me, goals.p2],
+  );
   const turns = useMemo(() => turnsOf(slots), [slots]);
 
   useWakeLock(true);
@@ -532,7 +536,7 @@ function PairWorkout({
   };
 
   // Alternating sets: the person's own item of the other slot of the pair, when they have one.
-  const mate = mateSlot(slots, turn.slot);
+  const mate = mateSlot(slots, turn.slot, person);
   const mateItem = mate === undefined ? undefined : slots[mate]?.items[person];
   const mateExercise = mateItem && CATALOG.byId.get(mateItem.exerciseId);
 

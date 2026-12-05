@@ -1,4 +1,5 @@
-import type { LoadedItem, LoadedSession } from '@/engine';
+import { requireExercise } from '@/data';
+import { type Goal, type LoadedItem, type LoadedSession, pairBlocks } from '@/engine';
 import type { Person, SetLogs } from '@/store';
 
 export { type LastSet, restLeft } from '@/engine';
@@ -15,6 +16,11 @@ export type Slot = {
    * me, A2 partner, back to A1. It is the owner's pairing, applied by slot key to both people.
    */
   group?: string;
+  /**
+   * People for whom the owner's pairing does not hold (their own exercises or goal do not allow
+   * it, or they lack one of the two): they do the sets of these exercises in a row, with the normal rest.
+   */
+  straight?: Partial<Record<Person, true>>;
 };
 
 /** One set of one person: the unit of a turn. */
@@ -28,9 +34,16 @@ export type PairSkipped = Record<Person, readonly string[]>;
 
 /**
  * Pairs the exercises of the two sessions by slot key. The owner's order comes first; a slot only the
- * partner has follows. A slot only one person has is done by that person alone.
+ * partner has follows. A slot only one person has is done by that person alone. With `goals` the
+ * owner's alternating pairs are checked again for each person on their own exercises and goal: where
+ * the rules of the pairing fail for a person (or they lack one of the two exercises) the slots are
+ * marked `straight` for them.
  */
-export function pairSlots(mine: LoadedSession, theirs: LoadedSession): Slot[] {
+export function pairSlots(
+  mine: LoadedSession,
+  theirs: LoadedSession,
+  goals?: Record<Person, Goal>,
+): Slot[] {
   const slots: Slot[] = mine.items.map((item) => {
     const other = theirs.items.find((candidate) => candidate.key === item.key);
     return {
@@ -43,13 +56,37 @@ export function pairSlots(mine: LoadedSession, theirs: LoadedSession): Slot[] {
     if (!slots.some((slot) => slot.key === item.key))
       slots.push({ key: item.key, items: { p2: item } });
   }
+  if (goals) {
+    slots.forEach((slot, index) => {
+      const mate = mateSlot(slots, index);
+      if (mate === undefined || mate < index) return;
+      for (const person of PEOPLE) {
+        const pair = [slot, slots[mate]!].map((s) => s.items[person]);
+        const [a, b] = pair;
+        const ok =
+          a &&
+          b &&
+          pairBlocks([requireExercise(a.exerciseId), requireExercise(b.exerciseId)], goals[person])
+            .length === 1;
+        if (ok) continue;
+        for (const s of [slot, slots[mate]!]) s.straight = { ...s.straight, [person]: true };
+      }
+    });
+  }
   return slots;
 }
 
-/** The other slot of an alternating pair (same group), or undefined when the slot is done in a row. */
-export function mateSlot(slots: readonly Slot[], index: number): number | undefined {
+/**
+ * The other slot of an alternating pair (same group), or undefined when the slot is done in a row.
+ * With `person`: undefined also when the pairing does not hold for that person.
+ */
+export function mateSlot(
+  slots: readonly Slot[],
+  index: number,
+  person?: Person,
+): number | undefined {
   const group = slots[index]?.group;
-  if (group === undefined) return undefined;
+  if (group === undefined || (person && slots[index]?.straight?.[person])) return undefined;
   const mate = slots.findIndex((slot, i) => i !== index && slot.group === group);
   return mate === -1 ? undefined : mate;
 }
@@ -67,16 +104,34 @@ export function turnsOf(slots: readonly Slot[]): Turn[] {
     const mate = mateSlot(slots, index);
     const group = mate !== undefined && mate > index ? [index, mate] : [index];
     for (const i of group) done.add(i);
+    const turnsOfSet = (set: number, slot: number, person: Person): Turn[] => {
+      const item = slots[slot]?.items[person];
+      return item && set < item.sets ? [{ slot, person, set, item }] : [];
+    };
+    const mixed = group.length === 2 && PEOPLE.some((person) => slots[index]?.straight?.[person]);
+    if (mixed) {
+      // The owner's pair is kept for those it holds for; the others do each exercise in a row.
+      // The two lists are merged one turn each, the owner first.
+      const lists = PEOPLE.map((person) => {
+        const rounds = Math.max(...group.map((i) => slots[i]?.items[person]?.sets ?? 0));
+        return slots[index]?.straight?.[person]
+          ? group.flatMap((slot) =>
+              Array.from({ length: slots[slot]?.items[person]?.sets ?? 0 }, (_, set) =>
+                turnsOfSet(set, slot, person),
+              ).flat(),
+            )
+          : Array.from({ length: rounds }, (_, set) =>
+              group.flatMap((slot) => turnsOfSet(set, slot, person)),
+            ).flat();
+      });
+      const length = Math.max(...lists.map((list) => list.length));
+      return Array.from({ length }, (_, i) => lists.flatMap((list) => list[i] ?? [])).flat();
+    }
     const rounds = Math.max(
       ...group.flatMap((i) => PEOPLE.map((person) => slots[i]?.items[person]?.sets ?? 0)),
     );
     return Array.from({ length: rounds }, (_, set) =>
-      group.flatMap((slot) =>
-        PEOPLE.flatMap((person) => {
-          const item = slots[slot]?.items[person];
-          return item && set < item.sets ? [{ slot, person, set, item }] : [];
-        }),
-      ),
+      group.flatMap((slot) => PEOPLE.flatMap((person) => turnsOfSet(set, slot, person))),
     ).flat();
   });
 }
