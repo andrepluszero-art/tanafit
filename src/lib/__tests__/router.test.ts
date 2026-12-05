@@ -7,6 +7,7 @@ describe('router', () => {
     { name: 'plan' },
     { name: 'session', sessionId: '2026-10-12' },
     { name: 'allenamento', sessionId: '2026-10-12' },
+    { name: 'coppia', sessionId: '2026-10-12' },
     { name: 'cardio' },
     { name: 'progress' },
     { name: 'exercises' },

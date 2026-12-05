@@ -32,6 +32,9 @@ const ExercisesScreen = lazy(() =>
 const BodyScreen = lazy(() =>
   import('@/features/body/BodyScreen').then((m) => ({ default: m.BodyScreen })),
 );
+const PairWorkoutScreen = lazy(() =>
+  import('@/features/pair/PairWorkoutScreen').then((m) => ({ default: m.PairWorkoutScreen })),
+);
 const SettingsScreen = lazy(() =>
   import('@/features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })),
 );
@@ -62,6 +65,8 @@ function Screen({ route }: { route: Route }) {
       return <SessionScreen sessionId={route.sessionId} />;
     case 'allenamento':
       return <WorkoutScreen sessionId={route.sessionId} />;
+    case 'coppia':
+      return <PairWorkoutScreen sessionId={route.sessionId} />;
     case 'cardio':
       return <CardioScreen />;
     case 'stretching':

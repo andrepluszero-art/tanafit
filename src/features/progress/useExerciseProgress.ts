@@ -8,14 +8,14 @@ import {
   progressSeries,
   summarizeHistory,
 } from '@/engine';
+import { usePerson } from '@/features/person/usePerson';
 import { useToday } from '@/lib/useToday';
-import { isFinished, useAppStore } from '@/store';
+import { isFinished } from '@/store';
 
 /** Everything the progress views need to know about one exercise. */
 export function useExerciseProgress(exercise: Exercise, sessions: readonly LoadedSession[]) {
   const today = useToday();
-  const history = useAppStore((store) => store.history);
-  const flags = useAppStore((store) => store.state);
+  const { history, state: flags } = usePerson();
 
   return useMemo(() => {
     const entries = exerciseHistory(history, exercise.id);

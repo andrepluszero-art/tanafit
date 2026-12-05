@@ -8,6 +8,9 @@ import { Panel } from '@/components/Panel';
 import { Section } from '@/components/Section';
 import { addDays, countInWeek, weekStart } from '@/engine';
 import { RetestReminder } from '@/features/onboarding/RetestReminder';
+import { PersonProvider } from '@/features/person/PersonProvider';
+import { PersonSelect } from '@/features/person/PersonSelect';
+import { useViewed } from '@/features/person/usePerson';
 import { AnnounceDialog } from '@/features/social/AnnounceDialog';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { useFormat } from '@/i18n/useFormat';
@@ -19,13 +22,26 @@ import { firstMissed, nextSession, useAppStore, usePlan } from '@/store';
 import { BlockCard } from './BlockCard';
 import { MissedBanner } from './MissedBanner';
 import { NextBlockPanel } from './NextBlockPanel';
+import { PartnerPlan } from './PartnerPlan';
 import styles from './PlanScreen.module.css';
 import { TodayHero } from './TodayHero';
 import { VolumePanel } from './VolumePanel';
 import { WeekList } from './WeekList';
 import { WeekStrip } from './WeekStrip';
 
+/** The owner's plan, or the partner's pair plan while a partner is active and chosen. */
 export function PlanScreen() {
+  const viewed = useViewed();
+  return viewed === 'p2' ? (
+    <PersonProvider person="p2">
+      <PartnerPlan />
+    </PersonProvider>
+  ) : (
+    <OwnPlan />
+  );
+}
+
+function OwnPlan() {
   const { t } = useTranslation();
   const today = useToday();
   const { plan, volume } = usePlan();
@@ -56,6 +72,7 @@ export function PlanScreen() {
 
   return (
     <Page>
+      <PersonSelect />
       <RetestReminder />
       {!setupDone && (
         <Banner

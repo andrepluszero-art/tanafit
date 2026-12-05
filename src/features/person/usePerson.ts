@@ -66,3 +66,10 @@ export function getPersonState(person: Person): AppState {
   const store = useAppStore.getState();
   return person === 'p2' && store.partner ? store.partner.state : store.state;
 }
+
+/** Whose data the screens show now: the partner only while one is active and chosen (see `PersonSelect`). */
+export function useViewed(): Person {
+  return useAppStore((store) =>
+    store.viewed === 'p2' && store.partner && store.state.partner?.active ? 'p2' : 'me',
+  );
+}

@@ -4,10 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
-import { Eyebrow } from '@/components/Layout';
+import { Eyebrow, Row } from '@/components/Layout';
 import { Stat, StatGrid } from '@/components/Stat';
 import { type EquipmentId, exercisePhotoUrl } from '@/data';
 import type { IsoDate, LoadedSession } from '@/engine';
+import { PersonBadge } from '@/features/person/PersonBadge';
+import { useCouple } from '@/features/person/useCouple';
+import { usePeople } from '@/features/person/usePerson';
 import { useFormat } from '@/i18n/useFormat';
 import { routeHref } from '@/lib/router';
 import { useElementWidth } from '@/lib/useElementWidth';
@@ -50,6 +53,8 @@ export function TodayHero({
   const labels = useSessionLabels();
   const equipment = useAppStore((store) => store.state.equipment);
   const started = useAppStore((store) => sessionProgress(session, store.setLogs).done > 0);
+  const partner = useCouple(session, today, started);
+  const people = usePeople();
   const thumbs = useRef<HTMLUListElement>(null);
   const thumbsWidth = useElementWidth(thumbs);
 
@@ -82,6 +87,15 @@ export function TodayHero({
           </Chip>
         )}
       </div>
+      {partner && (
+        <div className={styles.couple}>
+          <p className={styles.coupleTitle}>{t('pair.today.title')}</p>
+          <Row gap={3}>
+            <PersonBadge person={people.me} />
+            <PersonBadge person={partner} />
+          </Row>
+        </div>
+      )}
       <div>
         <h1 id="next-session-title" className={styles.title}>
           {labels.name(session)}
@@ -130,14 +144,30 @@ export function TodayHero({
           count: exercises.length,
         })}
       </p>
-      <ButtonLink
-        variant="primary"
-        block
-        href={routeHref({ name: 'allenamento', sessionId: session.id })}
-      >
-        <Icon name="play" />
-        {t(started ? 'plan.hero.resume' : 'plan.hero.start')}
-      </ButtonLink>
+      {partner ? (
+        <>
+          <ButtonLink
+            variant="primary"
+            block
+            href={routeHref({ name: 'coppia', sessionId: session.id })}
+          >
+            <Icon name="play" />
+            {t('pair.today.start')}
+          </ButtonLink>
+          <ButtonLink block href={routeHref({ name: 'allenamento', sessionId: session.id })}>
+            {t('pair.today.solo')}
+          </ButtonLink>
+        </>
+      ) : (
+        <ButtonLink
+          variant="primary"
+          block
+          href={routeHref({ name: 'allenamento', sessionId: session.id })}
+        >
+          <Icon name="play" />
+          {t(started ? 'plan.hero.resume' : 'plan.hero.start')}
+        </ButtonLink>
+      )}
       <TodayChange current={session} sessions={sessions} today={today} />
     </section>
   );

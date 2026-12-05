@@ -10,6 +10,7 @@ import { isIsoDate } from '@/engine';
  *   #/plan                      plan overview (default)
  *   #/session/2026-10-12        one workout
  *   #/allenamento/2026-10-12    the guided workout of one session
+ *   #/coppia/2026-10-12         the same session done together with the partner (couple mode)
  *   #/cardio                    start or log a cardio session
  *   #/stretching                guided stretching only, for rest days
  *   #/progress
@@ -29,6 +30,7 @@ export type Route =
   | { name: 'plan' }
   | { name: 'session'; sessionId: string }
   | { name: 'allenamento'; sessionId: string }
+  | { name: 'coppia'; sessionId: string }
   | { name: 'cardio' }
   | { name: 'stretching' }
   | { name: 'progress' }
@@ -47,6 +49,7 @@ export function tabOf(route: Route): TabName | undefined {
   if (
     route.name === 'session' ||
     route.name === 'allenamento' ||
+    route.name === 'coppia' ||
     route.name === 'cardio' ||
     route.name === 'stretching'
   )
@@ -69,6 +72,7 @@ export function parseRoute(hash: string): Route {
     case 'session':
       return param && isIsoDate(param) ? { name: 'session', sessionId: param } : { name: 'plan' };
     case 'allenamento':
+    case 'coppia':
       return param && isIsoDate(param) ? { name, sessionId: param } : { name: 'plan' };
     case 'cardio':
     case 'stretching':
@@ -101,6 +105,7 @@ export function routeHref(route: Route): string {
   switch (route.name) {
     case 'session':
     case 'allenamento':
+    case 'coppia':
       return `#/${route.name}/${encodeURIComponent(route.sessionId)}`;
     case 'benvenuto': {
       const params = new URLSearchParams();

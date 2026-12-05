@@ -91,3 +91,19 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+/* "Oggi in coppia": the two people of the session, each with colour, initial and name. */
+.couple {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.coupleTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--display-s);
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  line-height: 1.1;
+}

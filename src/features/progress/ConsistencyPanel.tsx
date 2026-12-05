@@ -13,10 +13,10 @@ import {
   weeklyCounts,
   weekStart,
 } from '@/engine';
+import { usePerson } from '@/features/person/usePerson';
 import { useFormat } from '@/i18n/useFormat';
 import { cx } from '@/lib/cx';
 import { useToday } from '@/lib/useToday';
-import { useAppStore } from '@/store';
 
 import styles from './ConsistencyPanel.module.css';
 
@@ -28,7 +28,7 @@ export function ConsistencyPanel() {
   const { t } = useTranslation();
   const format = useFormat();
   const today = useToday();
-  const workouts = useAppStore((store) => store.workouts);
+  const { workouts } = usePerson();
   if (workouts.length === 0) return null;
 
   const weeks = weeklyCounts(workouts, addDays(weekStart(today), -7 * (BAR_WEEKS - 1)), today);
