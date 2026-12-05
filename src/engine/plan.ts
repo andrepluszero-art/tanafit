@@ -140,7 +140,7 @@ export function fillTemplate(
   template: AutoTemplateId,
   input: Pick<
     EngineInput,
-    'equipment' | 'swaps' | 'excluded' | 'focus' | 'profile' | 'fitnessTest'
+    'equipment' | 'swaps' | 'excluded' | 'focus' | 'profile' | 'fitnessTest' | 'zoneFallback'
   >,
   catalog: Catalog,
 ): SlotPick[] {
@@ -190,6 +190,22 @@ export function fillTemplate(
     if (options.length === 0 && fallback) {
       pattern = fallback;
       options = find(pattern);
+    }
+    if (options.length === 0 && input.zoneFallback) {
+      // Pair plan: the partner has nothing for this slot at their level. Another pattern of the
+      // same zone, doable with the shared equipment and the partner's rules, before leaving it out.
+      const zone = zoneOfPattern(pattern);
+      const alternatives = PATTERN_IDS.filter(
+        (p) => zoneOfPattern(p) === zone && !usedPatterns.has(p),
+      ).sort((a, b) => Number(slots.includes(a)) - Number(slots.includes(b)));
+      for (const next of alternatives) {
+        const found = find(next);
+        if (found.some((e) => !isUsed(e))) {
+          pattern = next;
+          options = found;
+          break;
+        }
+      }
     }
     if (options.length === 0) return;
     // The pattern is already covered by an exercise of this session (a template can repeat a pattern):

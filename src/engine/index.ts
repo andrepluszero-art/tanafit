@@ -12,6 +12,7 @@ export * from './kcal';
 export * from './levels';
 export * from './loads';
 export * from './nextBlock';
+export * from './pair';
 export * from './plan';
 export * from './plates';
 export * from './progress';

@@ -163,6 +163,8 @@ export type EngineInput = {
   endFeedback?: Partial<Record<string, EndFeedback>>;
   /** Today; a past session that was neither done nor skipped does not use up the feedback of the one before. */
   today?: IsoDate;
+  /** Pair plan: a slot nothing fits falls back to another pattern of the same zone (see `pairInput`). */
+  zoneFallback?: boolean;
 };
 
 export type Catalog = {
