@@ -243,8 +243,8 @@ describe('buildPlan: calendar and block structure', () => {
     const plan = buildPlan(makeInput(), catalog);
     const normal = plan.sessions.find((s) => s.week === 0 && s.template === 'FA');
     const deload = plan.sessions.find((s) => s.week === 3 && s.template === 'FA');
-    expect(normal?.items.map((i) => i.sets)).toEqual([4, 2, 4, 3, 3, 3]);
-    expect(deload?.items.map((i) => i.sets)).toEqual([3, 2, 3, 2, 2, 2]);
+    expect(normal?.items.map((i) => i.sets)).toEqual([3, 2, 3, 2, 2, 2]);
+    expect(deload?.items.map((i) => i.sets)).toEqual([2, 2, 2, 2, 2, 2]);
   });
 
   it('keeps session ids stable when sessions are shifted', () => {

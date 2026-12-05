@@ -90,8 +90,9 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    - **Serie alternate**: due esercizi che non usano gli stessi muscoli (per esempio spinta e
      tirata, gambe e busto) si fanno a turno: una serie del primo (A1), una del secondo (A2), poi
      di nuovo A1, e così via. Mentre un gruppo di muscoli riposa lavora l'altro: stesso lavoro in
-     meno tempo, e il tempo risparmiato diventa qualche serie in più (sempre entro i limiti di
-     serie del tuo livello e della tua età). Sulla schermata compare **A1 · Serie alternate: X ↔ Y**
+     meno tempo: gli esercizi e le serie sono quelli di sempre e la sessione finisce prima (i minuti
+     indicati sono già quelli ridotti; non si aggiungono serie, per non alzare il volume di colpo).
+     Sulla schermata compare **A1 · Serie alternate: X ↔ Y**
      (o **A2**) e sotto **Dopo: Y, serie 2 di 3**. Il recupero tra A1 e A2 è breve (30 secondi,
      il tempo di spostarti); dopo A2 aspetti solo quanto serve perché ogni muscolo riposi almeno il
      suo recupero normale. Se uno dei due esercizi finisce prima (meno serie) o lo salti,

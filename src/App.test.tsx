@@ -70,7 +70,7 @@ describe('App shell', () => {
   it('hides the tab bar during a workout', async () => {
     render(<App />);
     go({ name: 'session', sessionId: '2026-10-19' });
-    expect(await screen.findByText('Set 1 of 19')).toBeInTheDocument();
+    expect(await screen.findByText('Set 1 of 14')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Sections' })).not.toBeInTheDocument();
   });
 

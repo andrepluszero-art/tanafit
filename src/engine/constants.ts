@@ -310,6 +310,15 @@ export const TIMING = {
   maxExercises: 8,
 } as const;
 
+/**
+ * Alternating sets save time. When false (the prudent choice) the exercises and the sets of each
+ * are decided as if they were done in a row, and the saved time simply makes the session shorter:
+ * the same work in less time. When true the saved time is spent on more sets, within the usual
+ * caps; that was a jump of +45-57 % in weekly volume overnight, together with the higher perceived
+ * exertion of alternating sets (Zhang, Weakley, Garcia-Ramos et al. 2025, PMC12011898), so it is off.
+ */
+export const SUPERSET_EXTRA_VOLUME = false;
+
 /** Body weight assumed when the log is empty, in kg. */
 export const DEFAULT_BODY_WEIGHT = 75;
 

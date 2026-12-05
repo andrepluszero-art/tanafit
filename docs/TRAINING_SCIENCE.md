@@ -838,10 +838,14 @@ non sono verificati qui.
   così ogni muscolo riposa almeno il recupero previsto. Se uno dei due ha finito le serie (o è saltato)
   l'altro continua con il recupero normale.
 - Tempo: `sessionSeconds` conta le coppie (serie, scambi, attese, e ogni esercizio ha comunque il suo
-  allestimento di 1 minuto), quindi `fitToTime` spende il tempo risparmiato in serie in più, ma solo
-  entro i tetti di prima (serie massime per livello, numero di esercizi, livelli 0-1, minorenni). Quel che
-  avanza accorcia la sessione. Esempio, 45 minuti, 3 giorni, manubri 3-10 kg e sbarra, senza panca:
-  da 14 a 22, 20 e 19 serie per sessione (42 -> 61 a settimana).
+  allestimento di 1 minuto). Quanti esercizi e quante serie si tengono lo decide però il modello di prima,
+  con le serie di fila (`SUPERSET_EXTRA_VOLUME = false` in `constants.ts`): le serie alternate cambiano
+  ordine, accoppiamento, recuperi e minuti stimati, e il tempo risparmiato accorcia la sessione, a parità
+  di lavoro. Scelta prudente: un aumento del volume del 45-57 % tutto insieme, a blocco avviato e con lo
+  sforzo percepito più alto delle serie alternate, è il rischio da evitare. Con `true` il tempo risparmiato
+  tornerebbe in serie in più entro gli stessi tetti (serie massime per livello, numero di esercizi, livelli
+  0-1, minorenni). Esempio, 45 minuti, 3 giorni, manubri 3-10 kg e sbarra, senza panca: stesse 14 serie
+  per sessione, ma da 42, 44 e 45 minuti a 35, 36 e 38.
 - In coppia l'accoppiamento si calcola sulla sessione di chi ha l'app e si applica per chiave di slot a
   tutti e due; l'ordine è A1 io, A1 partner, A2 io, A2 partner. Se la variante del partner condividesse
   muscoli con il suo compagno, si tiene la coppia (scelta prudente): il recupero minimo resta garantito

@@ -19,6 +19,7 @@ import {
   MINOR_MIN_REPS,
   PATTERN_FALLBACKS,
   SPLITS,
+  SUPERSET_EXTRA_VOLUME,
   TEMPLATES,
   TIMING,
 } from './constants';
@@ -328,13 +329,15 @@ function blocksOf(
 }
 
 /** Estimated duration of a session in seconds: warm-up and cool-down, sets, rests, transitions. */
-function sessionSeconds(
+export function sessionSeconds(
   exercises: readonly Exercise[],
   sets: readonly number[],
   goal: Goal,
   teen: boolean,
   budgetMinutes: number,
   groups?: readonly (string | undefined)[],
+  /** Count every exercise in a row, as if nothing were alternated. */
+  straight = false,
 ): number {
   const firstHeavy = exercises.findIndex((e) => e.type === 'weighted' && e.compound);
   const { warmUp, coolDown } = warmCoolSeconds(budgetMinutes);
@@ -347,7 +350,10 @@ function sessionSeconds(
       rest: restSeconds(exercise, goal),
     };
   };
-  for (const block of blocksOf(exercises, sets, goal, groups)) {
+  const blocks = straight
+    ? exercises.flatMap((_, i) => ((sets[i] ?? 0) > 0 ? [[i]] : []))
+    : blocksOf(exercises, sets, goal, groups);
+  for (const block of blocks) {
     const [first, second] = block as [number, number | undefined];
     const a = side(first);
     if (second === undefined) {
@@ -393,8 +399,18 @@ export function fitToTime(
   const levels = exercises.map((e) => input.profile.levels[zoneOf(e)]);
   // Level 0 starts with one set and may get a second; level 1 gets two; above that v1 rules.
   const start = levels.map((l) => (l === 0 ? 1 : 2));
-  const cost = (): number =>
-    sessionSeconds(exercises, sets, goal, isTeen(input.profile.age), input.schedule.minutes);
+  // Which exercises and how many sets are decided by the cost of the sets in a row, unless the
+  // time saved by alternating sets is meant to become extra volume (SUPERSET_EXTRA_VOLUME).
+  const cost = (straight = !SUPERSET_EXTRA_VOLUME): number =>
+    sessionSeconds(
+      exercises,
+      sets,
+      goal,
+      isTeen(input.profile.age),
+      input.schedule.minutes,
+      undefined,
+      straight,
+    );
 
   // 1. Keep as many exercises as fit with two sets each, most important first.
   const lowZone = Math.min(...levels) <= 1;
@@ -448,7 +464,7 @@ export function fitToTime(
       return { ...pick, sets: sets[i] ?? 0, ...(group && { group }) };
     }),
   );
-  return { items, minutes: Math.round(cost() / 60) };
+  return { items, minutes: Math.round(cost(false) / 60) };
 }
 
 /**
@@ -494,7 +510,10 @@ export function balancePull(
   );
   const total = (zone: 'push' | 'pull') =>
     rows.reduce((sum, r) => sum + (r.zone === zone ? r.item.sets * r.times : 0), 0);
-  const seconds = (items: readonly { exerciseId: string; sets: number; group?: string }[]) =>
+  const seconds = (
+    items: readonly { exerciseId: string; sets: number; group?: string }[],
+    straight = false,
+  ) =>
     sessionSeconds(
       items.map((i) => exerciseOf(i.exerciseId)),
       items.map((i) => i.sets),
@@ -502,10 +521,11 @@ export function balancePull(
       teen,
       input.schedule.minutes,
       items.map((i) => i.group),
+      straight,
     );
   const fits = (row: (typeof rows)[number]) => {
     row.item.sets++;
-    const ok = seconds(row.items) <= budget;
+    const ok = seconds(row.items, !SUPERSET_EXTRA_VOLUME) <= budget;
     row.item.sets--;
     return ok;
   };

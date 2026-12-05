@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { requireExercise, zoneOf } from '@/data';
 
-import { TIMING } from '../constants';
-import { buildPlan, repRange, restSeconds, setSeconds } from '../plan';
+import { SUPERSET_EXTRA_VOLUME, TIMING } from '../constants';
+import { buildPlan, repRange, restSeconds, sessionSeconds, setSeconds } from '../plan';
 import {
   alternatingSeconds,
   pairBlocks,
@@ -113,6 +113,33 @@ describe('alternating sets in the plan', () => {
         expect(item.sets).toBeLessThanOrEqual(level <= 1 ? 2 : 4);
       }
     }
+  });
+
+  it('the saved time shortens the session: sets are those of the straight model', () => {
+    expect(SUPERSET_EXTRA_VOLUME).toBe(false);
+    // Reference config: 14 sets in every session, as before alternating sets.
+    const reference = buildPlan(andreaInput([]), catalog);
+    expect(
+      Object.values(reference.templates).map((t) => t?.items.reduce((n, i) => n + i.sets, 0)),
+    ).toEqual([14, 14, 14]);
+    for (const [name, input] of inputs)
+      for (const [id, template] of templatesOf(input)) {
+        const exercises = template.items.map((i) => requireExercise(i.exerciseId));
+        const sets = template.items.map((i) => i.sets);
+        const args = [
+          exercises,
+          sets,
+          input.profile.goal,
+          input.profile.age !== null && input.profile.age < 18,
+          input.schedule.minutes,
+        ] as const;
+        const straight = sessionSeconds(...args, undefined, true) / 60;
+        const alternating = sessionSeconds(...args) / 60;
+        // The fit to the time budget was made with the sets in a row; alternating only saves time.
+        expect(alternating, `${name} ${id}`).toBeLessThanOrEqual(straight);
+        expect(Math.round(alternating)).toBe(template.minutes);
+        if (pairsOf(template.items).length > 0) expect(alternating).toBeLessThan(straight);
+      }
   });
 
   it('under 14 nothing weighted, in pairs or not', () => {
