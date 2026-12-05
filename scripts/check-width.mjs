@@ -1,18 +1,30 @@
 /**
- * Layout check: no screen may be wider than the phone. Starts the dev server, opens the app in a
- * headless Chrome (or Edge) at 360 px, light and dark theme, alone and with a partner, and fails
- * when a page scrolls sideways. Elements that scroll inside their own box (a horizontal list) are
- * fine: only the page width counts.
+ * Layout check: no screen may be wider than the screen it is on. Starts the dev server, opens the
+ * app in a headless Chrome (or Edge) at 360, 412 and 1024 px, light and dark theme, alone and with
+ * a partner, and fails when a page scrolls sideways (at every width: the check is per width).
+ * Elements that scroll inside their own box (a horizontal list) are fine: only the page width
+ * counts. Besides the routes, it opens a workout in progress (resume, the set, the 3-2-1 of a
+ * timed set, the couple workout) by seeding the store and clicking, like a user.
  *
  * Usage: `corepack pnpm check:width` (set CHROME=<path> if Chrome or Edge is elsewhere).
+ * With `--shots <folder>` it also saves a PNG of every screen at 360 px, light and dark;
+ * `--width <px>` checks one width only.
  * Uses only Node (24+: global fetch and WebSocket) and the browser already on the PC.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const WIDTHS = [360];
+const ONLY_WIDTH = process.argv.includes('--width')
+  ? Number(process.argv[process.argv.indexOf('--width') + 1])
+  : null;
+const WIDTHS = ONLY_WIDTH ? [ONLY_WIDTH] : [360, 412, 1024];
+const SHOT_WIDTH = 360;
+const shotsAt = process.argv.includes('--shots')
+  ? process.argv[process.argv.indexOf('--shots') + 1]
+  : null;
+if (shotsAt) mkdirSync(shotsAt, { recursive: true });
 const PORT = 5199;
 const DEBUG_PORT = 9333;
 const BROWSERS = [
@@ -130,6 +142,33 @@ const seed = (withPartner) => `(async () => {
   return s.derivePlan(me()).plan.sessions[0].id;
 })()`;
 
+/**
+ * A workout in progress on the first session: started, and every set before the first timed one
+ * (or the last exercise) logged, so the next set on screen is a timed one when there is one.
+ * `couple` does the same for the partner. Returns the session id.
+ */
+const seedWorkout = (couple) => `(async () => {
+  const s = await import('/src/store/index.ts');
+  const me = () => s.useAppStore.getState().state;
+  const plan = s.derivePlan(me()).plan.sessions[0];
+  const who = ${couple} ? [s.actions, s.actionsFor('p2')] : [s.actions];
+  for (const a of who) {
+    a.startWorkout({ kind: 'strength', sessionId: plan.id }, Date.now() - 600000);
+    for (const item of plan.items) {
+      if (item.prescription.type === 'timed') break;
+      for (let i = 0; i < item.sets; i++) a.logSet(plan.id, item.exerciseId, i, item.prescription.reps);
+    }
+  }
+  return plan.id;
+})()`;
+
+/** Clicks the first button whose text starts with `label`; false when there is none. */
+const clickButton = (label) => `(() => {
+  const b = [...document.querySelectorAll('button, a')].find((el) => (el.textContent || '').trim().startsWith(${JSON.stringify(label)}));
+  if (b) b.click();
+  return !!b;
+})()`;
+
 /** Page width, and the outermost elements that stick out (only those not inside a scrolling box). */
 const MEASURE = `(() => {
   const width = document.documentElement.clientWidth;
@@ -148,7 +187,27 @@ const MEASURE = `(() => {
     if (p.right > width + 0.5 || p.left < -0.5) continue;
     out.push(el.tagName.toLowerCase() + ' "' + (el.textContent || '').trim().slice(0, 50) + '"');
   }
-  return { width, scrollWidth: document.documentElement.scrollWidth, out: out.slice(0, 5) };
+  // A word of a heading or a button that the browser had to cut in two ("Allenament" / "o").
+  const broken = [];
+  for (const el of document.querySelectorAll('h1, h2, h3, button, a')) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      // One line cut by an ellipsis is meant to be cut: only words that wrap count.
+      if (getComputedStyle(node.parentElement).whiteSpace === 'nowrap') continue;
+      for (const match of node.textContent.matchAll(/[\\p{L}\\p{N}]{4,}/gu)) {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        if (range.getClientRects().length > 1) broken.push(match[0] + ' in <' + el.tagName.toLowerCase() + ' class="' + el.className + '">');
+      }
+    }
+  }
+  return {
+    width,
+    scrollWidth: document.documentElement.scrollWidth,
+    out: out.slice(0, 5),
+    broken: broken.slice(0, 5),
+  };
 })()`;
 
 const ROUTES = [
@@ -164,9 +223,42 @@ const ROUTES = [
   '#/settings',
 ];
 const PAIR_ROUTES = ['#/', '#/coppia/{S}', '#/progress', '#/settings', '#/benvenuto?persona=p2'];
+/** Screens reached by clicking, after the workout was seeded: [hash, ...buttons to click in order]. */
+const WORKOUT_STEPS = ['#/allenamento/{S}', 'Riprendi', 'Parti'];
+const PAIR_WORKOUT_STEPS = ['#/coppia/{S}', 'Riprendi', 'Parti'];
+
+const fileName = (label) => label.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+
+async function measure(label, width, theme) {
+  const m = await evaluate(MEASURE);
+  if (shotsAt && width === SHOT_WIDTH) {
+    const height = await evaluate('document.documentElement.scrollHeight');
+    const shot = await send('Page.captureScreenshot', {
+      format: 'png',
+      captureBeyondViewport: true,
+      clip: { x: 0, y: 0, width, height: Math.min(height, 5000), scale: 1 },
+    });
+    writeFileSync(
+      join(shotsAt, `${fileName(label)}_${theme}.png`),
+      Buffer.from(shot.result.data, 'base64'),
+    );
+  }
+  return m;
+}
 
 await send('Page.enable');
 let failures = 0;
+const report = (label, m) => {
+  if (m.scrollWidth > m.width) {
+    failures++;
+    console.error(
+      `FAIL ${label}: page ${m.scrollWidth}px (screen ${m.width}px)\n  ${m.out.join('\n  ')}`,
+    );
+  } else if (m.broken.length) {
+    failures++;
+    console.error(`FAIL ${label}: a word is cut in two: ${m.broken.join(', ')}`);
+  } else console.log(`ok   ${label}`);
+};
 for (const width of WIDTHS) {
   for (const theme of ['light', 'dark']) {
     for (const withPartner of [false, true]) {
@@ -174,7 +266,7 @@ for (const width of WIDTHS) {
         width,
         height: 780,
         deviceScaleFactor: 2,
-        mobile: true,
+        mobile: width < 600,
       });
       await send('Emulation.setEmulatedMedia', {
         features: [{ name: 'prefers-color-scheme', value: theme }],
@@ -182,16 +274,41 @@ for (const width of WIDTHS) {
       await send('Page.navigate', { url: `http://localhost:${PORT}/#/` });
       await sleep(3000);
       const sessionId = await evaluate(seed(withPartner));
+      const who = withPartner ? 'coppia' : 'solo';
       for (const route of withPartner ? PAIR_ROUTES : ROUTES) {
         const hash = route.replace('{S}', sessionId);
         await evaluate(`location.hash = ${JSON.stringify(hash)}`);
         await sleep(1200);
-        const m = await evaluate(MEASURE);
-        const label = `${width}px ${theme} ${withPartner ? 'coppia' : 'solo'} ${hash}`;
-        if (m.scrollWidth > m.width) {
+        const label = `${width}px ${theme} ${who} ${hash}`;
+        report(label, await measure(`${who}_${hash}`, width, theme));
+      }
+      // A workout in progress: resume screen, the set (a timed one when the session has one),
+      // and the 3-2-1 over it. Seeded in the page, then reached by clicking.
+      await evaluate(seedWorkout(withPartner));
+      const [first, ...clicks] = withPartner ? PAIR_WORKOUT_STEPS : WORKOUT_STEPS;
+      const hash = first.replace('{S}', sessionId);
+      await evaluate(`location.hash = ${JSON.stringify(hash)}`);
+      await sleep(1500);
+      report(
+        `${width}px ${theme} ${who} ${hash} (workout in progress)`,
+        await measure(`${who}_workout_resume`, width, theme),
+      );
+      for (const label of clicks) {
+        const clicked = await evaluate(clickButton(label));
+        await sleep(label === 'Parti' ? 1200 : 1000);
+        if (!clicked && label !== 'Parti') {
           failures++;
-          console.error(`FAIL ${label}: page ${m.scrollWidth}px\n  ${m.out.join('\n  ')}`);
-        } else console.log(`ok   ${label}`);
+          console.error(
+            `FAIL ${width}px ${theme} ${who}: no "${label}" button on the workout screen`,
+          );
+          break;
+        }
+        // "Parti" only exists on a timed set: when it is not there, the set screen was measured already.
+        if (clicked || label !== 'Parti')
+          report(
+            `${width}px ${theme} ${who} workout after "${label}"`,
+            await measure(`${who}_workout_${label}`, width, theme),
+          );
       }
     }
   }

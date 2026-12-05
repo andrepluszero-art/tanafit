@@ -30,6 +30,13 @@
   overflow-wrap: anywhere;
 }
 
+/* On a narrow phone "Allenamento" would be cut in two: the name shrinks just enough to fit. */
+@media (max-width: 400px) {
+  .name {
+    font-size: min(2.5rem, 9.5vw);
+  }
+}
+
 .secondary {
   color: var(--ink-muted);
   font-size: 1.125rem; /* stima, spec §9.3 */
