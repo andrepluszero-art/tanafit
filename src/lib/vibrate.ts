@@ -2,6 +2,8 @@
 const PATTERNS = {
   /** End of a countdown. */
   go: [200],
+  /** One step of a press-and-hold counter. */
+  step: [10],
   /** End of a rest. */
   rest: [200, 100, 200],
 } as const;
