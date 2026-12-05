@@ -862,6 +862,7 @@
     "tooNew": "Questo backup è stato fatto da una versione più recente di TanaFit. Aggiorna l'app e riprova.",
     "oldVersion": "Backup della versione precedente: non si può importare.",
     "previewTitle": "Ripristinare il backup del {{date}}?",
+    "partnerLost": "I dati di {{name}} su questo telefono verranno cancellati.",
     "previewUnknownDate": "una data sconosciuta",
     "previewBody": "Contiene {{sessions}}, {{measurements}} e {{photos}}. I tuoi dati attuali verranno sostituiti; le foto del backup si aggiungono a quelle che hai.",
     "sessions_one": "{{count}} sessione finita",

@@ -862,6 +862,7 @@
     "tooNew": "This backup was made by a newer version of TanaFit. Update the app and try again.",
     "oldVersion": "Backup from the previous version: it cannot be imported.",
     "previewTitle": "Restore the backup from {{date}}?",
+    "partnerLost": "{{name}}'s data on this phone will be deleted.",
     "previewUnknownDate": "an unknown date",
     "previewBody": "It contains {{sessions}}, {{measurements}} and {{photos}}. Your current data will be replaced; photos from the backup are added to the ones you have.",
     "sessions_one": "{{count}} finished session",

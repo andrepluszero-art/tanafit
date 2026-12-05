@@ -9,7 +9,7 @@ import { toIsoDate } from '@/engine';
 import { shareBackup } from '@/features/backup/backup';
 import { useFormat } from '@/i18n/useFormat';
 import { useToday } from '@/lib/useToday';
-import { BackupError, parseBackup, type ParsedBackup, restoreBackup } from '@/store';
+import { BackupError, parseBackup, type ParsedBackup, restoreBackup, useAppStore } from '@/store';
 
 import styles from './BackupPanel.module.css';
 
@@ -21,6 +21,8 @@ export function BackupPanel() {
   const format = useFormat();
   const today = useToday();
   const fileId = useId();
+  // The partner on this phone (active or kept): a backup without one deletes their data.
+  const localPartner = useAppStore((store) => store.state.partner?.name ?? null);
   const [pending, setPending] = useState<ParsedBackup | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
 
@@ -110,6 +112,12 @@ export function BackupPanel() {
             measurements: t('backup.measurements', { count: pending.summary.measurements }),
             photos: t('backup.photos', { count: pending.summary.photos }),
           })}
+          {pending.partner === null && localPartner && (
+            <>
+              {' '}
+              <strong>{t('backup.partnerLost', { name: localPartner })}</strong>
+            </>
+          )}
         </Banner>
       )}
     </Section>

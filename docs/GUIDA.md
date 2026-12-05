@@ -234,8 +234,8 @@ vede nulla di tutto questo.
     da ogni schermata e si può tornare con **Riattiva ...**) oppure **Rimuovi e cancella i dati**
     (chiede una conferma e non si può annullare).
 14. **Backup**: il file di backup contiene i dati di tutte e due le persone. Se ripristini un
-    backup fatto quando non c'era un partner, il partner presente sul telefono viene cancellato:
-    prima di ripristinare, salva un backup nuovo. I backup vecchi, fatti prima della coppia, si
+    backup fatto quando non c'era un partner, il partner presente sul telefono viene cancellato
+    (la schermata di conferma lo avvisa con il suo nome): prima di ripristinare, salva un backup nuovo. I backup vecchi, fatti prima della coppia, si
     importano ancora e non toccano il partner.
 
 ## 7. Backup

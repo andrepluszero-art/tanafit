@@ -3,7 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { i18n } from '@/i18n';
-import { actions, createBackup, derivePlan, useAppStore } from '@/store';
+import {
+  actions,
+  addPartner,
+  createBackup,
+  deactivatePartner,
+  derivePlan,
+  useAppStore,
+} from '@/store';
+import { TEST_TODAY } from '@/test/setup';
 
 import { SettingsScreen } from './SettingsScreen';
 
@@ -309,6 +317,40 @@ describe('SettingsScreen: backup', () => {
     expect(await screen.findByText('Your data was restored.')).toBeInTheDocument();
     expect(state().profile.age).toBe(44);
     expect(screen.getByLabelText('Age')).toHaveValue('44');
+  });
+
+  it('warns that a backup without a partner deletes the partner on the phone', async () => {
+    const backup = await createBackup();
+    addPartner('Giulia', TEST_TODAY);
+    render(<SettingsScreen />);
+    await userEvent.upload(screen.getByLabelText('Load from a file'), backupFile(backup));
+    const preview = await screen.findByRole('alert');
+    expect(preview).toHaveTextContent("Giulia's data on this phone will be deleted.");
+  });
+
+  it('warns the same way for a partner who was removed with their data kept', async () => {
+    const backup = await createBackup();
+    addPartner('Giulia', TEST_TODAY);
+    deactivatePartner();
+    render(<SettingsScreen />);
+    await userEvent.upload(screen.getByLabelText('Load from a file'), backupFile(backup));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Giulia's data on this phone will be deleted.",
+    );
+  });
+
+  it('says nothing about a partner when there is none on the phone or the backup has one', async () => {
+    const without = await createBackup();
+    const { unmount } = render(<SettingsScreen />);
+    await userEvent.upload(screen.getByLabelText('Load from a file'), backupFile(without));
+    expect(await screen.findByRole('alert')).not.toHaveTextContent(/will be deleted/);
+    unmount();
+
+    addPartner('Giulia', TEST_TODAY);
+    const withPartner = await createBackup();
+    render(<SettingsScreen />);
+    await userEvent.upload(screen.getByLabelText('Load from a file'), backupFile(withPartner));
+    expect(await screen.findByRole('alert')).not.toHaveTextContent(/will be deleted/);
   });
 
   it('can cancel the restore', async () => {
