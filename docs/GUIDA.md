@@ -87,6 +87,20 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
 3. Si va **un esercizio per schermata**: nome, "Serie 2 di 3", ripetizioni e peso, "Dopo: ...".
    - Finita la serie tocca **Fatte tutte**: se hai fatto meno o più, correggi con **+** e **-**.
      Parte da solo il recupero, con segnale.
+   - **Serie alternate**: due esercizi che non usano gli stessi muscoli (per esempio spinta e
+     tirata, gambe e busto) si fanno a turno: una serie del primo (A1), una del secondo (A2), poi
+     di nuovo A1, e così via. Mentre un gruppo di muscoli riposa lavora l'altro: stesso lavoro in
+     meno tempo, e il tempo risparmiato diventa qualche serie in più (sempre entro i limiti di
+     serie del tuo livello e della tua età). Sulla schermata compare **A1 · Serie alternate: X ↔ Y**
+     (o **A2**) e sotto **Dopo: Y, serie 2 di 3**. Il recupero tra A1 e A2 è breve (30 secondi,
+     il tempo di spostarti); dopo A2 aspetti solo quanto serve perché ogni muscolo riposi almeno il
+     suo recupero normale. Se uno dei due esercizi finisce prima (meno serie) o lo salti,
+     l'altro prosegue di fila col recupero normale. Prima di cominciare e nella pagina della sessione
+     una frase lo spiega; nella scheda di ogni esercizio trovi **A1 · alterna con ...**. Gli esercizi
+     senza un buon compagno restano di fila. Con l'obiettivo **Forza** gli esercizi pesanti con
+     più articolazioni (con carico) restano di fila, e nella **scheda personale** l'ordine è sempre
+     il tuo. Si fa un po' più fatica a ogni serie rispetto a farle di fila: se non ti piace,
+     scegli la scheda personale.
    - Se in una serie fai **0 ripetizioni**, puoi passare alla **variante più facile** (vale da
      questa sessione in poi, le sessioni passate restano come sono) oppure saltare l'esercizio.
      La variante originale torna da sola quando con quella più facile arrivi al massimo delle
@@ -196,6 +210,12 @@ vede nulla di tutto questo.
    di sicurezza, per ora non può allenarsi in coppia: prima ne parla con un medico, poi in
    Impostazioni → **Allenarsi in due** tocca **Rifai le domande**. Se il primo avvio resta a metà,
    lì trovi **Continua il primo avvio**.
+   **Serie alternate in coppia**: l'accoppiamento si calcola sulla sessione di chi ha l'app e vale
+   per tutti e due, e l'ordine diventa: A1 tu, A1 partner, A2 tu, A2 partner, poi di nuovo A1 tu. La
+   serie dell'altro conta già come recupero. Se la variante del partner condivide muscoli con il
+   suo compagno di coppia, resta così (regola prudente) e il recupero minimo previsto resta
+   garantito. Sulla schermata compare **A1 · Serie alternate: X ↔ Y** con gli esercizi di chi
+   tocca.
 3. **I giorni in coppia**: sempre in Impostazioni → **Allenarsi in due**, **Giorni in coppia**.
    Si scelgono tra i **tuoi** giorni di allenamento; gli altri tuoi giorni restano senza partner. Il
    calendario e gli attrezzi sono i tuoi: il tuo piano non cambia.

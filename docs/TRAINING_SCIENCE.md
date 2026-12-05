@@ -810,3 +810,39 @@ serie registrate, che così tornavano alle serie di prima del pareggio (Andrea: 
 calcola su tutta la settimana; le sessioni ferme prendono quelle serie e un secondo passaggio
 bilancia le altre senza toccarle (`balancePull(..., fixed)`). Se nella settimana cambia qualcosa
 dopo, una sessione passata può ancora cambiare: da rivedere se succede.
+
+### Serie alternate (A1, A2, A1, A2...)
+
+Fare tante serie di fila dello stesso esercizio è noioso e allunga la sessione. Gli esercizi che non
+usano gli stessi muscoli si fanno invece a turno: una serie del primo, una del secondo, e così via.
+
+**Fonte.** Meta-analisi di Zhang, Weakley, García-Ramos et al., 2025 (PMC12011898; 19 studi): alternare
+due esercizi dà gli stessi risultati di forza, resistenza e ipertrofia a parità di volume, in circa
+metà del tempo, a patto che i due esercizi non usino gli stessi muscoli (coppie come spingere/tirare
+o gambe/parte alta); due esercizi per lo stesso muscolo riducono il volume. Costi: sforzo percepito più
+alto. **Limite**, come indicato da Andrea da uno studio del JSCR 2024: un piccolo svantaggio nella forza
+massima per gli esercizi grandi, pesanti e multiarticolari. Non si cita altro: i dettagli di quello studio
+non sono verificati qui.
+
+**Regola (`src/engine/supersets.ts`).**
+
+- Accoppiamento goloso nell'ordine della sessione. Due esercizi si accoppiano solo se **non hanno
+  nessun muscolo primario in comune** e il primario dell'uno non è un secondario dell'altro (panca e
+  French press no). Preferenza: spinta con tirata, poi gambe con parte alta, poi core con qualunque
+  altro. Quel che resta senza compagno si fa di fila. Gli esercizi a tempo possono accoppiarsi.
+- Con l'obiettivo **forza** gli esercizi con carico e multiarticolari restano di fila (limite del JSCR).
+- La scheda personale dell'utente non viene toccata. I minorenni e i livelli 0-1 seguono le regole di
+  sempre (limiti di serie, esercizi, 8 ripetizioni minime con carico): l'accoppiamento non le cambia.
+- Recupero: `TIMING.supersetSwitch` = 30 s tra A1 e A2 (stima, compreso lo spostamento tra le due
+  postazioni). Dopo A2 si aspetta `max(0, recupero(A1) − (serie A2 + 30 s), recupero(A2) − (serie A1 + 30 s))`,
+  così ogni muscolo riposa almeno il recupero previsto. Se uno dei due ha finito le serie (o è saltato)
+  l'altro continua con il recupero normale.
+- Tempo: `sessionSeconds` conta le coppie (serie, scambi, attese, e ogni esercizio ha comunque il suo
+  allestimento di 1 minuto), quindi `fitToTime` spende il tempo risparmiato in serie in più, ma solo
+  entro i tetti di prima (serie massime per livello, numero di esercizi, livelli 0-1, minorenni). Quel che
+  avanza accorcia la sessione. Esempio, 45 minuti, 3 giorni, manubri 3-10 kg e sbarra, senza panca:
+  da 14 a 22, 20 e 19 serie per sessione (42 -> 61 a settimana).
+- In coppia l'accoppiamento si calcola sulla sessione di chi ha l'app e si applica per chiave di slot a
+  tutti e due; l'ordine è A1 io, A1 partner, A2 io, A2 partner. Se la variante del partner condividesse
+  muscoli con il suo compagno, si tiene la coppia (scelta prudente): il recupero minimo resta garantito
+  dalla regola sopra.
