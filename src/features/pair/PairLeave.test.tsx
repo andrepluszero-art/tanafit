@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '@/App';
 import { PlanScreen } from '@/features/plan/PlanScreen';
 import { FinishView } from '@/features/workout/FinishView';
+import { WorkoutScreen } from '@/features/workout/WorkoutScreen';
 import { i18n } from '@/i18n';
 import { navigate } from '@/lib/router';
 import {
@@ -79,14 +80,45 @@ describe('uscire a metà da un allenamento di coppia', () => {
     expect(screen.getByRole('heading', { name: 'Allenamento in corso' })).toBeVisible();
   });
 
-  it('se il titolare finisce da solo, il workout aperto del partner viene scartato', () => {
+  it('se il titolare finisce da solo, il workout aperto del partner resta e si sceglie: salvalo', () => {
+    leaveHalfway();
+    const session = derivePlan(get().state).plan.sessions.find((s) => s.id === TEST_TODAY)!;
+    const theirs = derivePlan(get().partner!.state).plan.sessions.find((x) => x.id === TEST_TODAY)!;
+    actionsFor('p2').logSet(TEST_TODAY, theirs.items[0]!.exerciseId, 0, 5);
+    render(<FinishView session={session} startedAt={Date.now() - 60_000} />);
+    expect(get().state.done[TEST_TODAY]).toBe(true);
+    // Nothing is lost on its own.
+    expect(get().partner!.state.active).not.toBeNull();
+    expect(get().partner!.setLogs[TEST_TODAY]).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: "Salvalo com'è" }));
+    expect(get().partner!.state.active).toBeNull();
+    expect(get().partner!.state.done[TEST_TODAY]).toBe(true);
+    expect(get().partner!.setLogs[TEST_TODAY]).toBeDefined();
+    expect(screen.queryByRole('button', { name: "Salvalo com'è" })).toBeNull();
+  });
+
+  it('se il titolare finisce da solo, il workout aperto del partner si può scartare', () => {
     leaveHalfway();
     const session = derivePlan(get().state).plan.sessions.find((s) => s.id === TEST_TODAY)!;
     render(<FinishView session={session} startedAt={Date.now() - 60_000} />);
-    expect(get().state.done[TEST_TODAY]).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Scarta' }));
+    fireEvent.click(screen.getByRole('button', { name: "Scarta l'allenamento" }));
     expect(get().partner!.state.active).toBeNull();
     expect(get().partner!.setLogs[TEST_TODAY]).toBeUndefined();
     expect(get().partner!.state.done[TEST_TODAY]).toBeUndefined();
+  });
+
+  it('se il titolare riprende o inizia da solo, prima si chiede del workout aperto del partner', () => {
+    actionsFor('p2').startWorkout(
+      { kind: 'strength', sessionId: TEST_TODAY },
+      Date.now() - 600_000,
+    );
+    render(<WorkoutScreen sessionId={TEST_TODAY} />);
+    expect(screen.queryByRole('button', { name: /Salta il riscaldamento/ })).toBeNull();
+    expect(get().partner!.state.active).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: "Salvalo com'è" }));
+    expect(get().partner!.state.done[TEST_TODAY]).toBe(true);
+    expect(screen.getByRole('button', { name: /Salta il riscaldamento/ })).toBeVisible();
   });
 
   it('con aperto solo il workout del partner si può salvare o scartare', () => {

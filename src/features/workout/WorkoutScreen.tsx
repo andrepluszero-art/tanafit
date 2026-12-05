@@ -13,6 +13,8 @@ import {
 } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
+import { PartnerOpenChoice } from '@/features/pair/PartnerOpenChoice';
+import { usePartnerOpen } from '@/features/person/useCouple';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { DiscardDialog } from '@/features/session/DiscardDialog';
 import { SessionNotices } from '@/features/session/SessionNotices';
@@ -22,15 +24,7 @@ import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { vibrate } from '@/lib/vibrate';
 import { useWorkoutTheme, useWorkoutThemeSetting } from '@/lib/workoutTheme';
-import {
-  actions,
-  CATALOG,
-  discardPartnerWorkout,
-  plannedTarget,
-  type SetLogs,
-  useAppStore,
-  usePlan,
-} from '@/store';
+import { actions, CATALOG, plannedTarget, type SetLogs, useAppStore, usePlan } from '@/store';
 
 import { cueFor } from './cueFor';
 import { FinishView } from './FinishView';
@@ -57,7 +51,16 @@ export type Finish = {
   skipped?: readonly string[];
 };
 type Phase =
-  'warmup' | 'moves' | 'light' | 'resume' | 'stale' | 'busy' | 'work' | 'rest' | 'failed';
+  | 'warmup'
+  | 'moves'
+  | 'light'
+  | 'resume'
+  | 'stale'
+  | 'partner'
+  | 'busy'
+  | 'work'
+  | 'rest'
+  | 'failed';
 
 /**
  * The first set not logged yet from `from` on, wrapping around and leaving the
@@ -142,8 +145,10 @@ function Workout({
   const logged = useRef(0);
   const [cheer, setCheer] = useState<string | null>(null);
 
+  const partnerOpen = usePartnerOpen(session.id);
   const [phase, setPhase] = useState<Phase>(() => {
-    if (!active) return 'warmup';
+    // The partner left a couple workout open on this session: going on alone asks what to do with it.
+    if (!active) return partnerOpen ? 'partner' : 'warmup';
     if (!(active.kind === 'strength' && active.sessionId === session.id)) return 'busy';
     return Date.now() - active.startedAt < RESUME_HOURS * 3_600_000 ? 'resume' : 'stale';
   });
@@ -191,6 +196,10 @@ function Workout({
     rest.stop();
   }, [restOver, rest]);
 
+  if (phase === 'partner') {
+    return <PartnerOpenChoice sessionId={session.id} onResolved={() => setPhase('warmup')} />;
+  }
+
   if (phase === 'busy') {
     return (
       <div className={styles.screen}>
@@ -217,7 +226,6 @@ function Workout({
   // reload, the back button) brings the warm-up back, so a minor cannot get past it that way. The
   // clock still counts from the start of the warm-up.
   const toWork = () => {
-    discardPartnerWorkout(session.id);
     actions.startWorkout(
       { kind: 'strength', sessionId: session.id },
       warmStart.current ?? Date.now(),

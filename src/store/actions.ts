@@ -98,18 +98,6 @@ export function actionsFor(person: Person): Actions {
 }
 
 /**
- * The owner does a session alone while the partner has it open (a couple workout left halfway):
- * the partner's workout is discarded, with the sets logged so far, so that it does not stay open
- * for ever and block the next couple session. Does nothing for any other state of the partner.
- */
-export function discardPartnerWorkout(sessionId: IsoDate): void {
-  const { partner } = useAppStore.getState();
-  const open = partner?.state.active;
-  if (open?.kind === 'strength' && open.sessionId === sessionId)
-    actionsFor('p2').discardWorkout(sessionId);
-}
-
-/**
  * Brings back a partner that was switched off. When the owner started a new block meanwhile, the
  * partner's data is a block behind: their next-block transition runs first (capacities carried over,
  * edits and shifts cleared, as for an active partner) and their block catches up with the owner's.

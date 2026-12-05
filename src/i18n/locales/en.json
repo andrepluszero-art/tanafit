@@ -1319,6 +1319,9 @@
     "removed": "{{name}} no longer trains with you. Their data is still on this phone.",
     "reactivate": "Bring back {{name}}",
     "eraseOnly": "Delete {{name}}'s data",
+    "leave": {
+      "soloBody": "{{name}} has a workout open with you on this session. You can save it as it is, with the sets done so far, or discard it."
+    },
     "today": {
       "title": "Today together",
       "start": "Start together",

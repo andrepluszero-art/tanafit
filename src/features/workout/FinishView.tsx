@@ -12,19 +12,12 @@ import {
   type NextSessionChange,
 } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
+import { PartnerOpenChoice } from '@/features/pair/PartnerOpenChoice';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { navigate } from '@/lib/router';
 import { workoutContext } from '@/social/messages';
-import {
-  actions,
-  CATALOG,
-  discardPartnerWorkout,
-  plannedTarget,
-  sessionProgress,
-  useAppStore,
-  usePlan,
-} from '@/store';
+import { actions, CATALOG, plannedTarget, sessionProgress, useAppStore, usePlan } from '@/store';
 
 import { CoolDown } from './CoolDown';
 import { SetInput } from './SetInput';
@@ -79,8 +72,6 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
       minutes: minutes ?? clampMinutes(startedAt, session.minutes),
       label: labels.name(session),
     });
-    // Done alone: a couple workout the partner left open on it is over.
-    discardPartnerWorkout(session.id);
   }, [minutes, startedAt, session, labels]);
 
   // Levels at this session against the levels now: what went up because of it.
@@ -159,6 +150,8 @@ export function FinishView({ session, startedAt, minutes, last, skipped = [] }: 
   return (
     <div className={styles.screen}>
       <h1 className={styles.name}>{labels.name(session)}</h1>
+      {/* Done alone while the partner has a couple workout open on it: theirs to save or discard. */}
+      <PartnerOpenChoice sessionId={session.id} card />
       {workout && (
         <p className={styles.notice} role="status">
           {t('workout.end.saved')}

@@ -46,3 +46,11 @@ export function useCouple(
   });
   return eligible && (together || (session.date === today && !startedAlone)) ? people.p2 : null;
 }
+
+/** True when the partner has a strength workout open on this session (a couple workout left halfway). */
+export function usePartnerOpen(sessionId: string): boolean {
+  return useAppStore((store) => {
+    const open = store.partner?.state.active;
+    return open?.kind === 'strength' && open.sessionId === sessionId;
+  });
+}
