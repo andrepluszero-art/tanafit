@@ -193,7 +193,7 @@ const alternateLabel = () =>
   screen.queryByText(/^A[12] · Serie alternate: /)?.textContent?.slice(0, 2) ?? null;
 const exerciseName = () => document.querySelector('h1')?.textContent ?? '';
 const bandName = () =>
-  (screen.getByText(/^Turno di$/).closest('p')?.lastElementChild?.textContent ?? '').trim();
+  (screen.getByText(/^Turno di$/).nextElementSibling?.textContent ?? '').trim();
 
 type Seen = { name: string; letter: string | null; who?: string };
 

@@ -296,7 +296,7 @@ const closeSettings = async () => {
 };
 
 const bandName = () =>
-  (screen.getByText(/^Turno di$/).closest('p')?.lastElementChild?.textContent ?? '').trim();
+  (screen.getByText(/^Turno di$/).nextElementSibling?.textContent ?? '').trim();
 
 /**
  * Plays the turns to the summary. Records who did every set. Rests: one skipped, one waited out,
