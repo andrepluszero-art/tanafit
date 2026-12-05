@@ -1,0 +1,26 @@
+.preview {
+  display: block;
+  flex: none;
+  width: 5.5rem;
+  height: auto;
+}
+
+.body {
+  fill: var(--body);
+}
+
+.hair {
+  fill: var(--body-hair);
+}
+
+.zone {
+  fill: var(--heat-0);
+  stroke: var(--surface);
+  stroke-width: 1.2;
+}
+
+.line {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 1;
+}

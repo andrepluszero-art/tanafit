@@ -172,6 +172,36 @@
     "male": "Male",
     "female": "Female"
   },
+  "avatar": {
+    "preview": "Avatar preview",
+    "note": "Only the drawing changes: the plan stays the same.",
+    "shape": "Shape",
+    "build": "Build",
+    "shapes": {
+      "hourglass": "Hourglass",
+      "pear": "Pear",
+      "invertedTriangle": "Inverted triangle",
+      "rectangle": "Rectangle",
+      "apple": "Apple"
+    },
+    "shapeHints": {
+      "hourglass": "Similar shoulders and hips, narrow waist",
+      "pear": "Hips and thighs wider than the shoulders",
+      "invertedTriangle": "Shoulders wider than the hips",
+      "rectangle": "Similar shoulders, waist and hips",
+      "apple": "More volume around the middle"
+    },
+    "builds": {
+      "slim": "Slim",
+      "athletic": "Athletic",
+      "sturdy": "Sturdy"
+    },
+    "buildHints": {
+      "slim": "Slimmer lines",
+      "athletic": "Visible muscles",
+      "sturdy": "Fuller lines"
+    }
+  },
   "goal": {
     "hypertrophy": "Muscle gain",
     "strength": "Strength",

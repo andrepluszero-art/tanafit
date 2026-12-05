@@ -340,3 +340,38 @@ describe('obiettivo del partner', () => {
     expect(goalOf()).toBe('hypertrophy');
   });
 });
+
+describe('aspetto del partner', () => {
+  const lookOf = () => get().partner?.state.profile;
+
+  it("si sceglie al primo avvio, con l'anteprima, e vale solo per lui", async () => {
+    const owner = get().state.profile;
+    addGiulia();
+    navigate({ name: 'benvenuto', person: 'p2' }, { replace: true });
+    render(<App />);
+    await click('Avanti');
+    await userEvent.type(screen.getByLabelText('Età di Giulia'), '34');
+    await click('Avanti');
+    await userEvent.click(screen.getByRole('radio', { name: 'Mela' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Robusta' }));
+    expect(lookOf()).toMatchObject({ shape: 'apple', build: 'sturdy' });
+    expect(screen.getByRole('img', { name: "Anteprima dell'avatar" })).toHaveAttribute(
+      'data-preview',
+      expect.stringMatching(/\/apple\/sturdy$/),
+    );
+    expect(get().state.profile.shape).toBe(owner.shape);
+    expect(get().state.profile.build).toBe(owner.build);
+  });
+
+  it('si cambia dalle impostazioni, in Allenarsi in due', async () => {
+    const owner = get().state.profile;
+    addGiulia();
+    render(<SettingsScreen />);
+    const section = screen.getByRole('region', { name: 'Allenarsi in due' });
+    await userEvent.click(within(section).getByRole('radio', { name: 'Rettangolo' }));
+    await userEvent.click(within(section).getByRole('radio', { name: 'Snella' }));
+    expect(lookOf()).toMatchObject({ shape: 'rectangle', build: 'slim' });
+    expect(get().state.profile.shape).toBe(owner.shape);
+    expect(get().state.profile.build).toBe(owner.build);
+  });
+});

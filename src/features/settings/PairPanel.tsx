@@ -10,6 +10,7 @@ import { Icon } from '@/components/Icon';
 import { Muted, Row, Stack } from '@/components/Layout';
 import { NumberInput } from '@/components/NumberInput';
 import { Section } from '@/components/Section';
+import { AvatarField } from '@/features/person/AvatarField';
 import { GoalField } from '@/features/person/GoalField';
 import { PersonBadge } from '@/features/person/PersonBadge';
 import { ownerTrainingDays, partnerStatus } from '@/features/person/status';
@@ -105,6 +106,9 @@ function ActivePartner() {
   );
   const owner = useAppStore((store) => store.state);
   const goal = useAppStore((store) => store.partner?.state.profile.goal ?? 'hypertrophy');
+  const sex = useAppStore((store) => store.partner?.state.profile.sex ?? 'female');
+  const shape = useAppStore((store) => store.partner?.state.profile.shape);
+  const build = useAppStore((store) => store.partner?.state.profile.build);
   const weight = useAppStore((store) =>
     store.partner ? (latestBodyWeight(store.partner.state.bodyWeights)?.kg ?? null) : null,
   );
@@ -163,6 +167,13 @@ function ActivePartner() {
         legend={t('pair.goal', { name: partner.name })}
         value={goal}
         onChange={(next) => actionsFor('p2').setProfile({ goal: next })}
+      />
+
+      <AvatarField
+        sex={sex}
+        shape={shape}
+        build={build}
+        onChange={(look) => actionsFor('p2').setProfile(look)}
       />
 
       {status === 'incomplete' && (

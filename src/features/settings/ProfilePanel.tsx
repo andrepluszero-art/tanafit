@@ -8,6 +8,7 @@ import { NumberInput } from '@/components/NumberInput';
 import { Section } from '@/components/Section';
 import { Segmented } from '@/components/Segmented';
 import { levelsAt, type Sex, type Zone } from '@/engine';
+import { AvatarField } from '@/features/person/AvatarField';
 import { GoalField } from '@/features/person/GoalField';
 import { routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
@@ -67,6 +68,12 @@ export function ProfilePanel() {
         value={profile.sex}
         onChange={(sex) => actions.setSex(sex, today)}
         options={SEXES.map((value) => ({ value, label: t(`sex.${value}`) }))}
+      />
+      <AvatarField
+        sex={profile.sex}
+        shape={profile.shape}
+        build={profile.build}
+        onChange={(look) => actions.setProfile(look)}
       />
       <Stack gap={1} as="section" aria-label={t('settings.profile.levels')}>
         <strong>{t('settings.profile.levels')}</strong>

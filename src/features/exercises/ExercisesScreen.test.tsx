@@ -120,6 +120,19 @@ describe('female figure', () => {
   });
 });
 
+describe('figure look', () => {
+  it('draws the shape and build of the profile', () => {
+    const before = useAppStore.getState().state;
+    useAppStore.setState({
+      state: { ...before, profile: { ...before.profile, shape: 'apple', build: 'sturdy' } },
+    });
+    const { container } = renderRoute();
+    const torso = bodyFor('male', 'apple', 'sturdy').silhouette[1]!.d;
+    expect(container.querySelector(`svg[data-figure="male"] path[d="${torso}"]`)).not.toBeNull();
+    useAppStore.setState({ state: before });
+  });
+});
+
 describe('ExercisesScreen: overview', () => {
   it('shows both views with a keyboard-reachable button per muscle', () => {
     renderRoute();

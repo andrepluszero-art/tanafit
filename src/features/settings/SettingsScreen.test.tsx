@@ -85,6 +85,36 @@ describe('SettingsScreen: profile', () => {
   });
 });
 
+describe('SettingsScreen: avatar look', () => {
+  it('shows the default look of the sex, and the preview follows the choice', async () => {
+    render(<SettingsScreen />);
+    const profile = section('Profile');
+    expect(state().profile.shape).toBeUndefined();
+    const preview = () => within(profile).getByRole('img', { name: 'Avatar preview' });
+    expect(preview()).toHaveAttribute('data-preview', 'male/default/default');
+    expect(within(profile).getByRole('radio', { name: 'Inverted triangle' })).toBeChecked();
+    expect(within(profile).getByRole('radio', { name: 'Athletic' })).toBeChecked();
+    expect(within(profile).getByText('Shoulders wider than the hips')).toBeVisible();
+
+    await userEvent.click(within(profile).getByRole('radio', { name: 'Pear' }));
+    await userEvent.click(within(profile).getByRole('radio', { name: 'Sturdy' }));
+    expect(state().profile).toMatchObject({ shape: 'pear', build: 'sturdy' });
+    expect(preview()).toHaveAttribute('data-preview', 'male/pear/sturdy');
+    expect(within(profile).getByText('Hips and thighs wider than the shoulders')).toBeVisible();
+
+    // The default of the other sex applies until a shape is chosen.
+    await userEvent.click(within(profile).getByRole('radio', { name: 'Female' }));
+    expect(preview()).toHaveAttribute('data-preview', 'female/pear/sturdy');
+  });
+
+  it('shows the hourglass for a woman who never chose', async () => {
+    render(<SettingsScreen />);
+    const profile = section('Profile');
+    await userEvent.click(within(profile).getByRole('radio', { name: 'Female' }));
+    expect(within(profile).getByRole('radio', { name: 'Hourglass' })).toBeChecked();
+  });
+});
+
 describe('SettingsScreen: changing sex after the test', () => {
   it('recomputes the levels from the saved test, for the next day on', async () => {
     // 10 push-ups on the floor: level 1 for a man, level 2 for a woman.

@@ -9,6 +9,7 @@ import { NumberInput } from '@/components/NumberInput';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Segmented } from '@/components/Segmented';
 import { type FitnessTestResult, levelsAt, type Sex, type Zone } from '@/engine';
+import { AvatarField } from '@/features/person/AvatarField';
 import { GoalField } from '@/features/person/GoalField';
 import { PersonBand } from '@/features/person/PersonBadge';
 import { getPersonState, usePerson } from '@/features/person/usePerson';
@@ -237,6 +238,12 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
               />
             )}
           </Field>
+          <AvatarField
+            sex={profile.sex}
+            shape={profile.shape}
+            build={profile.build}
+            onChange={(look) => actions.setProfile(look)}
+          />
           <GoalField
             legend={t('pair.goal', { name })}
             value={profile.goal}

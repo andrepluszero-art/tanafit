@@ -172,6 +172,36 @@
     "male": "Uomo",
     "female": "Donna"
   },
+  "avatar": {
+    "preview": "Anteprima dell'avatar",
+    "note": "Cambia solo il disegno: il piano resta lo stesso.",
+    "shape": "Forma",
+    "build": "Corporatura",
+    "shapes": {
+      "hourglass": "Clessidra",
+      "pear": "Pera",
+      "invertedTriangle": "Triangolo invertito",
+      "rectangle": "Rettangolo",
+      "apple": "Mela"
+    },
+    "shapeHints": {
+      "hourglass": "Spalle e fianchi simili, vita stretta",
+      "pear": "Fianchi e cosce più larghi delle spalle",
+      "invertedTriangle": "Spalle più larghe dei fianchi",
+      "rectangle": "Spalle, vita e fianchi simili",
+      "apple": "Più volume al centro del corpo"
+    },
+    "builds": {
+      "slim": "Snella",
+      "athletic": "Atletica",
+      "sturdy": "Robusta"
+    },
+    "buildHints": {
+      "slim": "Linee più sottili",
+      "athletic": "Muscoli in evidenza",
+      "sturdy": "Linee più piene"
+    }
+  },
   "goal": {
     "hypertrophy": "Aumento muscolare",
     "strength": "Forza",
