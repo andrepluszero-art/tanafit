@@ -206,6 +206,13 @@ describe('primo avvio del partner', () => {
     await click('Avanti');
     await userEvent.type(screen.getByLabelText('Età di Giulia'), '34');
     await click('Avanti');
+    // Her own weight, for her calories: no sample weight before it.
+    expect(screen.getByRole('heading', { name: 'Quanto pesa Giulia?' })).toBeVisible();
+    expect(state().bodyWeights).toEqual([]);
+    await userEvent.type(screen.getByLabelText('Peso di Giulia, kg'), '62');
+    await click('Avanti');
+    expect(state().bodyWeights).toEqual([{ date: TEST_TODAY, kg: 62 }]);
+    expect(get().state.bodyWeights).toEqual(owner.bodyWeights);
     // Straight to the safety questions: the equipment is shared.
     expect(
       screen.getByRole('heading', { name: 'Qualche domanda sulla salute di Giulia' }),
@@ -229,6 +236,9 @@ describe('primo avvio del partner', () => {
     await click('Avanti');
     await userEvent.type(screen.getByLabelText('Età di Giulia'), '12');
     await click('Avanti');
+    // Skipping the weight leaves her without one.
+    await click('Salta');
+    expect(state().bodyWeights).toEqual([]);
     expect(screen.getByRole('heading', { name: 'Con Giulia serve un genitore' })).toBeVisible();
     expect(state().minorAck).toBeNull();
     await click('Un genitore è con Giulia');
@@ -243,6 +253,7 @@ describe('primo avvio del partner', () => {
     await click('Avanti');
     await userEvent.type(screen.getByLabelText('Età di Giulia'), '40');
     await click('Avanti');
+    await click('Salta');
     await click('Sì');
     expect(
       screen.getByRole('heading', {
@@ -281,5 +292,18 @@ describe('modalità coppia invisibile senza partner', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Benvenuto in TanaFit' })).toBeVisible();
     expect(document.body.textContent).not.toMatch(/partner|coppia|in due/i);
+  });
+});
+
+describe('peso del partner', () => {
+  it('si modifica dalle impostazioni e vale solo per lui', async () => {
+    addGiulia();
+    const owner = get().state.bodyWeights;
+    render(<SettingsScreen />);
+    const field = screen.getByLabelText('Peso di Giulia, kg');
+    await userEvent.type(field, '58');
+    await userEvent.tab();
+    expect(get().partner?.state.bodyWeights).toEqual([{ date: TEST_TODAY, kg: 58 }]);
+    expect(get().state.bodyWeights).toEqual(owner);
   });
 });

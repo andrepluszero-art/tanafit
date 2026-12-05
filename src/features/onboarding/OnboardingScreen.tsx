@@ -15,7 +15,7 @@ import { EquipmentPanel } from '@/features/settings/EquipmentPanel';
 import { SchedulePanel } from '@/features/settings/SchedulePanel';
 import { navigate, type OnboardingStep, routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
-import { needsMinorAck, type Person, useAppStore } from '@/store';
+import { latestBodyWeight, needsMinorAck, type Person, useAppStore } from '@/store';
 
 import { safetyQuestions, type TestKind, testSteps } from './constants';
 import styles from './Onboarding.module.css';
@@ -35,6 +35,7 @@ const RESULT_KEY = {
 type Step =
   | { k: 'welcome' }
   | { k: 'age' }
+  | { k: 'weight' }
   | { k: 'minor' }
   | { k: 'setup' }
   | { k: 'safety'; i: number }
@@ -111,8 +112,11 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
       return;
     }
     setAgeMissing(false);
-    setStep(needsMinorAck(current) ? { k: 'minor' } : setupStep());
+    setStep(isPartner ? { k: 'weight' } : needsMinorAck(current) ? { k: 'minor' } : setupStep());
   };
+
+  const afterWeight = () =>
+    setStep(needsMinorAck(getPersonState(personId)) ? { k: 'minor' } : setupStep());
 
   // On a first launch the equipment starts empty: the user ticks what they really own, so nobody
   // gets a plan for gear they lack (the sample state owns a full home gym). Once only.
@@ -211,6 +215,31 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
           <div className={styles.actions}>
             {backButton({ k: 'welcome' })}
             <Button variant="primary" onClick={afterAge}>
+              {t('onboarding.next')}
+            </Button>
+          </div>
+        </Frame>
+      );
+
+    case 'weight':
+      return (
+        <Frame>
+          <ScreenTitle title={tx('weight.title')} intro={tx('weight.why')} />
+          <Field label={tx('weight.label')}>
+            {(control) => (
+              <NumberInput
+                {...control}
+                min={25}
+                max={300}
+                value={latestBodyWeight(state.bodyWeights)?.kg ?? null}
+                onCommit={(kg) => actions.setBodyWeight(kg, today)}
+              />
+            )}
+          </Field>
+          <div className={styles.actions}>
+            {backButton({ k: 'age' })}
+            <Button onClick={afterWeight}>{tx('weight.skip')}</Button>
+            <Button variant="primary" onClick={afterWeight}>
               {t('onboarding.next')}
             </Button>
           </div>

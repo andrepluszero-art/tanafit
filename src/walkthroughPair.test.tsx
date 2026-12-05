@@ -203,6 +203,9 @@ async function partnerFirstLaunch(spec: PartnerSpec) {
   await user.click(screen.getByRole('radio', { name: spec.sex }));
   scan('partner age');
   click('Avanti');
+  expect(screen.getByRole('heading', { name: `Quanto pesa ${name}?` })).toBeVisible();
+  scan('partner weight');
+  click('Salta');
   if (spec.age < 14) {
     expect(screen.getByRole('heading', { name: `Con ${name} serve un genitore` })).toBeVisible();
     click(`Un genitore è con ${name}`);

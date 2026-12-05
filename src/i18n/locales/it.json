@@ -1242,6 +1242,12 @@
         "title": "Quanti anni ha {{name}}?",
         "label": "Età di {{name}}"
       },
+      "weight": {
+        "title": "Quanto pesa {{name}}?",
+        "label": "Peso di {{name}}, kg",
+        "why": "Serve solo per stimare le calorie. Puoi saltare: senza peso le calorie di {{name}} non vengono mostrate.",
+        "skip": "Salta"
+      },
       "minor": {
         "title": "Con {{name}} serve un genitore",
         "confirm": "Un genitore è con {{name}}"
@@ -1288,6 +1294,8 @@
     "nameMissing": "Scrivi un nome per continuare.",
     "start": "Continua",
     "rename": "Nome del partner",
+    "weight": "Peso di {{name}}, kg",
+    "weightHint": "Serve per le calorie. Vuoto: niente calorie per {{name}}.",
     "incomplete": "Il primo avvio di {{name}} non è finito: finché non lo si completa, niente allenamenti in coppia.",
     "continue": "Continua il primo avvio",
     "blocked": "{{name}} ha risposto sì a una domanda sulla salute: per ora non si allena in coppia. Prima ne parli con un medico, poi si rifanno le domande.",

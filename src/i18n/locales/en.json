@@ -1242,6 +1242,12 @@
         "title": "How old is {{name}}?",
         "label": "{{name}}'s age"
       },
+      "weight": {
+        "title": "How much does {{name}} weigh?",
+        "label": "{{name}}'s weight, kg",
+        "why": "Only used to estimate calories. You can skip: without a weight {{name}}'s calories are not shown.",
+        "skip": "Skip"
+      },
       "minor": {
         "title": "{{name}} needs a parent",
         "confirm": "A parent is with {{name}}"
@@ -1288,6 +1294,8 @@
     "nameMissing": "Write a name to continue.",
     "start": "Continue",
     "rename": "Partner's name",
+    "weight": "{{name}}'s weight, kg",
+    "weightHint": "Used for calories. Empty: no calories for {{name}}.",
     "incomplete": "{{name}}'s first launch is not finished: until it is, there are no pair workouts.",
     "continue": "Continue the first launch",
     "blocked": "{{name}} answered yes to a health question: for now no pair workouts. Talk to a doctor first, then answer the questions again.",

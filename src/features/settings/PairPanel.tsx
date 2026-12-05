@@ -8,6 +8,7 @@ import { Field, Input } from '@/components/Field';
 import { Fieldset } from '@/components/Fieldset';
 import { Icon } from '@/components/Icon';
 import { Muted, Row, Stack } from '@/components/Layout';
+import { NumberInput } from '@/components/NumberInput';
 import { Section } from '@/components/Section';
 import { PersonBadge } from '@/features/person/PersonBadge';
 import { ownerTrainingDays, partnerStatus } from '@/features/person/status';
@@ -16,9 +17,11 @@ import { useFormat } from '@/i18n/useFormat';
 import { navigate } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
 import {
+  actionsFor,
   addPartner,
   deactivatePartner,
   deletePartner,
+  latestBodyWeight,
   reactivatePartner,
   renamePartner,
   setPairDays,
@@ -100,6 +103,10 @@ function ActivePartner() {
     store.partner ? partnerStatus(store.partner.state) : null,
   );
   const owner = useAppStore((store) => store.state);
+  const weight = useAppStore((store) =>
+    store.partner ? (latestBodyWeight(store.partner.state.bodyWeights)?.kg ?? null) : null,
+  );
+  const today = useToday();
   const trainingDays = useMemo(() => ownerTrainingDays(owner), [owner]);
   const [removing, setRemoving] = useState(false);
   const [erasing, setErasing] = useState(false);
@@ -131,6 +138,21 @@ function ActivePartner() {
               if (event.target.value.trim()) renamePartner(event.target.value);
               else event.target.value = partner.name;
             }}
+          />
+        )}
+      </Field>
+
+      <Field
+        label={t('pair.weight', { name: partner.name })}
+        hint={t('pair.weightHint', { name: partner.name })}
+      >
+        {(control) => (
+          <NumberInput
+            {...control}
+            min={25}
+            max={300}
+            value={weight}
+            onCommit={(kg) => actionsFor('p2').setBodyWeight(kg, today)}
           />
         )}
       </Field>

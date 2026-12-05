@@ -388,6 +388,15 @@ describe('PairWorkoutScreen: end', () => {
     expect(a.startedAt).toBe(b.startedAt);
   });
 
+  it('gives the partner no kcal while they have no weight, not the sample one', () => {
+    expect(get().partner!.state.bodyWeights).toEqual([]);
+    finishAfter(40);
+    const a = get().workouts.find((w) => w.id === `s:${ID}`)!;
+    const b = get().partner!.workouts.find((w) => w.id === `s:${ID}`)!;
+    expect(a.kcal).toBeGreaterThan(0);
+    expect(b.kcal).toBeNull();
+  });
+
   it('keeps "Easy / Just right / Hard" personal: it rates only that person', () => {
     finishAfter(40);
     const giulia = within(screen.getByRole('group', { name: 'How was it for Giulia?' }));

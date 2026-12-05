@@ -246,7 +246,13 @@ export function addPartner(name: string, today: IsoDate): void {
   const store = useAppStore.getState();
   const clean = name.trim().slice(0, 30);
   if (store.status !== 'ready' || store.state.partner || !clean) return;
-  const state = { ...createSampleState(today), personId: 'p2' as const, name: clean };
+  // No sample body weight: the partner's calories need their own (without it there are none).
+  const state = {
+    ...createSampleState(today),
+    personId: 'p2' as const,
+    name: clean,
+    bodyWeights: [],
+  };
   const target = partnerPersistence;
   // Rows left by an earlier partner are unreachable (there is no registry entry): start clean.
   enqueue(async () => {
