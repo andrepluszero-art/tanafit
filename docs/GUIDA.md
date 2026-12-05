@@ -224,9 +224,12 @@ vede nulla di tutto questo.
     serie fatte su quelle previste e le tre risposte **Facile / Giusto / Duro**, che sono personali
     (cambiano la sessione dopo di ognuno). L'allenamento si salva nello storico di tutti e due,
     con la stessa durata. Poi c'è **un solo messaggio per la coppia** (**Condividi su Signal**):
-    solo i due nomi e i minuti, senza kcal né fatica. Le kcal di ognuno si calcolano con il suo peso.
+    solo i due nomi e i minuti, senza kcal né fatica. Le kcal di ognuno si calcolano con il suo
+    peso (quello del partner si inserisce al suo primo avvio o in Impostazioni → **Allenarsi in
+    due**; senza peso, niente kcal per lui).
 12. **Piano e Progressi di ognuno**: appena c'è un partner, in alto in **Piano** e in **Progressi**
-    compare la scelta **Di chi sono i dati**, con i due nomi. Scegli il partner per vedere le sue
+    compaiono i due nomi, uno accanto all'altro (la scelta si chiama **Di chi sono i dati** solo
+    per chi usa un lettore di schermo). Tocca il nome del partner per vedere le sue
     sessioni in coppia (con le sue varianti e i suoi pesi), il suo storico e i suoi progressi. Il
     piano del partner si guarda soltanto: giorni, attrezzi e forma del piano si cambiano dal tuo.
 13. **Rimuovere il partner**: Impostazioni → **Allenarsi in due** → **Rimuovi partner**. Due scelte:

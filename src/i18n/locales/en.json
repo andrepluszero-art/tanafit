@@ -1333,7 +1333,7 @@
       "empty": "{{name}} has no pair sessions yet: choose the pair days in the settings.",
       "incomplete": "{{name}}'s first launch is not finished: the pair plan appears afterwards.",
       "blocked": "{{name}} answered yes to a health question: for now there is no pair plan.",
-      "settings": "Go to Training together",
+      "settings": "Open Training together",
       "done": "Done",
       "progressTitle": "{{name}}'s progress",
       "progressEmpty": "{{name}} has no pair sessions to follow yet."

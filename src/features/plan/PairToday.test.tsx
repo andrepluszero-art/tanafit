@@ -188,7 +188,7 @@ describe('selettore della persona', () => {
     setViewed('p2');
     render(<PlanScreen />);
     expect(screen.getByText(/non ha ancora sessioni in coppia/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Vai a Allenarsi in due' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Apri Allenarsi in due' })).toHaveAttribute(
       'href',
       '#/settings',
     );

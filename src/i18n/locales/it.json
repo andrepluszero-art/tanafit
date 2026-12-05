@@ -1333,7 +1333,7 @@
       "empty": "{{name}} non ha ancora sessioni in coppia: scegli i giorni in coppia nelle impostazioni.",
       "incomplete": "Il primo avvio di {{name}} non è finito: il piano in coppia compare dopo.",
       "blocked": "{{name}} ha risposto sì a una domanda sulla salute: per ora non ha un piano in coppia.",
-      "settings": "Vai a Allenarsi in due",
+      "settings": "Apri Allenarsi in due",
       "done": "Fatta",
       "progressTitle": "Progressi di {{name}}",
       "progressEmpty": "{{name}} non ha ancora sessioni in coppia da seguire."
