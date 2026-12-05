@@ -292,6 +292,34 @@ describe('PairWorkoutScreen: turns', () => {
     ).toHaveLength(0);
   });
 
+  it('never records the last exercise a person skipped as done in their history', () => {
+    // Giulia's last exercise is skipped while Andrea still has sets to do: her session only
+    // closes at the end of the pair workout, with her own skipped list.
+    const all = turns();
+    const lastOfGiulia = all.filter((turn) => turn.person === 'p2').at(-1)!;
+    const firstOfIt = all.find(
+      (turn) => turn.person === 'p2' && turn.slot === lastOfGiulia.slot && turn.set === 0,
+    )!;
+    const left = all.length - all.indexOf(firstOfIt);
+    logAllBut(left);
+    begin();
+    expect(within(band()).getByText('Giulia')).toBeVisible();
+    for (let i = 0; i < 20 && !screen.queryByRole('button', { name: 'Log 0' }); i++) {
+      click('One less');
+    }
+    click('Log 0');
+    click('Skip the exercise');
+    for (let i = 0; i < 500 && !screen.queryByRole('heading', { name: /^Done together!/ }); i++) {
+      if (screen.queryAllByRole('button', { name: /^(All done|Done|Go)/ }).length > 0) doSet();
+      else advance(5);
+    }
+    expect(screen.getByRole('heading', { name: /^Done together!/ })).toBeVisible();
+    expect(get().partner!.state.done[ID]).toBe(true);
+    const theirs = get().partner!.history.filter((entry) => entry.sessionId === ID);
+    expect(theirs.some((entry) => entry.exerciseId === lastOfGiulia.item.exerciseId)).toBe(false);
+    expect(theirs.length).toBeGreaterThan(0);
+  });
+
   it('saves both workouts with the same duration and marks both sessions done', () => {
     logAllBut(1);
     begin();

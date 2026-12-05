@@ -75,7 +75,13 @@ export function PairFinishView({
 
   // Saved once, on arrival: finishing does nothing for a person with no workout running.
   useEffect(() => {
+    const { state, partner } = useAppStore.getState();
     for (const person of PEOPLE) {
+      // Each person's own skipped exercises stay out of their history: marking the session done
+      // without them would record these as done as planned.
+      const theirs = person === 'p2' ? partner?.state : state;
+      if (theirs?.active && !theirs.done[session.id])
+        actionsFor(person).completeSession(session.id, skipped[person]);
       actionsFor(person).finishWorkout({
         now: Date.now(),
         rpe: null,
@@ -83,7 +89,7 @@ export function PairFinishView({
         label: labels.name(session),
       });
     }
-  }, [total, session, labels]);
+  }, [total, session, labels, skipped]);
 
   const saved = workouts.find((w) => w.id === `s:${session.id}`);
   const partnerSaved = partnerWorkouts?.find((w) => w.id === `s:${session.id}`);
