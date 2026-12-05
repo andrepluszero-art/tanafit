@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ButtonLink } from '@/components/Button';
+import { Button, ButtonLink } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Eyebrow, Row } from '@/components/Layout';
@@ -9,12 +9,12 @@ import { Stat, StatGrid } from '@/components/Stat';
 import { type EquipmentId, exercisePhotoUrl } from '@/data';
 import type { IsoDate, LoadedSession } from '@/engine';
 import { PersonBadge } from '@/features/person/PersonBadge';
-import { useCouple, useCoupleOpenSession } from '@/features/person/useCouple';
+import { useCouple, useCoupleOpenSession, useCoupleSkipped } from '@/features/person/useCouple';
 import { usePeople } from '@/features/person/usePerson';
 import { useFormat } from '@/i18n/useFormat';
 import { routeHref } from '@/lib/router';
 import { useElementWidth } from '@/lib/useElementWidth';
-import { CATALOG, sessionProgress, useAppStore } from '@/store';
+import { actionsFor, CATALOG, sessionProgress, useAppStore } from '@/store';
 
 import { TodayChange } from './TodayChange';
 import styles from './TodayHero.module.css';
@@ -55,6 +55,7 @@ export function TodayHero({
   const started = useAppStore((store) => sessionProgress(session, store.setLogs).done > 0);
   const together = useCoupleOpenSession() === session.id;
   const partner = useCouple(session, today, started);
+  const withoutPartner = useCoupleSkipped(session, today, started);
   const people = usePeople();
   const thumbs = useRef<HTMLUListElement>(null);
   const thumbsWidth = useElementWidth(thumbs);
@@ -156,7 +157,12 @@ export function TodayHero({
             {t(together ? 'plan.hero.resume' : 'pair.today.start')}
           </ButtonLink>
           {!together && (
-            <ButtonLink block href={routeHref({ name: 'allenamento', sessionId: session.id })}>
+            <ButtonLink
+              block
+              href={routeHref({ name: 'allenamento', sessionId: session.id })}
+              // The partner's session of the day is skipped: it changes none of their loads or levels.
+              onClick={() => actionsFor('p2').skipSession(session.id)}
+            >
               {t('pair.today.solo')}
             </ButtonLink>
           )}
@@ -170,6 +176,11 @@ export function TodayHero({
           <Icon name="play" />
           {t(started ? 'plan.hero.resume' : 'plan.hero.start')}
         </ButtonLink>
+      )}
+      {withoutPartner && (
+        <Button block variant="ghost" onClick={() => actionsFor('p2').unskipSession(session.id)}>
+          {t('pair.today.undo', { name: people.p2?.name ?? '' })}
+        </Button>
       )}
       <TodayChange current={session} sessions={sessions} today={today} />
     </section>

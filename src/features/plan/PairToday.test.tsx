@@ -3,11 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { App } from '@/App';
+import { PairWorkoutScreen } from '@/features/pair/PairWorkoutScreen';
 import { ProgressScreen } from '@/features/progress/ProgressScreen';
 import { i18n } from '@/i18n';
 import { navigate } from '@/lib/router';
 import {
   actions,
+  actionsFor,
   addPartner,
   applyPatchFor,
   deactivatePartner,
@@ -151,6 +153,30 @@ describe('card Oggi in coppia', () => {
     expect(window.location.hash).toBe('#/allenamento/2026-10-14');
     expect(screen.queryByRole('heading', { name: 'Allenamento in coppia' })).toBeNull();
     expect(await screen.findByRole('button', { name: /Inizia/ })).toBeVisible();
+    // The partner's session of the day is skipped.
+    expect(get().partner!.state.skipped['2026-10-14']).toBe(true);
+    expect(get().state.skipped['2026-10-14']).toBeUndefined();
+  });
+
+  it('dopo "Oggi senza partner" si può tornare in coppia, finché non si parte da soli', async () => {
+    addReadyPartner([2]);
+    render(<PlanScreen />);
+    await userEvent.click(screen.getByRole('link', { name: 'Oggi senza partner' }));
+    expect(get().partner!.state.skipped['2026-10-14']).toBe(true);
+    expect(screen.queryByRole('link', { name: 'Inizia in coppia' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Oggi in coppia con Giulia' }));
+    expect(get().partner!.state.skipped['2026-10-14']).toBeUndefined();
+    expect(screen.getByRole('link', { name: 'Inizia in coppia' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Oggi in coppia con Giulia' })).toBeNull();
+  });
+
+  it('iniziare comunque in coppia lo stesso giorno toglie il "senza partner"', async () => {
+    addReadyPartner([2]);
+    actionsFor('p2').skipSession('2026-10-14');
+    render(<PairWorkoutScreen sessionId="2026-10-14" />);
+    await userEvent.click(screen.getByRole('button', { name: /Salta il riscaldamento/ }));
+    expect(get().partner!.state.skipped['2026-10-14']).toBeUndefined();
+    expect(get().partner!.state.active?.sessionId).toBe('2026-10-14');
   });
 });
 

@@ -1326,7 +1326,8 @@
     "today": {
       "title": "Oggi in coppia",
       "start": "Inizia in coppia",
-      "solo": "Oggi senza partner"
+      "solo": "Oggi senza partner",
+      "undo": "Oggi in coppia con {{name}}"
     },
     "select": {
       "label": "Di chi sono i dati"

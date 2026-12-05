@@ -33,18 +33,36 @@ export function useCouple(
 ): PersonLabel | null {
   const people = usePeople();
   const together = useCoupleOpenSession() === session.id;
-  const eligible = useAppStore((store) => {
+  const eligible = usePairDay(session.id, false);
+  return eligible && (together || (session.date === today && !startedAlone)) ? people.p2 : null;
+}
+
+/** The partner is able to train and the session falls on a pair day; `skipped`: they skipped it or not. */
+function usePairDay(sessionId: IsoDate, skipped: boolean): boolean {
+  return useAppStore((store) => {
     const registry = store.state.partner;
     if (!registry?.active || !store.partner) return false;
     const theirs = store.partner.state;
     return (
       partnerStatus(theirs) === 'ready' &&
-      registry.pairDays.includes(weekday(session.id)) &&
-      !theirs.done[session.id] &&
-      !theirs.skipped[session.id]
+      registry.pairDays.includes(weekday(sessionId)) &&
+      !theirs.done[sessionId] &&
+      !!theirs.skipped[sessionId] === skipped
     );
   });
-  return eligible && (together || (session.date === today && !startedAlone)) ? people.p2 : null;
+}
+
+/**
+ * True when today's session would be in couple but the owner chose "Oggi senza partner" (the partner
+ * has it skipped): the way back to couple is still offered until the owner starts alone.
+ */
+export function useCoupleSkipped(
+  session: Pick<LoadedSession, 'id' | 'date'>,
+  today: IsoDate,
+  startedAlone: boolean,
+): boolean {
+  const skipped = usePairDay(session.id, true);
+  return skipped && session.date === today && !startedAlone;
 }
 
 /** True when the partner has a strength workout open on this session (a couple workout left halfway). */

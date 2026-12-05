@@ -288,6 +288,8 @@ function PairWorkout({
   // of the warm-up: leaving during the warm-up brings it back for everyone.
   const toWork = () => {
     const at = warmStart.current ?? Date.now();
+    // Started in couple after all: "Oggi senza partner" is undone.
+    if (partnerState.skipped[session.id]) actionsFor('p2').unskipSession(session.id);
     for (const person of PEOPLE)
       actionsFor(person).startWorkout({ kind: 'strength', sessionId: session.id }, at);
     setPhase('work');

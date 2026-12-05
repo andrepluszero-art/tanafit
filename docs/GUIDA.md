@@ -204,7 +204,11 @@ vede nulla di tutto questo.
    cui ti alleni senza partner non conta per il partner.
 5. **Oggi**: in un giorno in coppia la scheda di Oggi dice **Oggi in coppia**, con i due nomi.
    Il tasto principale è **Inizia in coppia**. Se quel giorno ti alleni senza partner, tocca **Oggi senza
-   partner**: parte l'allenamento di sempre e il partner non è coinvolto. **Oggi senza partner** c'è sempre.
+   partner**: parte l'allenamento di sempre e il partner non è coinvolto. **Oggi senza partner** c'è sempre. In quel giorno la sessione del
+   partner risulta **saltata**: non cambia i suoi pesi, le sue capacità né i suoi livelli (restano
+   com'erano e la sessione dopo riparte da lì). Se ci ripensi prima di iniziare senza partner, sotto il
+   tasto compare **Oggi in coppia con ...**: toglie il salto e torna **Inizia in coppia**. Anche se
+   inizi comunque in coppia lo stesso giorno, il salto viene tolto in automatico.
 6. **La sessione è la stessa, le dosi sono personali**: lo stesso schema di esercizi, ma ognuno ha
    le sue varianti e i suoi pesi, in base al proprio livello e al proprio storico. Se per il partner
    manca una variante, l'app cerca un esercizio della stessa zona che si può fare con gli attrezzi

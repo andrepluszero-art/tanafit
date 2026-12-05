@@ -567,3 +567,46 @@ describe('partner goal', () => {
     expect(doses(get().state)).toEqual(ownerBefore);
   });
 });
+
+describe('"Oggi senza partner": the skipped session of the partner', () => {
+  it('does not change the loads, capacities or levels of their other sessions', () => {
+    setUpPartner();
+    const loads = () =>
+      derivePlan(partnerOf().state).plan.sessions.map((s) => ({
+        id: s.id,
+        items: s.items.map((i) => [i.exerciseId, i.prescription, i.reps, i.rest, i.sets]),
+      }));
+    const first = derivePlan(partnerOf().state).plan.sessions[0]!;
+    const before = loads();
+    const profile = partnerOf().state.profile;
+
+    actionsFor('p2').skipSession(first.id);
+    const skipped = loads();
+    expect(partnerOf().state.skipped[first.id]).toBe(true);
+    // Every other session is the same, to the last number; only the skipped one may differ.
+    expect(skipped.filter((s) => s.id !== first.id)).toEqual(
+      before.filter((s) => s.id !== first.id),
+    );
+    expect(partnerOf().state.profile).toEqual(profile);
+    expect(partnerOf().state.done[first.id]).toBeUndefined();
+    expect(partnerOf().history).toEqual([]);
+
+    // Undone: back to the very same plan.
+    actionsFor('p2').unskipSession(first.id);
+    expect(loads()).toEqual(before);
+    expect(partnerOf().state.skipped).toEqual({});
+  });
+
+  it('a skipped session leaves feedback and progression waiting for the next one done', () => {
+    setUpPartner();
+    const [first, second] = derivePlan(partnerOf().state).plan.sessions;
+    if (!first || !second) throw new Error('no sessions');
+    const skippedLoads = (skip: boolean) => {
+      if (skip) actionsFor('p2').skipSession(second.id);
+      else actionsFor('p2').unskipSession(second.id);
+      return derivePlan(partnerOf().state).plan.sessions.filter((s) => s.id > second.id);
+    };
+    // No set logged and no feedback: skipping the second changes nothing for the later ones.
+    expect(skippedLoads(true)).toEqual(skippedLoads(false));
+  });
+});
