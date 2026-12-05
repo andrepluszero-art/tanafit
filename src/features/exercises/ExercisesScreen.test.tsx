@@ -100,8 +100,10 @@ describe('female figure', () => {
         male.zones[side].map((z) => [z.muscle, z.mirrored, commands(z.d)]),
       );
     }
-    // The hair is the only extra silhouette shape.
-    expect(female.silhouette).toHaveLength(male.silhouette.length + 1);
+    expect(female.silhouette).toHaveLength(male.silhouette.length);
+    // Only the woman has hair, drawn apart from the silhouette.
+    expect(female.hair).not.toBeNull();
+    expect(male.hair).toBeNull();
   });
 
   it('is drawn when the profile is female, the male figure otherwise', () => {

@@ -47,6 +47,7 @@
   --heat-3: light-dark(#ea6a24, #ff7a2f);
   --heat-4: light-dark(#d9304a, #ff3e5b);
   --body: light-dark(#d9d0c6, #2a2420);
+  --body-hair: light-dark(#bdb1a4, #3d352f);
 
   /* Rest timer, deliberately inverted against the theme */
   --timer-bg: light-dark(#1a1512, #f4efe9);

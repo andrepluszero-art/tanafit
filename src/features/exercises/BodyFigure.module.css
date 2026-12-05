@@ -11,6 +11,11 @@
   pointer-events: none;
 }
 
+.hair {
+  fill: var(--body-hair);
+  pointer-events: none;
+}
+
 .zone {
   cursor: pointer;
   fill: var(--heat-0);

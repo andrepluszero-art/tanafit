@@ -45,6 +45,7 @@ export function BodyFigure({ side, label, tierOf, selected, onSelect, zoneLabel 
       data-figure={sex === 'female' ? 'female' : 'male'}
     >
       <g className={styles.body}>
+        {body.hair && side === 'front' && <path className={styles.hair} d={body.hair.d} />}
         <ellipse {...body.head} />
         {body.silhouette.map((shape) => (
           <Shape key={shape.d} shape={shape} />
@@ -82,6 +83,8 @@ export function BodyFigure({ side, label, tierOf, selected, onSelect, zoneLabel 
           </g>
         );
       })}
+
+      {body.hair && side === 'back' && <path className={styles.hair} d={body.hair.d} />}
 
       <g className={styles.lines}>
         {body.lines[side].map((line) => (

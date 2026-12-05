@@ -12,14 +12,16 @@ export type BodyShape = {
   d: string;
   /** Drawn on the left and mirrored to the right. */
   mirrored: boolean;
+  /** An arm piece: it is moved aside and thickened instead of being scaled with the torso. */
+  arm?: true;
 };
 
 export type MuscleZone = BodyShape & { muscle: MuscleId };
 
 export type BodySide = 'front' | 'back';
 
-/** The head, drawn as an ellipse; the rest of the silhouette are paths. */
-export const HEAD = { cx: 100, cy: 30, rx: 16.5, ry: 20 };
+/** The man's head, drawn as an ellipse; the rest of the silhouette are paths. */
+export const HEAD = { cx: 100, cy: 31, rx: 17.5, ry: 21 };
 
 /** The silhouette behind the muscle zones. */
 export const SILHOUETTE: readonly BodyShape[] = [
@@ -31,12 +33,18 @@ export const SILHOUETTE: readonly BodyShape[] = [
   {
     d: 'M52 84 Q42 92 42 112 Q40 136 44 162 Q46 168 52 168 Q60 166 62 160 Q66 134 66 108 Z',
     mirrored: true,
+    arm: true,
   },
   {
     d: 'M44 160 Q34 186 34 214 Q34 228 38 236 L50 236 Q54 222 58 204 Q62 184 61 162 Z',
     mirrored: true,
+    arm: true,
   },
-  { d: 'M37 232 Q33 242 34 254 Q36 266 42 270 Q49 270 51 260 Q52 246 50 234 Z', mirrored: true },
+  {
+    d: 'M37 232 Q33 242 34 254 Q36 266 42 270 Q49 270 51 260 Q52 246 50 234 Z',
+    mirrored: true,
+    arm: true,
+  },
   {
     d: 'M64 200 Q58 230 60 266 Q62 296 68 320 Q72 330 80 332 Q90 332 94 322 Q99 290 99.5 252 L100 210 Z',
     mirrored: true,
@@ -64,11 +72,13 @@ const FRONT: readonly MuscleZone[] = [
   {
     muscle: 'biceps',
     mirrored: true,
+    arm: true,
     d: 'M53 111 Q45 124 45 142 Q46 156 51 163 Q58 160 61 148 Q63 130 61 114 Q58 106 53 111 Z',
   },
   {
     muscle: 'forearms',
     mirrored: true,
+    arm: true,
     d: 'M45 168 Q37 186 37 208 Q37 222 40 230 L48 230 Q53 214 57 196 Q59 180 57 168 Q52 164 45 168 Z',
   },
   {
@@ -112,11 +122,13 @@ const BACK: readonly MuscleZone[] = [
   {
     muscle: 'triceps',
     mirrored: true,
+    arm: true,
     d: 'M53 111 Q45 124 45 142 Q46 156 51 163 Q58 160 61 148 Q63 130 61 114 Q58 106 53 111 Z',
   },
   {
     muscle: 'forearms',
     mirrored: true,
+    arm: true,
     d: 'M45 168 Q37 186 37 208 Q37 222 40 230 L48 230 Q53 214 57 196 Q59 180 57 168 Q52 164 45 168 Z',
   },
   {
@@ -176,78 +188,125 @@ export function musclesOf(side: BodySide): MuscleId[] {
   return [...new Set(ZONES[side].map((zone) => zone.muscle))];
 }
 
-/**
- * Width factor along the body height for the female figure: narrower
- * shoulders and waist, wider hips and thighs. Piecewise linear between points.
- */
-export const FEMALE_WIDTH: readonly (readonly [y: number, k: number])[] = [
-  [0, 1],
-  [44, 0.95],
-  [66, 0.88],
-  [110, 0.85],
-  [150, 0.82],
-  [178, 0.76],
-  [232, 1.14],
-  [270, 1.09],
-  [320, 1.03],
-  [450, 1],
-];
+type Table = readonly (readonly [y: number, value: number])[];
 
-function widthAt(y: number): number {
-  const table = FEMALE_WIDTH;
+/** Piecewise linear between the points of a table; flat beyond the first and last. */
+function interpolate(table: Table, y: number): number {
   const first = table[0]!;
   if (y <= first[0]) return first[1];
   for (let i = 1; i < table.length; i++) {
-    const [y1, k1] = table[i]!;
+    const [y1, v1] = table[i]!;
     if (y <= y1) {
-      const [y0, k0] = table[i - 1]!;
-      return k0 + ((k1 - k0) * (y - y0)) / (y1 - y0);
+      const [y0, v0] = table[i - 1]!;
+      return v0 + ((v1 - v0) * (y - y0)) / (y1 - y0);
     }
   }
   return table[table.length - 1]![1];
 }
 
-const round = (n: number) => Math.round(n * 100) / 100;
+/**
+ * Width factor along the body height of the man: slightly broader chest and
+ * shoulders, a narrower waist. Piecewise linear between points.
+ */
+export const MALE_WIDTH: Table = [
+  [0, 1],
+  [60, 1],
+  [72, 1.04],
+  [100, 1.05],
+  [130, 1],
+  [165, 0.93],
+  [195, 0.96],
+  [214, 1],
+  [450, 1],
+];
 
 /**
- * Scales a path around the centre line: x' = 100 + (x - 100) * k(y). The
- * paths use only absolute M, L, Q and Z, so every number pair is a point.
+ * Width factor of the woman: narrower shoulders and waist, wider hips and
+ * thighs.
  */
-export function warpPath(d: string, widthOf: (y: number) => number = widthAt): string {
+export const FEMALE_WIDTH: Table = [
+  [0, 1],
+  [44, 0.95],
+  [66, 0.9],
+  [110, 0.88],
+  [150, 0.84],
+  [175, 0.8],
+  [200, 0.95],
+  [225, 1.1],
+  [260, 1.08],
+  [320, 1.03],
+  [450, 1],
+];
+
+/** How far the arms are moved sideways along their height, by sex (x of the left arm). */
+const ARM_DX: Record<Sex, Table> = {
+  male: [
+    [80, -3],
+    [270, -5],
+  ],
+  female: [
+    [80, 5],
+    [260, -1],
+  ],
+};
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** Rewrites the x of every point of a path. The paths use only absolute M, L, Q and Z. */
+function mapX(d: string, xOf: (x: number, y: number) => number): string {
   return d.replace(/(-?[\d.]+)[\s,]+(-?[\d.]+)/g, (_, x: string, y: string) => {
-    const py = Number(y);
-    return `${round(100 + (Number(x) - 100) * widthOf(py))} ${y}`;
+    return `${round(xOf(Number(x), Number(y)))} ${y}`;
   });
 }
 
-const warpShape = <T extends BodyShape>(shape: T): T => ({ ...shape, d: warpPath(shape.d) });
+/**
+ * Scales a path around the centre line: x' = 100 + (x - 100) * k(y). The
+ * default is the table of the woman.
+ */
+export function warpPath(
+  d: string,
+  widthOf: (y: number) => number = (y) => interpolate(FEMALE_WIDTH, y),
+): string {
+  return mapX(d, (x, y) => 100 + (x - 100) * widthOf(y));
+}
 
-/** Shoulder-length hair behind the head, drawn in the silhouette colour. */
+/** Shoulder-length hair: behind the head from the front, over head and neck from behind. */
 const FEMALE_HAIR: BodyShape = {
-  d: 'M80 28 Q78 4 100 4 Q122 4 120 28 Q121 48 126 62 Q112 68 108 58 L92 58 Q88 68 74 62 Q79 48 80 28 Z',
+  d: 'M80 30 Q78 6 100 6 Q122 6 120 30 Q121 48 126 62 Q112 68 108 58 L92 58 Q88 68 74 62 Q79 48 80 30 Z',
   mirrored: false,
 };
 
 export type Body = {
-  head: typeof HEAD;
+  head: { cx: number; cy: number; rx: number; ry: number };
+  /** Drawn behind the head (front view) or over head and neck (back view); the woman only. */
+  hair: BodyShape | null;
   silhouette: readonly BodyShape[];
   zones: Record<BodySide, readonly MuscleZone[]>;
   lines: Record<BodySide, readonly BodyShape[]>;
 };
 
-const MALE_BODY: Body = { head: HEAD, silhouette: SILHOUETTE, zones: ZONES, lines: DETAIL_LINES };
+function buildBody(sex: Sex): Body {
+  const female = sex === 'female';
+  const widthOf = (y: number) => interpolate(female ? FEMALE_WIDTH : MALE_WIDTH, y);
+  const dxOf = (y: number) => interpolate(ARM_DX[sex], y);
+  /** Arms are moved, not scaled: the point keeps its distance from the axis of the arm. */
+  const armX = (x: number, y: number) => x + dxOf(y);
+  const draw = <T extends BodyShape>(shape: T): T => ({
+    ...shape,
+    d: shape.arm ? mapX(shape.d, armX) : warpPath(shape.d, widthOf),
+  });
+  return {
+    head: female ? { cx: 100, cy: 31, rx: 17, ry: 20.5 } : HEAD,
+    hair: female ? FEMALE_HAIR : null,
+    silhouette: SILHOUETTE.map(draw),
+    zones: { front: FRONT.map(draw), back: BACK.map(draw) },
+    lines: { front: DETAIL_LINES.front.map(draw), back: DETAIL_LINES.back.map(draw) },
+  };
+}
 
-const FEMALE_BODY: Body = {
-  head: HEAD,
-  silhouette: [FEMALE_HAIR, ...SILHOUETTE.map(warpShape)],
-  zones: { front: FRONT.map(warpShape), back: BACK.map(warpShape) },
-  lines: {
-    front: DETAIL_LINES.front.map(warpShape),
-    back: DETAIL_LINES.back.map(warpShape),
-  },
-};
+const BODIES: Record<Sex, Body> = { male: buildBody('male'), female: buildBody('female') };
 
 /** The figure to draw for a profile's sex; computed once. */
 export function bodyFor(sex: Sex | undefined): Body {
-  return sex === 'female' ? FEMALE_BODY : MALE_BODY;
+  return BODIES[sex === 'female' ? 'female' : 'male'];
 }
