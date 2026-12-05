@@ -364,6 +364,12 @@ function Workout({
   if (phase === 'resume' || phase === 'stale') {
     const stale = phase === 'stale';
     const where = exercise && item ? { name: text.name(exercise), total: item.sets } : null;
+    // The workout was left open in couple: the way back to the couple screen is offered too.
+    const couple = partnerOpen && (
+      <Button onClick={() => navigate({ name: 'coppia', sessionId: session.id })}>
+        {t('pair.leave.resume')}
+      </Button>
+    );
     return (
       <div className={styles.screen}>
         <h1 className={styles.name}>
@@ -392,6 +398,7 @@ function Workout({
             >
               {t('workout.run.saveAsIs')}
             </Button>
+            {couple}
             <Button variant="danger" onClick={() => setDiscarding(true)}>
               {t('workout.run.discard')}
             </Button>
@@ -401,6 +408,7 @@ function Workout({
             <Button variant="primary" className={styles.main} onClick={() => setPhase('work')}>
               {t('workout.run.resume')}
             </Button>
+            {couple}
             <Button variant="ghost" onClick={() => navigate({ name: 'plan' })}>
               {t('workout.run.exit')}
             </Button>

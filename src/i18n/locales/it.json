@@ -1362,6 +1362,7 @@
     "reactivate": "Riattiva {{name}}",
     "eraseOnly": "Cancella i dati di {{name}}",
     "leave": {
+      "resume": "Riprendi in coppia",
       "soloBody": "{{name}} aveva un allenamento aperto con te su questa sessione. Puoi salvarlo com'è, con le serie fatte finora, o scartarlo."
     },
     "today": {

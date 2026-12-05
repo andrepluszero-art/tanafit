@@ -122,6 +122,22 @@ describe('uscire a metà da un allenamento di coppia', () => {
     expect(screen.getByRole('button', { name: /Salta il riscaldamento/ })).toBeVisible();
   });
 
+  it('un allenamento di coppia lasciato a metà si riprende in coppia anche da /allenamento', () => {
+    leaveHalfway();
+    render(<WorkoutScreen sessionId={TEST_TODAY} />);
+    expect(screen.getByRole('button', { name: 'Riprendi' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Riprendi in coppia' }));
+    expect(window.location.hash).toBe(`#/coppia/${TEST_TODAY}`);
+    expect(get().partner!.state.active).not.toBeNull();
+  });
+
+  it("da solo, senza partner aperto non c'è «Riprendi in coppia»", () => {
+    actions.startWorkout({ kind: 'strength', sessionId: TEST_TODAY }, Date.now() - 600_000);
+    render(<WorkoutScreen sessionId={TEST_TODAY} />);
+    expect(screen.getByRole('button', { name: 'Riprendi' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Riprendi in coppia' })).toBeNull();
+  });
+
   it('con il partner disattivato il suo workout aperto non viene proposto', () => {
     actionsFor('p2').startWorkout(
       { kind: 'strength', sessionId: TEST_TODAY },

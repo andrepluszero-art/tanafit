@@ -1362,6 +1362,7 @@
     "reactivate": "Bring back {{name}}",
     "eraseOnly": "Delete {{name}}'s data",
     "leave": {
+      "resume": "Resume together",
       "soloBody": "{{name}} has a workout open with you on this session. You can save it as it is, with the sets done so far, or discard it."
     },
     "today": {
