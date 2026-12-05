@@ -117,6 +117,14 @@
   background: var(--bg);
 }
 
+/* Under the number grid the buttons follow the grid instead of sticking to the bottom: a sticky bar would cover its last rows. */
+.pickActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+
 /* "I did fewer": small, but a full-size touch target (>= 44 px). */
 .fewer {
   min-height: 2.75rem;

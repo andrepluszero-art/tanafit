@@ -58,7 +58,7 @@ export function SetInput({ target, max, timed, countdown, onConfirm, say }: Prop
             </Button>
           ))}
         </div>
-        <div className={styles.confirm}>
+        <div className={styles.pickActions}>
           {!more && pickOptions(all, max, timed, true).length > 0 && (
             <Button variant="ghost" onClick={() => setPicking('more')}>
               {t(timed ? 'workout.run.moreSeconds' : 'workout.run.more')}
