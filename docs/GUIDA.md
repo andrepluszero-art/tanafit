@@ -244,7 +244,7 @@ vede nulla di tutto questo.
    partner**: parte l'allenamento di sempre e il partner non è coinvolto. **Oggi senza partner** c'è sempre. In quel giorno la sessione del
    partner risulta **saltata**: non cambia i suoi pesi, le sue capacità né i suoi livelli (restano
    com'erano e la sessione dopo riparte da lì). Se ci ripensi prima di iniziare senza partner, sotto il
-   tasto compare **Oggi in coppia con ...**: toglie il salto e torna **Inizia in coppia**. Anche se
+   tasto compare **Annulla: oggi in coppia con ...**: toglie il salto e torna **Inizia in coppia**. Anche se
    inizi comunque in coppia lo stesso giorno, il salto viene tolto in automatico.
 6. **La sessione è la stessa, le dosi sono personali**: lo stesso schema di esercizi, ma ognuno ha
    le sue varianti e i suoi pesi, in base al proprio livello e al proprio storico. Se per il partner

@@ -509,7 +509,9 @@ describe('collaudo finale: coppia adulta', () => {
     expect(partner().state.done[WEDNESDAY]).toBeFalsy();
     // Changed his mind before starting: back to the plan, the partner's day returns
     navigate({ name: 'plan' });
-    await user.click(await screen.findByRole('button', { name: 'Oggi in coppia con Giulia' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Annulla: oggi in coppia con Giulia' }),
+    );
     expect(partner().state.skipped[WEDNESDAY]).toBeUndefined();
     expect(screen.getByRole('link', { name: 'Inizia in coppia' })).toBeVisible();
     scan('undo');

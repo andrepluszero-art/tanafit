@@ -164,10 +164,12 @@ describe('card Oggi in coppia', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Oggi senza partner' }));
     expect(get().partner!.state.skipped['2026-10-14']).toBe(true);
     expect(screen.queryByRole('link', { name: 'Inizia in coppia' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Oggi in coppia con Giulia' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Annulla: oggi in coppia con Giulia' }),
+    );
     expect(get().partner!.state.skipped['2026-10-14']).toBeUndefined();
     expect(screen.getByRole('link', { name: 'Inizia in coppia' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Oggi in coppia con Giulia' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Annulla: oggi in coppia con Giulia' })).toBeNull();
   });
 
   it('iniziare comunque in coppia lo stesso giorno toglie il "senza partner"', async () => {

@@ -1369,7 +1369,7 @@
       "title": "Today together",
       "start": "Start together",
       "solo": "Today without partner",
-      "undo": "Today with {{name}} after all"
+      "undo": "Undo: today with {{name}} after all"
     },
     "select": {
       "label": "Whose data"
