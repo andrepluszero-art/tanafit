@@ -177,7 +177,7 @@ serie, ripetizioni minime e massime, recupero. I giorni senza scheda sono di rip
 ## 6. Allenarsi in due
 
 Un'altra persona può allenarsi con te, con il tuo stesso telefono. È una funzione in più: finché
-non tocchi **Aggiungi partner** non compare niente, né tasti né testi. Chi si allena da solo non
+non tocchi **Aggiungi partner** non compare niente, né tasti né testi. Chi si allena senza partner non
 vede nulla di tutto questo.
 
 1. **Aggiungere il partner**: Impostazioni → **Allenarsi in due** → **Aggiungi partner**. Scrivi il
@@ -186,43 +186,43 @@ vede nulla di tutto questo.
 2. **Il primo avvio del partner**: passa il telefono al partner. Le domande sono le stesse che hai
    fatto tu, ma riguardano il partner: età e sesso, poi le **domande di sicurezza**, poi il
    **test iniziale**. Sotto i 14 anni serve la conferma di un genitore (**Un genitore è con ...**) e
-   il piano è solo a corpo libero, come per chi usa l'app da solo. In cima a ogni schermata una
+   il piano è solo a corpo libero, come per chi usa l'app senza partner. In cima a ogni schermata una
    fascia mostra di chi si tratta: colore, iniziale e nome. Attrezzi, giorni e durata sono quelli
    che hai già scelto tu: al partner non si chiedono. Se il partner risponde **sì** a una domanda
    di sicurezza, per ora non può allenarsi in coppia: prima ne parla con un medico, poi in
    Impostazioni → **Allenarsi in due** tocca **Rifai le domande**. Se il primo avvio resta a metà,
    lì trovi **Continua il primo avvio**.
 3. **I giorni in coppia**: sempre in Impostazioni → **Allenarsi in due**, **Giorni in coppia**.
-   Si scelgono tra i **tuoi** giorni di allenamento; gli altri tuoi giorni restano da solo. Il
+   Si scelgono tra i **tuoi** giorni di allenamento; gli altri tuoi giorni restano senza partner. Il
    calendario e gli attrezzi sono i tuoi: il tuo piano non cambia.
 4. **Importante: il partner progredisce solo con le sessioni in comune.** Test, livelli, pesi e
    storico del partner sono suoi, ma crescono solo con le sessioni fatte insieme. Un giorno in
-   cui ti alleni da solo non conta per il partner.
+   cui ti alleni senza partner non conta per il partner.
 5. **Oggi**: in un giorno in coppia la scheda di Oggi dice **Oggi in coppia**, con i due nomi.
-   Il tasto principale è **Inizia in coppia**. Se quel giorno ti alleni da solo, tocca **Da solo
-   oggi**: parte l'allenamento di sempre e il partner non è coinvolto. **Da solo oggi** c'è sempre.
+   Il tasto principale è **Inizia in coppia**. Se quel giorno ti alleni senza partner, tocca **Oggi senza
+   partner**: parte l'allenamento di sempre e il partner non è coinvolto. **Oggi senza partner** c'è sempre.
 6. **La sessione è la stessa, le dosi sono personali**: lo stesso schema di esercizi, ma ognuno ha
    le sue varianti e i suoi pesi, in base al proprio livello e al proprio storico. Se per il partner
    manca una variante, l'app cerca un esercizio della stessa zona che si può fare con gli attrezzi
    in comune; solo se non c'è niente, per il partner quel posto resta vuoto e lo vedi scritto.
-7. **Riscaldamento e defaticamento** sono in comune. Se uno dei due è minorenne, il riscaldamento
-   non si può saltare per nessuno dei due (niente **Salta il riscaldamento**, niente **Avanti**):
+7. **Riscaldamento e defaticamento** sono in comune. Se una delle due persone è minorenne, il riscaldamento
+   non si può saltare per nessuna delle due (niente **Salta il riscaldamento**, niente **Avanti**):
    il tasto **Fatto, iniziamo** si attiva dopo 20 secondi.
-8. **A turni, serie per serie**: mentre uno fa la serie, l'altro recupera. In cima compare la
+8. **A turni, serie per serie**: mentre una persona fa la serie, l'altra recupera. In cima compare la
    fascia con il **colore, l'iniziale e il nome** di chi tocca ("Turno di Giulia"), e sotto
    "Dopo: ...", per esempio "Dopo: Andrea, serie 2 di 3". La voce, se è accesa, dice il turno con il
    nome: "Turno di Giulia, serie 2 di 3". Il tasto **Fatte tutte** (con **+** e **-** per
-   correggere) vale per la persona di turno. Il recupero di uno è la serie dell'altro: se il tempo
+   correggere) vale per la persona di turno. Il recupero di una persona è la serie dell'altra: se il tempo
    previsto è più lungo, parte un conto alla rovescia con quello che resta.
    Basta un solo paio di manubri: si cambia peso a ogni turno.
-9. **Serie in numero diverso**: se uno ha più serie dell'altro, quando il primo ha finito le sue
-   l'altro continua da solo, con il suo normale tempo di recupero. Un esercizio che ha solo uno
-   dei due si fa da soli, sempre con il recupero normale.
+9. **Serie in numero diverso**: se una persona ha più serie dell'altra, quando ha finito le sue
+   l'altra continua con il suo normale tempo di recupero. Un esercizio che ha solo una delle due
+   persone lo fa solo quella persona, sempre con il recupero normale.
 10. **Se una serie va male** (0 ripetizioni) la scelta tra la variante più facile e saltare
     l'esercizio riguarda solo quella persona; l'altra continua.
 11. **Alla fine** compare **Fatto in coppia!** con la durata e **due righe**, una per persona: le
     serie fatte su quelle previste e le tre risposte **Facile / Giusto / Duro**, che sono personali
-    (cambiano la sessione dopo di ognuno). L'allenamento si salva nello storico di tutti e due,
+    (cambiano la sessione dopo di ognuno). L'allenamento si salva nello storico di entrambe le persone,
     con la stessa durata. Poi c'è **un solo messaggio per la coppia** (**Condividi su Signal**):
     solo i due nomi e i minuti, senza kcal né fatica. Le kcal di ognuno si calcolano con il suo
     peso (quello del partner si inserisce al suo primo avvio o in Impostazioni → **Allenarsi in
@@ -242,11 +242,11 @@ vede nulla di tutto questo.
     importano ancora e non toccano il partner.
     Il ripristino è "tutto o niente": se qualcosa va storto a metà, i dati di tutte e due le persone
     restano com'erano e l'app dice che non è stato modificato nulla.
-15. **Se un allenamento in coppia resta a metà e continui da solo**: se riprendi o inizi da solo la
-    stessa sessione, o la concludi da solo, l'allenamento aperto del partner non si cancella mai da
-    solo. L'app chiede cosa farne: **Salvalo com'è** (le serie fatte finora restano e la sessione
-    risulta fatta per il partner; gli esercizi saltati non contano come fatti) oppure **Scarta**
-    (chiede conferma e cancella le serie già fatte).
+15. **Se un allenamento in coppia resta a metà e continui senza il partner**: se riprendi o inizi
+    la stessa sessione senza il partner, o la concludi senza il partner, l'allenamento aperto del
+    partner non si cancella mai da solo. L'app chiede cosa farne: **Salvalo com'è** (le serie fatte
+    finora restano e la sessione risulta fatta per il partner; gli esercizi saltati non contano come
+    fatti) oppure **Scarta** (chiede conferma e cancella le serie già fatte).
 
 ## 7. Backup
 

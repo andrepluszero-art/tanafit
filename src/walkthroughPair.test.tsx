@@ -15,7 +15,7 @@ vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
  * partner, driven only through the screens. The owner is Andrea (already set up: the first launch
  * is covered by `walkthrough.test.tsx`); everything about the partner is clicked: Settings →
  * "Allenarsi in due" → "Aggiungi partner" → the partner's first launch → the pair days → Today →
- * the turns → the summary → the single message → each person's progress → "Da solo oggi" →
+ * the turns → the summary → the single message → each person's progress → "Oggi senza partner" →
  * removing the partner → bringing them back.
  *
  * As in the first walkthrough, every step also checks that nothing looks broken: no console error
@@ -126,7 +126,7 @@ const partner = () => {
 };
 
 /** Everything that talks about the couple, for the checks of "invisible". */
-const COUPLE_TEXTS = [/in coppia/i, /da solo oggi/i, /partner/i, /allenarsi in due/i];
+const COUPLE_TEXTS = [/in coppia/i, /oggi senza partner/i, /partner/i, /allenarsi in due/i];
 const expectNoCouple = (where: string) => {
   const text = visibleText();
   for (const pattern of COUPLE_TEXTS) expect(text, `${where}: ${pattern}`).not.toMatch(pattern);
@@ -280,7 +280,7 @@ async function partnerTests(spec: PartnerSpec) {
 async function pickPairDays(days: RegExp[]) {
   const user = userEvent.setup();
   const section = screen.getByRole('region', { name: 'Allenarsi in due' });
-  expect(within(section).getByText(/Gli altri tuoi giorni restano da solo/)).toBeVisible();
+  expect(within(section).getByText(/Gli altri tuoi giorni restano senza partner/)).toBeVisible();
   // Only Andrea's three days are offered.
   expect(within(section).queryByRole('button', { name: /^(mar|gio|sab|dom)/i })).toBeNull();
   for (const day of days) await user.click(within(section).getByRole('button', { name: day }));
@@ -390,7 +390,9 @@ describe('walkthrough: nobody touches "Aggiungi partner"', () => {
   it('the couple is invisible in the first launch, the plan, today and the progress', async () => {
     // A real first launch, up to the plan.
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Benvenuto in TanaFit' })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Ti diamo il benvenuto in TanaFit' }),
+    ).toBeVisible();
     expectNoCouple('welcome');
     click('Avanti');
     expectNoCouple('age');
@@ -454,7 +456,7 @@ describe('walkthrough: couple, adult and adult', () => {
     // Same session, her own variants (a different set of exercises, or at least other doses)
     const start = screen.getByRole('link', { name: 'Inizia in coppia' });
     expect(start).toHaveAttribute('href', `#/coppia/${mine.id}`);
-    expect(screen.getByRole('link', { name: 'Da solo oggi' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Oggi senza partner' })).toHaveAttribute(
       'href',
       `#/allenamento/${mine.id}`,
     );
@@ -499,7 +501,7 @@ describe('walkthrough: couple, adult and adult', () => {
 
     // Summary: two rows, each with their sets and their own answer
     scan('pair summary');
-    expect(screen.getByText('Salvato nello storico di tutti e due')).toBeVisible();
+    expect(screen.getByText('Salvato nello storico di entrambe le persone')).toBeVisible();
     const rowMe = screen.getByRole('region', { name: 'Tu' });
     const rowGiulia = screen.getByRole('region', { name: 'Giulia' });
     expect(
@@ -569,7 +571,7 @@ describe('walkthrough: couple, adult and adult', () => {
       await screen.findByRole('link', { name: /^Inizia in coppia$|^Inizia l'allenamento$/ }),
     ).toBeVisible();
 
-    // Wednesday is a pair day too: this time Andrea trains alone ("Da solo oggi")
+    // Wednesday is a pair day too: this time Andrea trains alone ("Oggi senza partner")
     await reopenOn(21);
     expect(await screen.findByText('Oggi in coppia')).toBeVisible();
     expect(partner().state.done[mine.id]).toBe(true);
@@ -578,7 +580,7 @@ describe('walkthrough: couple, adult and adult', () => {
       'href',
       `#/coppia/${WEDNESDAY}`,
     );
-    await user.click(screen.getByRole('link', { name: 'Da solo oggi' }));
+    await user.click(screen.getByRole('link', { name: 'Oggi senza partner' }));
     expect(await screen.findByText(/Prima di cominciare: qualche movimento/)).toBeVisible();
     expect(screen.queryByText(/Turno di/)).toBeNull();
     fakeTimers();
@@ -654,7 +656,7 @@ describe('walkthrough: couple, adult and 16-year-old', () => {
     expect(await screen.findByText('Oggi in coppia')).toBeVisible();
     await user.click(screen.getByRole('link', { name: 'Inizia in coppia' }));
     expect(await screen.findByRole('heading', { name: 'Allenamento in coppia' })).toBeVisible();
-    expect(screen.getByText(/uno di voi è minorenne/)).toBeVisible();
+    expect(screen.getByText(/una delle due persone è minorenne/)).toBeVisible();
     // No way to skip, for neither of them
     expect(screen.queryByRole('button', { name: 'Salta il riscaldamento' })).toBeNull();
     fakeTimers();

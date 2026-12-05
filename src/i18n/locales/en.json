@@ -1325,7 +1325,7 @@
     "today": {
       "title": "Today together",
       "start": "Start together",
-      "solo": "Solo today"
+      "solo": "Today without partner"
     },
     "select": {
       "label": "Whose data"

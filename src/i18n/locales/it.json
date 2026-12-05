@@ -1134,7 +1134,7 @@
     "next": "Avanti",
     "back": "Indietro",
     "welcome": {
-      "title": "Benvenuto in TanaFit",
+      "title": "Ti diamo il benvenuto in TanaFit",
       "intro": "3 minuti: sicurezza, test, profilo. Poi il tuo piano."
     },
     "age": {
@@ -1161,7 +1161,7 @@
       "no": "No",
       "q": {
         "chestPain": "Senti mai dolore al petto, a riposo o quando ti sforzi?",
-        "fainting": "Nell'ultimo anno sei svenuto o hai avuto forti capogiri?",
+        "fainting": "Nell'ultimo anno ti è capitato di svenire o di avere forti capogiri?",
         "heart": "Un medico ti ha mai detto che hai una malattia di cuore o la pressione alta?",
         "medicines": "Prendi farmaci per il cuore o per la pressione?",
         "joints": "Hai problemi a ossa, articolazioni o schiena che peggiorano quando ti muovi?",
@@ -1303,7 +1303,7 @@
     "redo": "Rifai le domande",
     "ready": "Tutto a posto: {{name}} può allenarsi in coppia.",
     "days": "Giorni in coppia",
-    "daysHint": "Scegli i giorni in cui vi allenate insieme. Gli altri tuoi giorni restano da solo.",
+    "daysHint": "Scegli i giorni in cui vi allenate insieme. Gli altri tuoi giorni restano senza partner.",
     "daysCount_one": "{{count}} giorno in coppia",
     "daysCount_other": "{{count}} giorni in coppia",
     "noDays": "Non hai ancora giorni di allenamento: sceglili prima in Programma.",
@@ -1325,7 +1325,7 @@
     "today": {
       "title": "Oggi in coppia",
       "start": "Inizia in coppia",
-      "solo": "Da solo oggi"
+      "solo": "Oggi senza partner"
     },
     "select": {
       "label": "Di chi sono i dati"
@@ -1349,14 +1349,14 @@
       "afterSet": "Dopo: {{who}}, serie {{n}} di {{total}}",
       "afterExercise": "Dopo: {{who}}, {{name}}",
       "resumeBody": "Riprendi da: {{who}}, {{name}}, serie {{n}} di {{total}}.",
-      "warmupLocked": "Il riscaldamento va fatto per intero: uno di voi è minorenne."
+      "warmupLocked": "Il riscaldamento va fatto per intero: una delle due persone è minorenne."
     },
     "speak": {
       "turn": "Turno di {{name}}, serie {{n}} di {{total}}."
     },
     "end": {
       "title": "Fatto in coppia! {{minutes}} min",
-      "saved": "Salvato nello storico di tutti e due",
+      "saved": "Salvato nello storico di entrambe le persone",
       "sets": "{{done}} di {{total}} serie",
       "feedbackFor": "Com'è andata per {{name}}?"
     }

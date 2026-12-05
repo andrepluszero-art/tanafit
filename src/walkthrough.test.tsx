@@ -238,7 +238,9 @@ const settle = () => act(async () => void (await Promise.resolve()));
 async function firstLaunch(p: Profile) {
   render(<App />);
   // A fresh install goes to the welcome by itself.
-  expect(await screen.findByRole('heading', { name: 'Benvenuto in TanaFit' })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'Ti diamo il benvenuto in TanaFit' }),
+  ).toBeVisible();
   expect(screen.getByText('TanaFit non sostituisce il parere di un medico.')).toBeVisible();
   expect(window.location.hash).toBe('#/benvenuto');
   scan('welcome');
@@ -560,7 +562,7 @@ describe.each(PROFILES)('walkthrough: $name', (p) => {
     const ticks = screen.getAllByRole('checkbox', { name: /come fatta/ });
     expect(ticks.filter((tick) => (tick as HTMLInputElement).checked)).toHaveLength(1);
     expect(ticks[0]).toBeChecked();
-    expect(screen.queryByRole('heading', { name: 'Benvenuto in TanaFit' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Ti diamo il benvenuto in TanaFit' })).toBeNull();
     scan('plan the next day');
 
     // The whole run was quiet

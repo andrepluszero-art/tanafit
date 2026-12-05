@@ -55,7 +55,7 @@ function addReadyPartner(pairDays: number[] = [2]) {
   setPairDays(pairDays, [0, 2, 4]);
 }
 
-const COUPLE_TEXTS = [/in coppia/i, /da solo oggi/i, /giulia/i, /partner/i];
+const COUPLE_TEXTS = [/in coppia/i, /oggi senza partner/i, /giulia/i, /partner/i];
 
 describe('senza partner nulla della coppia compare', () => {
   it('Piano e Progressi sono quelli di sempre', () => {
@@ -94,7 +94,7 @@ describe('card Oggi in coppia', () => {
       'href',
       '#/coppia/2026-10-14',
     );
-    expect(within(hero).getByRole('link', { name: 'Da solo oggi' })).toHaveAttribute(
+    expect(within(hero).getByRole('link', { name: 'Oggi senza partner' })).toHaveAttribute(
       'href',
       '#/allenamento/2026-10-14',
     );
@@ -144,10 +144,10 @@ describe('card Oggi in coppia', () => {
     expect(await screen.findByRole('heading', { name: 'Allenamento in coppia' })).toBeVisible();
   });
 
-  it('"Da solo oggi" avvia il solito allenamento da solo', async () => {
+  it('"Oggi senza partner" avvia il solito allenamento da solo', async () => {
     addReadyPartner([2]);
     render(<App />);
-    await userEvent.click(await screen.findByRole('link', { name: 'Da solo oggi' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Oggi senza partner' }));
     expect(window.location.hash).toBe('#/allenamento/2026-10-14');
     expect(screen.queryByRole('heading', { name: 'Allenamento in coppia' })).toBeNull();
     expect(await screen.findByRole('button', { name: /Inizia/ })).toBeVisible();
@@ -155,7 +155,7 @@ describe('card Oggi in coppia', () => {
 });
 
 describe('selettore della persona', () => {
-  it('c è solo con un partner attivo e porta il nome di tutti e due', () => {
+  it('c è solo con un partner attivo e porta il nome di entrambe le persone', () => {
     addReadyPartner();
     render(<PlanScreen />);
     const group = screen.getByRole('group', { name: 'Di chi sono i dati' });

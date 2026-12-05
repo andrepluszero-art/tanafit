@@ -77,7 +77,7 @@ describe('Allenarsi in due: con il partner', () => {
       .filter((b) => /^(lun|mer|ven)/i.test(b.textContent ?? ''));
     expect(days).toHaveLength(3);
     expect(within(section).queryByRole('button', { name: /^mar/i })).toBeNull();
-    expect(within(section).getByText(/Gli altri tuoi giorni restano da solo/)).toBeVisible();
+    expect(within(section).getByText(/Gli altri tuoi giorni restano senza partner/)).toBeVisible();
 
     await userEvent.click(days[0]!);
     expect(get().state.partner?.pairDays).toEqual([0]);
@@ -290,7 +290,9 @@ describe('modalità coppia invisibile senza partner', () => {
     const { createSampleSnapshot } = await import('@/store/defaults');
     useAppStore.setState(createSampleSnapshot(TEST_TODAY));
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Benvenuto in TanaFit' })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Ti diamo il benvenuto in TanaFit' }),
+    ).toBeVisible();
     expect(document.body.textContent).not.toMatch(/partner|coppia|in due/i);
   });
 });

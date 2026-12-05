@@ -67,7 +67,7 @@ describe('uscire a metà da un allenamento di coppia', () => {
     expect(hrefs.length).toBeGreaterThan(0);
     expect(hrefs.every((href) => href === `#/coppia/${TEST_TODAY}`)).toBe(true);
     expect(link("Continua l'allenamento")).toBeVisible();
-    expect(screen.queryByRole('link', { name: /da solo oggi/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /oggi senza partner/i })).toBeNull();
   });
 
   it('percorso completo: Esci, Piano, Continua e si riprende in coppia', () => {
