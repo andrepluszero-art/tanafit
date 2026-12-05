@@ -4,7 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Button, ButtonLink } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Muted } from '@/components/Layout';
-import { buildWarmUp, type LoadedSession, nextSetTarget, warmCoolSeconds } from '@/engine';
+import {
+  buildWarmUp,
+  itemSide,
+  type LoadedSession,
+  nextSetTarget,
+  restAfterSet,
+  warmCoolSeconds,
+} from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { PersonBadge, PersonBand } from '@/features/person/PersonBadge';
@@ -50,6 +57,7 @@ import {
   enterSlot,
   indexOfPos,
   type LastSet,
+  mateSlot,
   nextOpenTurn,
   type PairLogs,
   type PairSkipped,
@@ -312,6 +320,9 @@ function PairWorkout({
         <p className={styles.secondary}>{t('workout.warmup.intro')}</p>
         {minor && <p className={styles.secondary}>{t('pair.run.warmupLocked')}</p>}
         <p className={styles.secondary}>{t('workout.run.screenOn')}</p>
+        {slots.some((slot) => slot.group !== undefined) && (
+          <p className={styles.secondary}>{t('workout.run.alternateExplain')}</p>
+        )}
         <SessionNotices session={session} />
         {partnerSession.notices?.length ? (
           <>
@@ -509,6 +520,28 @@ function PairWorkout({
       : t('pair.run.afterExercise', { who: name, name: text.name(nextExercise) });
   };
 
+  // Alternating sets: the person's own item of the other slot of the pair, when they have one.
+  const mate = mateSlot(slots, turn.slot);
+  const mateItem = mate === undefined ? undefined : slots[mate]?.items[person];
+  const mateExercise = mateItem && CATALOG.byId.get(mateItem.exerciseId);
+
+  /**
+   * Rest planned after a set of this person: the short switch inside a pair, the wait that keeps
+   * the planned rest of both exercises after the second one, the normal rest when the other
+   * exercise has no sets left for them. The other person's set counts as rest on top of it.
+   */
+  const restAfter = (skippedNow: PairSkipped, logsAfter: PairLogs): number => {
+    if (mate === undefined || !mateItem || !mateExercise) return item.rest;
+    const otherLeft =
+      !skippedNow[person].includes(mateItem.exerciseId) &&
+      logsOf(logsAfter[person], session.id, mateItem).some((done) => done === null);
+    const mine = itemSide(item, exercise);
+    const theirs = itemSide(mateItem, mateExercise);
+    return turn.slot < mate
+      ? restAfterSet(0, mine, theirs, otherLeft)
+      : restAfterSet(1, theirs, mine, otherLeft);
+  };
+
   const logsNow = (): PairLogs => {
     const store = useAppStore.getState();
     return { me: store.setLogs, p2: store.partner?.setLogs ?? NO_LOGS };
@@ -535,7 +568,7 @@ function PairWorkout({
     if (skippedNow !== skipped) setSkipped(skippedNow);
     personActions.logSet(session.id, item.exerciseId, turn.set, value, still);
     const logsAfter = logsNow();
-    lastSet.current[person] = { at: clock(), rest: item.rest };
+    lastSet.current[person] = { at: clock(), rest: restAfter(skippedNow, logsAfter) };
     const next = nextOpenTurn(turns, session.id, logsAfter, skippedNow, indexOfPos(turns, pos) + 1);
     if (!next) {
       // Every set is logged: the workout ends here, saved and with what changes next time.
@@ -722,6 +755,15 @@ function PairWorkout({
           <p className={styles.setLabel}>
             {t('workout.run.set', { n: turn.set + 1, total: item.sets })}
           </p>
+          {mate !== undefined && mateExercise && (
+            <p className={styles.secondary}>
+              {t('workout.run.alternate', {
+                letter: turn.slot < mate ? 'A1' : 'A2',
+                first: text.name(turn.slot < mate ? exercise : mateExercise),
+                second: text.name(turn.slot < mate ? mateExercise : exercise),
+              })}
+            </p>
+          )}
           <p className={styles.dose}>{dose}</p>
           <p className={styles.secondary}>{afterText(pos, logs, skipped)}</p>
           {notice && (
