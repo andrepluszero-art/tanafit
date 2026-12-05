@@ -228,6 +228,26 @@ describe('personal plan', () => {
     expect(apply(own, settings.setPlanMode(own, 'custom')).state.planMode).toBe('custom');
   });
 
+  it('drops the days trained together that the new mode does not have', () => {
+    // Monday, Wednesday and Friday in the generated plan; only Wednesday in the personal one.
+    const entry = {
+      personId: 'p2' as const,
+      name: 'G',
+      since: today,
+      pairDays: [0, 2, 4],
+      active: true,
+    };
+    const paired: Snapshot = { ...own, state: { ...own.state, partner: entry } };
+    const saved = apply(paired, settings.saveCustomDay(paired, day('A')));
+    const custom = apply(saved, settings.setPlanMode(saved, 'custom'));
+    expect(custom.state.partner?.pairDays).toEqual([2]);
+    // Back to the generated plan: nothing comes back by itself, nothing is lost that was not already gone.
+    expect(apply(custom, settings.setPlanMode(custom, 'auto')).state.partner?.pairDays).toEqual([
+      2,
+    ]);
+    expect(apply(own, settings.setPlanMode(own, 'custom')).state.partner).toBeUndefined();
+  });
+
   it('keeps one day per weekday: saving again replaces it', () => {
     const first = apply(own, settings.saveCustomDay(own, day('A')));
     const second = apply(first, settings.saveCustomDay(first, day('B')));

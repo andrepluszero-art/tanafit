@@ -133,7 +133,13 @@ export function resetAdjustments({ state }: Snapshot): Patch {
 }
 
 export function setPlanMode({ state }: Snapshot, planMode: AppState['planMode']): Patch {
-  return { state: { ...state, planMode } };
+  // Days trained together are always among the owner's training days of the new mode.
+  const days = planMode === 'custom' ? state.customPlan.map((d) => d.weekday) : state.schedule.days;
+  const partner = state.partner && {
+    ...state.partner,
+    pairDays: state.partner.pairDays.filter((d) => days.includes(d)),
+  };
+  return { state: { ...state, planMode, ...(partner && { partner }) } };
 }
 
 /** Adds a personal day or replaces the one of the same weekday. */
