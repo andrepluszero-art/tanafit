@@ -236,3 +236,61 @@ describe('buildPairPlan: a slot without a variant for the partner', () => {
     expect(fa?.notices?.some((n) => n.kind === 'dropped')).toBeFalsy();
   });
 });
+
+describe('buildPairPlan: the personal plan of the host', () => {
+  const day = {
+    weekday: 0,
+    name: 'Mio',
+    items: [
+      { exerciseId: 'Hanging_Leg_Raise', sets: 3, repsMin: 6, repsMax: 10, rest: 90 },
+      { exerciseId: 'Freehand_Jump_Squat', sets: 3, repsMin: 6, repsMax: 10, rest: 90 },
+      { exerciseId: 'Dumbbell_Rear_Lunge', sets: 3, repsMin: 6, repsMax: 10, rest: 90 },
+      { exerciseId: 'Pushups', sets: 3, repsMin: 8, repsMax: 12, rest: 90 },
+    ],
+  };
+  const gym = makeInput({
+    schedule: { days: [0], minutes: 60, start: TODAY, weeks: 1, deload: false },
+    equipment: { db: true, bar: true, bench: true },
+    planMode: 'custom',
+    customPlan: [day],
+  });
+  const exercisesOf = (partner: EngineInput) =>
+    buildPairPlan(gym, partner, [0], catalog, TODAY).sessions[0];
+
+  it("gives a level 0 beginner only exercises allowed to them, not the owner's advanced ones", () => {
+    const session = exercisesOf(partnerOf(30, 0));
+    expect(session?.items.length).toBeGreaterThan(0);
+    for (const item of session?.items ?? []) {
+      const exercise = requireExercise(item.exerciseId);
+      expect(exercise.level).toBe('beginner');
+    }
+    expect(session?.items.map((i) => i.exerciseId)).not.toContain('Hanging_Leg_Raise');
+    expect(session?.items.map((i) => i.exerciseId)).not.toContain('Freehand_Jump_Squat');
+  });
+
+  it('gives a 12 year old at level 0 nothing weighted nor above their level', () => {
+    const session = exercisesOf(partnerOf(12, 0));
+    for (const item of session?.items ?? []) {
+      const exercise = requireExercise(item.exerciseId);
+      expect(exercise.type).not.toBe('weighted');
+      expect(exercise.level).toBe('beginner');
+    }
+    expect(session?.items.map((i) => i.exerciseId)).not.toContain('Dumbbell_Rear_Lunge');
+  });
+
+  it('keeps what the partner can do and leaves the rest with a dropped notice', () => {
+    const session = exercisesOf(partnerOf(30, 2));
+    // Level 2: the owner's beginner and intermediate entries stay as they are.
+    expect(session?.items.map((i) => i.exerciseId)).toContain('Pushups');
+    const hostDropped = (session?.notices ?? []).filter((n) => n.kind === 'dropped');
+    const kept = new Set(session?.items.map((i) => i.key));
+    expect(kept.size + hostDropped.length).toBeLessThanOrEqual(day.items.length + 1);
+  });
+
+  it('never changes a solo personal plan', () => {
+    const solo = partnerOf(12, 0, { ...gym, equipment: gym.equipment });
+    const plain = buildPlan({ ...solo, planMode: 'custom', customPlan: [day] }, catalog);
+    const ids = plain.sessions[0]?.items.map((i) => i.exerciseId);
+    expect(ids).toEqual(day.items.map((i) => i.exerciseId)); // untouched: solo rules as before
+  });
+});

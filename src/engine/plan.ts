@@ -1,5 +1,11 @@
 import { chainKey, zoneOf, zoneOfPattern } from '@/data';
-import { type Exercise, type MuscleId, PATTERN_IDS, type PatternId } from '@/data/schema';
+import {
+  type Exercise,
+  type MuscleId,
+  PATTERN_IDS,
+  type PatternId,
+  type Zone,
+} from '@/data/schema';
 
 import {
   BLOCK_WITH_DELOAD,
@@ -504,9 +510,10 @@ function customId(weekdayIndex: number): TemplateId {
 /** The user's own day as a template. Unknown exercises are skipped. */
 function customTemplate(
   day: CustomDay,
-  input: Pick<EngineInput, 'swaps' | 'equipment' | 'excluded' | 'schedule'>,
+  input: Pick<EngineInput, 'swaps' | 'equipment' | 'excluded' | 'schedule' | 'zoneFallback'>,
   catalog: Catalog,
   minor: boolean,
+  levels: Record<Zone, ZoneLevel>,
 ): TemplatePlan & Own {
   const template = customId(day.weekday);
   const items: TemplatePlan['items'] = [];
@@ -518,9 +525,32 @@ function customTemplate(
     const key = slotKey(template, index);
     const swapped = catalog.byId.get(input.swaps[key] ?? '');
     // Under 14 nothing is weighted: such an entry gives way to the first bodyweight exercise of its pattern.
-    const forbidden = (e: Exercise | undefined) => !!e && minor && e.type === 'weighted';
+    const forbidden = (e: Exercise | undefined) =>
+      !!e &&
+      (input.zoneFallback
+        ? // Pair plan: the full rules of the person, not only "nothing weighted under 14".
+          !allowed(e, { level: levels[zoneOf(e)], minor })
+        : minor && e.type === 'weighted');
     let exercise = swapped && !forbidden(swapped) ? swapped : catalog.byId.get(item.exerciseId);
-    if (exercise && forbidden(exercise)) {
+    if (exercise && input.zoneFallback && forbidden(exercise)) {
+      // The owner's exercise is above the partner: the same pattern at their level, then another
+      // pattern of the zone, and when nothing fits the slot is left out (a `dropped` notice).
+      const taken = new Set(items.map((i) => i.exerciseId));
+      const takenPatterns = new Set(items.map((i) => i.pattern));
+      const pool = catalog.list.filter((e) => !taken.has(e.id) && !input.excluded[e.id]);
+      const own = exercise.patterns[0];
+      const zone = zoneOf(exercise);
+      const find = (p: PatternId) =>
+        candidates(p, input.equipment, pool, new Set(), {
+          level: levels[zoneOfPattern(p)],
+          minor,
+        })[0];
+      exercise =
+        (own ? find(own) : undefined) ??
+        PATTERN_IDS.filter((p) => zoneOfPattern(p) === zone && p !== own && !takenPatterns.has(p))
+          .map(find)
+          .find(Boolean);
+    } else if (exercise && forbidden(exercise)) {
       const taken = new Set(items.map((i) => i.exerciseId));
       const pool = catalog.list.filter((e) => !taken.has(e.id) && !input.excluded[e.id]);
       const own = exercise.patterns[0];
@@ -607,7 +637,13 @@ export function buildPlan(input: EngineInput, catalog: Catalog): Plan {
   const own: Partial<Record<TemplateId, Own>> = {};
   if (custom) {
     for (const day of input.customPlan) {
-      const built = customTemplate(day, input, catalog, profile.age !== null && profile.age < 14);
+      const built = customTemplate(
+        day,
+        input,
+        catalog,
+        profile.age !== null && profile.age < 14,
+        levelsAt(profile, ''),
+      );
       const id = customId(day.weekday);
       own[id] = built;
       templates[id] = { items: built.items, minutes: built.minutes };
