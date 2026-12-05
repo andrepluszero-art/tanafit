@@ -174,14 +174,78 @@ serie, ripetizioni minime e massime, recupero. I giorni senza scheda sono di rip
 - **Riepilogo settimanale**: la domenica sera (o il lunedì) l'app propone il messaggio con quante
   allenamenti hai fatto in settimana.
 
-## 6. Backup
+## 6. Allenarsi in due
+
+Un'altra persona può allenarsi con te, con il tuo stesso telefono. È una funzione in più: finché
+non tocchi **Aggiungi partner** non compare niente, né tasti né testi. Chi si allena da solo non
+vede nulla di tutto questo.
+
+1. **Aggiungere il partner**: Impostazioni → **Allenarsi in due** → **Aggiungi partner**. Scrivi il
+   nome (fino a 30 caratteri) e tocca **Continua**. Il nome si cambia dopo, nello stesso posto
+   (**Nome del partner**).
+2. **Il primo avvio del partner**: passa il telefono al partner. Le domande sono le stesse che hai
+   fatto tu, ma riguardano il partner: età e sesso, poi le **domande di sicurezza**, poi il
+   **test iniziale**. Sotto i 14 anni serve la conferma di un genitore (**Un genitore è con ...**) e
+   il piano è solo a corpo libero, come per chi usa l'app da solo. In cima a ogni schermata una
+   fascia mostra di chi si tratta: colore, iniziale e nome. Attrezzi, giorni e durata sono quelli
+   che hai già scelto tu: al partner non si chiedono. Se il partner risponde **sì** a una domanda
+   di sicurezza, per ora non può allenarsi in coppia: prima ne parla con un medico, poi in
+   Impostazioni → **Allenarsi in due** tocca **Rifai le domande**. Se il primo avvio resta a metà,
+   lì trovi **Continua il primo avvio**.
+3. **I giorni in coppia**: sempre in Impostazioni → **Allenarsi in due**, **Giorni in coppia**.
+   Si scelgono tra i **tuoi** giorni di allenamento; gli altri tuoi giorni restano da solo. Il
+   calendario e gli attrezzi sono i tuoi: il tuo piano non cambia.
+4. **Importante: il partner progredisce solo con le sessioni in comune.** Test, livelli, pesi e
+   storico del partner sono suoi, ma crescono solo con le sessioni fatte insieme. Un giorno in
+   cui ti alleni da solo non conta per il partner.
+5. **Oggi**: in un giorno in coppia la scheda di Oggi dice **Oggi in coppia**, con i due nomi.
+   Il tasto principale è **Inizia in coppia**. Se quel giorno ti alleni da solo, tocca **Da solo
+   oggi**: parte l'allenamento di sempre e il partner non è coinvolto. **Da solo oggi** c'è sempre.
+6. **La sessione è la stessa, le dosi sono personali**: lo stesso schema di esercizi, ma ognuno ha
+   le sue varianti e i suoi pesi, in base al proprio livello e al proprio storico. Se per il partner
+   manca una variante, l'app cerca un esercizio della stessa zona che si può fare con gli attrezzi
+   in comune; solo se non c'è niente, per il partner quel posto resta vuoto e lo vedi scritto.
+7. **Riscaldamento e defaticamento** sono in comune. Se uno dei due è minorenne, il riscaldamento
+   non si può saltare per nessuno dei due (niente **Salta il riscaldamento**, niente **Avanti**):
+   il tasto **Fatto, iniziamo** si attiva dopo 20 secondi.
+8. **A turni, serie per serie**: mentre uno fa la serie, l'altro recupera. In cima compare la
+   fascia con il **colore, l'iniziale e il nome** di chi tocca ("Turno di Giulia"), e sotto
+   "Dopo: ...", per esempio "Dopo: Andrea, serie 2 di 3". La voce, se è accesa, dice il turno con il
+   nome: "Turno di Giulia, serie 2 di 3". Il tasto **Fatte tutte** (con **+** e **-** per
+   correggere) vale per la persona di turno. Il recupero di uno è la serie dell'altro: se il tempo
+   previsto è più lungo, parte un conto alla rovescia con quello che resta.
+   Basta un solo paio di manubri: si cambia peso a ogni turno.
+9. **Serie in numero diverso**: se uno ha più serie dell'altro, quando il primo ha finito le sue
+   l'altro continua da solo, con il suo normale tempo di recupero. Un esercizio che ha solo uno
+   dei due si fa da soli, sempre con il recupero normale.
+10. **Se una serie va male** (0 ripetizioni) la scelta tra la variante più facile e saltare
+    l'esercizio riguarda solo quella persona; l'altra continua.
+11. **Alla fine** compare **Fatto in coppia!** con la durata e **due righe**, una per persona: le
+    serie fatte su quelle previste e le tre risposte **Facile / Giusto / Duro**, che sono personali
+    (cambiano la sessione dopo di ognuno). L'allenamento si salva nello storico di tutti e due,
+    con la stessa durata. Poi c'è **un solo messaggio per la coppia** (**Condividi su Signal**):
+    solo i due nomi e i minuti, senza kcal né fatica. Le kcal di ognuno si calcolano con il suo peso.
+12. **Piano e Progressi di ognuno**: appena c'è un partner, in alto in **Piano** e in **Progressi**
+    compare la scelta **Di chi sono i dati**, con i due nomi. Scegli il partner per vedere le sue
+    sessioni in coppia (con le sue varianti e i suoi pesi), il suo storico e i suoi progressi. Il
+    piano del partner si guarda soltanto: giorni, attrezzi e forma del piano si cambiano dal tuo.
+13. **Rimuovere il partner**: Impostazioni → **Allenarsi in due** → **Rimuovi partner**. Due scelte:
+    **Rimuovi e tieni i dati** (test, livelli e storico restano sul telefono, ma la coppia sparisce
+    da ogni schermata e si può tornare con **Riattiva ...**) oppure **Rimuovi e cancella i dati**
+    (chiede una conferma e non si può annullare).
+14. **Backup**: il file di backup contiene i dati di tutte e due le persone. Se ripristini un
+    backup fatto quando non c'era un partner, il partner presente sul telefono viene cancellato:
+    prima di ripristinare, salva un backup nuovo. I backup vecchi, fatti prima della coppia, si
+    importano ancora e non toccano il partner.
+
+## 7. Backup
 
 I dati sono solo sul telefono: se lo perdi o lo cambi, senza backup li perdi.
 A fine allenamento, ogni 7 giorni, l'app propone **Salva backup**: salvalo in File/iCloud/Drive o
 mandalo a te stesso su Signal ("Note a me stesso"). Per ripristinarlo su un altro telefono:
 Impostazioni → Backup → importa il file.
 
-## 7. Messaggi su Signal
+## 8. Messaggi su Signal
 
 Impostazioni → la tua tana:
 

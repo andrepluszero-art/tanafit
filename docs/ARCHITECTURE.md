@@ -93,6 +93,17 @@ separate IndexedDB tables so the main document stays small:
   the first paint: theme, language and library density.
 - A backup is a single JSON file containing all four tables. Import shows a
   preview and asks for confirmation before replacing anything.
+- Couple mode keeps a second person in the same database: every row of the four
+  tables carries a `personId` (`me` for the owner of the phone, `p2` for the
+  partner), and each person has their own `state` document, loaded through
+  `createDexiePersistence(db, personId)`. The owner's state holds the registry
+  of the partner (`partner`: name, since, pair days, `active`); the calendar,
+  equipment and plan shape of the pair plan always come from the owner. A
+  partner removed with "keep the data" is only `active: false`; the `p2` rows
+  stay. Backup format 4 is `{ app, format: 4, exportedAt, people: [one or two
+persons] }`; format 3 (one person at the top level) is still imported and
+  leaves an existing partner alone, while a format 4 file without a partner
+  deletes the one on the device.
 
 ## Rendering model
 
