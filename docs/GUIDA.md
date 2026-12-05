@@ -25,7 +25,9 @@ cancellati.
    **Rifare le domande** quando il medico ti dà il via libera. TanaFit non sostituisce il parere di un medico.
 3. Poi il **test iniziale**, circa 5 minuti: piegamenti (al muro, sulle ginocchia o a terra),
    alzate dalla sedia in 30 secondi, ponte glutei, plank. Fermati se la tecnica peggiora o senti
-   dolore, mai a sfinimento. Se hai indicato la **sbarra** tra gli attrezzi c'è una prova in più:
+   dolore, mai a sfinimento. Nelle prove a tempo parte prima un conto alla rovescia "3, 2, 1, via".
+   Dove si usano **+** e **-** (il numero fatto), tenendoli premuti il numero sale o scende da solo:
+   prima piano, poi più veloce; un tocco è un passo e sul telefono si sente una lieve vibrazione. Se hai indicato la **sbarra** tra gli attrezzi c'è una prova in più:
    quante **trazioni** riesci a fare (se zero, quanti **rematori inversi**). Puoi saltare una prova:
    quella zona parte dal livello più facile (senza la prova delle trazioni, la tirata parte un livello
    sotto la spinta).
@@ -85,8 +87,11 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    puoi salvare l'allenamento com'è o scartarlo. **Scarta** chiede conferma ("Le serie già fatte
    verranno cancellate."): le serie di quella sessione non contano per i progressi.
 3. Si va **un esercizio per schermata**: nome, "Serie 2 di 3", ripetizioni e peso, "Dopo: ...".
-   - Finita la serie tocca **Fatte tutte**: se hai fatto meno o più, correggi con **+** e **-**.
-     Parte da solo il recupero, con segnale.
+   - Finita la serie tocca **Fatte tutte**: il tasto grande è sempre in basso, senza scorrere lo
+     schermo. Se hai fatto meno, tocca **Ne ho fatte meno** e scegli il numero nella griglia
+     (**Ne ho fatte di più** se ne hai fatte più del previsto). Negli esercizi a tempo il tasto è
+     **Tenuto tutto** e, se hai tenuto meno, **Ho tenuto meno**: i secondi si scelgono di 5 in 5
+     (uno a uno se il tempo è breve). Parte da solo il recupero, con segnale.
    - **Serie alternate**: due esercizi che non usano gli stessi muscoli (per esempio spinta e
      tirata, gambe e busto) si fanno a turno: una serie del primo (A1), una del secondo (A2), poi
      di nuovo A1, e così via. Mentre un gruppo di muscoli riposa lavora l'altro: stesso lavoro in
@@ -111,12 +116,15 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      dell'esercizio nella pagina della sessione e tocca **Torna a ...**: da quella sessione in poi
      torna l'originale con la stima che aveva prima (le sessioni passate restano come sono, nessun
      avviso).
-   - Gli esercizi a tempo hanno un conto alla rovescia con un suono a 3-2-1 e allo zero.
+   - Gli esercizi a tempo partono con **Parti** e un conto alla rovescia "3, 2, 1, via" con numeri
+     grandi a tutto schermo (**Annulla** lo ferma); poi parte il tempo dell'esercizio, con un suono a
+     3-2-1 e allo zero. Il conto vale anche per la serie leggera a tempo e per le prove del test iniziale.
    - **Vibrazione** (dove il telefono la ha, di solito Android): breve vibrazione allo zero del
      conto alla rovescia e alla fine del recupero. È silenziosa e non si spegne.
    - **Voce**: in alto trovi **Voce: accesa / spenta**. Quando è accesa (lo è di default, se il telefono sa
      parlare) l'app dice il nome dell'esercizio, "Serie 2 di 3" e quante ripetizioni o secondi; negli
-     esercizi a tempo "Via", "3, 2, 1" e "Fine"; nel recupero "Recupero 90 secondi", "10 secondi" e
+     esercizi a tempo "3, 2, 1, via" prima dell'esercizio e "Fine" alla fine; a fine recupero dice
+     prima quale esercizio e quale serie tocca (in due anche a chi tocca), poi parte il conto; nel recupero "Recupero 90 secondi", "10 secondi" e
      "3, 2, 1"; ogni tanto una breve parola di incoraggiamento (mai durante il conto alla rovescia).
      **Tieni lo schermo acceso**: a schermo bloccato voce e timer possono fermarsi. La scelta resta
      salvata. Alla prima serie di ogni esercizio la voce dice anche una spiegazione breve (solo in
@@ -166,8 +174,8 @@ Non serve un pulsante "rigenera": il piano si ricalcola da solo ogni volta che c
 - **Più serie per certi muscoli**: in **Programma** scegli fino a 3 **Muscoli da privilegiare**: ricevono più serie e hanno la precedenza quando il tempo è poco.
 - **Un esercizio non ti piace**: durante la sessione apri **Tecnica e sostituzione** → sostituiscilo,
   oppure toglilo da tutti gli allenamenti.
-- **Pesi troppo facili o troppo pesanti**: correggi le ripetizioni con **+** e **-** durante la
-  serie e rispondi a **Facile / Giusto / Duro** a fine sessione.
+- **Pesi troppo facili o troppo pesanti**: correggi le ripetizioni con **Ne ho fatte meno** o
+  **Ne ho fatte di più** dopo la serie e rispondi a **Facile / Giusto / Duro** a fine sessione.
 - **Altri giorni o attrezzi**: cambiali nelle Impostazioni.
 
 ## 4. Scheda personale
@@ -240,8 +248,8 @@ vede nulla di tutto questo.
 8. **A turni, serie per serie**: mentre una persona fa la serie, l'altra recupera. In cima compare la
    fascia con il **colore, l'iniziale e il nome** di chi tocca ("Turno di Giulia"), e sotto
    "Dopo: ...", per esempio "Dopo: Andrea, serie 2 di 3". La voce, se è accesa, dice il turno con il
-   nome: "Turno di Giulia, serie 2 di 3". Il tasto **Fatte tutte** (con **+** e **-** per
-   correggere) vale per la persona di turno. Il recupero di una persona è la serie dell'altra: se il tempo
+   nome: "Turno di Giulia, serie 2 di 3". Il tasto **Fatte tutte** (con **Ne ho fatte
+   meno** per correggere) vale per la persona di turno. Il recupero di una persona è la serie dell'altra: se il tempo
    previsto è più lungo, parte un conto alla rovescia con quello che resta.
    Basta un solo paio di manubri: si cambia peso a ogni turno.
 9. **Serie in numero diverso**: se una persona ha più serie dell'altra, quando ha finito le sue
