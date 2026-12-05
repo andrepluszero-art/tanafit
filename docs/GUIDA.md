@@ -38,6 +38,13 @@ cancellati.
    pianificate non cambiano.
 5. Nelle **Impostazioni** inserisci altezza, obiettivo e peso; lì puoi cambiare anche giorni,
    durata e attrezzi (con i pesi dei manubri).
+6. **L'avatar**: nel Profilo, sotto il sesso, scegli la **Forma** (Clessidra, Pera, Triangolo
+   invertito, Rettangolo, Mela; sotto c'è una breve descrizione) e la **Corporatura** (Snella,
+   Atletica, Robusta). Accanto vedi l'anteprima, che cambia mentre scegli. Se non scegli niente
+   vale la predefinita: Clessidra e Atletica per la donna, Triangolo invertito e Atletica per
+   l'uomo. La scelta cambia **solo il disegno** della figura nella mappa dei muscoli: piano,
+   carichi e recuperi restano identici. Si salva nel backup. Il partner sceglie la sua nella
+   schermata del peso del primo avvio, o dopo in **Allenarsi in due**.
 6. Alla voce **Schede** scegli:
    - **Generala per me**: l'app costruisce un piano di più settimane adatto ai tuoi attrezzi e al
      tuo tempo;
