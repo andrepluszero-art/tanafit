@@ -1,4 +1,4 @@
-export { type Actions, actions, actionsFor } from './actions';
+export { type Actions, actions, actionsFor, discardPartnerWorkout } from './actions';
 export {
   BACKUP_FORMAT,
   BackupError,

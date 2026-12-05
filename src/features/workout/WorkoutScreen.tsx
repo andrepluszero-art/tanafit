@@ -22,7 +22,15 @@ import { navigate, routeHref } from '@/lib/router';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { vibrate } from '@/lib/vibrate';
 import { useWorkoutTheme, useWorkoutThemeSetting } from '@/lib/workoutTheme';
-import { actions, CATALOG, plannedTarget, type SetLogs, useAppStore, usePlan } from '@/store';
+import {
+  actions,
+  CATALOG,
+  discardPartnerWorkout,
+  plannedTarget,
+  type SetLogs,
+  useAppStore,
+  usePlan,
+} from '@/store';
 
 import { cueFor } from './cueFor';
 import { FinishView } from './FinishView';
@@ -209,6 +217,7 @@ function Workout({
   // reload, the back button) brings the warm-up back, so a minor cannot get past it that way. The
   // clock still counts from the start of the warm-up.
   const toWork = () => {
+    discardPartnerWorkout(session.id);
     actions.startWorkout(
       { kind: 'strength', sessionId: session.id },
       warmStart.current ?? Date.now(),

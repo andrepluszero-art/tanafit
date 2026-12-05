@@ -11,6 +11,7 @@ import { Stopwatch } from '@/components/Stopwatch';
 import type { IsoDate, LoadedSession } from '@/engine';
 import { nextOccurrence } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
+import { useCoupleOpenSession } from '@/features/person/useCouple';
 import { MissedBanner } from '@/features/plan/MissedBanner';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ProgressDetails } from '@/features/progress/ProgressDetails';
@@ -70,6 +71,7 @@ function Workout({
   const setLogs = useAppStore((store) => store.setLogs);
   const weeks = useAppStore((store) => store.state.schedule.weeks);
   const active = useAppStore((store) => store.state.active);
+  const together = useCoupleOpenSession();
   // Set when the user concludes the workout from here: the end screen stays up after it is saved.
   const [discarding, setDiscarding] = useState(false);
   const [finished, setFinished] = useState<number | null>(null);
@@ -152,7 +154,13 @@ function Workout({
 
       {running && <Stopwatch startedAt={running.startedAt} />}
       {running && (
-        <ButtonLink block href={routeHref({ name: 'allenamento', sessionId: session.id })}>
+        <ButtonLink
+          block
+          href={routeHref({
+            name: together === session.id ? 'coppia' : 'allenamento',
+            sessionId: session.id,
+          })}
+        >
           {t('workout.resume')}
         </ButtonLink>
       )}

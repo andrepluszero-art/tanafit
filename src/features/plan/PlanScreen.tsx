@@ -10,6 +10,7 @@ import { addDays, countInWeek, weekStart } from '@/engine';
 import { RetestReminder } from '@/features/onboarding/RetestReminder';
 import { PersonProvider } from '@/features/person/PersonProvider';
 import { PersonSelect } from '@/features/person/PersonSelect';
+import { useCoupleOpenSession } from '@/features/person/useCouple';
 import { useViewed } from '@/features/person/usePerson';
 import { AnnounceDialog } from '@/features/social/AnnounceDialog';
 import { ShareSheet } from '@/features/social/ShareSheet';
@@ -51,6 +52,7 @@ function OwnPlan() {
   const start = useAppStore((store) => store.state.schedule.start);
   const upcoming = useAppStore((store) => nextSession(plan.sessions, store.state, today));
   const active = useAppStore((store) => store.state.active);
+  const together = useCoupleOpenSession();
   const planMode = useAppStore((store) => store.state.planMode);
   const missed = useAppStore((store) => firstMissed(plan.sessions, store.state, today));
   const workouts = useAppStore((store) => store.workouts);
@@ -97,7 +99,10 @@ function OwnPlan() {
               size="sm"
               href={routeHref(
                 active.kind === 'strength' && active.sessionId
-                  ? { name: 'allenamento', sessionId: active.sessionId }
+                  ? {
+                      name: together === active.sessionId ? 'coppia' : 'allenamento',
+                      sessionId: active.sessionId,
+                    }
                   : { name: 'cardio' },
               )}
             >

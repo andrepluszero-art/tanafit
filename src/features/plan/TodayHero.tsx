@@ -9,7 +9,7 @@ import { Stat, StatGrid } from '@/components/Stat';
 import { type EquipmentId, exercisePhotoUrl } from '@/data';
 import type { IsoDate, LoadedSession } from '@/engine';
 import { PersonBadge } from '@/features/person/PersonBadge';
-import { useCouple } from '@/features/person/useCouple';
+import { useCouple, useCoupleOpenSession } from '@/features/person/useCouple';
 import { usePeople } from '@/features/person/usePerson';
 import { useFormat } from '@/i18n/useFormat';
 import { routeHref } from '@/lib/router';
@@ -53,6 +53,7 @@ export function TodayHero({
   const labels = useSessionLabels();
   const equipment = useAppStore((store) => store.state.equipment);
   const started = useAppStore((store) => sessionProgress(session, store.setLogs).done > 0);
+  const together = useCoupleOpenSession() === session.id;
   const partner = useCouple(session, today, started);
   const people = usePeople();
   const thumbs = useRef<HTMLUListElement>(null);
@@ -152,11 +153,13 @@ export function TodayHero({
             href={routeHref({ name: 'coppia', sessionId: session.id })}
           >
             <Icon name="play" />
-            {t('pair.today.start')}
+            {t(together ? 'plan.hero.resume' : 'pair.today.start')}
           </ButtonLink>
-          <ButtonLink block href={routeHref({ name: 'allenamento', sessionId: session.id })}>
-            {t('pair.today.solo')}
-          </ButtonLink>
+          {!together && (
+            <ButtonLink block href={routeHref({ name: 'allenamento', sessionId: session.id })}>
+              {t('pair.today.solo')}
+            </ButtonLink>
+          )}
         </>
       ) : (
         <ButtonLink

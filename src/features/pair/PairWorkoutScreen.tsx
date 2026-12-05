@@ -71,7 +71,16 @@ export type PairFinish = {
 };
 
 type Phase =
-  'warmup' | 'moves' | 'light' | 'resume' | 'stale' | 'busy' | 'work' | 'rest' | 'failed';
+  | 'warmup'
+  | 'moves'
+  | 'light'
+  | 'resume'
+  | 'stale'
+  | 'orphan'
+  | 'busy'
+  | 'work'
+  | 'rest'
+  | 'failed';
 
 const NO_LOGS: SetLogs = {};
 const NOT_SKIPPED: PairSkipped = { me: [], p2: [] };
@@ -154,6 +163,11 @@ function PairWorkout({
   const [phase, setPhase] = useState<Phase>(() => {
     if (!active && !partnerActive) return 'warmup';
     const here = (a: typeof active) => a?.kind === 'strength' && a.sessionId === session.id;
+    // Only the partner's workout is open (the owner finished alone, or the app was left): the
+    // owner has nothing to resume, so it is theirs to save or discard.
+    const old = (partnerActive?.startedAt ?? 0) < Date.now() - RESUME_HOURS * 3_600_000;
+    if (!active && partnerActive?.kind === 'strength' && (here(partnerActive) || old))
+      return 'orphan';
     if (!(here(active) && here(partnerActive))) return 'busy';
     return Date.now() - (active?.startedAt ?? 0) < RESUME_HOURS * 3_600_000 ? 'resume' : 'stale';
   });
@@ -203,6 +217,48 @@ function PairWorkout({
       onClose={() => setDiscarding(false)}
     />
   );
+
+  if (phase === 'orphan' && partnerActive?.sessionId) {
+    const openId = partnerActive.sessionId;
+    return (
+      <div className={styles.screen}>
+        <PersonBadge person={label('p2')} />
+        <h1 className={styles.name}>{t('workout.run.staleTitle')}</h1>
+        <p className={styles.dose}>{t('workout.run.staleBody')}</p>
+        <div className={styles.grow} />
+        <Button
+          variant="primary"
+          className={styles.main}
+          onClick={() => {
+            // The planned length: how long it stayed open means nothing.
+            const partnerAt = partnerActive.startedAt;
+            actionsFor('p2').finishWorkout({
+              now: partnerAt + partnerSession.minutes * 60_000,
+              rpe: null,
+              minutes: partnerSession.minutes,
+              ...(openId === session.id && { label: labels.name(partnerSession) }),
+            });
+            navigate({ name: 'plan' });
+          }}
+        >
+          {t('workout.run.saveAsIs')}
+        </Button>
+        <Button variant="danger" onClick={() => setDiscarding(true)}>
+          {t('workout.run.discard')}
+        </Button>
+        {discarding && (
+          <DiscardDialog
+            onConfirm={() => {
+              actionsFor('p2').discardWorkout(openId);
+              setDiscarding(false);
+              setPhase('warmup');
+            }}
+            onClose={() => setDiscarding(false)}
+          />
+        )}
+      </div>
+    );
+  }
 
   if (phase === 'busy') {
     return (
