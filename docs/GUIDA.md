@@ -95,8 +95,9 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
    verranno cancellate."): le serie di quella sessione non contano per i progressi.
 3. Si va **un esercizio per schermata**: nome, "Serie 2 di 3", ripetizioni e peso, "Dopo: ...".
    - Finita la serie tocca **Fatte tutte**: il tasto grande è sempre in basso, senza scorrere lo
-     schermo. Se hai fatto meno, tocca **Ne ho fatte meno** e scegli il numero nella griglia
-     (**Ne ho fatte di più** se ne hai fatte più del previsto). Negli esercizi a tempo il tasto è
+     schermo. Se hai fatto meno, tocca **Ne ho fatte meno**: si apre la griglia dei numeri, da 0 al
+     previsto. Se ne hai fatte più del previsto, nella griglia tocca **Ne ho fatte di più** (non
+     c'è un tasto fuori dalla griglia) e scegli il numero. Negli esercizi a tempo il tasto è
      **Tenuto tutto** e, se hai tenuto meno, **Ho tenuto meno**: i secondi si scelgono di 5 in 5
      (uno a uno se il tempo è breve). Parte da solo il recupero, con segnale.
    - **Serie alternate**: due esercizi che non usano gli stessi muscoli (per esempio spinta e
@@ -110,7 +111,7 @@ test?**. È solo un promemoria: puoi rispondere **Non ora**.
      suo recupero normale. Se uno dei due esercizi finisce prima (meno serie) o lo salti,
      l'altro prosegue di fila col recupero normale. Prima di cominciare e nella pagina della sessione
      una frase lo spiega; nella scheda di ogni esercizio trovi **A1 · alterna con ...**. Gli esercizi
-     senza un buon compagno restano di fila. Con l'obiettivo **Forza** gli esercizi pesanti con
+     senza un buon compagno restano di fila; gli addominali non si alternano mai con squat, stacchi, swing, affondi o distensioni in piedi con carico. Con l'obiettivo **Forza** gli esercizi pesanti con
      più articolazioni (con carico) restano di fila, e nella **scheda personale** l'ordine è sempre
      il tuo. Si fa un po' più fatica a ogni serie rispetto a farle di fila: se non ti piace,
      scegli la scheda personale.
