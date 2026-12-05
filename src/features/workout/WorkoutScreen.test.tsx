@@ -396,6 +396,8 @@ describe('WorkoutScreen: logging a set', () => {
       },
     });
     begin();
+    // The set on screen is the only one left: nothing comes after it.
+    expect(screen.getByText('Next: end of the workout')).toBeVisible();
     click(/^All done/);
     expect(state().done[FIRST]).toBe(true);
     expect(state().active).toBeNull();

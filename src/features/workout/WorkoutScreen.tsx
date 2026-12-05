@@ -440,7 +440,9 @@ function Workout({
     const upcoming = nextOpen(session, logsNow, from, skipped, true);
     const next = upcoming && session.items[upcoming.ex];
     const nextExercise = next && CATALOG.byId.get(next.exerciseId);
-    if (!upcoming || !next || !nextExercise) return t('workout.run.afterEnd');
+    // Wrapping around to the set on screen means nothing else is left.
+    const itself = upcoming?.ex === from.ex && upcoming.set === from.set;
+    if (!upcoming || !next || !nextExercise || itself) return t('workout.run.afterEnd');
     if (upcoming.ex === from.ex)
       return t('workout.run.afterSet', { n: upcoming.set + 1, total: next.sets });
     // Alternating sets: the other exercise of the pair comes up, with its set number.
