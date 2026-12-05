@@ -28,6 +28,12 @@
   --on-accent: #1a0e07;
   --accent-soft: light-dark(#fce4d6, #2e1d14);
 
+  /* The two people of couple mode: fixed colours, always shown with name and initial */
+  --person-me: light-dark(#1d4fd8, #7ea6ff);
+  --on-person-me: light-dark(#ffffff, #0a1330);
+  --person-partner: light-dark(#b8420b, #ff9d5c);
+  --on-person-partner: light-dark(#ffffff, #2a1103);
+
   /* Done and improving */
   --good: light-dark(#12a47c, #3dd6a8);
   --good-ink: light-dark(#0a7a5c, #3dd6a8);

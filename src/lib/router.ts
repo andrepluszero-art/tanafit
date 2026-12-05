@@ -18,6 +18,7 @@ import { isIsoDate } from '@/engine';
  *   #/settings                  opened from the header, not a tab
  *   #/schede                    editor of the personal plan
  *   #/benvenuto?step=safety    first launch: age, safety questions, test (step: safety or test to redo)
+ *   #/benvenuto?persona=p2     the same first launch for the partner of couple mode
  */
 export const MUSCLE_MODES = ['overview', 'done', 'plan'] as const;
 export type MuscleMode = (typeof MUSCLE_MODES)[number];
@@ -35,7 +36,7 @@ export type Route =
   | { name: 'body' }
   | { name: 'settings' }
   | { name: 'schede' }
-  | { name: 'benvenuto'; step?: OnboardingStep };
+  | { name: 'benvenuto'; step?: OnboardingStep; person?: 'p2' };
 
 export type TabName = 'plan' | 'progress' | 'exercises' | 'body';
 
@@ -78,7 +79,10 @@ export function parseRoute(hash: string): Route {
       return { name };
     case 'benvenuto': {
       const step = oneOf(ONBOARDING_STEPS, params.get('step'));
-      return step ? { name, step } : { name };
+      const route: Route = { name };
+      if (step) route.step = step;
+      if (params.get('persona') === 'p2') route.person = 'p2';
+      return route;
     }
     case 'exercises': {
       const route: Route = { name: 'exercises' };
@@ -98,8 +102,13 @@ export function routeHref(route: Route): string {
     case 'session':
     case 'allenamento':
       return `#/${route.name}/${encodeURIComponent(route.sessionId)}`;
-    case 'benvenuto':
-      return route.step ? `#/benvenuto?step=${route.step}` : '#/benvenuto';
+    case 'benvenuto': {
+      const params = new URLSearchParams();
+      if (route.step) params.set('step', route.step);
+      if (route.person) params.set('persona', route.person);
+      const query = params.toString();
+      return query ? `#/benvenuto?${query}` : '#/benvenuto';
+    }
     case 'exercises': {
       const params = new URLSearchParams();
       if (route.mode) params.set('mode', route.mode);

@@ -1232,6 +1232,32 @@
       "body": "È passato un po' dall'ultimo. Rifarlo tiene il piano in linea con come stai adesso. Decidi tu.",
       "cta": "Rifai il test",
       "dismiss": "Non ora"
+    },
+    "partner": {
+      "welcome": {
+        "title": "Il primo avvio di {{name}}",
+        "intro": "Passa il telefono a {{name}}: qualche domanda su età e salute, poi un breve test. Gli attrezzi e i giorni sono quelli che hai già scelto."
+      },
+      "age": {
+        "title": "Quanti anni ha {{name}}?",
+        "label": "Età di {{name}}"
+      },
+      "minor": {
+        "title": "Con {{name}} serve un genitore",
+        "confirm": "Un genitore è con {{name}}"
+      },
+      "safety": {
+        "title": "Qualche domanda sulla salute di {{name}}"
+      },
+      "flagged": {
+        "title": "{{name}}: prima di iniziare, meglio parlarne con un medico",
+        "body": "È stata data una risposta sì ad almeno una domanda. Per ora TanaFit non crea il piano di {{name}} e non fa il test. Fermati se senti dolore, giramenti di testa o fiato corto. Quando il medico dà il via libera, rispondete di nuovo alle domande.",
+        "pair": "Finché le domande non sono rifatte, {{name}} non può allenarsi in coppia."
+      },
+      "toSettings": "Torna alle impostazioni",
+      "done": {
+        "levels": "I livelli di partenza di {{name}}"
+      }
     }
   },
   "levelNames": {
@@ -1249,5 +1275,62 @@
     "doneTitle": "Fatto!",
     "doneBody": "Bel lavoro: i muscoli ringraziano.",
     "back": "Torna al piano"
+  },
+  "person": {
+    "me": "Tu"
+  },
+  "pair": {
+    "title": "Allenarsi in due",
+    "intro": "Un'altra persona si allena con te, con il tuo stesso telefono.",
+    "add": "Aggiungi partner",
+    "nameLabel": "Come si chiama?",
+    "nameHint": "Fino a 30 caratteri.",
+    "nameMissing": "Scrivi un nome per continuare.",
+    "start": "Continua",
+    "rename": "Nome del partner",
+    "incomplete": "Il primo avvio di {{name}} non è finito: finché non lo si completa, niente allenamenti in coppia.",
+    "continue": "Continua il primo avvio",
+    "blocked": "{{name}} ha risposto sì a una domanda sulla salute: per ora non si allena in coppia. Prima ne parli con un medico, poi si rifanno le domande.",
+    "redo": "Rifai le domande",
+    "ready": "Tutto a posto: {{name}} può allenarsi in coppia.",
+    "days": "Giorni in coppia",
+    "daysHint": "Scegli i giorni in cui vi allenate insieme. Gli altri tuoi giorni restano da solo.",
+    "daysCount_one": "{{count}} giorno in coppia",
+    "daysCount_other": "{{count}} giorni in coppia",
+    "noDays": "Non hai ancora giorni di allenamento: sceglili prima in Programma.",
+    "progressNote": "{{name}} progredisce solo con le sessioni fatte in coppia.",
+    "remove": "Rimuovi partner",
+    "removeTitle": "Rimuovere {{name}}?",
+    "removeBody": "Puoi tenere i dati di {{name}} (test, livelli, storico) per riaggiungere questa persona più avanti, oppure cancellare tutto.",
+    "keep": "Rimuovi e tieni i dati",
+    "erase": "Rimuovi e cancella i dati",
+    "eraseTitle": "Cancellare i dati di {{name}}?",
+    "eraseBody": "Test, livelli, storico e allenamenti di {{name}} vengono eliminati da questo telefono. Non si può annullare.",
+    "eraseConfirm": "Sì, cancella i dati di {{name}}",
+    "removed": "{{name}} non si allena più in coppia con te. I suoi dati sono ancora su questo telefono.",
+    "reactivate": "Riattiva {{name}}",
+    "eraseOnly": "Cancella i dati di {{name}}",
+    "today": {
+      "title": "Oggi in coppia",
+      "start": "Inizia in coppia",
+      "solo": "Da solo oggi"
+    },
+    "select": {
+      "label": "Di chi sono i dati"
+    },
+    "view": {
+      "title": "Piano in coppia di {{name}}",
+      "intro": "Le sessioni che fate insieme, con le varianti e i pesi di {{name}}. Il calendario e gli attrezzi sono i tuoi.",
+      "empty": "{{name}} non ha ancora sessioni in coppia: scegli i giorni in coppia nelle impostazioni.",
+      "incomplete": "Il primo avvio di {{name}} non è finito: il piano in coppia compare dopo.",
+      "blocked": "{{name}} ha risposto sì a una domanda sulla salute: per ora non ha un piano in coppia.",
+      "settings": "Vai a Allenarsi in due",
+      "done": "Fatta",
+      "progressTitle": "Progressi di {{name}}",
+      "progressEmpty": "{{name}} non ha ancora sessioni in coppia da seguire."
+    },
+    "workout": {
+      "title": "Allenamento in coppia"
+    }
   }
 }

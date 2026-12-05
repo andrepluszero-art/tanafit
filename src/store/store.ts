@@ -275,6 +275,26 @@ export function reactivatePartner(): void {
   if (partner) setRegistry({ ...partner, active: true });
 }
 
+/** Renames the partner (in the registry and in their own data). */
+export function renamePartner(name: string): void {
+  const partner = useAppStore.getState().state.partner;
+  const clean = name.trim().slice(0, 30);
+  if (!partner || !clean) return;
+  applyPatchFor('p2', ({ state }) => ({ state: { ...state, name: clean } }));
+  setRegistry({ ...partner, name: clean });
+}
+
+/**
+ * Chooses the weekdays trained together. Only the owner's training days count: any other day is
+ * dropped.
+ */
+export function setPairDays(days: readonly number[], trainingDays: readonly number[]): void {
+  const partner = useAppStore.getState().state.partner;
+  if (!partner) return;
+  const pairDays = [...new Set(days)].filter((d) => trainingDays.includes(d)).sort((a, b) => a - b);
+  setRegistry({ ...partner, pairDays });
+}
+
 /** Deletes the partner and all of their data. */
 export function deletePartner(): void {
   const store = useAppStore.getState();

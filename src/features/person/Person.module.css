@@ -1,0 +1,69 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: 600;
+}
+
+.initial {
+  display: inline-grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.me {
+  background: var(--person-me);
+  color: var(--on-person-me);
+}
+
+.partner {
+  background: var(--person-partner);
+  color: var(--on-person-partner);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-m);
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.band-me {
+  background: var(--person-me);
+  color: var(--on-person-me);
+}
+
+.band-partner {
+  background: var(--person-partner);
+  color: var(--on-person-partner);
+}
+
+.bandInitial {
+  display: inline-grid;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+}
+
+.bandName {
+  overflow-wrap: anywhere;
+}

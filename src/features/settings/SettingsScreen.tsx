@@ -11,6 +11,7 @@ import { EquipmentPanel } from './EquipmentPanel';
 import { ExcludedPanel } from './ExcludedPanel';
 import { InfoPanel } from './InfoPanel';
 import { LoadScalePanel } from './LoadScalePanel';
+import { PairPanel } from './PairPanel';
 import { ProfilePanel } from './ProfilePanel';
 import { ResetPanel } from './ResetPanel';
 import { SchedulePanel } from './SchedulePanel';
@@ -30,6 +31,7 @@ export function SettingsScreen() {
       <ExcludedPanel />
       <SocialPanel />
       <WorkoutPanel />
+      <PairPanel />
       <BackupPanel />
       <ResetPanel />
       <InfoPanel />

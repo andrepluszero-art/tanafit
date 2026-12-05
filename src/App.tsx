@@ -4,8 +4,9 @@ import { AppShell } from '@/app/AppShell';
 import { LoadErrorScreen, LoadingScreen } from '@/app/StatusScreens';
 import { canPlan } from '@/engine';
 import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
+import { PersonProvider } from '@/features/person/PersonProvider';
 import { PlanScreen } from '@/features/plan/PlanScreen';
-import { navigate, type Route } from '@/lib/router';
+import { navigate, type OnboardingStep, type Route } from '@/lib/router';
 import { needsMinorAck, useAppStore } from '@/store';
 
 // The plan is the landing screen and ships in the main bundle; the other
@@ -39,6 +40,20 @@ const PlanEditorScreen = lazy(() =>
   import('@/features/editor/PlanEditorScreen').then((m) => ({ default: m.PlanEditorScreen })),
 );
 
+/** The first launch of the partner of couple mode; without an active partner there is nothing to set up. */
+function PartnerOnboarding({ step }: { step?: OnboardingStep }) {
+  const active = useAppStore((store) => !!store.partner && !!store.state.partner?.active);
+  useEffect(() => {
+    if (!active) navigate({ name: 'settings' }, { replace: true });
+  }, [active]);
+  if (!active) return null;
+  return (
+    <PersonProvider person="p2">
+      <OnboardingScreen requested={step} />
+    </PersonProvider>
+  );
+}
+
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'plan':
@@ -62,7 +77,11 @@ function Screen({ route }: { route: Route }) {
     case 'schede':
       return <PlanEditorScreen />;
     case 'benvenuto':
-      return <OnboardingScreen requested={route.step} />;
+      return route.person === 'p2' ? (
+        <PartnerOnboarding step={route.step} />
+      ) : (
+        <OnboardingScreen requested={route.step} />
+      );
   }
 }
 

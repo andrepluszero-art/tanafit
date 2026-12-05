@@ -17,6 +17,8 @@ describe('router', () => {
     { name: 'settings' },
     { name: 'benvenuto' },
     { name: 'benvenuto', step: 'test' },
+    { name: 'benvenuto', person: 'p2' },
+    { name: 'benvenuto', step: 'safety', person: 'p2' },
   ];
 
   it.each(routes)('round-trips $name through its href', (route) => {

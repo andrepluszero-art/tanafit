@@ -1232,6 +1232,32 @@
       "body": "It has been a while since your last one. Redoing it keeps the plan in line with how you are now. It is up to you.",
       "cta": "Redo the test",
       "dismiss": "Not now"
+    },
+    "partner": {
+      "welcome": {
+        "title": "{{name}}'s first launch",
+        "intro": "Hand the phone to {{name}}: a few questions about age and health, then a short test. The equipment and the days are the ones you already chose."
+      },
+      "age": {
+        "title": "How old is {{name}}?",
+        "label": "{{name}}'s age"
+      },
+      "minor": {
+        "title": "{{name}} needs a parent",
+        "confirm": "A parent is with {{name}}"
+      },
+      "safety": {
+        "title": "A few questions about {{name}}'s health"
+      },
+      "flagged": {
+        "title": "{{name}}: before starting, talk to a doctor",
+        "body": "At least one question was answered yes. For now TanaFit will not build {{name}}'s plan or run the test. Stop if you feel pain, dizziness or shortness of breath. When the doctor says it is fine, answer the questions again.",
+        "pair": "Until the questions are answered again, {{name}} cannot train together with you."
+      },
+      "toSettings": "Back to the settings",
+      "done": {
+        "levels": "{{name}}'s starting levels"
+      }
     }
   },
   "levelNames": {
@@ -1249,5 +1275,62 @@
     "doneTitle": "Done!",
     "doneBody": "Nice work. Your body says thanks.",
     "back": "Back to the plan"
+  },
+  "person": {
+    "me": "You"
+  },
+  "pair": {
+    "title": "Training together",
+    "intro": "Another person trains with you, on the same phone.",
+    "add": "Add a partner",
+    "nameLabel": "What is their name?",
+    "nameHint": "Up to 30 characters.",
+    "nameMissing": "Write a name to continue.",
+    "start": "Continue",
+    "rename": "Partner's name",
+    "incomplete": "{{name}}'s first launch is not finished: until it is, there are no pair workouts.",
+    "continue": "Continue the first launch",
+    "blocked": "{{name}} answered yes to a health question: for now no pair workouts. Talk to a doctor first, then answer the questions again.",
+    "redo": "Redo the questions",
+    "ready": "All set: {{name}} can train with you.",
+    "days": "Pair days",
+    "daysHint": "Choose the days you train together. Your other days stay solo.",
+    "daysCount_one": "{{count}} pair day",
+    "daysCount_other": "{{count}} pair days",
+    "noDays": "You have no training days yet: choose them first in Schedule.",
+    "progressNote": "{{name}} only progresses with the sessions done together.",
+    "remove": "Remove partner",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "You can keep {{name}}'s data (test, levels, history) to add them back later, or delete everything.",
+    "keep": "Remove and keep the data",
+    "erase": "Remove and delete the data",
+    "eraseTitle": "Delete {{name}}'s data?",
+    "eraseBody": "{{name}}'s test, levels, history and workouts are deleted from this phone. This cannot be undone.",
+    "eraseConfirm": "Yes, delete {{name}}'s data",
+    "removed": "{{name}} no longer trains with you. Their data is still on this phone.",
+    "reactivate": "Bring back {{name}}",
+    "eraseOnly": "Delete {{name}}'s data",
+    "today": {
+      "title": "Today together",
+      "start": "Start together",
+      "solo": "Solo today"
+    },
+    "select": {
+      "label": "Whose data"
+    },
+    "view": {
+      "title": "{{name}}'s pair plan",
+      "intro": "The sessions you do together, with {{name}}'s variants and weights. The calendar and the equipment are yours.",
+      "empty": "{{name}} has no pair sessions yet: choose the pair days in the settings.",
+      "incomplete": "{{name}}'s first launch is not finished: the pair plan appears afterwards.",
+      "blocked": "{{name}} answered yes to a health question: for now there is no pair plan.",
+      "settings": "Go to Training together",
+      "done": "Done",
+      "progressTitle": "{{name}}'s progress",
+      "progressEmpty": "{{name}} has no pair sessions to follow yet."
+    },
+    "workout": {
+      "title": "Pair workout"
+    }
   }
 }
