@@ -240,6 +240,8 @@ vede nulla di tutto questo.
     backup fatto quando non c'era un partner, il partner presente sul telefono viene cancellato
     (la schermata di conferma lo avvisa con il suo nome): prima di ripristinare, salva un backup nuovo. I backup vecchi, fatti prima della coppia, si
     importano ancora e non toccano il partner.
+    Il ripristino è "tutto o niente": se qualcosa va storto a metà, i dati di tutte e due le persone
+    restano com'erano e l'app dice che non è stato modificato nulla.
 15. **Se un allenamento in coppia resta a metà e continui da solo**: se riprendi o inizi da solo la
     stessa sessione, o la concludi da solo, l'allenamento aperto del partner non si cancella mai da
     solo. L'app chiede cosa farne: **Salvalo com'è** (le serie fatte finora restano e la sessione

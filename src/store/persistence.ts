@@ -41,7 +41,16 @@ export type Persistence = {
   restore(data: FullData): Promise<void>;
   /** Deletes everything. */
   clear(): Promise<void>;
+  /** What the rows live in (the database, the tables): people on the same one can be written together. */
+  readonly store: object;
+  /**
+   * Replaces the data of several people (null deletes a person's data) in ONE step: either all of
+   * it is replaced or nothing changes. People are named by id (`me`, `p2`).
+   */
+  replaceMany(entries: readonly PersonData[]): Promise<void>;
 };
+
+export type PersonData = { personId: string; data: FullData | null };
 
 /** Key of a history row within one person's data. */
 export type HistoryKey = [exerciseId: string, sessionId: string];
@@ -82,6 +91,39 @@ export function createDexiePersistence(db: TanafitDb, personId = DEFAULT_PERSON)
   const mine = { personId };
   const rows = <T>(items: readonly T[]): Row<T>[] => items.map((item) => ({ ...item, ...mine }));
   const ofPerson = <T, K>(table: Table<Row<T>, K>) => table.where('personId').equals(personId);
+
+  async function replaceMany(entries: readonly PersonData[]): Promise<void> {
+    // One transaction over every table: an error anywhere undoes all of it.
+    await db.transaction(
+      'rw',
+      db.state,
+      db.history,
+      db.setLogs,
+      db.photos,
+      db.workouts,
+      async () => {
+        for (const { personId: id, data } of entries) {
+          const of = <T, K>(table: Table<Row<T>, K>) => table.where('personId').equals(id);
+          const owned = <T>(items: readonly T[]): Row<T>[] =>
+            items.map((item) => ({ ...item, personId: id }));
+          await Promise.all([
+            of(db.history).delete(),
+            of(db.setLogs).delete(),
+            of(db.workouts).delete(),
+          ]);
+          if (!data) {
+            await Promise.all([db.state.delete(id), of(db.photos).delete()]);
+            continue;
+          }
+          await db.state.put({ id, data: data.state, updatedAt: Date.now() });
+          await db.history.bulkPut(owned(data.history));
+          await db.setLogs.bulkPut(owned(fromSetLogs(data.setLogs)));
+          await db.workouts.bulkPut(owned(data.workouts));
+          await db.photos.bulkPut(owned(data.photos));
+        }
+      },
+    );
+  }
 
   return {
     kind: 'indexeddb',
@@ -145,27 +187,12 @@ export function createDexiePersistence(db: TanafitDb, personId = DEFAULT_PERSON)
     },
 
     async restore(data) {
-      await db.transaction(
-        'rw',
-        db.state,
-        db.history,
-        db.setLogs,
-        db.photos,
-        db.workouts,
-        async () => {
-          await Promise.all([
-            ofPerson(db.history).delete(),
-            ofPerson(db.setLogs).delete(),
-            ofPerson(db.workouts).delete(),
-          ]);
-          await db.state.put({ id: personId, data: data.state, updatedAt: Date.now() });
-          await db.history.bulkPut(rows(data.history));
-          await db.setLogs.bulkPut(rows(fromSetLogs(data.setLogs)));
-          await db.workouts.bulkPut(rows(data.workouts));
-          await db.photos.bulkPut(rows(data.photos));
-        },
-      );
+      await replaceMany([{ personId, data }]);
     },
+
+    store: db,
+
+    replaceMany,
 
     async clear() {
       await db.transaction(
@@ -224,6 +251,40 @@ export function createMemoryPersistence(
   fromSetLogs(initial?.setLogs ?? {}).forEach(putSetLog);
   initial?.workouts?.forEach(putWorkout);
   initial?.photos?.forEach(putPhoto);
+
+  function replaceMany(entries: readonly PersonData[]): Promise<void> {
+    // Everything is applied or, on an error, put back as it was.
+    const before = Object.values(tables).map((table) => new Map<string, unknown>(table));
+    try {
+      for (const { personId: id, data } of entries) {
+        for (const table of [tables.history, tables.setLogs, tables.workouts]) {
+          for (const [key, row] of table) if (row.personId === id) table.delete(key);
+        }
+        if (!data) {
+          tables.state.delete(id);
+          for (const [key, row] of tables.photos)
+            if (row.personId === id) tables.photos.delete(key);
+          continue;
+        }
+        const owned = { personId: id };
+        const kk = (...parts: string[]) => [id, ...parts].join('|');
+        tables.state.set(id, data.state);
+        for (const e of data.history) tables.history.set(kk(...historyKey(e)), { ...e, ...owned });
+        for (const l of fromSetLogs(data.setLogs))
+          tables.setLogs.set(kk(l.sessionId), { ...l, ...owned });
+        for (const w of data.workouts) tables.workouts.set(kk(w.id), { ...w, ...owned });
+        for (const ph of data.photos) tables.photos.set(ph.id, { ...ph, ...owned });
+      }
+      return Promise.resolve();
+    } catch (error) {
+      Object.values(tables).forEach((table, n) => {
+        const map = table as Map<string, unknown>;
+        map.clear();
+        for (const [key, value] of before[n]!) map.set(key, value);
+      });
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
 
   return {
     kind: 'memory',
@@ -288,16 +349,12 @@ export function createMemoryPersistence(
     },
 
     restore(data) {
-      tables.state.set(personId, data.state);
-      dropMine(tables.history);
-      dropMine(tables.setLogs);
-      dropMine(tables.workouts);
-      data.history.forEach(putHistory);
-      fromSetLogs(data.setLogs).forEach(putSetLog);
-      data.workouts.forEach(putWorkout);
-      data.photos.forEach(putPhoto);
-      return Promise.resolve();
+      return replaceMany([{ personId, data }]);
     },
+
+    store: tables,
+
+    replaceMany,
 
     clear() {
       tables.state.delete(personId);

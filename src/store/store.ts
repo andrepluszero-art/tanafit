@@ -6,10 +6,12 @@ import { createSampleSnapshot, createSampleState } from './defaults';
 import { StateFormatError } from './migrations';
 import {
   createMemoryPersistence,
+  createMemoryTables,
   type FullData,
   type HistoryKey,
   historyKey,
   type Persistence,
+  type PersonData,
 } from './persistence';
 import type { Partner, WorkoutLog } from './schema';
 import type { Patch, Snapshot } from './types';
@@ -193,8 +195,9 @@ export async function initStore(options: {
       return;
     }
     console.warn('TanaFit cannot use IndexedDB, data is kept in memory only', error);
-    persistence = createMemoryPersistence();
-    partnerPersistence = createMemoryPersistence(undefined, 'p2');
+    const tables = createMemoryTables();
+    persistence = createMemoryPersistence(undefined, 'me', tables);
+    partnerPersistence = createMemoryPersistence(undefined, 'p2', tables);
     useAppStore.setState({
       ...createSampleSnapshot(options.today),
       partner: null,
@@ -336,9 +339,17 @@ export async function flushStore(): Promise<void> {
  */
 export async function restoreData(data: FullData, partner?: FullData | null): Promise<void> {
   await flushStore();
-  await persistence.restore(data);
-  if (partner) await partnerPersistence.restore(partner);
-  else if (partner === null) await partnerPersistence.clear();
+  // One step for both people: either everything is replaced or nothing changes. The in-memory
+  // store follows only once the storage has committed.
+  const entries: PersonData[] = [{ personId: 'me', data }];
+  if (partner !== undefined) entries.push({ personId: 'p2', data: partner });
+  if (entries.length === 1 || persistence.store === partnerPersistence.store) {
+    await persistence.replaceMany(entries);
+  } else {
+    // Two separate memory stores (tests): the owner's first, then the partner's.
+    await persistence.replaceMany([entries[0]!]);
+    await partnerPersistence.replaceMany([entries[1]!]);
+  }
   useAppStore.setState({
     state: data.state,
     history: data.history,
