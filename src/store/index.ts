@@ -1,4 +1,10 @@
-export { type Actions, actions, actionsFor, discardPartnerWorkout } from './actions';
+export {
+  type Actions,
+  actions,
+  actionsFor,
+  discardPartnerWorkout,
+  reactivatePartner,
+} from './actions';
 export {
   BACKUP_FORMAT,
   BackupError,
@@ -27,7 +33,6 @@ export {
   getPersistence,
   initStore,
   type Person,
-  reactivatePartner,
   renamePartner,
   resetAllData,
   restoreData,

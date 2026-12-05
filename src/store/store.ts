@@ -275,8 +275,8 @@ export function deactivatePartner(): void {
   if (partner) setRegistry({ ...partner, active: false });
 }
 
-/** Brings back a partner that was switched off. */
-export function reactivatePartner(): void {
+/** Switches a partner that was off back on, as it is (see `reactivatePartner` in the actions). */
+export function activatePartner(): void {
   const partner = useAppStore.getState().state.partner;
   if (partner) setRegistry({ ...partner, active: true });
 }

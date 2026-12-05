@@ -1,6 +1,6 @@
-import type { IsoDate } from '@/engine';
+import { type IsoDate, toIsoDate } from '@/engine';
 
-import { applyPatchFor, type Person, useAppStore } from './store';
+import { activatePartner, applyPatchFor, type Person, useAppStore } from './store';
 import * as body from './transforms/body';
 import * as exercises from './transforms/exercises';
 import * as onboarding from './transforms/onboarding';
@@ -107,6 +107,20 @@ export function discardPartnerWorkout(sessionId: IsoDate): void {
   const open = partner?.state.active;
   if (open?.kind === 'strength' && open.sessionId === sessionId)
     actionsFor('p2').discardWorkout(sessionId);
+}
+
+/**
+ * Brings back a partner that was switched off. When the owner started a new block meanwhile, the
+ * partner's data is a block behind: their next-block transition runs first (capacities carried over,
+ * edits and shifts cleared, as for an active partner) and their block catches up with the owner's.
+ */
+export function reactivatePartner(): void {
+  const { partner, state } = useAppStore.getState();
+  if (partner && state.partner && !state.partner.active && partner.state.block < state.block) {
+    const next = sessions.startNextBlock(partner, toIsoDate(new Date())).state;
+    if (next) applyPatchFor('p2', () => ({ state: { ...next, block: state.block } }));
+  }
+  activatePartner();
 }
 
 /** The actions of the owner of the phone. */

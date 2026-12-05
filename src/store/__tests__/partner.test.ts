@@ -4,7 +4,7 @@ import { zoneOf } from '@/data';
 import { hasEquipment, levelsAt, weekday } from '@/engine';
 import { createIntermediateSnapshot } from '@/test/intermediateSample';
 
-import { actions, actionsFor } from '../actions';
+import { actions, actionsFor, reactivatePartner } from '../actions';
 import { createBackup, parseBackup, restoreBackup } from '../backup';
 import { CATALOG } from '../catalog';
 import { derivePlan, engineState } from '../derived';
@@ -18,7 +18,6 @@ import {
   deletePartner,
   flushStore,
   initStore,
-  reactivatePartner,
   resetAllData,
   setViewed,
   useAppStore,
@@ -124,6 +123,47 @@ describe('partner registry', () => {
     expect(partnerOf().state.skipped).toEqual({ '2026-10-19': true });
     setViewed('p2');
     expect(get().viewed).toBe('p2');
+  });
+
+  it('catches up with a block the owner started while the partner was switched off', () => {
+    setUpPartner();
+    const id = '2026-10-19';
+    actionsFor('p2').logSet(
+      id,
+      derivePlan(partnerOf().state).plan.sessions[0]!.items[0]!.exerciseId,
+      0,
+      6,
+    );
+    actionsFor('p2').editPrescription(
+      derivePlan(partnerOf().state).plan.sessions[0]!.items[0]!.exerciseId,
+      id,
+      { weight: 5, reps: 8 },
+    );
+    applyPatchFor('p2', ({ state }) => ({
+      state: { ...state, shifts: [{ at: id, days: 1 }], loadScale: 0.9 },
+    }));
+    deactivatePartner();
+    actions.startNextBlock(today);
+    expect(get().state.block).toBe(2);
+    expect(partnerOf().state.block).toBe(1); // untouched while switched off
+
+    reactivatePartner();
+    const theirs = partnerOf().state;
+    expect(theirs.block).toBe(2);
+    expect(theirs.overrides).toEqual({});
+    expect(theirs.shifts).toEqual([]);
+    expect(theirs.loadScale).toBe(1);
+    expect(Object.keys(theirs.carried).length).toBeGreaterThan(0);
+    expect(get().state.partner?.active).toBe(true);
+  });
+
+  it('reactivates a partner who is not behind without touching their data', () => {
+    setUpPartner();
+    applyPatchFor('p2', ({ state }) => ({ state: { ...state, loadScale: 0.9 } }));
+    deactivatePartner();
+    reactivatePartner();
+    expect(partnerOf().state.loadScale).toBe(0.9);
+    expect(partnerOf().state.block).toBe(1);
   });
 
   it('deletes the partner and every row of theirs, leaving the owner alone', async () => {
