@@ -18,6 +18,7 @@ export * from './plates';
 export * from './progress';
 export * from './setFeedback';
 export * from './stretching';
+export * from './supersets';
 export * from './swap';
 export type * from './types';
 export * from './volume';

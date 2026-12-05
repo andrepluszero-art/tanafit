@@ -1,0 +1,191 @@
+import { describe, expect, it } from 'vitest';
+
+import { requireExercise, zoneOf } from '@/data';
+
+import { TIMING } from '../constants';
+import { buildPlan, repRange, restSeconds, setSeconds } from '../plan';
+import {
+  alternatingSeconds,
+  pairBlocks,
+  restAfterSet,
+  returnWait,
+  staysStraight,
+} from '../supersets';
+import type { EngineInput, PlanItem, TemplatePlan } from '../types';
+import { andreaInput, catalog, levelsOf, makeInput, scenarios } from './helpers';
+
+/** The pairs of a list of items: the items sharing a `group`. */
+function pairsOf(items: readonly { group?: string }[]) {
+  const groups = new Map<string, number[]>();
+  items.forEach((item, i) => {
+    if (item.group) groups.set(item.group, [...(groups.get(item.group) ?? []), i]);
+  });
+  return [...groups.values()];
+}
+
+const inputs: [string, EngineInput][] = [
+  ...scenarios.map(({ name, input }): [string, EngineInput] => [name, input]),
+  ['reference (3 days, dumbbells 3-10 kg, bar)', andreaInput([])],
+  ['teen', makeInput({ profile: { ...makeInput().profile, age: 15 } })],
+  ['child', makeInput({ profile: { ...makeInput().profile, age: 12 } })],
+  ['level 0', makeInput({ profile: { ...makeInput().profile, levels: levelsOf('beginner') } })],
+  [
+    'strength',
+    makeInput({
+      profile: { ...makeInput().profile, goal: 'strength' },
+      equipment: { db: true, bench: true, bb: true, rack: true, bar: true },
+    }),
+  ],
+];
+
+const templatesOf = (input: EngineInput): [string, TemplatePlan][] =>
+  Object.entries<TemplatePlan | undefined>(buildPlan(input, catalog).templates).flatMap(
+    ([id, t]) => (t ? [[id, t] as [string, TemplatePlan]] : []),
+  );
+
+describe('alternating sets in the plan', () => {
+  it('pairs exist in the reference plan', () => {
+    const plan = buildPlan(andreaInput([]), catalog);
+    const groups = Object.values(plan.templates).map((t) => pairsOf(t.items).length);
+    expect(groups.every((n) => n >= 2)).toBe(true);
+  });
+
+  it.each(inputs)('%s: no pair shares a muscle, the two are next to each other', (_, input) => {
+    for (const [, template] of templatesOf(input)) {
+      for (const [first, second, ...more] of pairsOf(template.items)) {
+        expect(more).toEqual([]);
+        const a = template.items[first!] as PlanItem;
+        const b = template.items[second!] as PlanItem;
+        expect(second).toBe(first! + 1);
+        expect(a.group).toBe(a.key);
+        const [x, y] = [requireExercise(a.exerciseId), requireExercise(b.exerciseId)];
+        expect(x.primary.filter((m) => y.primary.includes(m))).toEqual([]);
+        expect(x.primary.filter((m) => y.secondary.includes(m))).toEqual([]);
+        expect(y.primary.filter((m) => x.secondary.includes(m))).toEqual([]);
+      }
+    }
+  });
+
+  it('a strength plan keeps the heavy weighted compounds straight', () => {
+    const input = inputs.find(([name]) => name === 'strength')![1];
+    let heavy = 0;
+    for (const [, template] of templatesOf(input))
+      for (const item of template.items) {
+        const e = requireExercise(item.exerciseId);
+        if (e.type === 'weighted' && e.compound) {
+          heavy++;
+          expect(item.group).toBeUndefined();
+        }
+      }
+    expect(heavy).toBeGreaterThan(0);
+  });
+
+  it('the other goals alternate heavy compounds too', () => {
+    const e = requireExercise('Goblet_Squat');
+    expect(staysStraight(e, 'strength')).toBe(true);
+    expect(staysStraight(e, 'hypertrophy')).toBe(false);
+  });
+
+  it('a custom plan stays in the order the user chose', () => {
+    const input = makeInput({
+      planMode: 'custom',
+      customPlan: [
+        {
+          weekday: 0,
+          name: 'A',
+          items: [
+            { exerciseId: 'Goblet_Squat', sets: 3, repsMin: 8, repsMax: 12, rest: 90 },
+            { exerciseId: 'Dumbbell_Bench_Press', sets: 3, repsMin: 8, repsMax: 12, rest: 90 },
+          ],
+        },
+      ],
+    });
+    for (const [, template] of templatesOf(input))
+      expect(template.items.every((i) => i.group === undefined)).toBe(true);
+  });
+
+  it.each(inputs)('%s: stays inside the time and the set limits of before', (_, input) => {
+    for (const [, template] of templatesOf(input)) {
+      expect(template.minutes).toBeLessThanOrEqual(input.schedule.minutes + 1);
+      for (const item of template.items) {
+        const level = input.profile.levels[zoneOf(requireExercise(item.exerciseId))];
+        expect(item.sets).toBeGreaterThanOrEqual(level === 0 ? 1 : 2);
+        expect(item.sets).toBeLessThanOrEqual(level <= 1 ? 2 : 4);
+      }
+    }
+  });
+
+  it('under 14 nothing weighted, in pairs or not', () => {
+    const input = inputs.find(([name]) => name === 'child')![1];
+    for (const [, template] of templatesOf(input))
+      for (const item of template.items)
+        expect(requireExercise(item.exerciseId).type).not.toBe('weighted');
+  });
+
+  it('every muscle rests at least the planned rest in every pair', () => {
+    for (const [, input] of inputs)
+      for (const [, template] of templatesOf(input))
+        for (const [first, second] of pairsOf(template.items)) {
+          const side = (i: number) => {
+            const item = template.items[i] as PlanItem;
+            const e = requireExercise(item.exerciseId);
+            return {
+              sets: item.sets,
+              setSeconds: setSeconds(e, repRange(e, input.profile.goal).target),
+              rest: restSeconds(e, input.profile.goal),
+            };
+          };
+          const [a, b] = [side(first!), side(second!)];
+          const wait = returnWait(a, b);
+          expect(restAfterSet(0, a, b, true)).toBe(TIMING.supersetSwitch);
+          expect(restAfterSet(1, a, b, true)).toBe(wait);
+          // First exercise: switch, second set, wait. Second: wait, first set, switch.
+          expect(TIMING.supersetSwitch + b.setSeconds + wait).toBeGreaterThanOrEqual(a.rest);
+          expect(wait + a.setSeconds + TIMING.supersetSwitch).toBeGreaterThanOrEqual(b.rest);
+        }
+  });
+});
+
+describe('pairBlocks', () => {
+  const ex = (id: string) => requireExercise(id);
+
+  it('pairs push with pull and leaves the leftover alone', () => {
+    const list = [ex('Dumbbell_Floor_Press'), ex('One-Arm_Dumbbell_Row'), ex('Plank')];
+    const blocks = pairBlocks(list, 'hypertrophy');
+    expect(blocks[0]).toEqual([0, 1]);
+    expect(blocks.flat().sort()).toEqual([0, 1, 2]);
+  });
+
+  it('does not pair two exercises of the same muscle', () => {
+    const list = [ex('Dumbbell_Floor_Press'), ex('Arnold_Dumbbell_Press')];
+    expect(pairBlocks(list, 'hypertrophy')).toEqual([[0], [1]]);
+  });
+
+  it('is empty for an empty session', () => {
+    expect(pairBlocks([], 'hypertrophy')).toEqual([]);
+  });
+});
+
+describe('alternatingSeconds', () => {
+  const a = { sets: 3, setSeconds: 40, rest: 90 };
+  const b = { sets: 3, setSeconds: 40, rest: 60 };
+  const straight = (x: typeof a) => x.sets * x.setSeconds + (x.sets - 1) * x.rest;
+
+  it('is shorter than the same sets in a row', () => {
+    expect(alternatingSeconds(a, b)).toBeLessThan(straight(a) + straight(b));
+  });
+
+  it('with different sets the one with more goes on with its normal rest', () => {
+    const longer = alternatingSeconds({ ...a, sets: 4 }, b);
+    expect(longer).toBeGreaterThan(alternatingSeconds(a, b));
+  });
+
+  it('nothing to do without sets', () => {
+    expect(alternatingSeconds({ ...a, sets: 0 }, b)).toBe(0);
+  });
+
+  it('after a set whose mate has no sets left the rest is the normal one', () => {
+    expect(restAfterSet(0, a, b, false)).toBe(90);
+    expect(restAfterSet(1, a, b, false)).toBe(60);
+  });
+});

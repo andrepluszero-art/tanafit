@@ -59,15 +59,15 @@ describe('Workout voice', () => {
   it('announces set, rest and next set in order, cutting off the previous one', () => {
     installSpeech();
     begin();
-    expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 3. 6 reps.']);
+    expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 4. 6 reps.']);
     click('All done (6)');
-    expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 3. 6 reps.', 'Rest 105 seconds']);
+    expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 4. 6 reps.', 'Rest 105 seconds']);
     advance(95);
     expect(said().slice(2)).toEqual(['10 seconds']);
     advance(9);
     expect(said().slice(3)).toEqual(['3', '2', '1']);
     advance(1);
-    expect(said().at(-1)).toBe('Dumbbell Goblet Squat. Set 2 of 3. 6 reps.');
+    expect(said().at(-1)).toBe('Dumbbell Goblet Squat. Set 2 of 4. 6 reps.');
     // every announcement cuts off the previous one
     expect(events.filter((e) => e === 'cancel')).toHaveLength(said().length);
     expect(events.at(-2)).toBe('cancel');

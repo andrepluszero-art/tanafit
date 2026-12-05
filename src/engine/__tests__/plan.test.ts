@@ -20,7 +20,13 @@ import { ALL_EQUIPMENT, andreaInput, catalog, levelsOf, makeInput, scenarios } f
 
 type GoldenPlan = {
   split: string[];
-  templates: Record<string, [minutes: number, items: [string, string, string, number][]]>;
+  templates: Record<
+    string,
+    [
+      minutes: number,
+      items: ([string, string, string, number] | [string, string, string, number, string])[],
+    ]
+  >;
   sessions: unknown[];
 };
 const golden = JSON.parse(planGoldenJson) as Record<string, GoldenPlan>;
@@ -32,7 +38,14 @@ function encode(plan: Plan): GoldenPlan {
     templates: Object.fromEntries(
       Object.entries(plan.templates).map(([id, t]) => [
         id,
-        [t.minutes, t.items.map((i) => [i.key, i.pattern, i.exerciseId, i.sets])],
+        [
+          t.minutes,
+          t.items.map((i) =>
+            i.group
+              ? [i.key, i.pattern, i.exerciseId, i.sets, i.group]
+              : [i.key, i.pattern, i.exerciseId, i.sets],
+          ),
+        ],
       ]),
     ),
     sessions: plan.sessions.map((s) => [
@@ -230,8 +243,8 @@ describe('buildPlan: calendar and block structure', () => {
     const plan = buildPlan(makeInput(), catalog);
     const normal = plan.sessions.find((s) => s.week === 0 && s.template === 'FA');
     const deload = plan.sessions.find((s) => s.week === 3 && s.template === 'FA');
-    expect(normal?.items.map((i) => i.sets)).toEqual([3, 2, 3, 2, 2, 2]);
-    expect(deload?.items.map((i) => i.sets)).toEqual([2, 2, 2, 2, 2, 2]);
+    expect(normal?.items.map((i) => i.sets)).toEqual([4, 2, 4, 3, 3, 3]);
+    expect(deload?.items.map((i) => i.sets)).toEqual([3, 2, 3, 2, 2, 2]);
   });
 
   it('keeps session ids stable when sessions are shifted', () => {

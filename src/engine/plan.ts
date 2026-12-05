@@ -26,6 +26,7 @@ import { addDays, weekday } from './dates';
 import { hasEquipment } from './equipment';
 import { canPlan, levelsAt, testedExercise } from './fitnessTest';
 import { warmCoolSeconds } from './stretching';
+import { alternatingSeconds, pairBlocks } from './supersets';
 import type {
   AutoTemplateId,
   Catalog,
@@ -291,6 +292,33 @@ export function fillTemplate(
   return picks;
 }
 
+/**
+ * The blocks of the exercises that have sets, as indexes of `exercises`: two in alternation or one
+ * in a row. With `groups` (the planned pairs) those are kept; without, they are worked out.
+ */
+function blocksOf(
+  exercises: readonly Exercise[],
+  sets: readonly number[],
+  goal: Goal,
+  groups?: readonly (string | undefined)[],
+): number[][] {
+  const active = exercises.map((_, i) => i).filter((i) => (sets[i] ?? 0) > 0);
+  if (!groups) {
+    return pairBlocks(
+      active.map((i) => exercises[i]!),
+      goal,
+    ).map((block) => block.map((k) => active[k]!));
+  }
+  const blocks: number[][] = [];
+  for (const i of active) {
+    const group = groups[i];
+    const mate = group === undefined ? undefined : blocks.find((b) => groups[b[0]!] === group);
+    if (mate?.length === 1) mate.push(i);
+    else blocks.push([i]);
+  }
+  return blocks;
+}
+
 /** Estimated duration of a session in seconds: warm-up and cool-down, sets, rests, transitions. */
 function sessionSeconds(
   exercises: readonly Exercise[],
@@ -298,17 +326,30 @@ function sessionSeconds(
   goal: Goal,
   teen: boolean,
   budgetMinutes: number,
+  groups?: readonly (string | undefined)[],
 ): number {
   const firstHeavy = exercises.findIndex((e) => e.type === 'weighted' && e.compound);
   const { warmUp, coolDown } = warmCoolSeconds(budgetMinutes);
   let seconds = warmUp + coolDown;
-  exercises.forEach((exercise, i) => {
-    const n = sets[i] ?? 0;
-    if (n === 0) return;
-    const perSet = setSeconds(exercise, repRange(exercise, goal, teen).target);
-    seconds += n * perSet + (n - 1) * restSeconds(exercise, goal) + TIMING.transition;
-    if (i === firstHeavy) seconds += TIMING.rampUp;
-  });
+  const side = (i: number) => {
+    const exercise = exercises[i]!;
+    return {
+      sets: sets[i] ?? 0,
+      setSeconds: setSeconds(exercise, repRange(exercise, goal, teen).target),
+      rest: restSeconds(exercise, goal),
+    };
+  };
+  for (const block of blocksOf(exercises, sets, goal, groups)) {
+    const [first, second] = block as [number, number | undefined];
+    const a = side(first);
+    if (second === undefined) {
+      seconds += a.sets * a.setSeconds + (a.sets - 1) * a.rest + TIMING.transition;
+    } else {
+      // Alternating sets: the rests overlap; each exercise still needs its own set-up.
+      seconds += alternatingSeconds(a, side(second)) + 2 * TIMING.transition;
+    }
+    if (block.includes(firstHeavy)) seconds += TIMING.rampUp;
+  }
   return seconds;
 }
 
@@ -391,12 +432,15 @@ export function fitToTime(
     }
   }
 
-  return {
-    items: picks
-      .map((pick, i) => ({ ...pick, sets: sets[i] ?? 0 }))
-      .filter((item) => item.sets > 0),
-    minutes: Math.round(cost() / 60),
-  };
+  // Pairs in alternation sit next to each other; both carry the key of the first one as `group`.
+  const items = blocksOf(exercises, sets, goal).flatMap((block) =>
+    block.map((i) => {
+      const pick = picks[i]!;
+      const group = block.length === 2 ? picks[block[0]!]!.key : undefined;
+      return { ...pick, sets: sets[i] ?? 0, ...(group && { group }) };
+    }),
+  );
+  return { items, minutes: Math.round(cost() / 60) };
 }
 
 /**
@@ -442,13 +486,14 @@ export function balancePull(
   );
   const total = (zone: 'push' | 'pull') =>
     rows.reduce((sum, r) => sum + (r.zone === zone ? r.item.sets * r.times : 0), 0);
-  const seconds = (items: readonly { exerciseId: string; sets: number }[]) =>
+  const seconds = (items: readonly { exerciseId: string; sets: number; group?: string }[]) =>
     sessionSeconds(
       items.map((i) => exerciseOf(i.exerciseId)),
       items.map((i) => i.sets),
       goal,
       teen,
       input.schedule.minutes,
+      items.map((i) => i.group),
     );
   const fits = (row: (typeof rows)[number]) => {
     row.item.sets++;

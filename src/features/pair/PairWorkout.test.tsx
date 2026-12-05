@@ -20,8 +20,8 @@ import { pairSlots, turnsOf } from './turns';
 vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
 
 // Wednesday 2026-10-14. Andrea (intermediate) and Giulia (beginner) share the session of the day:
-//   slot 0  Andrea 3 sets, Giulia 2   slot 1-3  2 sets each   slot 4  Andrea 3, Giulia 2
-//   slot 5  only Andrea (2 sets, timed). Rest after a set: 105 s (70 s for slots 2 and 5).
+//   slot 0  Andrea 4 sets, Giulia 2   slot 1-3  Andrea 3, Giulia 2   slot 4  Andrea 4, Giulia 2
+//   slot 5  only Andrea (3 sets, timed). Rest after a set: 105 s (70 s for slots 2 and 5).
 const ID = '2026-10-14';
 const get = () => useAppStore.getState();
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
@@ -186,14 +186,14 @@ describe('PairWorkoutScreen: turns', () => {
     begin();
     expect(within(band()).getByText('Andrea')).toBeVisible();
     expect(within(band()).getByText('A')).toBeVisible();
-    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Set 1 of 4')).toBeVisible();
     expect(screen.getByText('Next: Giulia, set 1 of 2')).toBeVisible();
 
     doSet();
     expect(within(band()).getByText('Giulia')).toBeVisible();
     expect(within(band()).getByText('G')).toBeVisible();
     expect(screen.getByText('Set 1 of 2')).toBeVisible();
-    expect(screen.getByText('Next: Andrea, set 2 of 3')).toBeVisible();
+    expect(screen.getByText('Next: Andrea, set 2 of 4')).toBeVisible();
   });
 
   it('logs each set for the person whose turn it is', () => {
@@ -217,10 +217,10 @@ describe('PairWorkoutScreen: turns', () => {
     const timer = screen.getByRole('timer');
     expect(within(band()).getByText('Andrea')).toBeVisible();
     expect(within(timer).getByText('1:45')).toBeVisible();
-    expect(within(timer).getByText('Next: Andrea, set 2 of 3')).toBeVisible();
+    expect(within(timer).getByText('Next: Andrea, set 2 of 4')).toBeVisible();
     advance(105);
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+    expect(screen.getByText('Set 2 of 4')).toBeVisible();
   });
 
   it('counts the other set as rest: no timer when enough time went by', () => {
@@ -240,11 +240,15 @@ describe('PairWorkoutScreen: turns', () => {
         advance(105);
       }
     }
-    // Giulia has done her 2 sets of the exercise: Andrea's third set is alone
+    // Giulia has done her 2 sets of the exercise: Andrea's last two sets are alone
     expect(count('p2')).toBe(2);
-    expect(screen.getByText('Set 3 of 3')).toBeVisible();
+    expect(screen.getByText('Set 3 of 4')).toBeVisible();
     expect(within(band()).getByText('Andrea')).toBeVisible();
     expect(screen.getByText(/^Next: Andrea, /)).toBeVisible();
+    doSet();
+    expect(within(screen.getByRole('timer')).getByText('1:45')).toBeVisible();
+    advance(105);
+    expect(screen.getByText('Set 4 of 4')).toBeVisible();
     doSet();
     // the full rest of Andrea's last set, then the next exercise: Andrea is first again
     expect(within(screen.getByRole('timer')).getByText('1:45')).toBeVisible();
@@ -254,16 +258,19 @@ describe('PairWorkoutScreen: turns', () => {
   });
 
   it('does a slot only the owner has alone, with the normal rest, and ends the workout', () => {
-    logAllBut(2);
+    logAllBut(3);
     begin();
     expect(screen.getByText('Exercise 6 of 6', { selector: 'span' })).toBeVisible();
     expect(within(band()).getByText('Andrea')).toBeVisible();
-    expect(screen.getByText('Set 1 of 2')).toBeVisible();
-    expect(screen.getByText('Next: Andrea, set 2 of 2')).toBeVisible();
+    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Next: Andrea, set 2 of 3')).toBeVisible();
     doSet();
     expect(within(screen.getByRole('timer')).getByText('1:10')).toBeVisible();
     advance(70);
-    expect(screen.getByText('Set 2 of 2')).toBeVisible();
+    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+    doSet();
+    advance(70);
+    expect(screen.getByText('Set 3 of 3')).toBeVisible();
     expect(screen.getByText('Next: end of the workout')).toBeVisible();
     doSet();
     expect(screen.getByRole('heading', { name: /^Done together! \d+ min$/ })).toBeVisible();
@@ -342,7 +349,7 @@ describe('PairWorkoutScreen: voice', () => {
   it('announces each turn with the name, and the usual cues', () => {
     installSpeech();
     begin();
-    expect(said()).toContainEqual(expect.stringContaining("Andrea's turn, set 1 of 3."));
+    expect(said()).toContainEqual(expect.stringContaining("Andrea's turn, set 1 of 4."));
     expect(said().at(-1)).toMatch(/reps\./);
     doSet();
     expect(said()).toContainEqual(expect.stringContaining("Giulia's turn, set 1 of 2."));
@@ -368,9 +375,9 @@ describe('PairWorkoutScreen: resume', () => {
     first.unmount();
     render(<PairWorkoutScreen sessionId={ID} />);
     expect(screen.getByRole('heading', { name: 'Workout in progress' })).toBeVisible();
-    expect(screen.getByText(/Pick up from: Andrea, .*, set 2 of 3\./)).toBeVisible();
+    expect(screen.getByText(/Pick up from: Andrea, .*, set 2 of 4\./)).toBeVisible();
     click('Resume');
-    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+    expect(screen.getByText('Set 2 of 4')).toBeVisible();
   });
 
   it('does not start when the owner is in another workout', () => {
@@ -397,7 +404,7 @@ describe('PairWorkoutScreen: end', () => {
     expect(minutesInTitle()).toBeLessThanOrEqual(45);
     const andrea = screen.getByRole('region', { name: 'Andrea' });
     const giulia = screen.getByRole('region', { name: 'Giulia' });
-    expect(within(andrea).getByText('14 of 14 sets')).toBeVisible();
+    expect(within(andrea).getByText('20 of 20 sets')).toBeVisible();
     expect(within(giulia).getByText('10 of 10 sets')).toBeVisible();
     expect(within(giulia).getByText('G')).toBeVisible();
     expect(screen.getByText('Saved in both histories')).toBeVisible();

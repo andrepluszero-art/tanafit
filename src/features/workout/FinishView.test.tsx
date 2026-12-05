@@ -6,7 +6,7 @@ import { actions, derivePlan, plannedTarget, useAppStore } from '@/store';
 
 import { FinishView } from './FinishView';
 
-// The sample plan starts on Monday 2026-10-19 with "Full body A" (14 sets, 6 exercises).
+// The sample plan starts on Monday 2026-10-19 with "Full body A" (19 sets, 6 exercises).
 const FIRST = '2026-10-19';
 const MIN = 60_000;
 const state = () => useAppStore.getState().state;
@@ -102,7 +102,7 @@ describe('FinishView', () => {
   it('summarises the duration and the sets done out of the planned ones', () => {
     const startedAt = workoutDone(40);
     render(<FinishView session={session()} startedAt={startedAt} />);
-    expect(screen.getByText('40 min · 14 of 14 sets')).toBeVisible();
+    expect(screen.getByText('40 min · 19 of 19 sets')).toBeVisible();
   });
 
   it('counts the sets not done against the planned ones', () => {
@@ -110,7 +110,7 @@ describe('FinishView', () => {
     const first = session().items[0]!;
     actions.logSet(FIRST, first.exerciseId, 0, null, []);
     render(<FinishView session={session()} startedAt={startedAt} />);
-    expect(screen.getByText('40 min · 13 of 14 sets')).toBeVisible();
+    expect(screen.getByText('40 min · 18 of 19 sets')).toBeVisible();
   });
 
   it('keeps the message for the den short: only the minutes', () => {

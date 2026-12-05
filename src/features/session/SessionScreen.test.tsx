@@ -20,10 +20,10 @@ describe('SessionScreen: overview', () => {
   it('introduces the session and explains the prescribed effort', () => {
     render(<SessionScreen sessionId={FIRST} />);
     expect(screen.getByRole('heading', { level: 1, name: 'Full body A' })).toBeInTheDocument();
-    expect(screen.getByText('Set 1 of 14')).toBeInTheDocument();
+    expect(screen.getByText('Set 1 of 19')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Week 1 · Easy start · 14 working sets · Squat & chest press focus · Mon, Oct 19 · about 43 min',
+        'Week 1 · Easy start · 19 working sets · Squat & chest press focus · Mon, Oct 19 · about 43 min',
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('3 reps in reserve.')).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe('SessionScreen: overview', () => {
 
   it('explains a deload session differently', () => {
     render(<SessionScreen sessionId="2026-11-09" />);
-    expect(screen.getByText(/^Week 4 · Light week · 12 working sets/)).toBeInTheDocument();
+    expect(screen.getByText(/^Week 4 · Light week · 14 working sets/)).toBeInTheDocument();
     expect(screen.getByText('Light week.')).toBeInTheDocument();
     expect(screen.getByText(/about 90% of the calculated weight/)).toBeInTheDocument();
   });
@@ -54,7 +54,7 @@ describe('SessionScreen: exercise card', () => {
     expect(squat).toHaveTextContent('01 · compound');
     expect(squat).toHaveTextContent('quads · calves, glutes, hamstrings · one dumbbell');
     // First appearance: the lightest dumbbell at the range minimum.
-    expect(squat).toHaveTextContent('3 × 6');
+    expect(squat).toHaveTextContent('4 × 6');
     expect(squat).toHaveTextContent('2 kg');
     expect(squat).toHaveTextContent('The photos show a kettlebell and you have a dumbbell');
     expect(squat).toHaveTextContent('Rest 1:45');
@@ -77,7 +77,7 @@ describe('SessionScreen: exercise card', () => {
     render(<SessionScreen sessionId={FIRST} />);
     const plank = card('Plank');
     expect(plank).toHaveTextContent('06 · isolation');
-    expect(plank).toHaveTextContent('2 × 30 s');
+    expect(plank).toHaveTextContent('3 × 30 s');
     expect(plank).toHaveTextContent('limit ≈38 s');
     expect(within(plank).queryByLabelText(/Weight/)).not.toBeInTheDocument();
     expect(within(plank).getByLabelText('Seconds')).toHaveValue('30');
@@ -161,7 +161,7 @@ describe('SessionScreen: edits', () => {
     await userEvent.clear(reps);
     await userEvent.type(reps, '10{Enter}');
     expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ weight: 20, reps: 10 });
-    expect(squat).toHaveTextContent('3 × 10');
+    expect(squat).toHaveTextContent('4 × 10');
     // Above the baseline, so the estimate waits for the "2 per 2" rule.
     expect(squat).toHaveTextContent('≈1RM 20 kg');
   });
@@ -173,7 +173,7 @@ describe('SessionScreen: edits', () => {
     await userEvent.click(within(squat).getByRole('button', { name: 'Restore the calculation' }));
 
     expect(state().overrides).toEqual({});
-    expect(squat).toHaveTextContent('3 × 6');
+    expect(squat).toHaveTextContent('4 × 6');
     expect(
       within(squat).queryByRole('button', { name: 'Restore the calculation' }),
     ).not.toBeInTheDocument();
@@ -185,7 +185,7 @@ describe('SessionScreen: edits', () => {
     await userEvent.clear(seconds);
     await userEvent.type(seconds, '70{Enter}');
     expect(state().overrides[`Plank|${FIRST}`]).toEqual({ reps: 70 });
-    expect(card('Plank')).toHaveTextContent('2 × 70 s');
+    expect(card('Plank')).toHaveTextContent('3 × 70 s');
   });
 });
 
@@ -353,7 +353,7 @@ describe('SessionScreen: overview of the sets', () => {
   it('counts the sets logged in the workout mode in the progress', () => {
     useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, 6, 6] } } });
     render(<SessionScreen sessionId={FIRST} />);
-    expect(screen.getByText('Set 4 of 14')).toBeInTheDocument();
+    expect(screen.getByText('Set 4 of 19')).toBeInTheDocument();
   });
 
   it('marks the session as done by hand and takes it back', async () => {

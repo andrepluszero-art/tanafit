@@ -184,13 +184,19 @@ export type SlotPick = {
 };
 
 export type TemplatePlan = {
-  items: (SlotPick & { sets: number })[];
+  /**
+   * In session order. `group`: the two exercises with the same group are done in alternation
+   * (A1, A2, A1, A2...); it is the slot key of the first one, and they are next to each other.
+   */
+  items: (SlotPick & { sets: number; group?: SlotKey })[];
   /** Estimated duration in minutes, warm-up and cool-down included. */
   minutes: number;
 };
 
 export type PlanItem = SlotPick & {
   sets: number;
+  /** Alternating sets: shared by the two exercises done one set after the other (see `TemplatePlan`). */
+  group?: SlotKey;
   /** Target, minimum and maximum repetitions for the goal. */
   reps: RepRange;
   /** Rest between sets in seconds. */

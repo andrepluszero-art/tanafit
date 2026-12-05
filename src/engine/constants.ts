@@ -294,6 +294,11 @@ export const TIMING = {
   rampUp: 120,
   /** Changing equipment and setting up between exercises. */
   transition: 60,
+  /**
+   * Alternating sets: short rest between the first and the second exercise of a pair, including the
+   * walk between the two stations (stima; Zhang, Weakley, Garcia-Ramos et al. 2025, PMC12011898).
+   */
+  supersetSwitch: 30,
   secondsPerRep: 3.5,
   /** Getting into position and unracking, per set. */
   setOverhead: 8,

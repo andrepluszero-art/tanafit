@@ -14,8 +14,8 @@ vi.mock('@/engine', async (importOriginal) => {
   return { ...original, buildWarmUp: vi.fn(original.buildWarmUp) };
 });
 
-// The sample plan starts on Monday 2026-10-19 with "Full body A" (14 sets, 6 exercises: squat 3,
-// bench press 2, row 3, deadlift 2, pullover 2, plank 2).
+// The sample plan starts on Monday 2026-10-19 with "Full body A" (19 sets, 6 exercises: squat 4,
+// bench press 2, row 4, deadlift 3, pullover 3, plank 3).
 const FIRST = '2026-10-19';
 const state = () => useAppStore.getState().state;
 const logs = () => useAppStore.getState().setLogs[FIRST];
@@ -55,7 +55,7 @@ describe('WorkoutScreen: start', () => {
   it('lets an adult skip the warm-up at the start and lands on set 1', () => {
     render(<WorkoutScreen sessionId={FIRST} />);
     click('Skip the warm-up');
-    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Set 1 of 4')).toBeVisible();
     expect(state().active).toMatchObject({ kind: 'strength', sessionId: FIRST });
   });
 
@@ -64,7 +64,7 @@ describe('WorkoutScreen: start', () => {
     click(/^Start the warm-up/);
     expect(screen.getByText(/^1 of \d+$/)).toBeVisible();
     click('Skip the warm-up');
-    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Set 1 of 4')).toBeVisible();
   });
 
   it('plays the moves, then the light set, then set 1', () => {
@@ -74,9 +74,9 @@ describe('WorkoutScreen: start', () => {
     for (let i = 0; i < total; i++) click('Next');
     expect(screen.getByText('Light set', { selector: 'p' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
-    expect(screen.queryByText('Set 1 of 3')).not.toBeInTheDocument();
+    expect(screen.queryByText('Set 1 of 4')).not.toBeInTheDocument();
     click("Done, let's go");
-    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Set 1 of 4')).toBeVisible();
   });
 
   describe('a timed light set', () => {
@@ -101,7 +101,7 @@ describe('WorkoutScreen: start', () => {
       advance(20);
       expect(screen.queryByRole('button', { name: 'Go' })).not.toBeInTheDocument();
       click("Done, let's go");
-      expect(screen.getByText('Set 1 of 3')).toBeVisible();
+      expect(screen.getByText('Set 1 of 4')).toBeVisible();
     });
 
     it('keeps the done button locked for a minor until the countdown ends', async () => {
@@ -133,7 +133,7 @@ describe('WorkoutScreen: start', () => {
     expect(screen.getByRole('button', { name: "Done, let's go" })).toBeDisabled();
     advance(20);
     click("Done, let's go");
-    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Set 1 of 4')).toBeVisible();
   });
 
   it('brings the warm-up back when the screen is left before the first set', () => {
@@ -158,9 +158,9 @@ describe('WorkoutScreen: start', () => {
   it('shows one exercise per screen with where the user is and what comes next', () => {
     begin();
     expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
-    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Set 1 of 4')).toBeVisible();
     expect(screen.getByText('6 reps · 2 kg')).toBeVisible();
-    expect(screen.getByText('Next: set 2 of 3')).toBeVisible();
+    expect(screen.getByText('Next: set 2 of 4')).toBeVisible();
     expect(screen.getAllByText('Exercise 1 of 6').length).toBeGreaterThan(0);
   });
 
@@ -207,10 +207,10 @@ describe('WorkoutScreen: logging a set', () => {
   it('logs "All done" and starts the rest without further questions', () => {
     begin();
     click('All done (6)');
-    expect(logs()).toEqual({ Goblet_Squat: [6, null, null] });
+    expect(logs()).toEqual({ Goblet_Squat: [6, null, null, null] });
     const timer = screen.getByRole('timer');
     expect(timer).toHaveTextContent('1:45');
-    expect(timer).toHaveTextContent('Next: set 2 of 3');
+    expect(timer).toHaveTextContent('Next: set 2 of 4');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
@@ -219,10 +219,10 @@ describe('WorkoutScreen: logging a set', () => {
     click('One less');
     click('One less');
     click('Log 4');
-    expect(logs()?.Goblet_Squat).toEqual([4, null, null]);
+    expect(logs()?.Goblet_Squat).toEqual([4, null, null, null]);
     expect(screen.getByText('OK, next set 4 instead of 6')).toBeVisible();
     click('Skip');
-    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+    expect(screen.getByText('Set 2 of 4')).toBeVisible();
     expect(screen.getByRole('button', { name: 'All done (4)' })).toBeVisible();
   });
 
@@ -252,7 +252,7 @@ describe('WorkoutScreen: logging a set', () => {
     begin();
     for (let i = 0; i < 6; i++) click('One less');
     click('Log 0');
-    expect(logs()?.Goblet_Squat).toEqual([0, null, null]);
+    expect(logs()?.Goblet_Squat).toEqual([0, null, null, null]);
     expect(screen.getByRole('heading', { name: '0 reps: it happens' })).toBeVisible();
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
     click('Skip the exercise');
@@ -271,18 +271,18 @@ describe('WorkoutScreen: logging a set', () => {
     // The 0 is dropped with the original, and the workout goes on with the easier variant.
     expect(logs()?.Goblet_Squat).toBeUndefined();
     expect(screen.getByRole('heading', { name: 'Bodyweight Squat' })).toBeVisible();
-    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Set 1 of 4')).toBeVisible();
   });
 
   it('corrects the last set and recomputes what follows', () => {
     begin();
     click('All done (6)');
     click('Correct the last set');
-    expect(screen.getByText('Set 1 of 3')).toBeVisible();
+    expect(screen.getByText('Set 1 of 4')).toBeVisible();
     click('One less');
     click('One less');
     click('Log 4');
-    expect(logs()?.Goblet_Squat).toEqual([4, null, null]);
+    expect(logs()?.Goblet_Squat).toEqual([4, null, null, null]);
     expect(state().overrides[`Goblet_Squat|${FIRST}`]).toEqual({ reps: 4 });
     expect(screen.getByText('OK, next set 4 instead of 6')).toBeVisible();
   });
@@ -294,8 +294,10 @@ describe('WorkoutScreen: logging a set', () => {
     expect(screen.getByRole('timer')).toBeInTheDocument();
     advance(2);
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+    expect(screen.getByText('Set 2 of 4')).toBeVisible();
 
+    click('All done (6)');
+    click('Skip');
     click('All done (6)');
     click('Skip');
     click('All done (6)');
@@ -307,14 +309,14 @@ describe('WorkoutScreen: logging a set', () => {
 
   it('ends the workout with the saved end screen after the very last set', () => {
     const done = {
-      Goblet_Squat: [6, 6, 6],
+      Goblet_Squat: [6, 6, 6, 6],
       Dumbbell_Bench_Press: [6, 6],
-      'One-Arm_Dumbbell_Row': [6, 6, 6],
-      'Stiff-Legged_Dumbbell_Deadlift': [6, 6],
+      'One-Arm_Dumbbell_Row': [6, 6, 6, 6],
+      'Stiff-Legged_Dumbbell_Deadlift': [6, 6, 6],
     };
     useAppStore.setState({
       setLogs: {
-        [FIRST]: { ...done, 'Straight-Arm_Dumbbell_Pullover': [6, null], Plank: [30, 30] },
+        [FIRST]: { ...done, 'Straight-Arm_Dumbbell_Pullover': [6, 6, null], Plank: [30, 30, 30] },
       },
     });
     begin();
@@ -340,7 +342,7 @@ describe('WorkoutScreen: timed exercise', () => {
     expect(beep).toHaveBeenLastCalledWith('end');
     click('One less');
     click('Log 29');
-    expect(logs()?.Plank).toEqual([29, null]);
+    expect(logs()?.Plank).toEqual([29, null, null]);
   });
 });
 
@@ -374,18 +376,18 @@ describe('WorkoutScreen: reopening', () => {
   it('within 12 hours proposes to resume at the right set', () => {
     const startedAt = Date.now() - 11 * 3_600_000;
     actions.startWorkout({ kind: 'strength', sessionId: FIRST }, startedAt);
-    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, null, null] } } });
+    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, null, null, null] } } });
     render(<WorkoutScreen sessionId={FIRST} />);
-    expect(screen.getByText('Resume from: Dumbbell Goblet Squat, set 2 of 3.')).toBeVisible();
+    expect(screen.getByText('Resume from: Dumbbell Goblet Squat, set 2 of 4.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /warm-up/ })).not.toBeInTheDocument();
     click('Resume');
-    expect(screen.getByText('Set 2 of 3')).toBeVisible();
+    expect(screen.getByText('Set 2 of 4')).toBeVisible();
     expect(state().active?.startedAt).toBe(startedAt);
   });
 
   it('after 12 hours offers to save it as it is or discard it', () => {
     actions.startWorkout({ kind: 'strength', sessionId: FIRST }, Date.now() - 13 * 3_600_000);
-    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, 6, 6] } } });
+    useAppStore.setState({ setLogs: { [FIRST]: { Goblet_Squat: [6, 6, 6, 6] } } });
     render(<WorkoutScreen sessionId={FIRST} />);
     expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument();
     click('Save it as it is');
@@ -397,7 +399,7 @@ describe('WorkoutScreen: reopening', () => {
   it('after 12 hours "Discard" asks first, then drops the workout and the sets already logged', () => {
     actions.startWorkout({ kind: 'strength', sessionId: FIRST }, Date.now() - 13 * 3_600_000);
     actions.logSet(FIRST, 'Goblet_Squat', 0, 3);
-    expect(logs()?.Goblet_Squat).toEqual([3, null, null]);
+    expect(logs()?.Goblet_Squat).toEqual([3, null, null, null]);
     expect(state().overrides[`Goblet_Squat|${FIRST}`]).toBeDefined();
     render(<WorkoutScreen sessionId={FIRST} />);
     click('Discard');
@@ -405,7 +407,7 @@ describe('WorkoutScreen: reopening', () => {
     // Not yet: asking can be cancelled.
     click('Cancel');
     expect(state().active).not.toBeNull();
-    expect(logs()?.Goblet_Squat).toEqual([3, null, null]);
+    expect(logs()?.Goblet_Squat).toEqual([3, null, null, null]);
     click('Discard');
     click('Discard the workout');
     expect(state().active).toBeNull();
@@ -420,14 +422,14 @@ describe('WorkoutScreen: leaving', () => {
   it('"Exit" keeps the sets; "Discard workout" asks first and then deletes them', () => {
     begin();
     click('All done (6)');
-    expect(logs()?.Goblet_Squat).toEqual([6, null, null]);
+    expect(logs()?.Goblet_Squat).toEqual([6, null, null, null]);
     click('Exit');
     expect(screen.getByRole('button', { name: 'Discard workout' })).toBeVisible();
     click('Discard workout');
     expect(screen.getByText('The sets already done will be deleted.')).toBeVisible();
     click('Cancel');
     expect(state().active).not.toBeNull();
-    expect(logs()?.Goblet_Squat).toEqual([6, null, null]);
+    expect(logs()?.Goblet_Squat).toEqual([6, null, null, null]);
     click('Discard workout');
     click('Discard the workout');
     expect(state().active).toBeNull();
@@ -438,10 +440,10 @@ describe('WorkoutScreen: leaving', () => {
 
 describe('WorkoutScreen: skipping an exercise and correcting the last set', () => {
   const allButSquat = {
-    'Stiff-Legged_Dumbbell_Deadlift': [6, 6],
+    'Stiff-Legged_Dumbbell_Deadlift': [6, 6, 6],
     Dumbbell_Bench_Press: [6, 6],
-    'One-Arm_Dumbbell_Row': [6, 6, 6],
-    Plank: [30, 30],
+    'One-Arm_Dumbbell_Row': [6, 6, 6, 6],
+    Plank: [30, 30, 30],
   };
   const failSquat = () => {
     for (let i = 0; i < 6; i++) click('One less');
@@ -450,7 +452,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
 
   it('does not come back to a skipped exercise: the workout ends and logs nothing for it', () => {
     useAppStore.setState({
-      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, null] } },
+      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, 6, null] } },
     });
     begin();
     failSquat();
@@ -459,14 +461,14 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
     click(/^All done/);
     expect(screen.getByText('Saved in your history')).toBeVisible();
     expect(state().done[FIRST]).toBe(true);
-    expect(logs()?.Goblet_Squat).toEqual([null, null, null]);
+    expect(logs()?.Goblet_Squat).toEqual([null, null, null, null]);
     expect(state().overrides[`Goblet_Squat|${FIRST}`]).toBeUndefined();
     expect(useAppStore.getState().history.some((e) => e.exerciseId === 'Goblet_Squat')).toBe(false);
   });
 
   it('ends the workout when the skipped exercise was the only one left', () => {
     useAppStore.setState({
-      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, 6] } },
+      setLogs: { [FIRST]: { ...allButSquat, 'Straight-Arm_Dumbbell_Pullover': [6, 6, 6] } },
     });
     begin();
     failSquat();
@@ -482,8 +484,8 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
       setLogs: {
         [FIRST]: {
           ...allButSquat,
-          Goblet_Squat: [6, 6, 6],
-          'Straight-Arm_Dumbbell_Pullover': [6, null],
+          Goblet_Squat: [6, 6, 6, 6],
+          'Straight-Arm_Dumbbell_Pullover': [6, 6, null],
         },
       },
     });
@@ -494,7 +496,7 @@ describe('WorkoutScreen: skipping an exercise and correcting the last set', () =
     click('One less');
     click('One less');
     click('Log 4');
-    expect(logs()?.['Straight-Arm_Dumbbell_Pullover']).toEqual([6, 4]);
+    expect(logs()?.['Straight-Arm_Dumbbell_Pullover']).toEqual([6, 6, 4]);
     expect(state().overrides[`Straight-Arm_Dumbbell_Pullover|${FIRST}`]).toEqual({ reps: 4 });
     expect(
       useAppStore.getState().history.find((e) => e.exerciseId === 'Straight-Arm_Dumbbell_Pullover')
