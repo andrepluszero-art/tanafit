@@ -45,11 +45,11 @@ cancellati.
    l'uomo. La scelta cambia **solo il disegno** della figura nella mappa dei muscoli: piano,
    carichi e recuperi restano identici. Si salva nel backup. Il partner sceglie la sua nella
    schermata del peso del primo avvio, o dopo in **Allenarsi in due**.
-6. Alla voce **Schede** scegli:
+7. Alla voce **Schede** scegli:
    - **Generala per me**: l'app costruisce un piano di più settimane adatto ai tuoi attrezzi e al
      tuo tempo;
    - **Creo la mia**: scrivi tu la scheda (vedi punto 4).
-7. In **Impostazioni** → la tua tana: inserisci il **nome** che comparirà nei messaggi agli amici.
+8. In **Impostazioni** → la tua tana: inserisci il **nome** che comparirà nei messaggi agli amici.
 
 I pesi non crescono da soli: aumentano solo se fai davvero più ripetizioni del previsto.
 
