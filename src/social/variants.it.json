@@ -2,7 +2,7 @@
   "announce": [
     "{nome} prenota la tana per {giorno} alle {ora}[[ con {cosa}]]. Orsi, segnatevi! 🐻",
     "Avviso dalla tana: {nome} torna in allenamento {giorno} alle {ora}.",
-    "{nome} ha messo la sveglia per {giorno} alle {ora}[[: si parla di {cosa}]]. Tenetevi in allerta.",
+    "{nome} ha messo la sveglia per {giorno} alle {ora}[[: si parla di {cosa}]]. Segnatevelo.",
     "Segnate sul calendario della tana: {giorno} alle {ora}, {nome} scende in palestra[[ per {cosa}]].",
     "{nome} annuncia: {giorno} alle {ora} si entra in modalità bestia[[ con {cosa}]]. 🐾",
     "La tana si accende {giorno} alle {ora}: {nome} è di turno[[ su {cosa}]].",

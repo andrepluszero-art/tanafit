@@ -218,7 +218,7 @@ describe('Giorni in coppia in Modifica piano', () => {
     // The owner trains Monday, Wednesday and Friday.
     const switches = screen.getAllByRole('switch');
     expect(switches).toHaveLength(3);
-    expect(screen.getByText(/Gli altri tuoi giorni restano senza partner/)).toBeVisible();
+    expect(screen.getByText(/Negli altri giorni ti alleni senza partner/)).toBeVisible();
 
     await userEvent.click(switches[0]!);
     expect(get().state.partner?.pairDays).toEqual([0]);

@@ -284,7 +284,7 @@ async function pickPairDays(days: RegExp[]) {
   const user = userEvent.setup();
   await user.click(screen.getByRole('link', { name: 'Modifica i giorni in coppia' }));
   expect(await screen.findByRole('heading', { name: 'Modifica piano' })).toBeVisible();
-  expect(screen.getByText(/Gli altri tuoi giorni restano senza partner/)).toBeVisible();
+  expect(screen.getByText(/Negli altri giorni ti alleni senza partner/)).toBeVisible();
   // Only Andrea's three days are offered.
   expect(screen.getAllByRole('switch')).toHaveLength(3);
   expect(screen.queryByRole('switch', { name: /^(mar|gio|sab|dom)/i })).toBeNull();
@@ -509,7 +509,7 @@ describe('walkthrough: couple, adult and adult', () => {
 
     // Summary: two rows, each with their sets and their own answer
     scan('pair summary');
-    expect(screen.getByText('Salvato nello storico di entrambe le persone')).toBeVisible();
+    expect(screen.getByText('Salvato in tutti e due gli storici')).toBeVisible();
     const rowMe = screen.getByRole('region', { name: 'Tu' });
     const rowGiulia = screen.getByRole('region', { name: 'Giulia' });
     expect(

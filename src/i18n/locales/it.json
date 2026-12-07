@@ -1358,7 +1358,7 @@
     "redo": "Rifai le domande",
     "ready": "Tutto a posto: {{name}} può allenarsi in coppia.",
     "days": "Giorni in coppia",
-    "daysHint": "Scegli i giorni in cui vi allenate insieme. Gli altri tuoi giorni restano senza partner.",
+    "daysHint": "Scegli i giorni in cui vi allenate insieme. Negli altri giorni ti alleni senza partner.",
     "daysCount_one": "{{count}} giorno in coppia",
     "daysCount_other": "{{count}} giorni in coppia",
     "noDays": "Non hai ancora giorni di allenamento: sceglili prima in Modifica piano.",
@@ -1414,7 +1414,7 @@
     },
     "end": {
       "title": "Fatto in coppia! {{minutes}} min",
-      "saved": "Salvato nello storico di entrambe le persone",
+      "saved": "Salvato in tutti e due gli storici",
       "sets": "{{done}} di {{total}} serie",
       "feedbackFor": "Com'è andata per {{name}}?"
     },

@@ -236,7 +236,7 @@ vede nulla di tutto questo.
    tocca.
 3. **I giorni in coppia**: in **Piano** → **Modifica piano** → **Calendario**, accanto a ogni giorno
    di allenamento c'è l'interruttore **in coppia** (il profilo del partner, alla voce **Giorni in
-   coppia**, porta lì). Si scelgono tra i **tuoi** giorni di allenamento; gli altri tuoi giorni restano senza partner. Il
+   coppia**, porta lì). Si scelgono tra i **tuoi** giorni di allenamento; negli altri giorni ti alleni senza partner. Il
    calendario e gli attrezzi sono i tuoi: il tuo piano non cambia.
 4. **Importante: il partner progredisce solo con le sessioni in comune.** Test, livelli, pesi e
    storico del partner sono suoi, ma crescono solo con le sessioni fatte insieme. Un giorno in
@@ -253,7 +253,7 @@ vede nulla di tutto questo.
    manca una variante, l'app cerca un esercizio della stessa zona che si può fare con gli attrezzi
    in comune; solo se non c'è niente, per il partner quel posto resta vuoto e lo vedi scritto.
 7. **Riscaldamento e defaticamento** sono in comune. Se una delle due persone è minorenne, il riscaldamento
-   non si può saltare per nessuna delle due (niente **Salta il riscaldamento**, niente **Avanti**):
+   non si può saltare per nessuna delle due persone (niente **Salta il riscaldamento**, niente **Avanti**):
    il tasto **Fatto, iniziamo** si attiva dopo 20 secondi.
 8. **A turni, serie per serie**: mentre una persona fa la serie, l'altra recupera. In cima compare la
    fascia con il **colore, l'iniziale e il nome** di chi tocca ("Turno di Giulia"), e sotto
@@ -269,7 +269,7 @@ vede nulla di tutto questo.
     l'esercizio riguarda solo quella persona; l'altra continua.
 11. **Alla fine** compare **Fatto in coppia!** con la durata e **due righe**, una per persona: le
     serie fatte su quelle previste e le tre risposte **Facile / Giusto / Duro**, che sono personali
-    (cambiano la sessione dopo di ognuno). L'allenamento si salva nello storico di entrambe le persone,
+    (cambiano la sessione dopo di ognuno). L'allenamento si salva in tutti e due gli storici,
     con la stessa durata. Poi c'è **un solo messaggio per la coppia** (**Condividi su Signal**):
     solo i due nomi e i minuti, senza kcal né fatica. Le kcal di ognuno si calcolano con il suo
     peso (quello del partner si inserisce al suo primo avvio o nel suo profilo;

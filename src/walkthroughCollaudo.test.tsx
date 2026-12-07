@@ -500,7 +500,7 @@ describe('collaudo finale: coppia adulta', () => {
     expect(before.some((line) => line.startsWith('Turno di '))).toBe(true);
     expect(speech.every((line) => !BAD_TEXT.test(line))).toBe(true);
     scan('pair summary');
-    expect(screen.getByText('Salvato nello storico di entrambe le persone')).toBeVisible();
+    expect(screen.getByText('Salvato in tutti e due gli storici')).toBeVisible();
     click('Chiudi');
     expect(await screen.findByRole('navigation', { name: 'Sezioni' })).toBeVisible();
     expect(me().done[mine.id]).toBe(true);
