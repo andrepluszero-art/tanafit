@@ -87,6 +87,29 @@ function keepValid<T>(
   return valid;
 }
 
+/**
+ * The photos of a backup that are not on the phone yet. A photo is the same when it has the same
+ * id (it is simply written again) or the same day, pose and image: then the one on the phone stays.
+ * A backup that holds the same picture twice brings it once.
+ */
+export function photosToRestore(onPhone: readonly Photo[], incoming: readonly Photo[]): Photo[] {
+  const seen = new Set(onPhone.map(photoKey));
+  const ids = new Set(onPhone.map((p) => p.id));
+  const result: Photo[] = [];
+  for (const photo of incoming) {
+    const key = photoKey(photo);
+    if (!ids.has(photo.id) && seen.has(key)) continue;
+    seen.add(key);
+    ids.add(photo.id);
+    result.push(photo);
+  }
+  return result;
+}
+
+function photoKey(photo: Photo): string {
+  return `${photo.date}|${photo.pose}|${photo.image}`;
+}
+
 export function createDexiePersistence(db: TanafitDb, personId = DEFAULT_PERSON): Persistence {
   const mine = { personId };
   const rows = <T>(items: readonly T[]): Row<T>[] => items.map((item) => ({ ...item, ...mine }));
@@ -119,7 +142,8 @@ export function createDexiePersistence(db: TanafitDb, personId = DEFAULT_PERSON)
           await db.history.bulkPut(owned(data.history));
           await db.setLogs.bulkPut(owned(fromSetLogs(data.setLogs)));
           await db.workouts.bulkPut(owned(data.workouts));
-          await db.photos.bulkPut(owned(data.photos));
+          const onPhone = await of(db.photos).toArray();
+          await db.photos.bulkPut(owned(photosToRestore(onPhone, data.photos)));
         }
       },
     );
@@ -273,7 +297,9 @@ export function createMemoryPersistence(
         for (const l of fromSetLogs(data.setLogs))
           tables.setLogs.set(kk(l.sessionId), { ...l, ...owned });
         for (const w of data.workouts) tables.workouts.set(kk(w.id), { ...w, ...owned });
-        for (const ph of data.photos) tables.photos.set(ph.id, { ...ph, ...owned });
+        const onPhone = [...tables.photos.values()].filter((row) => row.personId === id);
+        for (const ph of photosToRestore(onPhone, data.photos))
+          tables.photos.set(ph.id, { ...ph, ...owned });
       }
       return Promise.resolve();
     } catch (error) {

@@ -32,14 +32,8 @@ function entry(exerciseId: string, sessionId: string, capacity = 30): HistoryEnt
   };
 }
 
-function photo(id: string): Photo {
-  return {
-    id,
-    date: '2026-10-12',
-    pose: 'front',
-    image: 'data:image/jpeg;base64,AAAA',
-    createdAt: 1,
-  };
+function photo(id: string, image = `data:image/jpeg;base64,${id}`): Photo {
+  return { id, date: '2026-10-12', pose: 'front', image, createdAt: 1 };
 }
 
 const workout = (id: string): WorkoutLog => ({
@@ -140,6 +134,34 @@ describe.each(implementations)('%s persistence', (_name, create) => {
     expect(loaded?.workouts.map((w) => w.id)).toEqual(['c:2']);
     expect(loaded?.setLogs).toEqual({ '2026-10-19': { Pushups: [10] } });
     expect((await persistence.listPhotos()).map((p) => p.id).sort()).toEqual(['imported', 'kept']);
+  });
+
+  it('restores no photo twice: same id or same day, pose and image', async () => {
+    const persistence = create();
+    await persistence.saveState(state);
+    await persistence.putPhoto(photo('kept', 'data:image/jpeg;base64,SAME'));
+    await persistence.putPhoto(photo('again'));
+
+    await persistence.restore({
+      state,
+      history: [],
+      setLogs: {},
+      workouts: [],
+      photos: [
+        photo('copy', 'data:image/jpeg;base64,SAME'),
+        photo('again'),
+        photo('new', 'data:image/jpeg;base64,NEW'),
+        photo('new-twice', 'data:image/jpeg;base64,NEW'),
+        { ...photo('other-pose', 'data:image/jpeg;base64,SAME'), pose: 'side' },
+      ],
+    });
+
+    expect((await persistence.listPhotos()).map((p) => p.id).sort()).toEqual([
+      'again',
+      'kept',
+      'new',
+      'other-pose',
+    ]);
   });
 
   it('clears everything', async () => {
