@@ -112,7 +112,7 @@
   --control-l: 54px; /* primary button */
   --control-s: 38px; /* small button */
   --content-width: 60rem;
-  --tab-bar-height: 82px;
+  --tab-bar-height: 64px; /* stima: 8 + 48 + 8, tasti >= 44 px */
   --rail-width: 5.5rem;
   --z-tab-bar: 5;
   --z-timer: 6;
