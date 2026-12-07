@@ -1365,6 +1365,7 @@
     "progressNote": "{{name}} progredisce solo con le sessioni fatte in coppia.",
     "remove": "Rimuovi partner",
     "removeTitle": "Rimuovere {{name}}?",
+    "unreadable": "I dati di {{name}} non si riescono a leggere su questo telefono. Puoi rimuovere il partner o cancellarne i dati.",
     "removeBody": "Puoi tenere i dati di {{name}} (test, livelli, storico) per riaggiungere questa persona più avanti, oppure cancellare tutto.",
     "keep": "Rimuovi e tieni i dati",
     "erase": "Rimuovi e cancella i dati",

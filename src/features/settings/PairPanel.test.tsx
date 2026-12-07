@@ -99,7 +99,55 @@ describe('Allenarsi in due: la scheda nel tuo profilo', () => {
   });
 });
 
+describe('Allenarsi in due: partner attivo ma dati illeggibili', () => {
+  const unreadable = () => {
+    addGiulia();
+    useAppStore.setState({ partner: null });
+  };
+
+  it('dice che i dati non si leggono e offre di rimuovere il partner', () => {
+    unreadable();
+    render(<ProfileScreen />);
+    const section = screen.getByRole('region', { name: 'Allenarsi in due' });
+    expect(within(section).getByRole('alert')).toHaveTextContent(/dati di Giulia non si riescono/);
+    expect(within(section).getByRole('button', { name: 'Rimuovi partner' })).toBeVisible();
+  });
+
+  it('rimuove tenendo i dati', async () => {
+    unreadable();
+    render(<ProfileScreen />);
+    await click('Rimuovi partner');
+    await click('Rimuovi e tieni i dati');
+    expect(get().state.partner).toMatchObject({ active: false });
+  });
+
+  it('cancella i dati solo dopo la conferma', async () => {
+    unreadable();
+    render(<ProfileScreen />);
+    await click('Rimuovi partner');
+    await click('Rimuovi e cancella i dati');
+    expect(get().state.partner).toMatchObject({ active: true });
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: 'Cancellare i dati di Giulia?' })).getByRole(
+        'button',
+        { name: 'Sì, cancella i dati di Giulia' },
+      ),
+    );
+    expect(get().state.partner).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Aggiungi partner' })).toBeVisible();
+  });
+});
+
 describe('Profilo del partner', () => {
+  it('il link indietro porta al tuo profilo', () => {
+    addGiulia();
+    render(<PartnerScreen />);
+    expect(screen.getByRole('link', { name: /Il tuo profilo/ })).toHaveAttribute(
+      'href',
+      '#/profilo',
+    );
+  });
+
   it('senza partner attivo torna al tuo profilo', async () => {
     navigate({ name: 'partner' }, { replace: true });
     render(<PartnerScreen />);

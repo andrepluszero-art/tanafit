@@ -13,7 +13,13 @@ import { usePeople } from '@/features/person/usePerson';
 import { cx } from '@/lib/cx';
 import { navigate, routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
-import { addPartner, deletePartner, reactivatePartner, useAppStore } from '@/store';
+import {
+  addPartner,
+  deactivatePartner,
+  deletePartner,
+  reactivatePartner,
+  useAppStore,
+} from '@/store';
 
 import styles from './PairPanel.module.css';
 
@@ -89,8 +95,19 @@ function ActiveCard() {
   const status = useAppStore((store) =>
     store.partner ? partnerStatus(store.partner.state) : null,
   );
+  const name = useAppStore((store) => store.state.partner?.name ?? '');
   const label = people.p2;
-  if (!label || !status) return null;
+  // The partner is on but their data cannot be read: say so, and keep the way out.
+  if (!label || !status) {
+    return (
+      <Stack gap={3}>
+        <Banner tone="warning" role="alert">
+          {t('pair.unreadable', { name })}
+        </Banner>
+        <RemovePartner name={name} />
+      </Stack>
+    );
+  }
   return (
     <Stack gap={2}>
       <Row justify="between">
@@ -164,5 +181,59 @@ export function EraseDialog({
         </Button>
       </Stack>
     </Dialog>
+  );
+}
+
+/**
+ * Removing the partner: keep their data to add them back later, or delete everything (asked
+ * again in a dialog). Shared by their profile and by the card of your profile.
+ */
+export function RemovePartner({ name, onErased }: { name: string; onErased?: () => void }) {
+  const { t } = useTranslation();
+  const [removing, setRemoving] = useState(false);
+  const [erasing, setErasing] = useState(false);
+  return (
+    <>
+      {removing ? (
+        <Stack gap={2}>
+          <strong>{t('pair.removeTitle', { name })}</strong>
+          <Muted small>{t('pair.removeBody', { name })}</Muted>
+          <Row>
+            <Button
+              variant="primary"
+              onClick={() => {
+                deactivatePartner();
+                setRemoving(false);
+              }}
+            >
+              {t('pair.keep')}
+            </Button>
+            <Button variant="danger" onClick={() => setErasing(true)}>
+              {t('pair.erase')}
+            </Button>
+            <Button variant="ghost" onClick={() => setRemoving(false)}>
+              {t('common.cancel')}
+            </Button>
+          </Row>
+        </Stack>
+      ) : (
+        <Row>
+          <Button variant="danger" onClick={() => setRemoving(true)}>
+            {t('pair.remove')}
+          </Button>
+        </Row>
+      )}
+      {erasing && (
+        <EraseDialog
+          name={name}
+          onClose={() => setErasing(false)}
+          onConfirm={() => {
+            deletePartner();
+            setErasing(false);
+            onErased?.();
+          }}
+        />
+      )}
+    </>
   );
 }

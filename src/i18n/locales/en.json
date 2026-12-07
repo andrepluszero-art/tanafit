@@ -1365,6 +1365,7 @@
     "progressNote": "{{name}} only progresses with the sessions done together.",
     "remove": "Remove partner",
     "removeTitle": "Remove {{name}}?",
+    "unreadable": "{{name}}'s data cannot be read on this phone. You can remove the partner or delete their data.",
     "removeBody": "You can keep {{name}}'s data (test, levels, history) to add them back later, or delete everything.",
     "keep": "Remove and keep the data",
     "erase": "Remove and delete the data",

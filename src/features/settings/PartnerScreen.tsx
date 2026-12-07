@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { BackLink } from '@/components/BackLink';
@@ -16,16 +16,9 @@ import { usePeople } from '@/features/person/usePerson';
 import { useFormat } from '@/i18n/useFormat';
 import { navigate, routeHref } from '@/lib/router';
 import { useToday } from '@/lib/useToday';
-import {
-  actionsFor,
-  deactivatePartner,
-  deletePartner,
-  latestBodyWeight,
-  renamePartner,
-  useAppStore,
-} from '@/store';
+import { actionsFor, latestBodyWeight, renamePartner, useAppStore } from '@/store';
 
-import { EraseDialog, MAX_PARTNER_NAME } from './PairPanel';
+import { MAX_PARTNER_NAME, RemovePartner } from './PairPanel';
 
 /**
  * The partner's profile (same shape as yours): name, goal, weight, look, where they stand with the
@@ -58,8 +51,6 @@ function PartnerProfile() {
   );
   const today = useToday();
   const trainingDays = useMemo(() => ownerTrainingDays(owner), [owner]);
-  const [removing, setRemoving] = useState(false);
-  const [erasing, setErasing] = useState(false);
   const label = people.p2;
   if (!partner || !label) return null;
   const weekdays = format.weekdays();
@@ -67,7 +58,7 @@ function PartnerProfile() {
 
   return (
     <Page>
-      <BackLink />
+      <BackLink to={{ name: 'profilo' }} label={t('profile.mine')} />
       <ProfileHeader person={label} subtitle={t('pair.profileSub')} />
 
       <Section title={t('pair.statusTitle')}>
@@ -165,46 +156,10 @@ function PartnerProfile() {
         <Muted small>{t('pair.progressNote', { name: partner.name })}</Muted>
       </Section>
 
-      {removing ? (
-        <Stack gap={2}>
-          <strong>{t('pair.removeTitle', { name: partner.name })}</strong>
-          <Muted small>{t('pair.removeBody', { name: partner.name })}</Muted>
-          <Row>
-            <Button
-              variant="primary"
-              onClick={() => {
-                deactivatePartner();
-                setRemoving(false);
-              }}
-            >
-              {t('pair.keep')}
-            </Button>
-            <Button variant="danger" onClick={() => setErasing(true)}>
-              {t('pair.erase')}
-            </Button>
-            <Button variant="ghost" onClick={() => setRemoving(false)}>
-              {t('common.cancel')}
-            </Button>
-          </Row>
-        </Stack>
-      ) : (
-        <Row>
-          <Button variant="danger" onClick={() => setRemoving(true)}>
-            {t('pair.remove')}
-          </Button>
-        </Row>
-      )}
-      {erasing && (
-        <EraseDialog
-          name={partner.name}
-          onClose={() => setErasing(false)}
-          onConfirm={() => {
-            deletePartner();
-            setErasing(false);
-            navigate({ name: 'profilo' }, { replace: true });
-          }}
-        />
-      )}
+      <RemovePartner
+        name={partner.name}
+        onErased={() => navigate({ name: 'profilo' }, { replace: true })}
+      />
     </Page>
   );
 }
