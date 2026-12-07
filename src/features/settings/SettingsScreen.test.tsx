@@ -13,18 +13,42 @@ import {
 } from '@/store';
 import { TEST_TODAY } from '@/test/setup';
 
+import { EditPlanScreen } from './EditPlanScreen';
+import { ProfileScreen } from './ProfileScreen';
 import { SettingsScreen } from './SettingsScreen';
 
 const state = () => useAppStore.getState().state;
 const section = (name: string) => screen.getByRole('region', { name });
+
+describe('SettingsScreen: reduced', () => {
+  it('has only workout, appearance, data and information', () => {
+    render(<SettingsScreen />);
+    for (const name of ['Workout', 'Appearance', 'Backup', 'Info and credits'])
+      expect(section(name)).toBeInTheDocument();
+    for (const name of ['About you', 'Calendar', 'Home equipment', 'Training together'])
+      expect(screen.queryByRole('region', { name })).toBeNull();
+  });
+});
+
+describe('ProfileScreen', () => {
+  it('has the profile, load scale and Signal link, then the couple card', () => {
+    render(<ProfileScreen />);
+    expect(screen.getByRole('link', { name: /Plan/ })).toHaveAttribute('href', '#/plan');
+    expect(section('About you')).toBeInTheDocument();
+    expect(section('Overall load')).toBeInTheDocument();
+    expect(section('Messages for the den')).toBeInTheDocument();
+    expect(section('Training together')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add a partner' })).toBeVisible();
+  });
+});
 
 describe('SettingsScreen: profile', () => {
   it('shows the sample profile', () => {
     useAppStore.setState((s) => ({
       state: { ...s.state, profile: { ...s.state.profile, age: null } },
     }));
-    render(<SettingsScreen />);
-    const profile = section('Profile');
+    render(<ProfileScreen />);
+    const profile = section('About you');
     expect(within(profile).getByLabelText('Age')).toHaveValue('');
     expect(within(profile).getByLabelText('Height, cm')).toHaveValue('178');
     expect(within(profile).getByLabelText('Current weight, kg')).toHaveValue('80');
@@ -36,7 +60,7 @@ describe('SettingsScreen: profile', () => {
     useAppStore.setState((s) => ({
       state: { ...s.state, profile: { ...s.state.profile, age: null } },
     }));
-    render(<SettingsScreen />);
+    render(<ProfileScreen />);
     const age = screen.getByLabelText('Age');
     await userEvent.clear(age);
     await userEvent.type(age, '41');
@@ -47,7 +71,7 @@ describe('SettingsScreen: profile', () => {
   });
 
   it('accepts a decimal comma and commits on Enter', async () => {
-    render(<SettingsScreen />);
+    render(<ProfileScreen />);
     const weight = screen.getByLabelText('Current weight, kg');
     await userEvent.clear(weight);
     await userEvent.type(weight, '79,4{Enter}');
@@ -55,7 +79,7 @@ describe('SettingsScreen: profile', () => {
   });
 
   it('clamps out-of-range numbers and drops text that is not a number', async () => {
-    render(<SettingsScreen />);
+    render(<ProfileScreen />);
     const age = screen.getByLabelText('Age');
     await userEvent.clear(age);
     await userEvent.type(age, '7{Enter}');
@@ -69,7 +93,7 @@ describe('SettingsScreen: profile', () => {
   });
 
   it('discards an edit on Escape', async () => {
-    render(<SettingsScreen />);
+    render(<ProfileScreen />);
     const height = screen.getByLabelText('Height, cm');
     await userEvent.clear(height);
     await userEvent.type(height, '190{Escape}');
@@ -78,7 +102,7 @@ describe('SettingsScreen: profile', () => {
   });
 
   it('changes sex and goal', async () => {
-    render(<SettingsScreen />);
+    render(<ProfileScreen />);
     await userEvent.click(screen.getByRole('radio', { name: 'Female' }));
     await userEvent.click(screen.getByRole('radio', { name: 'Strength' }));
     expect(state().profile).toMatchObject({ sex: 'female', goal: 'strength' });
@@ -87,8 +111,8 @@ describe('SettingsScreen: profile', () => {
 
 describe('SettingsScreen: avatar look', () => {
   it('shows the default look of the sex, and the preview follows the choice', async () => {
-    render(<SettingsScreen />);
-    const profile = section('Profile');
+    render(<ProfileScreen />);
+    const profile = section('About you');
     expect(state().profile.shape).toBeUndefined();
     const preview = () => within(profile).getByRole('img', { name: 'Avatar preview' });
     expect(preview()).toHaveAttribute('data-preview', 'male/default/default');
@@ -108,8 +132,8 @@ describe('SettingsScreen: avatar look', () => {
   });
 
   it('shows the hourglass for a woman who never chose', async () => {
-    render(<SettingsScreen />);
-    const profile = section('Profile');
+    render(<ProfileScreen />);
+    const profile = section('About you');
     await userEvent.click(within(profile).getByRole('radio', { name: 'Female' }));
     expect(within(profile).getByRole('radio', { name: 'Hourglass' })).toBeChecked();
   });
@@ -136,8 +160,8 @@ describe('SettingsScreen: changing sex after the test', () => {
         },
       },
     }));
-    render(<SettingsScreen />);
-    const levels = within(section('Profile')).getByRole('region', { name: 'Level by zone' });
+    render(<ProfileScreen />);
+    const levels = within(section('About you')).getByRole('region', { name: 'Level by zone' });
     expect(within(levels).getByText(/^Push: Beginner$/)).toBeVisible();
     await userEvent.click(screen.getByRole('radio', { name: 'Female' }));
     expect(within(levels).getByText(/^Push: Intermediate$/)).toBeVisible();
@@ -148,7 +172,7 @@ describe('SettingsScreen: changing sex after the test', () => {
 
 describe('SettingsScreen: overall load', () => {
   it('nudges the scale and resets it to 100 %', async () => {
-    render(<SettingsScreen />);
+    render(<ProfileScreen />);
     const load = section('Overall load');
     expect(within(load).getByRole('status')).toHaveTextContent('100%');
 
@@ -172,8 +196,8 @@ describe('SettingsScreen: overall load', () => {
 
 describe('SettingsScreen: muscles to favor', () => {
   it('allows three groups and disables the others, then updates the volume', async () => {
-    render(<SettingsScreen />);
-    const schedule = section('Schedule');
+    render(<EditPlanScreen />);
+    const schedule = section('Calendar');
     expect(state().focus).toEqual([]);
     const before = derivePlan(state()).volume.chest ?? 0;
     for (const name of ['Chest', 'Back', 'Abs'])
@@ -185,16 +209,16 @@ describe('SettingsScreen: muscles to favor', () => {
   });
 
   it('is hidden with a personal plan', async () => {
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     await userEvent.click(screen.getByRole('radio', { name: 'I make my own' }));
-    expect(within(section('Schedule')).queryByRole('checkbox', { name: 'Chest' })).toBeNull();
+    expect(within(section('Calendar')).queryByRole('checkbox', { name: 'Chest' })).toBeNull();
   });
 });
 
 describe('SettingsScreen: schedule', () => {
   it('toggles training days', async () => {
-    render(<SettingsScreen />);
-    const schedule = section('Schedule');
+    render(<EditPlanScreen />);
+    const schedule = section('Calendar');
     expect(within(schedule).getByText(/3 days per week/)).toBeInTheDocument();
     expect(within(schedule).getByRole('checkbox', { name: 'Mon' })).toBeChecked();
 
@@ -205,7 +229,7 @@ describe('SettingsScreen: schedule', () => {
   });
 
   it('changes the plan length, deload and start without ending the sample mode', async () => {
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     await userEvent.click(screen.getByRole('radio', { name: '8 weeks' }));
     await userEvent.click(screen.getByRole('radio', { name: 'No light week' }));
     fireEvent.change(screen.getByLabelText('Plan start'), { target: { value: '2026-11-02' } });
@@ -217,7 +241,7 @@ describe('SettingsScreen: schedule', () => {
 
 describe('SettingsScreen: equipment', () => {
   it('shows the configuration of owned equipment only', () => {
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     expect(screen.getByLabelText(/Dumbbells: available weights/)).toHaveValue(
       '2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24',
     );
@@ -226,7 +250,7 @@ describe('SettingsScreen: equipment', () => {
   });
 
   it('explains how the plan changed after adding equipment', async () => {
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     const equipment = section('Equipment at home');
     await userEvent.click(within(equipment).getByRole('checkbox', { name: 'Barbell' }));
 
@@ -243,7 +267,7 @@ describe('SettingsScreen: equipment', () => {
   });
 
   it('says so when a change does not affect the plan', async () => {
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     const equipment = section('Equipment at home');
     await userEvent.click(within(equipment).getByRole('checkbox', { name: 'Medicine ball' }));
     expect(within(equipment).getByRole('status')).toHaveTextContent(
@@ -257,7 +281,7 @@ describe('SettingsScreen: equipment', () => {
   });
 
   it('parses the typed dumbbell list', async () => {
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     const list = screen.getByLabelText(/Dumbbells: available weights/);
     await userEvent.clear(list);
     await userEvent.type(list, '10 2.5 5, 7.5{Enter}');
@@ -266,7 +290,7 @@ describe('SettingsScreen: equipment', () => {
   });
 
   it('edits the barbell configuration', async () => {
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     await userEvent.click(screen.getByRole('checkbox', { name: 'Barbell' }));
     const max = within(screen.getByRole('group', { name: 'Barbell' })).getByLabelText(
       'Maximum, kg',
@@ -280,7 +304,7 @@ describe('SettingsScreen: equipment', () => {
 describe('SettingsScreen: Italian', () => {
   it('uses decimal commas and semicolons in lists', async () => {
     await i18n.changeLanguage('it');
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     const list = screen.getByLabelText(/Manubri: pesi disponibili/);
     await userEvent.clear(list);
     await userEvent.type(list, '2,5; 5; 7,5{Enter}');
@@ -292,14 +316,14 @@ describe('SettingsScreen: Italian', () => {
 
 describe('SettingsScreen: excluded exercises', () => {
   it('is hidden while nothing is excluded', () => {
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     expect(screen.queryByRole('region', { name: 'Excluded exercises' })).not.toBeInTheDocument();
   });
 
   it('lists excluded exercises and restores them', async () => {
     actions.excludeExercise('Plank');
     actions.excludeExercise('Goblet_Squat');
-    render(<SettingsScreen />);
+    render(<EditPlanScreen />);
     const excluded = section('Excluded exercises');
     expect(within(excluded).getAllByRole('button')).toHaveLength(2);
 
@@ -346,7 +370,6 @@ describe('SettingsScreen: backup', () => {
     await userEvent.click(within(preview).getByRole('button', { name: 'Yes, restore' }));
     expect(await screen.findByText('Your data was restored.')).toBeInTheDocument();
     expect(state().profile.age).toBe(44);
-    expect(screen.getByLabelText('Age')).toHaveValue('44');
   });
 
   it('warns that a backup without a partner deletes the partner on the phone', async () => {
@@ -525,7 +548,7 @@ describe('SettingsScreen: workout voice', () => {
 
 describe('SettingsScreen: Signal link', () => {
   it('saves the link as soon as it is pasted, also with the sentence Signal puts around it', async () => {
-    render(<SettingsScreen />);
+    render(<ProfileScreen />);
     const panel = section('Messages for the den');
     await userEvent.click(within(panel).getByRole('radio', { name: 'Favourite chat' }));
     const field = within(panel).getByLabelText('Signal chat link');

@@ -127,7 +127,10 @@ const quiet = () => {
 function warmUp() {
   click(/^Inizia il riscaldamento/);
   while (!screen.queryByRole('button', { name: 'Fatto, iniziamo' })) {
-    if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
+    if (screen.queryByRole('button', { name: 'Sono pronto' })) {
+      click('Sono pronto'); // the preparation of each move: wait skipped, then 3, 2, 1
+      advance(3);
+    } else if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
     else advance(5);
   }
   if (screen.getByRole('button', { name: 'Fatto, iniziamo' }).hasAttribute('disabled')) advance(20);
@@ -166,8 +169,9 @@ function leaveWorkout() {
   fireEvent.click(buttons[buttons.length - 1]!);
 }
 
+/** The way back at the top of a profile or of "Modifica piano": to the plan. */
 const closeSettings = async () => {
-  await userEvent.click(screen.getByRole('link', { name: 'Chiudi le impostazioni' }));
+  await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: /Piano/ }));
   await screen.findByRole('navigation', { name: 'Sezioni' });
 };
 
@@ -326,17 +330,24 @@ describe('collaudo finale: solo', () => {
     // Finish and cool-down
     expect(screen.getByText('Salvato nello storico')).toBeVisible();
     click('Giusto');
+    fakeTimers(); // each stretch has its preparation: 3, 2, 1
     click(/^Inizia il defaticamento/);
     scan('cool-down');
-    for (let i = 0; i < 20 && screen.queryByRole('button', { name: 'Avanti' }); i++)
-      click('Avanti');
+    for (let i = 0; i < 60; i++) {
+      if (screen.queryByRole('button', { name: 'Sono pronto' })) {
+        click('Sono pronto');
+        advance(3);
+      } else if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
+      else break;
+    }
+    realTimers();
     expect(screen.getByText(/^Defaticamento fatto/)).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Chiudi' }));
     await screen.findByRole('navigation', { name: 'Sezioni' });
 
-    // Avatar: shape and build, from the profile in Settings
-    await user.click(screen.getByRole('link', { name: 'Apri le impostazioni' }));
-    await screen.findByRole('heading', { name: 'Impostazioni' });
+    // Avatar: shape and build, from your profile (your avatar in the header)
+    await user.click(screen.getByRole('link', { name: /^Profilo di / }));
+    await screen.findByText('Il tuo profilo');
     expect(screen.getByRole('img', { name: "Anteprima dell'avatar" })).toBeVisible();
     await user.click(screen.getByRole('radio', { name: 'Pera' }));
     await user.click(screen.getByRole('radio', { name: 'Robusta' }));
@@ -344,7 +355,7 @@ describe('collaudo finale: solo', () => {
     expect(screen.getByText('Fianchi e cosce più larghi delle spalle')).toBeVisible();
     expect(screen.getByText('Linee più piene')).toBeVisible();
     expect(screen.getByText('Cambia solo il disegno: il piano resta lo stesso.')).toBeVisible();
-    scan('avatar in settings');
+    scan('avatar in the profile');
     // The look never changes the plan
     expect(derivePlan(me()).plan.sessions[1]!.items.map((i) => i.exerciseId)).toBeDefined();
     quiet();
@@ -357,7 +368,7 @@ type PartnerSpec = { name: string; age: number; sex: 'Uomo' | 'Donna' };
 
 async function addPartnerFromSettings(name: string) {
   const user = userEvent.setup();
-  await user.click(screen.getByRole('link', { name: 'Apri le impostazioni' }));
+  await user.click(screen.getByRole('link', { name: /^Profilo di / }));
   const section = await screen.findByRole('region', { name: 'Allenarsi in due' });
   await user.click(within(section).getByRole('button', { name: 'Aggiungi partner' }));
   await user.type(screen.getByLabelText('Come si chiama?'), name);
@@ -426,14 +437,15 @@ async function partnerFirstLaunch(spec: PartnerSpec, goal: string) {
     }
   }
   expect(await screen.findByRole('heading', { name: 'Test salvato' })).toBeVisible();
-  click('Torna alle impostazioni');
-  await screen.findByRole('region', { name: 'Allenarsi in due' });
+  click('Torna al profilo del partner');
+  await screen.findByRole('heading', { level: 1, name: spec.name });
 }
 
 async function pickPairDays(days: RegExp[]) {
   const user = userEvent.setup();
-  const section = screen.getByRole('region', { name: 'Allenarsi in due' });
-  for (const day of days) await user.click(within(section).getByRole('button', { name: day }));
+  await user.click(screen.getByRole('link', { name: 'Modifica i giorni in coppia' }));
+  await screen.findByRole('heading', { name: 'Modifica piano' });
+  for (const day of days) await user.click(screen.getByRole('switch', { name: day }));
   scan('pair days');
 }
 
@@ -449,12 +461,11 @@ describe('collaudo finale: coppia adulta', () => {
     await partnerFirstLaunch(giulia, 'Forza');
     expect(partner().state.profile.goal).toBe('strength');
 
-    // The pair panel shows her goal and look, and they can be changed there
-    const panel = screen.getByRole('region', { name: 'Allenarsi in due' });
-    expect(within(panel).getByRole('radio', { name: 'Forza' })).toBeChecked();
-    expect(within(panel).getByRole('radio', { name: 'Pera' })).toBeChecked();
-    expect(within(panel).getByRole('radio', { name: 'Robusta' })).toBeChecked();
-    await user.click(within(panel).getByRole('radio', { name: 'Aumento muscolare' }));
+    // Her profile shows her goal and look, and they can be changed there
+    expect(screen.getByRole('radio', { name: 'Forza' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Pera' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Robusta' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Aumento muscolare' }));
     expect(partner().state.profile.goal).toBe('hypertrophy');
     // Her goal is not Andrea's
     expect(me().profile.goal).not.toBe('strength');
@@ -469,6 +480,7 @@ describe('collaudo finale: coppia adulta', () => {
     expect(screen.getByText(/^Serie alternate: fai una serie di un esercizio/)).toBeVisible();
     fakeTimers();
     warmUp();
+    const afterWarmUp = speech.length; // the warm-up has its own 3-2-1
     const result = play(
       () => !!screen.queryByRole('heading', { name: /^Fatto in coppia! \d+ min$/ }),
       true,
@@ -482,9 +494,9 @@ describe('collaudo finale: coppia adulta', () => {
     expect(order).toEqual(['A1 Tu', 'A1 Giulia', 'A2 Tu', 'A2 Giulia']);
     expect(result.countdowns).toBeGreaterThan(0);
     // The voice says whose turn it is before the 3-2-1 of a timed set
-    const timedTurn = speech.findIndex((line, i) => line === '3' && i > 0);
+    const timedTurn = speech.findIndex((line, i) => line === '3' && i > afterWarmUp);
     expect(timedTurn).toBeGreaterThan(0);
-    const before = speech.slice(0, timedTurn);
+    const before = speech.slice(afterWarmUp, timedTurn);
     expect(before.some((line) => line.startsWith('Turno di '))).toBe(true);
     expect(speech.every((line) => !BAD_TEXT.test(line))).toBe(true);
     scan('pair summary');

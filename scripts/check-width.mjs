@@ -280,8 +280,19 @@ const ROUTES = [
   '#/cardio',
   '#/schede',
   '#/settings',
+  '#/profilo',
+  '#/modifica',
 ];
-const PAIR_ROUTES = ['#/', '#/coppia/{S}', '#/progress', '#/settings', '#/benvenuto?persona=p2'];
+const PAIR_ROUTES = [
+  '#/',
+  '#/coppia/{S}',
+  '#/progress',
+  '#/settings',
+  '#/profilo',
+  '#/partner',
+  '#/modifica',
+  '#/benvenuto?persona=p2',
+];
 /** Screens reached by clicking, after the workout was seeded: [hash, ...buttons to click in order]. */
 const WORKOUT_STEPS = ['#/allenamento/{S}', 'Riprendi', 'Parti'];
 const PAIR_WORKOUT_STEPS = ['#/coppia/{S}', 'Riprendi', 'Parti'];

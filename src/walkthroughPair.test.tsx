@@ -137,7 +137,10 @@ const expectNoCouple = (where: string) => {
 function warmUp() {
   click(/^Inizia il riscaldamento/);
   while (!screen.queryByRole('button', { name: 'Fatto, iniziamo' })) {
-    if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
+    if (screen.queryByRole('button', { name: 'Sono pronto' })) {
+      click('Sono pronto'); // the preparation of each move: wait skipped, then 3, 2, 1
+      advance(3);
+    } else if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
     else advance(5);
   }
   if (screen.getByRole('button', { name: 'Fatto, iniziamo' }).hasAttribute('disabled')) advance(20);
@@ -177,10 +180,10 @@ type PartnerSpec = {
   bridge: number;
 };
 
-/** Settings → "Allenarsi in due" → "Aggiungi partner" → the name. Ends on the partner's first launch. */
+/** Your avatar → your profile → "Allenarsi in due" → "Aggiungi partner" → the name. Ends on the partner's first launch. */
 async function addPartnerFromSettings(name: string) {
   const user = userEvent.setup();
-  await user.click(screen.getByRole('link', { name: 'Apri le impostazioni' }));
+  await openMyProfile();
   const section = await screen.findByRole('region', { name: 'Allenarsi in due' });
   scan('settings');
   expect(within(section).getByText(/Un'altra persona si allena con te/)).toBeVisible();
@@ -192,7 +195,7 @@ async function addPartnerFromSettings(name: string) {
   expect(await screen.findByRole('heading', { name: `Il primo avvio di ${name}` })).toBeVisible();
 }
 
-/** The partner's first launch: the same questions as Andrea's, about them. Ends back in Settings. */
+/** The partner's first launch: the same questions as Andrea's, about them. Ends on the partner's profile. */
 async function partnerFirstLaunch(spec: PartnerSpec) {
   const user = userEvent.setup();
   const { name } = spec;
@@ -227,8 +230,8 @@ async function partnerFirstLaunch(spec: PartnerSpec) {
   expect(partner().state.profile).toMatchObject({ age: spec.age });
   // Nothing of Andrea changed.
   expect(me().profile.age).toBe(22);
-  click('Torna alle impostazioni');
-  expect(await screen.findByRole('region', { name: 'Allenarsi in due' })).toBeVisible();
+  click('Torna al profilo del partner');
+  expect(await screen.findByRole('heading', { level: 1, name: spec.name })).toBeVisible();
 }
 
 async function partnerTests(spec: PartnerSpec) {
@@ -276,24 +279,29 @@ async function partnerTests(spec: PartnerSpec) {
   throw new Error('The partner test did not end');
 }
 
-/** In Settings: tap the given weekdays among Andrea's days. */
+/** From the partner's profile to "Modifica piano": switch "in coppia" on the given weekdays among Andrea's days. */
 async function pickPairDays(days: RegExp[]) {
   const user = userEvent.setup();
-  const section = screen.getByRole('region', { name: 'Allenarsi in due' });
-  expect(within(section).getByText(/Gli altri tuoi giorni restano senza partner/)).toBeVisible();
+  await user.click(screen.getByRole('link', { name: 'Modifica i giorni in coppia' }));
+  expect(await screen.findByRole('heading', { name: 'Modifica piano' })).toBeVisible();
+  expect(screen.getByText(/Gli altri tuoi giorni restano senza partner/)).toBeVisible();
   // Only Andrea's three days are offered.
-  expect(within(section).queryByRole('button', { name: /^(mar|gio|sab|dom)/i })).toBeNull();
-  for (const day of days) await user.click(within(section).getByRole('button', { name: day }));
-  expect(
-    within(section).getByText(new RegExp(`^Giorni in coppia · ${days.length} giorn`)),
-  ).toBeVisible();
+  expect(screen.getAllByRole('switch')).toHaveLength(3);
+  expect(screen.queryByRole('switch', { name: /^(mar|gio|sab|dom)/i })).toBeNull();
+  for (const day of days) await user.click(screen.getByRole('switch', { name: day }));
+  expect(screen.getByText(new RegExp(`^Giorni in coppia · ${days.length} giorn`))).toBeVisible();
   scan('pair days');
 }
 
+/** The way back at the top of a profile or of "Modifica piano": to the plan. */
 const closeSettings = async () => {
-  await userEvent.click(screen.getByRole('link', { name: 'Chiudi le impostazioni' }));
+  await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: /Piano/ }));
   await screen.findByRole('navigation', { name: 'Sezioni' });
 };
+
+/** Your avatar in the header opens your profile (with a partner there are two: yours is the first). */
+const openMyProfile = () =>
+  userEvent.click(screen.getAllByRole('link', { name: /^Profilo di / })[0]!);
 
 const bandName = () =>
   (screen.getByText(/^Turno di$/).nextElementSibling?.textContent ?? '').trim();
@@ -410,8 +418,8 @@ describe('walkthrough: nobody touches "Aggiungi partner"', () => {
     expectNoCouple('plan again');
     expect(me().partner ?? null).toBeNull();
     expect(useAppStore.getState().partner).toBeNull();
-    // The only door is the settings.
-    await userEvent.click(screen.getByRole('link', { name: 'Apri le impostazioni' }));
+    // The only door is your profile.
+    await openMyProfile();
     expect(await screen.findByRole('region', { name: 'Allenarsi in due' })).toBeVisible();
     expect(screen.queryByText('Giorni in coppia')).toBeNull();
     expect(consoleCalls).toEqual([]);
@@ -438,8 +446,8 @@ describe('walkthrough: couple, adult and adult', () => {
     expect(screen.getByRole('link', { name: "Inizia l'allenamento" })).toBeVisible();
 
     // The pair days, chosen among Andrea's: Monday and Wednesday
-    await user.click(screen.getByRole('link', { name: 'Apri le impostazioni' }));
-    await screen.findByRole('region', { name: 'Allenarsi in due' });
+    await user.click(screen.getByRole('link', { name: 'Profilo di Giulia' }));
+    await screen.findByRole('heading', { level: 1, name: 'Giulia' });
     expect(
       screen.getByText(/Giulia progredisce solo con le sessioni fatte in coppia/),
     ).toBeVisible();
@@ -601,12 +609,14 @@ describe('walkthrough: couple, adult and adult', () => {
     await screen.findByRole('navigation', { name: 'Sezioni' });
 
     // Remove Giulia, keeping her data: everything about the couple disappears
-    await user.click(screen.getByRole('link', { name: 'Apri le impostazioni' }));
-    await screen.findByRole('region', { name: 'Allenarsi in due' });
+    await user.click(screen.getByRole('link', { name: 'Profilo di Giulia' }));
+    await screen.findByRole('heading', { level: 1, name: 'Giulia' });
     await user.click(screen.getByRole('button', { name: 'Rimuovi partner' }));
     await user.click(screen.getByRole('button', { name: 'Rimuovi e tieni i dati' }));
     expect(me().partner).toMatchObject({ active: false });
-    expect(screen.getByText(/I suoi dati sono ancora su questo telefono/)).toBeVisible();
+    // Her profile is gone with her avatar: back to yours, with the way to bring her back
+    expect(await screen.findByText(/I suoi dati sono ancora su questo telefono/)).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Profilo di Giulia' })).toBeNull();
     await closeSettings();
     expectNoCouple('plan after the removal');
     await goTo('Progressi');
@@ -615,7 +625,7 @@ describe('walkthrough: couple, adult and adult', () => {
     expect(useAppStore.getState().viewed).toBe('me');
 
     // Bring her back: her history is still there
-    await user.click(screen.getByRole('link', { name: 'Apri le impostazioni' }));
+    await openMyProfile();
     await screen.findByRole('region', { name: 'Allenarsi in due' });
     await user.click(screen.getByRole('button', { name: 'Riattiva Giulia' }));
     expect(me().partner).toMatchObject({ active: true, pairDays: [0, 2] });

@@ -12,13 +12,18 @@ const store = () => useAppStore.getState();
 
 // The tests run on Wednesday 2026-10-14; the sample plan starts on Monday 2026-10-19.
 describe('PlanScreen', () => {
-  it('labels the sample plan and points to the settings', () => {
+  it('labels the sample plan and points to the profile', () => {
     render(<PlanScreen />);
     expect(screen.getByText('This is a sample plan.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Enter my details' })).toHaveAttribute(
       'href',
-      '#/settings',
+      '#/profilo',
     );
+  });
+
+  it('opens the plan editing screen with Edit plan', () => {
+    render(<PlanScreen />);
+    expect(screen.getByRole('link', { name: 'Edit plan' })).toHaveAttribute('href', '#/modifica');
   });
 
   it('explains that a plan made mid-week starts on the next Monday', () => {
