@@ -534,7 +534,7 @@ describe('walkthrough: couple, adult and adult', () => {
     expect(partner().workouts[0]!.minutes).toBe(useAppStore.getState().workouts[0]!.minutes);
 
     // One message for the couple, with both names
-    await user.click(screen.getByRole('button', { name: 'Condividi su Signal' }));
+    await user.click(screen.getByRole('button', { name: 'Condividi' }));
     await user.type(screen.getByLabelText('Il tuo nome nei messaggi'), 'Andrea');
     await user.click(screen.getByRole('button', { name: 'Continua' }));
     const sheet = screen.getByRole('dialog');
@@ -553,7 +553,7 @@ describe('walkthrough: couple, adult and adult', () => {
     // One message only: nothing was prepared for the finish of a solo workout.
     expect(me().social.recent.finish ?? []).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: 'Chiudi' }));
+    await user.click(screen.getByRole('button', { name: 'Fine' }));
     expect(await screen.findByRole('navigation', { name: 'Sezioni' })).toBeVisible();
 
     // Each person's progress through the selector
@@ -605,7 +605,7 @@ describe('walkthrough: couple, adult and adult', () => {
     expect(partner().workouts).toHaveLength(1);
     expect(doneSets(partner().setLogs, WEDNESDAY)).toBe(0);
     scan('solo finish');
-    await user.click(screen.getByRole('button', { name: 'Chiudi' }));
+    await user.click(screen.getByRole('button', { name: 'Fine' }));
     await screen.findByRole('navigation', { name: 'Sezioni' });
 
     // Remove Giulia, keeping her data: everything about the couple disappears
@@ -692,7 +692,7 @@ describe('walkthrough: couple, adult and 16-year-old', () => {
     expect(partner().state.endFeedback[mine.id]).toBe('easy');
     expect(me().done[mine.id]).toBe(true);
     expect(partner().state.done[mine.id]).toBe(true);
-    expect(screen.getByRole('button', { name: 'Condividi su Signal' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Condividi' })).toBeVisible();
 
     expect(missingKeys).toEqual([]);
     expect(

@@ -342,7 +342,7 @@ describe('collaudo finale: solo', () => {
     }
     realTimers();
     expect(screen.getByText(/^Defaticamento fatto/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Chiudi' }));
+    await user.click(screen.getByRole('button', { name: 'Fine' }));
     await screen.findByRole('navigation', { name: 'Sezioni' });
 
     // Avatar: shape and build, from your profile (your avatar in the header)
@@ -501,7 +501,7 @@ describe('collaudo finale: coppia adulta', () => {
     expect(speech.every((line) => !BAD_TEXT.test(line))).toBe(true);
     scan('pair summary');
     expect(screen.getByText('Salvato in tutti e due gli storici')).toBeVisible();
-    click('Chiudi');
+    click('Fine');
     expect(await screen.findByRole('navigation', { name: 'Sezioni' })).toBeVisible();
     expect(me().done[mine.id]).toBe(true);
     expect(partner().state.done[mine.id]).toBe(true);

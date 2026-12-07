@@ -985,8 +985,8 @@
       "loweredItem": "{{name}}: {{done}} instead of {{planned}}",
       "fixLast": "Correct the last set",
       "loweredItemSeconds": "{{name}}: {{done}} s instead of {{planned}} s",
-      "share": "Share on Signal",
-      "close": "Close",
+      "share": "Share",
+      "done": "Done",
       "summary": "{{minutes}} min · {{done}} of {{total}} sets"
     },
     "run": {

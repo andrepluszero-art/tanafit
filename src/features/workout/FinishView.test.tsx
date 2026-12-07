@@ -119,7 +119,7 @@ describe('FinishView', () => {
       state: { ...state(), social: { ...state().social, displayName: 'Anna' } },
     });
     render(<FinishView session={session()} startedAt={startedAt} />);
-    click('Share on Signal');
+    click('Share');
     const message = screen.getByText(/Anna/, { selector: 'p' });
     expect(message).toHaveTextContent(/40/);
     expect(message).not.toHaveTextContent(/kcal|Full body|fatica/i);
@@ -168,23 +168,38 @@ describe('FinishView', () => {
     expect(screen.queryByText(/backup/i)).not.toBeInTheDocument();
   });
 
-  it('offers "Share on Signal", then "Close" goes to the plan', () => {
+  it('offers "Share", then "Done" goes to the plan', () => {
     const startedAt = workoutDone(40);
     useAppStore.setState({
       state: { ...state(), social: { ...state().social, displayName: 'Anna' } },
     });
     render(<FinishView session={session()} startedAt={startedAt} />);
-    click('Share on Signal');
+    click('Share');
     expect(screen.getByRole('dialog', { name: 'Message for the den' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     const spy = vi.fn();
     window.addEventListener('hashchange', spy);
-    click('Close');
+    click('Done');
     expect(window.location.hash).toBe('#/plan');
     window.removeEventListener('hashchange', spy);
     navigate({ name: 'plan' }, { replace: true });
+  });
+
+  it('keeps "Correct the last set", with "Share" above the primary "Done"', () => {
+    const startedAt = workoutDone(40);
+    const item = session().items.at(-1)!;
+    render(
+      <FinishView
+        session={session()}
+        startedAt={startedAt}
+        last={{ exerciseId: item.exerciseId, set: item.sets - 1 }}
+      />,
+    );
+    const names = screen.getAllByRole('button').map((b) => b.textContent);
+    expect(names.slice(-3)).toEqual(['Correct the last set', 'Share', 'Done']);
+    expect(screen.queryByRole('button', { name: /Signal|Close/ })).not.toBeInTheDocument();
   });
 
   it('runs the cool-down after the save, and says it is done', () => {

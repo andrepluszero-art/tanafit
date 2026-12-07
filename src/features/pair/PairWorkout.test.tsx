@@ -526,7 +526,7 @@ describe('PairWorkoutScreen: end', () => {
     const share = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { share });
     finishAfter(44);
-    click('Share on Signal');
+    click('Share');
     const dialog = screen.getByRole('dialog');
     const text = within(dialog).getByText(/Andrea/).textContent ?? '';
     expect(text).toMatch(/Giulia/);

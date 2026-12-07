@@ -535,7 +535,7 @@ describe.each(PROFILES)('walkthrough: $name', (p) => {
     expect(screen.getByText(/^Defaticamento fatto/)).toBeVisible();
 
     // Share on Signal: first the name, then the system share sheet
-    await user.click(screen.getByRole('button', { name: 'Condividi su Signal' }));
+    await user.click(screen.getByRole('button', { name: 'Condividi' }));
     expect(screen.getByRole('heading', { name: 'Messaggio per la tana' })).toBeVisible();
     await user.type(screen.getByLabelText('Il tuo nome nei messaggi'), p.shareName);
     await user.click(screen.getByRole('button', { name: 'Continua' }));
@@ -552,7 +552,7 @@ describe.each(PROFILES)('walkthrough: $name', (p) => {
     expect(state().social.displayName).toBe(p.shareName);
     expect(state().social.recent.finish).toHaveLength(1);
 
-    await user.click(screen.getByRole('button', { name: 'Chiudi' }));
+    await user.click(screen.getByRole('button', { name: 'Fine' }));
     expect(await screen.findByRole('navigation', { name: 'Sezioni' })).toBeVisible();
     scan('plan after the workout');
 

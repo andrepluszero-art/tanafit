@@ -182,11 +182,11 @@ export function PairFinishView({
         <Button onClick={() => setFixing(true)}>{t('workout.end.fixLast')}</Button>
       )}
       {saved && partnerSaved && people.p2 && (
-        <Button variant="primary" className={styles.main} onClick={() => setSharing(true)}>
-          {t('workout.end.share')}
-        </Button>
+        <Button onClick={() => setSharing(true)}>{t('workout.end.share')}</Button>
       )}
-      <Button onClick={() => navigate({ name: 'plan' })}>{t('workout.end.close')}</Button>
+      <Button variant="primary" className={styles.main} onClick={() => navigate({ name: 'plan' })}>
+        {t('workout.end.done')}
+      </Button>
 
       {sharing && saved && people.p2 && (
         // One message for the couple: the names and the minutes, no calories or effort.

@@ -254,12 +254,10 @@ export function FinishView({ session, startedAt, minutes, last, skipped = NONE_S
       {last && lastDone !== null && !fixing && (
         <Button onClick={() => setFixing(true)}>{t('workout.end.fixLast')}</Button>
       )}
-      {workout && (
-        <Button variant="primary" className={styles.main} onClick={() => setSharing(true)}>
-          {t('workout.end.share')}
-        </Button>
-      )}
-      <Button onClick={() => navigate({ name: 'plan' })}>{t('workout.end.close')}</Button>
+      {workout && <Button onClick={() => setSharing(true)}>{t('workout.end.share')}</Button>}
+      <Button variant="primary" className={styles.main} onClick={() => navigate({ name: 'plan' })}>
+        {t('workout.end.done')}
+      </Button>
 
       {sharing && workout && (
         <ShareSheet
