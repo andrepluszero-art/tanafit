@@ -38,20 +38,20 @@ describe('Counter: press and hold', () => {
     expect(value()).toBe('6');
   });
 
-  it('repeats while held: after 400 ms, then every 150 ms, then every 80 ms', () => {
+  it('repeats while held: after 300 ms, then every 100 ms, then every 40 ms', () => {
     render(<Harness />);
     fireEvent.pointerDown(more());
     expect(value()).toBe('5');
-    advance(390);
+    advance(290);
     expect(value()).toBe('5');
-    advance(20); // 410 ms: the first repeat
+    advance(20); // 310 ms: the first repeat
     expect(value()).toBe('6');
-    advance(300); // 710 ms: steps at 550 and 700
+    advance(200); // 510 ms: steps at 400 and 500
     expect(value()).toBe('8');
-    // 8 slow repeats in all (400 ... 1450 ms), then the fast ones
-    advance(740); // 1450 ms
+    // 4 slow repeats in all (300 ... 600 ms), then the fast ones
+    advance(90); // 600 ms
     const slow = Number(value());
-    advance(800); // 10 fast steps
+    advance(400); // 10 fast steps
     expect(Number(value()) - slow).toBeGreaterThanOrEqual(9);
     fireEvent.pointerUp(more());
     const stopped = value(); // letting go after a hold adds nothing
@@ -62,7 +62,7 @@ describe('Counter: press and hold', () => {
   it('vibrates lightly at every step', () => {
     render(<Harness />);
     fireEvent.pointerDown(more());
-    advance(560); // steps at 400 and 550
+    advance(420); // steps at 300 and 400
     fireEvent.pointerUp(more());
     expect(vibrate).toHaveBeenCalledTimes(2);
     expect(vibrate).toHaveBeenCalledWith([10]);
@@ -82,7 +82,7 @@ describe('Counter: press and hold', () => {
   ])('stops on %s', (_name, stop) => {
     render(<Harness />);
     fireEvent.pointerDown(more());
-    advance(420);
+    advance(320);
     expect(value()).toBe('6');
     stop();
     advance(2000);
@@ -94,7 +94,7 @@ describe('Counter: press and hold', () => {
     render(<Harness />);
     fireEvent.pointerDown(more(), { clientX: 100, clientY: 100 });
     fireEvent.pointerMove(more(), { clientX: 103, clientY: 102 });
-    advance(300);
+    advance(250);
     expect(value()).toBe('5');
     fireEvent.pointerUp(more(), { clientX: 103, clientY: 102 });
     expect(value()).toBe('6');
@@ -118,7 +118,7 @@ describe('Counter: press and hold', () => {
   it('does not repeat once the finger moved away while held', () => {
     render(<Harness />);
     fireEvent.pointerDown(more(), { clientX: 100, clientY: 100 });
-    advance(300);
+    advance(250);
     fireEvent.pointerMove(more(), { clientX: 140, clientY: 100 });
     advance(2000);
     expect(value()).toBe('5');

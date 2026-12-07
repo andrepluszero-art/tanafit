@@ -10,11 +10,11 @@ import {
 import { vibrate } from './vibrate';
 
 /** Press-and-hold: first pause, then slow repeats, then fast ones. Milliseconds, stima. */
-export const HOLD_FIRST_MS = 400;
-export const HOLD_SLOW_MS = 150;
-export const HOLD_FAST_MS = 80;
+export const HOLD_FIRST_MS = 300;
+export const HOLD_SLOW_MS = 100;
+export const HOLD_FAST_MS = 40;
 /** Slow repeats before the fast ones start. */
-export const HOLD_SLOW_STEPS = 8;
+export const HOLD_SLOW_STEPS = 4;
 
 /** A finger that moves more than this many pixels is scrolling, not pressing. */
 export const MOVE_LIMIT_PX = 10;
@@ -23,7 +23,7 @@ export const MOVE_LIMIT_PX = 10;
  * Handlers for a button that repeats while it is held down. `step` does one step and returns false
  * when it cannot go on (the limit): the repeat stops. A tap counts one step when the finger is
  * lifted (never when it started a scroll), a key press (Enter or Space) is one step, a long press
- * (400 ms) repeats, first slowly and then faster. Every step vibrates lightly, where the phone can.
+ * (300 ms) repeats, first slowly and then faster. Every step vibrates lightly, where the phone can.
  * The press is cancelled, with no step, when the finger moves past a few pixels, on cancel, leaving
  * the button, losing the focus of the window and hiding the page. The long-press menu is blocked.
  */
