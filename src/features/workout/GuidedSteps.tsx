@@ -9,13 +9,21 @@ import { formatClock } from '@/i18n/format';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { vibrate } from '@/lib/vibrate';
 
-import { announcementFor, announceSeconds, CHARS_PER_SECOND, COUNT_SECONDS } from './announcement';
+import {
+  announcementFor,
+  announceSeconds,
+  CHARS_PER_SECOND,
+  COUNT_SECONDS,
+  firstSentence,
+} from './announcement';
 import { cueFor } from './cueFor';
 import { type Say, useVoice } from './useVoice';
 import styles from './Workout.module.css';
 
 /** The technique tip comes this many seconds after the start of the move. stima */
 const TIP_AT = 5;
+/** The short explanation left out of the announcement is said this many seconds after "go". stima */
+const EXPLANATION_AT = 1;
 /** Steps shorter than this get no tip. stima */
 const TIP_MIN_SECONDS = 20;
 /** Seconds of margin kept free before the end of a step (and of a side). stima */
@@ -188,18 +196,22 @@ function StepView({
     if (switched) say(t('workout.guided.switchSide'));
   }, [switched, say, t]);
 
-  // One tip of technique, taken from the instructions of the move (never invented). It must be
-  // finished before the change of side and before the last seconds, and the step must be long enough.
-  const tip = instructions?.items[2];
+  // One tip of technique, taken from the texts of the move (never invented). When the short
+  // explanation did not fit in the announcement, it is the tip, said right after "go"; otherwise a
+  // line of the instructions a few seconds in. It must be finished before the change of side and
+  // before the last seconds, and the step must be long enough.
+  const explanationLater = explanation.spoken && !announcement.includes(explanation.spoken);
+  const tip = explanationLater ? firstSentence(explanation.spoken) : instructions?.items[2];
+  const tipAt = explanationLater ? EXPLANATION_AT : TIP_AT;
   const tipFits =
     !!tip &&
     step.seconds >= TIP_MIN_SECONDS &&
-    TIP_AT + Math.ceil(tip.length / CHARS_PER_SECOND) + TIP_MARGIN <=
+    tipAt + Math.ceil(tip.length / CHARS_PER_SECOND) + TIP_MARGIN <=
       (step.perSide ? step.seconds / 2 : step.seconds);
   const elapsed = step.seconds - left;
   useEffect(() => {
-    if (running && tipFits && elapsed === TIP_AT && tip) say(tip);
-  }, [running, tipFits, elapsed, tip, say]);
+    if (running && tipFits && elapsed === tipAt && tip) say(tip);
+  }, [running, tipFits, elapsed, tipAt, tip, say]);
 
   if (!stretch) return null;
   if (!running) {

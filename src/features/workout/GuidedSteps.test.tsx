@@ -9,6 +9,7 @@ vi.mock('@/lib/voice', async (original) => ({
   cancel: () => undefined,
 }));
 
+import { firstSentence } from './announcement';
 import { type GuidedStep, GuidedSteps } from './GuidedSteps';
 
 const MOVE = 'Standing_Hip_Circles';
@@ -220,6 +221,26 @@ describe('GuidedSteps', () => {
       expect(voice.spoken).not.toContain(tip);
       advance(5);
       expect(voice.spoken.filter((x) => x === tip)).toHaveLength(1);
+    });
+
+    it('says the explanation right after "go" when it did not fit in the announcement', () => {
+      const id = 'Shoulder_Circles';
+      render(
+        <GuidedSteps steps={[{ stretchId: id, seconds: 35, perSide: false }]} onDone={vi.fn()} />,
+      );
+      expect(voice.spoken[0]).toBe('Next exercise: Shoulder Circles.');
+      click("I'm ready");
+      for (let i = 0; i < 3; i++) advance(1);
+      expect(voice.spoken.at(-1)).toBe('Go');
+      advance(1);
+      // The first sentence of the instructions, which were left out of the announcement.
+      const explanation = voice.spoken.at(-1) ?? '';
+      expect(explanation).not.toBe('Go');
+      expect(explanation.length).toBeGreaterThan(10);
+      expect(explanation).toBe(firstSentence(explanation));
+      expect(voice.spoken[0]).not.toContain(explanation);
+      advance(30);
+      expect(voice.spoken.filter((x) => x === explanation)).toHaveLength(1);
     });
 
     it('gives no tip on a step under 20 s', () => {
