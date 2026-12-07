@@ -211,14 +211,14 @@ describe('selettore della persona', () => {
     expect(screen.getByRole('link', { name: 'Inizia in coppia' })).toBeVisible();
   });
 
-  it('un partner senza piano in coppia lo dice e rimanda alle impostazioni', () => {
+  it('un partner senza piano in coppia lo dice e rimanda a Modifica piano', () => {
     addReadyPartner([]);
     setViewed('p2');
     render(<PlanScreen />);
     expect(screen.getByText(/non ha ancora sessioni in coppia/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Apri Allenarsi in due' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Scegli i giorni in coppia' })).toHaveAttribute(
       'href',
-      '#/settings',
+      '#/modifica',
     );
   });
 

@@ -75,7 +75,7 @@ function OwnPlan() {
   return (
     <Page>
       <div className={styles.titleRow}>
-        <h1 className={styles.title}>{t('nav.plan')}</h1>
+        <p className={styles.title}>{t('nav.plan')}</p>
         <ButtonLink size="sm" href={routeHref({ name: 'modifica' })}>
           {t('plan.edit.open')}
         </ButtonLink>
