@@ -13,6 +13,7 @@ import {
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { PersonBadge } from '@/features/person/PersonBadge';
 import { type PersonLabel, usePeople } from '@/features/person/usePerson';
+import { requestCelebration } from '@/features/plan/celebrationStore';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { CoolDown } from '@/features/workout/CoolDown';
@@ -184,7 +185,14 @@ export function PairFinishView({
       {saved && partnerSaved && people.p2 && (
         <Button onClick={() => setSharing(true)}>{t('workout.end.share')}</Button>
       )}
-      <Button variant="primary" className={styles.main} onClick={() => navigate({ name: 'plan' })}>
+      <Button
+        variant="primary"
+        className={styles.main}
+        onClick={() => {
+          requestCelebration(`s:${session.id}`, true);
+          navigate({ name: 'plan' });
+        }}
+      >
         {t('workout.end.done')}
       </Button>
 

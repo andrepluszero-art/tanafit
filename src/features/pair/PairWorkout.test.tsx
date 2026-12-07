@@ -17,7 +17,7 @@ import { TEST_TODAY } from '@/test/setup';
 import { PairWorkoutScreen } from './PairWorkoutScreen';
 import { pairSlots, turnsOf } from './turns';
 
-vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
+vi.mock('@/lib/beep', () => ({ beep: vi.fn(), chime: vi.fn() }));
 
 // Wednesday 2026-10-14. Andrea (intermediate) and Giulia (beginner) share the session of the day:
 //   slot 0  Andrea 3 sets, Giulia 2   slot 1-3  2 sets each   slot 4  Andrea 3, Giulia 2

@@ -6,7 +6,7 @@ import { actions, useAppStore } from '@/store';
 
 import { WorkoutScreen } from './WorkoutScreen';
 
-vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
+vi.mock('@/lib/beep', () => ({ beep: vi.fn(), chime: vi.fn() }));
 
 const FIRST = '2026-10-19';
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));

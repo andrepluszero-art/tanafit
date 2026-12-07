@@ -21,6 +21,7 @@ import { weeklyKind } from '@/social/messages';
 import { firstMissed, nextSession, useAppStore, usePlan } from '@/store';
 
 import { BlockCard } from './BlockCard';
+import { Celebration } from './Celebration';
 import { MissedBanner } from './MissedBanner';
 import { NextBlockPanel } from './NextBlockPanel';
 import { PartnerPlan } from './PartnerPlan';
@@ -33,12 +34,17 @@ import { WeekStrip } from './WeekStrip';
 /** The owner's plan, or the partner's pair plan while a partner is active and chosen. */
 export function PlanScreen() {
   const viewed = useViewed();
-  return viewed === 'p2' ? (
-    <PersonProvider person="p2">
-      <PartnerPlan />
-    </PersonProvider>
-  ) : (
-    <OwnPlan />
+  return (
+    <>
+      {viewed === 'p2' ? (
+        <PersonProvider person="p2">
+          <PartnerPlan />
+        </PersonProvider>
+      ) : (
+        <OwnPlan />
+      )}
+      <Celebration />
+    </>
   );
 }
 

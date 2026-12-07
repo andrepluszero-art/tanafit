@@ -1436,5 +1436,21 @@
   "profile": {
     "open": "{{name}}’s profile",
     "mine": "Your profile"
+  },
+  "celebration": {
+    "solo": {
+      "0": "Well done, keep it up!",
+      "1": "Workout complete: great job!",
+      "2": "Another workout in the books. Great!",
+      "3": "Consistency pays off: great job!",
+      "4": "Nice work today, see you at the next one!"
+    },
+    "pair": {
+      "0": "Well done, keep it up, you two!",
+      "1": "Workout complete: great job, both of you!",
+      "2": "Another workout in the books for you two. Great!",
+      "3": "Consistency pays off: great job together!",
+      "4": "Nice work today, see you at the next one!"
+    }
   }
 }

@@ -13,6 +13,7 @@ import {
 } from '@/engine';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { PartnerOpenChoice } from '@/features/pair/PartnerOpenChoice';
+import { requestCelebration } from '@/features/plan/celebrationStore';
 import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { navigate } from '@/lib/router';
@@ -255,7 +256,14 @@ export function FinishView({ session, startedAt, minutes, last, skipped = NONE_S
         <Button onClick={() => setFixing(true)}>{t('workout.end.fixLast')}</Button>
       )}
       {workout && <Button onClick={() => setSharing(true)}>{t('workout.end.share')}</Button>}
-      <Button variant="primary" className={styles.main} onClick={() => navigate({ name: 'plan' })}>
+      <Button
+        variant="primary"
+        className={styles.main}
+        onClick={() => {
+          requestCelebration(`s:${session.id}`);
+          navigate({ name: 'plan' });
+        }}
+      >
         {t('workout.end.done')}
       </Button>
 

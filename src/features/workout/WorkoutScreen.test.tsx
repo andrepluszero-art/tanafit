@@ -8,7 +8,7 @@ import { actions, useAppStore } from '@/store';
 
 import { WorkoutScreen } from './WorkoutScreen';
 
-vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
+vi.mock('@/lib/beep', () => ({ beep: vi.fn(), chime: vi.fn() }));
 vi.mock('@/engine', async (importOriginal) => {
   const original = await importOriginal<typeof engine>();
   return { ...original, buildWarmUp: vi.fn(original.buildWarmUp) };

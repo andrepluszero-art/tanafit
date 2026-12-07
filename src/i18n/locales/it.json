@@ -1436,5 +1436,21 @@
   "profile": {
     "open": "Profilo di {{name}}",
     "mine": "Il tuo profilo"
+  },
+  "celebration": {
+    "solo": {
+      "0": "Ben fatto, continua così!",
+      "1": "Allenamento completato: ottimo lavoro!",
+      "2": "Un altro allenamento in archivio. Ottimo!",
+      "3": "La costanza paga: ottimo lavoro!",
+      "4": "Bel lavoro oggi, ci vediamo al prossimo!"
+    },
+    "pair": {
+      "0": "Ben fatto, continuate così!",
+      "1": "Allenamento completato: ottimo lavoro, tutti e due!",
+      "2": "Un altro allenamento in archivio per voi. Ottimo!",
+      "3": "La costanza paga: ottimo lavoro, insieme!",
+      "4": "Bel lavoro oggi, ci vediamo al prossimo!"
+    }
   }
 }

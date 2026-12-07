@@ -9,7 +9,7 @@ import { navigate } from '@/lib/router';
 import { actions, CATALOG, derivePlan, flushStore, initStore, useAppStore } from '@/store';
 import { createMemoryPersistence } from '@/store/persistence';
 
-vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
+vi.mock('@/lib/beep', () => ({ beep: vi.fn(), chime: vi.fn() }));
 
 /**
  * Acceptance walkthrough ("collaudo"): the whole app, as a brand-new Italian user, for four

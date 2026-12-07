@@ -8,7 +8,7 @@ import { navigate } from '@/lib/router';
 import { actions, derivePlan, flushStore, initStore, useAppStore } from '@/store';
 import { createMemoryPersistence } from '@/store/persistence';
 
-vi.mock('@/lib/beep', () => ({ beep: vi.fn() }));
+vi.mock('@/lib/beep', () => ({ beep: vi.fn(), chime: vi.fn() }));
 
 /**
  * Final user acceptance ("collaudo finale") of what came after the release candidate: alternating
