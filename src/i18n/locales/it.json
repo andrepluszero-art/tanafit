@@ -415,8 +415,9 @@
   "plan": {
     "sample": {
       "title": "Questo è un piano di esempio.",
-      "body": "Peso corporeo 80 kg, manubri fino a 24 kg, tre sessioni da 45 minuti a settimana. Inserisci i tuoi dati e il piano verrà ricalcolato.",
-      "cta": "Inserisci i miei dati"
+      "body": "Peso corporeo 80 kg, manubri fino a 24 kg, tre sessioni da 45 minuti a settimana. Il peso si inserisce nel profilo; manubri, giorni e durata delle sessioni in Modifica piano. Il piano viene ricalcolato.",
+      "cta": "Inserisci i miei dati",
+      "edit": "Manubri e giorni"
     },
     "empty": "Scegli almeno un giorno di allenamento in Modifica piano per costruire un piano.",
     "hero": {

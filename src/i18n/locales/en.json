@@ -415,8 +415,9 @@
   "plan": {
     "sample": {
       "title": "This is a sample plan.",
-      "body": "Body weight 80 kg, dumbbells up to 24 kg, three 45-minute sessions a week. Enter your own details and the plan will be recalculated.",
-      "cta": "Enter my details"
+      "body": "Body weight 80 kg, dumbbells up to 24 kg, three 45-minute sessions a week. Your weight goes in your profile; dumbbells, days and session length in Edit plan. The plan is recalculated.",
+      "cta": "Enter my details",
+      "edit": "Dumbbells and days"
     },
     "empty": "Pick at least one training day in Edit plan to build a plan.",
     "hero": {

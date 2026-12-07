@@ -91,9 +91,14 @@ function OwnPlan() {
       {!setupDone && (
         <Banner
           actions={
-            <ButtonLink size="sm" href={routeHref({ name: 'profilo' })}>
-              {t('plan.sample.cta')}
-            </ButtonLink>
+            <>
+              <ButtonLink size="sm" href={routeHref({ name: 'profilo' })}>
+                {t('plan.sample.cta')}
+              </ButtonLink>
+              <ButtonLink size="sm" href={routeHref({ name: 'modifica' })}>
+                {t('plan.sample.edit')}
+              </ButtonLink>
+            </>
           }
         >
           <strong>{t('plan.sample.title')}</strong> {t('plan.sample.body')}
