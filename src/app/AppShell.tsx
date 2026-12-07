@@ -50,8 +50,8 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
   const inSettings = route.name === 'settings' || route.name === 'schede';
   const [backHref, setBackHref] = useState(routeHref({ name: 'plan' }));
   const currentHref = routeHref(route);
-  // The first launch is not a place to come back to: the partner's one is left for the settings
-  // and closing them must not reopen its questions.
+  // The first launch is not a place to come back to: the partner's one is left for their profile
+  // and closing the settings must not reopen its questions.
   if (!inSettings && route.name !== 'benvenuto' && backHref !== currentHref)
     setBackHref(currentHref);
 

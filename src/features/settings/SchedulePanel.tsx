@@ -12,6 +12,8 @@ import { useFormat } from '@/i18n/useFormat';
 import { routeHref } from '@/lib/router';
 import { actions, PLAN_WEEKS, SESSION_MINUTES, useAppStore } from '@/store';
 
+import { PairDays } from './PairDays';
+
 /** `basic`: only the days and the length of a session (the first launch). */
 export function SchedulePanel({ basic = false }: { basic?: boolean }) {
   const { t } = useTranslation();
@@ -74,6 +76,7 @@ export function SchedulePanel({ basic = false }: { basic?: boolean }) {
           ))}
         </Grid>
       </Fieldset>
+      {!basic && <PairDays />}
       <Field
         label={
           <>

@@ -74,6 +74,12 @@ function OwnPlan() {
 
   return (
     <Page>
+      <div className={styles.titleRow}>
+        <h1 className={styles.title}>{t('nav.plan')}</h1>
+        <ButtonLink size="sm" href={routeHref({ name: 'modifica' })}>
+          {t('plan.edit.open')}
+        </ButtonLink>
+      </div>
       <PersonSelect />
       <RetestReminder />
       {!setupDone && (
@@ -140,10 +146,11 @@ function OwnPlan() {
 
       {plan.sessions.length === 0 ? (
         <Panel>
-          <h1 className={styles.heading}>{t('nav.plan')}</h1>
           <p>{planMode === 'custom' ? t('plan.emptyCustom') : t('plan.empty')}</p>
-          {planMode === 'custom' && (
+          {planMode === 'custom' ? (
             <ButtonLink href={routeHref({ name: 'schede' })}>{t('plan.editCustom')}</ButtonLink>
+          ) : (
+            <ButtonLink href={routeHref({ name: 'modifica' })}>{t('plan.edit.open')}</ButtonLink>
           )}
         </Panel>
       ) : (

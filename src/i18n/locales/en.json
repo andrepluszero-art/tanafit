@@ -344,7 +344,7 @@
       "reset": "100%"
     },
     "schedule": {
-      "title": "Schedule",
+      "title": "Calendar",
       "days": "Training days",
       "perWeek_one": "{{count}} day per week",
       "perWeek_other": "{{count}} days per week",
@@ -490,7 +490,11 @@
       "changeItem": "{{name}}, {{date}}",
       "fullPlan": "See the full plan"
     },
-    "startsLater": "The plan starts on Monday {{date}}: weeks count from Monday. Until then you can do Stretching only or cardio."
+    "startsLater": "The plan starts on Monday {{date}}: weeks count from Monday. Until then you can do Stretching only or cardio.",
+    "edit": {
+      "open": "Edit plan",
+      "title": "Edit plan"
+    }
   },
   "exercise": {
     "compound": "compound",
@@ -1426,7 +1430,8 @@
     "whoTitle": "Who",
     "trainTitle": "Training",
     "daysNone": "No pair days yet.",
-    "daysEdit": "Edit the pair days"
+    "daysEdit": "Edit the pair days",
+    "inPair": "as a pair with {{name}}"
   },
   "profile": {
     "open": "{{name}}’s profile",

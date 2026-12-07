@@ -344,7 +344,7 @@
       "reset": "100%"
     },
     "schedule": {
-      "title": "Programma",
+      "title": "Calendario",
       "days": "Giorni di allenamento",
       "perWeek_one": "{{count}} giorno a settimana",
       "perWeek_other": "{{count}} giorni a settimana",
@@ -490,7 +490,11 @@
       "changeItem": "{{name}}, {{date}}",
       "fullPlan": "Vedi il piano completo"
     },
-    "startsLater": "Il piano parte da lunedì {{date}}: le settimane contano da lunedì. Fino ad allora puoi fare Solo stretching o cardio."
+    "startsLater": "Il piano parte da lunedì {{date}}: le settimane contano da lunedì. Fino ad allora puoi fare Solo stretching o cardio.",
+    "edit": {
+      "open": "Modifica piano",
+      "title": "Modifica piano"
+    }
   },
   "exercise": {
     "compound": "multiarticolare",
@@ -1426,7 +1430,8 @@
     "whoTitle": "Chi è",
     "trainTitle": "Allenamenti",
     "daysNone": "Nessun giorno in coppia per ora.",
-    "daysEdit": "Modifica i giorni in coppia"
+    "daysEdit": "Modifica i giorni in coppia",
+    "inPair": "in coppia con {{name}}"
   },
   "profile": {
     "open": "Profilo di {{name}}",

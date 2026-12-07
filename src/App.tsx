@@ -46,6 +46,10 @@ const PartnerScreen = lazy(() =>
   import('@/features/settings/PartnerScreen').then((m) => ({ default: m.PartnerScreen })),
 );
 
+const EditPlanScreen = lazy(() =>
+  import('@/features/settings/EditPlanScreen').then((m) => ({ default: m.EditPlanScreen })),
+);
+
 const PlanEditorScreen = lazy(() =>
   import('@/features/editor/PlanEditorScreen').then((m) => ({ default: m.PlanEditorScreen })),
 );
@@ -90,6 +94,8 @@ function Screen({ route }: { route: Route }) {
       return <ProfileScreen />;
     case 'partner':
       return <PartnerScreen />;
+    case 'modifica':
+      return <EditPlanScreen />;
     case 'schede':
       return <PlanEditorScreen />;
     case 'benvenuto':
