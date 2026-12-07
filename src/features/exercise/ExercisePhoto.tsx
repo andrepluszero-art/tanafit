@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/Icon';
-import { type Exercise, exercisePhotoUrl } from '@/data';
+import { type Exercise, exercisePhotoUrl, holdFrame, holdPhotoMode } from '@/data';
 import type { Stretch } from '@/data/stretches';
 import { cx } from '@/lib/cx';
 
@@ -22,12 +22,16 @@ type Props = {
 
 /**
  * The photos of an exercise, cross-fading between the start and the end
- * position. Pressing it opens the full-screen viewer.
+ * position. A static hold (plank, static stretch) shows one "Position" photo,
+ * or two views of it. Pressing it opens the full-screen viewer.
  */
 export function ExercisePhoto({ exercise, still = false, large = false, className }: Props) {
   const { t } = useTranslation();
   const text = useExerciseText();
   const [open, setOpen] = useState(false);
+  const hold = holdPhotoMode(exercise.id);
+  const single = hold === 'single' || hold === 'singleEnd';
+  const firstFrame = hold ? holdFrame(hold) : 0;
 
   return (
     <>
@@ -39,23 +43,31 @@ export function ExercisePhoto({ exercise, still = false, large = false, classNam
       >
         <img
           className={styles.frame}
-          src={exercisePhotoUrl(exercise.id, 0)}
+          src={exercisePhotoUrl(exercise.id, firstFrame)}
           alt=""
           loading="lazy"
         />
         {!still && (
           <>
-            <img
-              className={cx(styles.frame, styles.end)}
-              src={exercisePhotoUrl(exercise.id, 1)}
-              alt=""
-              loading="lazy"
-            />
+            {!single && (
+              <img
+                className={cx(styles.frame, styles.end)}
+                src={exercisePhotoUrl(exercise.id, 1)}
+                alt=""
+                loading="lazy"
+              />
+            )}
             <span className={styles.pill} aria-hidden="true">
-              <span className={cx(styles.dot, styles.startDot)} />
-              {t('exercise.photo.start')}
-              <span className={cx(styles.dot, styles.endDot)} />
-              {t('exercise.photo.end')}
+              {single ? (
+                t('exercise.photo.position')
+              ) : (
+                <>
+                  <span className={cx(styles.dot, styles.startDot)} />
+                  {t(hold ? 'exercise.photo.position' : 'exercise.photo.start')}
+                  <span className={cx(styles.dot, styles.endDot)} />
+                  {t(hold ? 'exercise.photo.otherView' : 'exercise.photo.end')}
+                </>
+              )}
             </span>
             <span className={styles.zoom} aria-hidden="true">
               <Icon name="expand" />

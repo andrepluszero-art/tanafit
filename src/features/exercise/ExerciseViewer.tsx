@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Dialog } from '@/components/Dialog';
-import { type Exercise, exercisePhotoUrl } from '@/data';
+import { type Exercise, exercisePhotoUrl, holdFrame, holdPhotoMode } from '@/data';
 import type { Stretch } from '@/data/stretches';
 
 import styles from './ExerciseViewer.module.css';
@@ -27,10 +27,20 @@ export function ExerciseViewer({
   const { t } = useTranslation();
   const text = useExerciseText();
   const techniqueId = useId();
+  // Static holds: one "Position" photo, or two views of it with "Other view".
+  const holdMode = holdPhotoMode(exercise.id);
+  const single = holdMode === 'single' || holdMode === 'singleEnd';
   const [frame, setFrame] = useState<Frame>(0);
   const [playing, setPlaying] = useState(
-    () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    () => !single && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   );
+  const shown: Frame = holdMode && single ? holdFrame(holdMode) : frame;
+  const labelKeys = holdMode
+    ? (['exercise.photo.position', 'exercise.photo.otherView'] as const)
+    : (['exercise.photo.start', 'exercise.photo.end'] as const);
+  const altKeys = holdMode
+    ? (['exercise.photo.positionAlt', 'exercise.photo.otherViewAlt'] as const)
+    : (['exercise.photo.startAlt', 'exercise.photo.endAlt'] as const);
 
   useEffect(() => {
     if (!playing) return;
@@ -45,6 +55,7 @@ export function ExerciseViewer({
   const flip = () => hold(frame === 0 ? 1 : 0);
 
   useEffect(() => {
+    if (single) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       setPlaying(false);
@@ -52,7 +63,7 @@ export function ExerciseViewer({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [single]);
 
   const steps = text.instructions(exercise);
 
@@ -61,40 +72,44 @@ export function ExerciseViewer({
       <div className={styles.layout}>
         <div className={styles.media}>
           {/* The image is a convenience target; the buttons below do the same for keyboards. */}
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
-          <div className={styles.stage} onClick={flip}>
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
+          <div className={styles.stage} onClick={single ? undefined : flip}>
             <img
               className={styles.image}
-              src={exercisePhotoUrl(exercise.id, frame)}
-              alt={t(frame === 0 ? 'exercise.photo.startAlt' : 'exercise.photo.endAlt')}
+              src={exercisePhotoUrl(exercise.id, shown)}
+              alt={t(altKeys[single ? 0 : shown])}
             />
           </div>
-          <div className={styles.controls}>
-            <button
-              type="button"
-              className={styles.control}
-              aria-pressed={!playing && frame === 0}
-              onClick={() => hold(0)}
-            >
-              {t('exercise.photo.start')}
-            </button>
-            <button
-              type="button"
-              className={styles.control}
-              aria-pressed={!playing && frame === 1}
-              onClick={() => hold(1)}
-            >
-              {t('exercise.photo.end')}
-            </button>
-            <button
-              type="button"
-              className={styles.control}
-              aria-pressed={playing}
-              onClick={() => setPlaying((p) => !p)}
-            >
-              {t(playing ? 'exercise.photo.pause' : 'exercise.photo.play')}
-            </button>
-          </div>
+          {single ? (
+            <p className={styles.caption}>{t('exercise.photo.position')}</p>
+          ) : (
+            <div className={styles.controls}>
+              <button
+                type="button"
+                className={styles.control}
+                aria-pressed={!playing && frame === 0}
+                onClick={() => hold(0)}
+              >
+                {t(labelKeys[0])}
+              </button>
+              <button
+                type="button"
+                className={styles.control}
+                aria-pressed={!playing && frame === 1}
+                onClick={() => hold(1)}
+              >
+                {t(labelKeys[1])}
+              </button>
+              <button
+                type="button"
+                className={styles.control}
+                aria-pressed={playing}
+                onClick={() => setPlaying((p) => !p)}
+              >
+                {t(playing ? 'exercise.photo.pause' : 'exercise.photo.play')}
+              </button>
+            </div>
+          )}
         </div>
         {/* Focusable so that a keyboard can scroll the steps. */}
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
