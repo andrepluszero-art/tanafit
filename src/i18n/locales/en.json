@@ -325,7 +325,7 @@
     "appearance": "Appearance",
     "intro": "Any change rebuilds the plan immediately. Your weight edits and exercise swaps are kept.",
     "profile": {
-      "title": "Profile",
+      "title": "About you",
       "age": "Age",
       "height": "Height, cm",
       "weight": "Current weight, kg",
@@ -418,7 +418,7 @@
       "body": "Body weight 80 kg, dumbbells up to 24 kg, three 45-minute sessions a week. Enter your own details and the plan will be recalculated.",
       "cta": "Enter my details"
     },
-    "empty": "Pick at least one training day in the settings to build a plan.",
+    "empty": "Pick at least one training day in Edit plan to build a plan.",
     "hero": {
       "today": "Today",
       "next": "Next session",
@@ -595,7 +595,7 @@
       "undoEasier": "Back to {{name}}",
       "undoEasierHint": "Ends the easier variant from this session on. Past sessions stay as recorded.",
       "exclude": "Remove from all workouts",
-      "excludeHint": "For exercises that are uncomfortable or painful. You can bring them back in the settings.",
+      "excludeHint": "For exercises that are uncomfortable or painful. You can bring them back in Edit plan, under “Excluded exercises”.",
       "randomLabel_one": "Swap for another exercise, {{count}} option",
       "randomLabel_other": "Swap for another exercise, {{count}} options"
     },
@@ -1133,8 +1133,8 @@
       "skip": "Skip",
       "manual": "Signal could not be opened from here. Select the text above, copy it and paste it into the chat.",
       "openedNoCopy": "Signal is open, but the message cannot be copied from here. Select the text above, copy it and paste it into the chat.",
-      "noShare": "The phone cannot share from here (this happens when the app is not opened over https, for example in a local network test). Select the text above and copy it, or in Settings → Messages for the den choose “Favourite chat” and save the Signal group link.",
-      "noLink": "The Signal chat link is missing: add it in Settings → Messages for the den. Meanwhile select the text above and copy it."
+      "noShare": "The phone cannot share from here (this happens when the app is not opened over https, for example in a local network test). Select the text above and copy it, or in Your profile → Messages for the den choose “Favourite chat” and save the Signal group link.",
+      "noLink": "The Signal chat link is missing: add it in Your profile → Messages for the den. Meanwhile select the text above and copy it."
     },
     "weekly": {
       "title": "Weekly summary.",
@@ -1201,7 +1201,7 @@
     },
     "setup": {
       "title": "Equipment and days",
-      "intro": "Tick only the equipment you really have at home (none is fine: you start with bodyweight), the days you train and how long a session lasts. You can change them any time in Settings."
+      "intro": "Tick only the equipment you really have at home (none is fine: you start with bodyweight), the days you train and how long a session lasts. You can change them any time from the Plan, with “Edit plan”."
     },
     "minor": {
       "title": "Use it with a parent",

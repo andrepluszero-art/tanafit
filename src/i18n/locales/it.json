@@ -325,7 +325,7 @@
     "appearance": "Aspetto",
     "intro": "Ogni modifica ricostruisce subito il piano. I pesi che hai cambiato a mano e gli esercizi sostituiti restano.",
     "profile": {
-      "title": "Profilo",
+      "title": "Chi sei",
       "age": "Età",
       "height": "Altezza, cm",
       "weight": "Peso attuale, kg",
@@ -418,7 +418,7 @@
       "body": "Peso corporeo 80 kg, manubri fino a 24 kg, tre sessioni da 45 minuti a settimana. Inserisci i tuoi dati e il piano verrà ricalcolato.",
       "cta": "Inserisci i miei dati"
     },
-    "empty": "Scegli almeno un giorno di allenamento nelle impostazioni per costruire un piano.",
+    "empty": "Scegli almeno un giorno di allenamento in Modifica piano per costruire un piano.",
     "hero": {
       "today": "Oggi",
       "next": "Prossima sessione",
@@ -595,7 +595,7 @@
       "undoEasier": "Torna a {{name}}",
       "undoEasierHint": "Chiude la variante più facile da questa sessione in poi. Le sessioni passate restano come sono.",
       "exclude": "Togli da tutti gli allenamenti",
-      "excludeHint": "Per gli esercizi scomodi o che fanno male. Puoi rimetterli nelle impostazioni.",
+      "excludeHint": "Per gli esercizi scomodi o che fanno male. Puoi rimetterli in Modifica piano, sotto «Esercizi esclusi».",
       "randomLabel_one": "Sostituisci con un altro esercizio, {{count}} opzione",
       "randomLabel_other": "Sostituisci con un altro esercizio, {{count}} opzioni"
     },
@@ -1133,8 +1133,8 @@
       "skip": "Salta",
       "manual": "Non riesco ad aprire Signal da qui. Seleziona il testo qui sopra, copialo e incollalo nella chat.",
       "openedNoCopy": "Ho aperto Signal, ma da qui non posso copiare il messaggio. Seleziona il testo qui sopra, copialo e incollalo nella chat.",
-      "noShare": "Da qui il telefono non permette di condividere (succede quando l'app non è aperta da https, per esempio nella prova in rete locale). Seleziona il testo qui sopra e copialo, oppure in Impostazioni → Messaggi per la tana scegli «Chat preferita» e salva il link del gruppo Signal.",
-      "noLink": "Manca il link della chat di Signal: aggiungilo in Impostazioni → Messaggi per la tana. Intanto seleziona il testo qui sopra e copialo."
+      "noShare": "Da qui il telefono non permette di condividere (succede quando l'app non è aperta da https, per esempio nella prova in rete locale). Seleziona il testo qui sopra e copialo, oppure in Il tuo profilo → Messaggi per la tana scegli «Chat preferita» e salva il link del gruppo Signal.",
+      "noLink": "Manca il link della chat di Signal: aggiungilo in Il tuo profilo → Messaggi per la tana. Intanto seleziona il testo qui sopra e copialo."
     },
     "weekly": {
       "title": "Riepilogo della settimana.",
@@ -1201,7 +1201,7 @@
     },
     "setup": {
       "title": "Attrezzi e giorni",
-      "intro": "Segna solo gli attrezzi che hai davvero a casa (nessuno va benissimo: si parte a corpo libero), i giorni in cui ti alleni e quanto dura una sessione. Puoi cambiarli quando vuoi in Impostazioni."
+      "intro": "Segna solo gli attrezzi che hai davvero a casa (nessuno va benissimo: si parte a corpo libero), i giorni in cui ti alleni e quanto dura una sessione. Puoi cambiarli quando vuoi dal Piano, con «Modifica piano»."
     },
     "minor": {
       "title": "Usala con un genitore",

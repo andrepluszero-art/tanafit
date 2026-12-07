@@ -7,15 +7,8 @@ import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { useAppStore } from '@/store';
 
 import { BackupPanel } from './BackupPanel';
-import { EquipmentPanel } from './EquipmentPanel';
-import { ExcludedPanel } from './ExcludedPanel';
 import { InfoPanel } from './InfoPanel';
-import { LoadScalePanel } from './LoadScalePanel';
-import { PairPanel } from './PairPanel';
-import { ProfilePanel } from './ProfilePanel';
 import { ResetPanel } from './ResetPanel';
-import { SchedulePanel } from './SchedulePanel';
-import { SocialPanel } from './SocialPanel';
 import { WorkoutPanel } from './WorkoutPanel';
 
 export function SettingsScreen() {
@@ -23,21 +16,14 @@ export function SettingsScreen() {
   const storage = useAppStore((store) => store.storage);
   return (
     <Page>
-      <ScreenTitle title={t('nav.settings')} intro={t('settings.intro')} />
-      <ProfilePanel />
-      <LoadScalePanel />
-      <SchedulePanel />
-      <EquipmentPanel />
-      <ExcludedPanel />
-      <SocialPanel />
+      <ScreenTitle title={t('nav.settings')} />
       <WorkoutPanel />
-      <PairPanel />
-      <BackupPanel />
-      <ResetPanel />
-      <InfoPanel />
       <Section title={t('settings.appearance')}>
         <ThemeSwitch />
       </Section>
+      <BackupPanel />
+      <ResetPanel />
+      <InfoPanel />
       <Muted small>
         {storage === 'indexeddb' && `${t('shell.savedLocally')}. `}
         {t('settings.about')}

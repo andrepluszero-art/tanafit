@@ -32,24 +32,24 @@ cancellati.
    quella zona parte dal livello più facile (senza la prova delle trazioni, la tirata parte un livello
    sotto la spinta).
 4. Dal test l'app ricava un **livello per ogni zona** (spinta, tirata, gambe, posteriore, tronco).
-   Lo vedi nel Profilo, dove puoi **Rifare il test** o **Rifare le domande di sicurezza**. Se cambi
-   il **sesso** nel Profilo, i livelli si ricalcolano dal test già fatto (se una zona è già salita
+   Lo vedi nel tuo profilo (tocca il tuo avatar in alto), dove puoi **Rifare il test** o **Rifare le domande di sicurezza**. Se cambi
+   il **sesso** nel tuo profilo, i livelli si ricalcolano dal test già fatto (se una zona è già salita
    con gli allenamenti, tiene il livello più alto); valgono dal giorno dopo, le sessioni già
    pianificate non cambiano.
-5. Nelle **Impostazioni** inserisci altezza, obiettivo e peso; lì puoi cambiare anche giorni,
-   durata e attrezzi (con i pesi dei manubri).
-6. **L'avatar**: nel Profilo, sotto il sesso, scegli la **Forma** (Clessidra, Pera, Triangolo
+5. Nel **tuo profilo** (tocca il tuo avatar in alto) inserisci altezza, obiettivo e peso. Giorni,
+   durata e attrezzi (con i pesi dei manubri) si cambiano in **Piano** → **Modifica piano**.
+6. **L'avatar**: nel tuo profilo, sotto il sesso, scegli la **Forma** (Clessidra, Pera, Triangolo
    invertito, Rettangolo, Mela; sotto c'è una breve descrizione) e la **Corporatura** (Snella,
    Atletica, Robusta). Accanto vedi l'anteprima, che cambia mentre scegli. Se non scegli niente
    vale la predefinita: Clessidra e Atletica per la donna, Triangolo invertito e Atletica per
    l'uomo. La scelta cambia **solo il disegno** della figura nella mappa dei muscoli: piano,
    carichi e recuperi restano identici. Si salva nel backup. Il partner sceglie la sua nella
-   schermata del peso del primo avvio, o dopo in **Allenarsi in due**.
-7. Alla voce **Schede** scegli:
+   schermata del peso del primo avvio, o dopo nel suo profilo (tocca il suo avatar in alto).
+7. In **Piano** → **Modifica piano** → **Calendario**, alla voce **Schede** scegli:
    - **Generala per me**: l'app costruisce un piano di più settimane adatto ai tuoi attrezzi e al
      tuo tempo;
    - **Creo la mia**: scrivi tu la scheda (vedi punto 4).
-8. In **Impostazioni** → la tua tana: inserisci il **nome** che comparirà nei messaggi agli amici.
+8. Nel tuo profilo → **Messaggi per la tana**: inserisci il **nome** che comparirà nei messaggi agli amici.
 
 I pesi non crescono da soli: aumentano solo se fai davvero più ripetizioni del previsto.
 
@@ -179,16 +179,16 @@ Non serve un pulsante "rigenera": il piano si ricalcola da solo ogni volta che c
 - **Tirate almeno quanto le spinte**: ogni settimana le serie di tirata (schiena, bicipiti, spalle
   posteriori) sono almeno quelle di spinta (petto, spalle, tricipiti), per tenere le spalle in equilibrio.
   Se serve, una spinta ha una serie in meno (mai sotto 2, o 1 al livello 0).
-- **Più serie per certi muscoli**: in **Programma** scegli fino a 3 **Muscoli da privilegiare**: ricevono più serie e hanno la precedenza quando il tempo è poco.
+- **Più serie per certi muscoli**: in **Modifica piano** → **Calendario** scegli fino a 3 **Muscoli da privilegiare**: ricevono più serie e hanno la precedenza quando il tempo è poco.
 - **Un esercizio non ti piace**: durante la sessione apri **Tecnica e sostituzione** → sostituiscilo,
   oppure toglilo da tutti gli allenamenti.
 - **Pesi troppo facili o troppo pesanti**: correggi le ripetizioni con **Ne ho fatte meno** o
   **Ne ho fatte di più** dopo la serie e rispondi a **Facile / Giusto / Duro** a fine sessione.
-- **Altri giorni o attrezzi**: cambiali nelle Impostazioni.
+- **Altri giorni o attrezzi**: cambiali in **Piano** → **Modifica piano**.
 
 ## 4. Scheda personale
 
-Impostazioni → **Schede** → **Creo la mia** → **Modifica le mie schede**. Per ogni giorno in cui ti
+**Piano** → **Modifica piano** → **Calendario** → **Schede** → **Creo la mia** → **Modifica le mie schede**. Per ogni giorno in cui ti
 alleni tocca **Crea**: nome del giorno, esercizi (cerca tra quelli fattibili con i tuoi attrezzi),
 serie, ripetizioni minime e massime, recupero. I giorni senza scheda sono di riposo.
 
@@ -211,9 +211,10 @@ Un'altra persona può allenarsi con te, con il tuo stesso telefono. È una funzi
 non tocchi **Aggiungi partner** non compare niente, né tasti né testi. Chi si allena senza partner non
 vede nulla di tutto questo.
 
-1. **Aggiungere il partner**: Impostazioni → **Allenarsi in due** → **Aggiungi partner**. Scrivi il
-   nome (fino a 30 caratteri) e tocca **Continua**. Il nome si cambia dopo, nello stesso posto
-   (**Nome del partner**).
+1. **Aggiungere il partner**: nel tuo profilo (tocca il tuo avatar in alto), in fondo, scheda
+   **Allenarsi in due** → **Aggiungi partner**. Scrivi il nome (fino a 30 caratteri) e tocca
+   **Continua**. Appena c'è un partner attivo, accanto al tuo compare in alto il suo avatar: aprilo
+   per il **profilo del partner**, dove si cambia anche il nome (**Nome del partner**).
 2. **Il primo avvio del partner**: passa il telefono al partner. Le domande sono le stesse che hai
    fatto tu, ma riguardano il partner: età e sesso, poi le **domande di sicurezza**, poi il
    **test iniziale**. Sotto i 14 anni serve la conferma di un genitore (**Un genitore è con ...**) e
@@ -222,10 +223,10 @@ vede nulla di tutto questo.
    che hai già scelto tu: al partner non si chiedono. Nella schermata del peso il partner sceglie
    anche il **suo obiettivo** (**Obiettivo di ...**: **Aumento muscolare**, **Forza**, **Resistenza e
    definizione**). Cambia solo le sue ripetizioni e i suoi recuperi; le regole per chi ha meno di 14
-   anni restano le stesse. Si può cambiare quando vuoi in Impostazioni → **Allenarsi in due**,
+   anni restano le stesse. Si può cambiare quando vuoi nel profilo del partner,
    **Obiettivo di ...**. Se il partner risponde **sì** a una domanda
-   di sicurezza, per ora non può allenarsi in coppia: prima ne parla con un medico, poi in
-   Impostazioni → **Allenarsi in due** tocca **Rifai le domande**. Se il primo avvio resta a metà,
+   di sicurezza, per ora non può allenarsi in coppia: prima ne parla con un medico, poi nel
+   profilo del partner tocca **Rifai le domande**. Se il primo avvio resta a metà,
    lì trovi **Continua il primo avvio**.
    **Serie alternate in coppia**: l'accoppiamento si calcola sulla sessione di chi ha l'app e vale
    per tutti e due, e l'ordine diventa: A1 tu, A1 partner, A2 tu, A2 partner, poi di nuovo A1 tu. La
@@ -233,8 +234,9 @@ vede nulla di tutto questo.
    suo compagno di coppia, resta così (regola prudente) e il recupero minimo previsto resta
    garantito. Sulla schermata compare **A1 · Serie alternate: X ↔ Y** con gli esercizi di chi
    tocca.
-3. **I giorni in coppia**: sempre in Impostazioni → **Allenarsi in due**, **Giorni in coppia**.
-   Si scelgono tra i **tuoi** giorni di allenamento; gli altri tuoi giorni restano senza partner. Il
+3. **I giorni in coppia**: in **Piano** → **Modifica piano** → **Calendario**, accanto a ogni giorno
+   di allenamento c'è l'interruttore **in coppia** (il profilo del partner, alla voce **Giorni in
+   coppia**, porta lì). Si scelgono tra i **tuoi** giorni di allenamento; gli altri tuoi giorni restano senza partner. Il
    calendario e gli attrezzi sono i tuoi: il tuo piano non cambia.
 4. **Importante: il partner progredisce solo con le sessioni in comune.** Test, livelli, pesi e
    storico del partner sono suoi, ma crescono solo con le sessioni fatte insieme. Un giorno in
@@ -270,17 +272,17 @@ vede nulla di tutto questo.
     (cambiano la sessione dopo di ognuno). L'allenamento si salva nello storico di entrambe le persone,
     con la stessa durata. Poi c'è **un solo messaggio per la coppia** (**Condividi su Signal**):
     solo i due nomi e i minuti, senza kcal né fatica. Le kcal di ognuno si calcolano con il suo
-    peso (quello del partner si inserisce al suo primo avvio o in Impostazioni → **Allenarsi in
-    due**; senza peso, niente kcal per lui).
+    peso (quello del partner si inserisce al suo primo avvio o nel suo profilo;
+    senza peso, niente kcal per lui).
 12. **Piano e Progressi di ognuno**: appena c'è un partner, in alto in **Piano** e in **Progressi**
     compaiono i due nomi, uno accanto all'altro (la scelta si chiama **Di chi sono i dati** solo
     per chi usa un lettore di schermo). Tocca il nome del partner per vedere le sue
     sessioni in coppia (con le sue varianti e i suoi pesi), il suo storico e i suoi progressi. Il
     piano del partner si guarda soltanto: giorni, attrezzi e forma del piano si cambiano dal tuo.
-13. **Rimuovere il partner**: Impostazioni → **Allenarsi in due** → **Rimuovi partner**. Due scelte:
+13. **Rimuovere il partner**: nel profilo del partner, in fondo, **Rimuovi partner**. Due scelte:
     **Rimuovi e tieni i dati** (test, livelli e storico restano sul telefono, ma la coppia sparisce
-    da ogni schermata e si può tornare con **Riattiva ...**) oppure **Rimuovi e cancella i dati**
-    (chiede una conferma e non si può annullare).
+    da ogni schermata, avatar compreso, e si può tornare con **Riattiva ...** nella scheda **Allenarsi in due** del tuo profilo) oppure **Rimuovi e cancella i dati**
+    (chiede una conferma e non si può annullare; se hai tenuto i dati, **Cancella i dati di ...** è nella stessa scheda).
 14. **Backup**: il file di backup contiene i dati di tutte e due le persone. Se ripristini un
     backup fatto quando non c'era un partner, il partner presente sul telefono viene cancellato
     (la schermata di conferma lo avvisa con il suo nome): prima di ripristinare, salva un backup nuovo. I backup vecchi, fatti prima della coppia, si
@@ -298,11 +300,11 @@ vede nulla di tutto questo.
 I dati sono solo sul telefono: se lo perdi o lo cambi, senza backup li perdi.
 A fine allenamento, ogni 7 giorni, l'app propone **Salva backup**: salvalo in File/iCloud/Drive o
 mandalo a te stesso su Signal ("Note a me stesso"). Per ripristinarlo su un altro telefono:
-Impostazioni → Backup → importa il file.
+Impostazioni (l'ingranaggio in alto) → Backup → importa il file.
 
 ## 8. Messaggi su Signal
 
-Impostazioni → la tua tana:
+Nel tuo profilo → **Messaggi per la tana**:
 
 - **Condividi** (consigliato): il messaggio si apre nel menu di condivisione, scegli Signal e il
   gruppo; il testo è già scritto.
