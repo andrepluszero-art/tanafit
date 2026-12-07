@@ -219,7 +219,9 @@ const click = (name: string | RegExp) => {
 function warmUp() {
   click(/^Inizia il riscaldamento/);
   // A minor has no "Avanti": the moves run their whole time (fake timers needed then).
-  while (!screen.queryByRole('button', { name: 'Fatto, iniziamo' })) {
+  for (let guard = 0; !screen.queryByRole('button', { name: 'Fatto, iniziamo' }); guard++) {
+    // A loop that never ends would freeze the run: fail instead (timers must be fake here).
+    if (guard > 200) throw new Error('warm-up never reached "Fatto, iniziamo"');
     if (screen.queryByRole('button', { name: 'Sono pronto' })) {
       click('Sono pronto'); // the preparation of each move: wait skipped, then 3, 2, 1
       advance(3);
@@ -632,6 +634,7 @@ describe('walkthrough: bugs', () => {
     navigate({ name: 'allenamento', sessionId: first.id }, { replace: true });
     render(<App />);
     await screen.findByText(/Prima di cominciare: qualche movimento/);
+    fakeTimers(); // the preparation of each move counts 3, 2, 1
     warmUp();
     expect(consoleCalls).toEqual([]);
   });
