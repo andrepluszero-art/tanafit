@@ -12,6 +12,8 @@ import { neverStarted } from '@/features/workout/shared';
 import styles from '@/features/workout/Workout.module.css';
 import { actionsFor, useAppStore, usePlanFor } from '@/store';
 
+import { elapsedMinutes } from './elapsedMinutes';
+
 /**
  * The owner goes on alone while the partner has a workout open on the same session: nothing is
  * thrown away on its own. It is the owner's to save as it is (the sets done so far, the session
@@ -65,21 +67,23 @@ function Choice({
         variant="primary"
         className={styles.main}
         onClick={() => {
-          // The planned length when known: how long it stayed open means nothing.
+          // The real time it lasted, never more than the planned length when it is known.
           // Exercises never started do not count as done.
           if (session)
             actionsFor('p2').completeSession(
               sessionId,
               neverStarted(session, useAppStore.getState().partner?.setLogs ?? {}),
             );
+          const minutes = session && elapsedMinutes(startedAt, Date.now(), session.minutes);
           actionsFor('p2').finishWorkout({
             now: Date.now(),
             rpe: null,
-            ...(session && {
-              now: startedAt + session.minutes * 60_000,
-              minutes: session.minutes,
-              label: labels.name(session),
-            }),
+            ...(session &&
+              minutes && {
+                now: startedAt + minutes * 60_000,
+                minutes,
+                label: labels.name(session),
+              }),
           });
           onResolved?.();
         }}

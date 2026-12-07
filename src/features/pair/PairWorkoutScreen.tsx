@@ -52,6 +52,7 @@ import {
   usePlanFor,
 } from '@/store';
 
+import { elapsedMinutes } from './elapsedMinutes';
 import { PairFinishView } from './PairFinishView';
 import {
   clock,
@@ -245,7 +246,7 @@ function PairWorkout({
           variant="primary"
           className={styles.main}
           onClick={() => {
-            // The planned length: how long it stayed open means nothing.
+            // The real time it lasted, never more than the planned length.
             const partnerAt = partnerActive.startedAt;
             // Exercises never started do not count as done.
             const theirs = useAppStore.getState().partner;
@@ -253,10 +254,11 @@ function PairWorkout({
               theirs && derivePlan(theirs.state).plan.sessions.find((s) => s.id === openId);
             if (theirs && open)
               actionsFor('p2').completeSession(openId, neverStarted(open, theirs.setLogs));
+            const minutes = elapsedMinutes(partnerAt, Date.now(), (open ?? partnerSession).minutes);
             actionsFor('p2').finishWorkout({
-              now: partnerAt + partnerSession.minutes * 60_000,
+              now: partnerAt + minutes * 60_000,
               rpe: null,
-              minutes: partnerSession.minutes,
+              minutes,
               ...(openId === session.id && { label: labels.name(partnerSession) }),
             });
             navigate({ name: 'plan' });
