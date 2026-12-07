@@ -54,7 +54,7 @@ const weighted = (
   ...patch,
 });
 
-/** Seconds of the steps, each with its preparation (8 s). */
+/** Seconds of the steps, each with its preparation (10 s). */
 const total = (moves: { seconds: number }[]) => guidedSeconds(moves);
 
 describe('warmCoolSeconds', () => {
@@ -111,7 +111,7 @@ describe('buildWarmUp', () => {
 
   it('keeps only the moves that fit a short warm-up', () => {
     const { moves } = buildWarmUp(full, catalog, 20); // 180 - 45 = 135 s
-    expect(moves).toHaveLength(3); // 3 x (35 + 8) = 129 of 135 s
+    expect(moves).toHaveLength(3); // 3 x (35 + 10) = 135 of 135 s
     expect(moves.map((m) => m.stretchId)).toEqual([
       'Standing_Hip_Circles',
       'Dynamic_Chest_Stretch',
@@ -119,11 +119,11 @@ describe('buildWarmUp', () => {
     ]);
   });
 
-  it('loses moves to the preparation of each: 5 instead of 7 in a long warm-up', () => {
+  it('loses moves to the preparation of each: 4 instead of 7 in a long warm-up', () => {
     const one = session([item('Pushups', 3)]);
-    // 300 - 45 = 255 s: 255 / 43 = 5 moves (7 without preparation)
+    // 300 - 45 = 255 s: the chest move (40 + 10) and general ones with 10 s each (7 without preparation)
     const { moves } = buildWarmUp(one, catalog, 45);
-    expect(moves).toHaveLength(5);
+    expect(moves).toHaveLength(4);
     expect(total(moves)).toBeLessThanOrEqual(255);
   });
 
@@ -200,10 +200,10 @@ describe('buildCoolDown', () => {
 
   it('stops before exceeding the time and does not pad', () => {
     const s = session([item('Bodyweight_Squat', 4), item('Pushups', 3), item('Pullups', 2)]);
-    // 30 min: 180 s, each stretch with its 8 s: quads 68 + chest 38 + lats 68 = 174 fits; abs 38 does not
+    // 30 min: 180 s, each stretch with its 10 s: quads 70 + chest 40 + lats 70 = 180 fits; abs 40 does not
     const withAbs = session([...s.items, item('Plank', 1)]);
     const cool = buildCoolDown(withAbs, catalog, 30);
-    expect(total(cool)).toBe(174);
+    expect(total(cool)).toBe(180);
     expect(cool).toHaveLength(3);
     // one more muscle would overflow: stop there
     const hamstring = catalog.list.find((e) => e.primary.includes('hamstrings'));

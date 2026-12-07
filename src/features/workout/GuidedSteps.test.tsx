@@ -149,6 +149,16 @@ describe('GuidedSteps', () => {
       expect(screen.getByText('0:10', { selector: 'output' })).toBeVisible();
     });
 
+    it("I'm ready restarts the clock: the 3 lasts a whole second", () => {
+      render(<GuidedSteps steps={steps} onDone={vi.fn()} />);
+      advance(0.9);
+      click("I'm ready");
+      advance(0.99);
+      expect(screen.getByText('3', { selector: 'output' })).toBeVisible();
+      advance(0.01);
+      expect(screen.getByText('2', { selector: 'output' })).toBeVisible();
+    });
+
     it('can be paused, and nothing moves while it is', () => {
       render(<GuidedSteps steps={steps} onDone={vi.fn()} />);
       advance(2);
@@ -193,7 +203,7 @@ describe('GuidedSteps', () => {
     it('waits at least as long as the announcement before the 3, 2, 1', () => {
       render(<GuidedSteps steps={steps} onDone={vi.fn()} />);
       const long = Math.ceil((voice.spoken[0]?.length ?? 0) / 14);
-      advance(Math.max(5, long) - 1);
+      advance(Math.min(7, Math.max(5, long)) - 1);
       expect(screen.queryByText('3', { selector: 'output' })).not.toBeInTheDocument();
       advance(1);
       expect(screen.getByText('3', { selector: 'output' })).toBeVisible();

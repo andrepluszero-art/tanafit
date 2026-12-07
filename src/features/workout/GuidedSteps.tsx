@@ -9,19 +9,11 @@ import { formatClock } from '@/i18n/format';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { vibrate } from '@/lib/vibrate';
 
+import { announcementFor, announceSeconds, CHARS_PER_SECOND, COUNT_SECONDS } from './announcement';
 import { cueFor } from './cueFor';
 import { type Say, useVoice } from './useVoice';
 import styles from './Workout.module.css';
 
-/** Seconds of the "3, 2, 1" that ends every preparation. */
-const COUNT_SECONDS = 3;
-/** Shortest wait before the "3, 2, 1" (also with the voice off). stima */
-const MIN_ANNOUNCE_SECONDS = 5;
-/**
- * Characters the voice reads in a second, to size the wait without listening to the end of the
- * speech (`onend` of speechSynthesis is not reliable on phones). stima
- */
-const CHARS_PER_SECOND = 14;
 /** The technique tip comes this many seconds after the start of the move. stima */
 const TIP_AT = 5;
 /** Steps shorter than this get no tip. stima */
@@ -109,9 +101,11 @@ function explanationOf(
   stretchId: string,
   locale: string,
   items: readonly string[],
-): { text: string; lang?: string } {
+): { text: string; spoken: string; lang?: string } {
   const cue = cueFor(stretchId, locale);
-  return cue ? { text: cue, lang: 'it' } : { text: items.slice(0, 2).join(' ') };
+  return cue
+    ? { text: cue, spoken: cue, lang: 'it' }
+    : { text: items.slice(0, 2).join(' '), spoken: items[0] ?? '' };
 }
 
 function StepView({
@@ -138,25 +132,25 @@ function StepView({
   const [paused, setPaused] = useState(false);
   // Seconds of the preparation gone by, whole, while it is not paused.
   const [prepared, setPrepared] = useState(0);
+  // Bumped by "I'm ready", so the clock restarts and the "3" lasts a whole second.
+  const [restart, setRestart] = useState(0);
   // The name of a new step takes the focus, so screen readers announce it.
   const heading = useRef<HTMLHeadingElement>(null);
 
   const instructions = stretch ? text.instructions(stretch) : undefined;
   const explanation = stretch
     ? explanationOf(stretch.id, locale, instructions?.items ?? [])
-    : { text: '' };
+    : { text: '', spoken: '' };
+  // Said aloud: only the first sentence of the explanation (the whole text stays on screen).
   const announcement = stretch
-    ? [
+    ? announcementFor(
         first ? '' : t('workout.guided.speakFinished'),
-        t('workout.guided.speakNext', { name: text.name(stretch), text: explanation.text }),
-      ]
-        .filter(Boolean)
-        .join(' ')
+        t('workout.guided.speakNext', { name: text.name(stretch), text: '' }).trim(),
+        explanation.spoken,
+      )
     : '';
-  // With the voice off the wait is the minimum; the voice waits as long as the text takes.
-  const [announce] = useState(() =>
-    Math.max(MIN_ANNOUNCE_SECONDS, voiceOn ? Math.ceil(announcement.length / CHARS_PER_SECOND) : 0),
-  );
+  // With the voice off the wait is the minimum; the voice waits as long as the text takes (at most 7 s).
+  const [announce] = useState(() => announceSeconds(announcement, voiceOn));
   const running = prepared >= announce + COUNT_SECONDS;
   const counting = !running && prepared >= announce;
   useEffect(() => heading.current?.focus(), [running]);
@@ -170,7 +164,7 @@ function StepView({
       else setPrepared((p) => p + 1);
     }, 1000);
     return () => clearInterval(timer);
-  }, [paused, running]);
+  }, [paused, running, restart]);
 
   const ended = running && left <= 0;
   useEffect(() => {
@@ -232,7 +226,14 @@ function StepView({
           </p>
         )}
         {!counting && (
-          <Button variant="primary" className={styles.main} onClick={() => setPrepared(announce)}>
+          <Button
+            variant="primary"
+            className={styles.main}
+            onClick={() => {
+              setPrepared(announce);
+              setRestart((r) => r + 1);
+            }}
+          >
             {t('workout.guided.ready')}
           </Button>
         )}

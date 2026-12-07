@@ -288,9 +288,10 @@ export const WARM_COOL = {
   stretchSeconds: 30,
   /**
    * The preparation before every step (announcement of the next move, then "3, 2, 1"): it counts
-   * inside the budget, once per step even when the step is done per side. stima: ~5 s + 3 s
+   * inside the budget, once per step even when the step is done per side. stima: up to 7 s of
+   * announcement (at least 5 s) + 3 s of "3, 2, 1"
    */
-  prepSeconds: 8,
+  prepSeconds: 10,
 } as const;
 
 /** Time model used to fit a session into its budget, in seconds. */
