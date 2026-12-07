@@ -67,7 +67,7 @@ function initialStep(requested: OnboardingStep | undefined, person: Person): Ste
 
 /**
  * A screen of the first launch. For the partner of couple mode (see `PersonProvider`) it carries
- * the partner's band on top and a way out: "Annulla" goes back to the settings.
+ * the partner's band on top and a way out: "Annulla" goes back to their profile.
  */
 function Frame({ children, leave = true }: { children: ReactNode; leave?: boolean }) {
   const { t } = useTranslation();
@@ -77,7 +77,7 @@ function Frame({ children, leave = true }: { children: ReactNode; leave?: boolea
       {person.isPartner && <PersonBand person={person} />}
       {children}
       {person.isPartner && leave && (
-        <Button variant="ghost" onClick={() => navigate({ name: 'settings' })}>
+        <Button variant="ghost" onClick={() => navigate({ name: 'partner' })}>
           {t('common.cancel')}
         </Button>
       )}
@@ -272,7 +272,7 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
                 actions.confirmMinor(today);
                 const next = setupStep();
                 if (next.k !== 'done') setStep(next);
-                else navigate(isPartner ? { name: 'settings' } : { name: 'plan' });
+                else navigate(isPartner ? { name: 'partner' } : { name: 'plan' });
               }}
             >
               {tx('minor.confirm')}
@@ -330,7 +330,7 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
             {t('onboarding.flagged.redo')}
           </Button>
           {isPartner ? (
-            <ButtonLink block href={routeHref({ name: 'settings' })}>
+            <ButtonLink block href={routeHref({ name: 'partner' })}>
               {t('onboarding.partner.toSettings')}
             </ButtonLink>
           ) : (
@@ -381,7 +381,7 @@ export function OnboardingScreen({ requested }: { requested?: OnboardingStep }) 
           <Button
             variant="primary"
             block
-            onClick={() => navigate(isPartner ? { name: 'settings' } : { name: 'plan' })}
+            onClick={() => navigate(isPartner ? { name: 'partner' } : { name: 'plan' })}
           >
             {isPartner ? t('onboarding.partner.toSettings') : t('onboarding.done.toPlan')}
           </Button>

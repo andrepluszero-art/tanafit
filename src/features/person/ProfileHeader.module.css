@@ -1,0 +1,35 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+
+.me {
+  background: var(--person-me);
+  color: var(--on-person-me);
+}
+
+.partner {
+  background: var(--person-partner);
+  color: var(--on-person-partner);
+}
+
+.text {
+  min-width: 0;
+}
+
+.text h1 {
+  overflow-wrap: anywhere;
+}

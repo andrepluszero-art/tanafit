@@ -1311,7 +1311,7 @@
         "body": "At least one question was answered yes. For now TanaFit will not build {{name}}'s plan or run the test. Stop if you feel pain, dizziness or shortness of breath. When the doctor says it is fine, answer the questions again.",
         "pair": "Until the questions are answered again, {{name}} cannot train together with you."
       },
-      "toSettings": "Back to the settings",
+      "toSettings": "Back to the partner’s profile",
       "done": {
         "levels": "{{name}}'s starting levels"
       }
@@ -1357,7 +1357,7 @@
     "daysHint": "Choose the days you train together. Your other days stay solo.",
     "daysCount_one": "{{count}} pair day",
     "daysCount_other": "{{count}} pair days",
-    "noDays": "You have no training days yet: choose them first in Schedule.",
+    "noDays": "You have no training days yet: choose them first in Edit plan.",
     "progressNote": "{{name}} only progresses with the sessions done together.",
     "remove": "Remove partner",
     "removeTitle": "Remove {{name}}?",
@@ -1386,13 +1386,14 @@
     "view": {
       "title": "{{name}}'s pair plan",
       "intro": "The sessions you do together, with {{name}}'s variants and weights. The calendar and the equipment are yours.",
-      "empty": "{{name}} has no pair sessions yet: choose the pair days in the settings.",
+      "empty": "{{name}} has no pair sessions yet: choose the pair days in Edit plan.",
       "incomplete": "{{name}}'s first launch is not finished: the pair plan appears afterwards.",
       "blocked": "{{name}} answered yes to a health question: for now there is no pair plan.",
-      "settings": "Open Training together",
+      "settings": "Open the profile",
       "done": "Done",
       "progressTitle": "{{name}}'s progress",
-      "progressEmpty": "{{name}} has no pair sessions to follow yet."
+      "progressEmpty": "{{name}} has no pair sessions to follow yet.",
+      "editDays": "Choose the pair days"
     },
     "workout": {
       "title": "Pair workout"
@@ -1412,7 +1413,20 @@
       "saved": "Saved in both histories",
       "sets": "{{done}} of {{total}} sets",
       "feedbackFor": "How was it for {{name}}?"
-    }
+    },
+    "status": {
+      "ready": "Ready",
+      "incomplete": "First launch to finish",
+      "safetyBlocked": "On hold for health"
+    },
+    "cardHint": "{{name}}’s profile also opens from their avatar at the top.",
+    "open": "{{name}}’s profile",
+    "profileSub": "Trains with you as a pair, on this phone",
+    "statusTitle": "Status",
+    "whoTitle": "Who",
+    "trainTitle": "Training",
+    "daysNone": "No pair days yet.",
+    "daysEdit": "Edit the pair days"
   },
   "profile": {
     "open": "{{name}}’s profile",

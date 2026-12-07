@@ -1,38 +1,13 @@
-.days {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.day {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-width: 3.5rem;
-  min-height: var(--control);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: transparent;
-  color: var(--ink-muted);
-  font: inherit;
-  font-size: var(--text-body-s);
-  cursor: pointer;
-}
-
-.day[aria-pressed='true'] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
+.status {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--good-soft);
+  color: var(--good-ink);
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 
-.day:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.who {
-  font-size: var(--text-title);
+.statusWarn {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
 }

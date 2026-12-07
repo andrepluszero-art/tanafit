@@ -1311,7 +1311,7 @@
         "body": "È stata data una risposta sì ad almeno una domanda. Per ora TanaFit non crea il piano di {{name}} e non fa il test. Fermati se senti dolore, giramenti di testa o fiato corto. Quando il medico dà il via libera, rispondete di nuovo alle domande.",
         "pair": "Finché le domande non sono rifatte, {{name}} non può allenarsi in coppia."
       },
-      "toSettings": "Torna alle impostazioni",
+      "toSettings": "Torna al profilo del partner",
       "done": {
         "levels": "I livelli di partenza di {{name}}"
       }
@@ -1357,7 +1357,7 @@
     "daysHint": "Scegli i giorni in cui vi allenate insieme. Gli altri tuoi giorni restano senza partner.",
     "daysCount_one": "{{count}} giorno in coppia",
     "daysCount_other": "{{count}} giorni in coppia",
-    "noDays": "Non hai ancora giorni di allenamento: sceglili prima in Programma.",
+    "noDays": "Non hai ancora giorni di allenamento: sceglili prima in Modifica piano.",
     "progressNote": "{{name}} progredisce solo con le sessioni fatte in coppia.",
     "remove": "Rimuovi partner",
     "removeTitle": "Rimuovere {{name}}?",
@@ -1386,13 +1386,14 @@
     "view": {
       "title": "Piano in coppia di {{name}}",
       "intro": "Le sessioni che fate insieme, con le varianti e i pesi di {{name}}. Il calendario e gli attrezzi sono i tuoi.",
-      "empty": "{{name}} non ha ancora sessioni in coppia: scegli i giorni in coppia nelle impostazioni.",
+      "empty": "{{name}} non ha ancora sessioni in coppia: scegli i giorni in coppia in Modifica piano.",
       "incomplete": "Il primo avvio di {{name}} non è finito: il piano in coppia compare dopo.",
       "blocked": "{{name}} ha risposto sì a una domanda sulla salute: per ora non ha un piano in coppia.",
-      "settings": "Apri Allenarsi in due",
+      "settings": "Apri il profilo",
       "done": "Fatta",
       "progressTitle": "Progressi di {{name}}",
-      "progressEmpty": "{{name}} non ha ancora sessioni in coppia da seguire."
+      "progressEmpty": "{{name}} non ha ancora sessioni in coppia da seguire.",
+      "editDays": "Scegli i giorni in coppia"
     },
     "workout": {
       "title": "Allenamento in coppia"
@@ -1412,7 +1413,20 @@
       "saved": "Salvato nello storico di entrambe le persone",
       "sets": "{{done}} di {{total}} serie",
       "feedbackFor": "Com'è andata per {{name}}?"
-    }
+    },
+    "status": {
+      "ready": "Pronto",
+      "incomplete": "Primo avvio da finire",
+      "safetyBlocked": "Fermo per la salute"
+    },
+    "cardHint": "Il profilo di {{name}} si apre anche dal suo avatar in alto.",
+    "open": "Profilo di {{name}}",
+    "profileSub": "Si allena in coppia con te, su questo telefono",
+    "statusTitle": "Stato",
+    "whoTitle": "Chi è",
+    "trainTitle": "Allenamenti",
+    "daysNone": "Nessun giorno in coppia per ora.",
+    "daysEdit": "Modifica i giorni in coppia"
   },
   "profile": {
     "open": "Profilo di {{name}}",

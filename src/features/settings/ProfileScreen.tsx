@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import { BackLink } from '@/components/BackLink';
-import { Muted, Page, Stack } from '@/components/Layout';
-import { PersonBadge } from '@/features/person/PersonBadge';
+import { Page } from '@/components/Layout';
+import { ProfileHeader } from '@/features/person/ProfileHeader';
 import { usePeople } from '@/features/person/usePerson';
 
 import { LoadScalePanel } from './LoadScalePanel';
@@ -17,11 +17,7 @@ export function ProfileScreen() {
   return (
     <Page>
       <BackLink />
-      <Stack gap={1} as="header">
-        <h1>{people.me.name}</h1>
-        <Muted small>{t('profile.mine')}</Muted>
-      </Stack>
-      <PersonBadge person={people.me} />
+      <ProfileHeader person={people.me} subtitle={t('profile.mine')} />
       <ProfilePanel />
       <LoadScalePanel />
       <SocialPanel />

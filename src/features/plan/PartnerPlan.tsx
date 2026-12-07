@@ -42,7 +42,7 @@ export function PartnerPlan() {
         <Banner
           tone={status === 'safetyBlocked' ? 'warning' : 'info'}
           actions={
-            <ButtonLink size="sm" href={routeHref({ name: 'settings' })}>
+            <ButtonLink size="sm" href={routeHref({ name: 'partner' })}>
               {t('pair.view.settings')}
             </ButtonLink>
           }
@@ -53,8 +53,8 @@ export function PartnerPlan() {
         <Panel>
           <Stack gap={3}>
             <p>{note('empty')}</p>
-            <ButtonLink href={routeHref({ name: 'settings' })}>
-              {t('pair.view.settings')}
+            <ButtonLink href={routeHref({ name: 'modifica' })}>
+              {t('pair.view.editDays')}
             </ButtonLink>
           </Stack>
         </Panel>

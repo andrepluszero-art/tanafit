@@ -42,6 +42,10 @@ const ProfileScreen = lazy(() =>
   import('@/features/settings/ProfileScreen').then((m) => ({ default: m.ProfileScreen })),
 );
 
+const PartnerScreen = lazy(() =>
+  import('@/features/settings/PartnerScreen').then((m) => ({ default: m.PartnerScreen })),
+);
+
 const PlanEditorScreen = lazy(() =>
   import('@/features/editor/PlanEditorScreen').then((m) => ({ default: m.PlanEditorScreen })),
 );
@@ -50,7 +54,7 @@ const PlanEditorScreen = lazy(() =>
 function PartnerOnboarding({ step }: { step?: OnboardingStep }) {
   const active = useAppStore((store) => !!store.partner && !!store.state.partner?.active);
   useEffect(() => {
-    if (!active) navigate({ name: 'settings' }, { replace: true });
+    if (!active) navigate({ name: 'profilo' }, { replace: true });
   }, [active]);
   if (!active) return null;
   return (
@@ -84,6 +88,8 @@ function Screen({ route }: { route: Route }) {
       return <SettingsScreen />;
     case 'profilo':
       return <ProfileScreen />;
+    case 'partner':
+      return <PartnerScreen />;
     case 'schede':
       return <PlanEditorScreen />;
     case 'benvenuto':
