@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useVoice } from '@/features/workout/useVoice';
+import { VOICE_TAGS } from '@/features/workout/useVoice';
+import { toLocale } from '@/i18n/locale';
 import { chime } from '@/lib/beep';
+import { isVoiceAvailable, speak } from '@/lib/voice';
+import { useAppStore } from '@/store';
 
 import styles from './Celebration.module.css';
 import { type Celebration as Due, takeCelebration } from './celebrationStore';
@@ -10,6 +13,8 @@ import { type Celebration as Due, takeCelebration } from './celebrationStore';
 /** How long the confetti falls and how long the message stays before it closes by itself. stima */
 const CONFETTI_MS = 2000;
 const CLOSE_MS = 3000;
+/** The live region is mounted empty and filled after this, so screen readers announce the text. */
+const ANNOUNCE_DELAY_MS = 100;
 /** Pieces of confetti, made by hand with CSS. stima */
 const PIECES = 36;
 const COLORS = ['--accent', '--good', '--person-me', '--person-partner', '--heat-2'] as const;
@@ -24,12 +29,17 @@ export function Celebration() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage, once, on arrival
     if (next) setDue(next);
   }, []);
-  return due ? <Party due={due} onClose={() => setDue(null)} /> : null;
+  const close = useCallback(() => setDue(null), []);
+  return due ? <Party due={due} onClose={close} /> : null;
 }
 
 function Party({ due, onClose }: { due: Due; onClose: () => void }) {
-  const { t } = useTranslation();
-  const { enabled, say } = useVoice();
+  const { t, i18n } = useTranslation();
+  // Not `useVoice`: it silences the speech when it unmounts, which would cut the sentence short
+  // when the card closes. The voice preference is still respected.
+  const preference = useAppStore((store) => store.state.voice);
+  const enabled = isVoiceAvailable() && (preference ?? true);
+  const [announced, setAnnounced] = useState(false);
   const [calm] = useState(
     () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   );
@@ -39,10 +49,14 @@ function Party({ due, onClose }: { due: Due; onClose: () => void }) {
   useEffect(() => {
     if (enabled) {
       chime();
-      say(phrase);
+      speak(phrase, { lang: VOICE_TAGS[toLocale(i18n.language)] });
     }
     // Once, when the party starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const show = window.setTimeout(() => setAnnounced(true), ANNOUNCE_DELAY_MS);
+    return () => window.clearTimeout(show);
   }, []);
   useEffect(() => {
     const stop = window.setTimeout(() => setConfetti(false), CONFETTI_MS);
@@ -73,7 +87,7 @@ function Party({ due, onClose }: { due: Due; onClose: () => void }) {
         </div>
       )}
       <button type="button" className={styles.card} onClick={onClose}>
-        <span role="status">{phrase}</span>
+        <span role="status">{announced ? phrase : ''}</span>
       </button>
     </div>
   );

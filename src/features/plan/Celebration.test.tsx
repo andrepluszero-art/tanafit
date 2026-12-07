@@ -4,10 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Celebration } from './Celebration';
 import { requestCelebration } from './celebrationStore';
 
-const mocks = vi.hoisted(() => ({ speak: vi.fn(), available: true, chime: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  speak: vi.fn(),
+  cancel: vi.fn(),
+  available: true,
+  chime: vi.fn(),
+}));
 vi.mock('@/lib/voice', () => ({
   speak: mocks.speak,
-  cancel: vi.fn(),
+  cancel: mocks.cancel,
   isVoiceAvailable: () => mocks.available,
 }));
 vi.mock('@/lib/beep', () => ({ chime: mocks.chime, beep: vi.fn() }));
@@ -19,6 +24,8 @@ const SOLO = [
   'Consistency pays off: great job!',
   'Nice work today, see you at the next one!',
 ];
+/** The live region is filled a moment after it appears. */
+const settle = () => act(() => void vi.advanceTimersByTime(100));
 const confetti = () => document.querySelectorAll('[class*="piece"]').length;
 
 function reduceMotion(reduce: boolean) {
@@ -28,6 +35,7 @@ function reduceMotion(reduce: boolean) {
 beforeEach(() => {
   localStorage.clear();
   mocks.speak.mockClear();
+  mocks.cancel.mockClear();
   mocks.chime.mockClear();
   mocks.available = true;
   reduceMotion(false);
@@ -45,6 +53,7 @@ describe('Celebration', () => {
   it('shows confetti, plays the chime and says the phrase, once per workout', () => {
     requestCelebration('s:2026-10-19');
     const first = render(<Celebration />);
+    settle();
     expect(screen.getByRole('status')).toHaveTextContent(SOLO[0]!);
     expect(confetti()).toBeGreaterThan(10);
     expect(mocks.chime).toHaveBeenCalledTimes(1);
@@ -64,16 +73,19 @@ describe('Celebration', () => {
   it('rotates the phrase from one workout to the next', () => {
     requestCelebration('s:a');
     const a = render(<Celebration />);
+    settle();
     expect(screen.getByRole('status')).toHaveTextContent(SOLO[0]!);
     a.unmount();
     requestCelebration('s:b');
     render(<Celebration />);
+    settle();
     expect(screen.getByRole('status')).toHaveTextContent(SOLO[1]!);
   });
 
   it('uses the plural phrases for a couple', () => {
     requestCelebration('s:2026-10-19', true);
     render(<Celebration />);
+    settle();
     expect(screen.getByRole('status')).toHaveTextContent('Well done, keep it up, you two!');
   });
 
@@ -108,6 +120,32 @@ describe('Celebration', () => {
     expect(confetti()).toBe(0);
     expect(screen.getByRole('status')).toBeVisible();
     act(() => void vi.advanceTimersByTime(1000));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('mounts the live region empty and fills it right after, so it gets announced', () => {
+    requestCelebration('s:x');
+    render(<Celebration />);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    settle();
+    expect(screen.getByRole('status')).toHaveTextContent(SOLO[0]!);
+  });
+
+  it('does not cut the spoken phrase when the card closes or goes away', () => {
+    requestCelebration('s:x');
+    const view = render(<Celebration />);
+    act(() => void vi.advanceTimersByTime(3100));
+    view.unmount();
+    expect(mocks.speak).toHaveBeenCalledTimes(1);
+    expect(mocks.cancel).not.toHaveBeenCalled();
+  });
+
+  it('keeps its timers when the plan redraws', () => {
+    requestCelebration('s:x');
+    const view = render(<Celebration />);
+    act(() => void vi.advanceTimersByTime(2000));
+    view.rerender(<Celebration />);
+    act(() => void vi.advanceTimersByTime(1100));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });
