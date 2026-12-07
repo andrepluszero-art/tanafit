@@ -293,9 +293,18 @@ async function pickPairDays(days: RegExp[]) {
   scan('pair days');
 }
 
-/** The way back at the top of a profile or of "Modifica piano": to the plan. */
+/**
+ * The way back at the top of a profile or of "Modifica piano": to the plan (from the partner's
+ * profile it goes through yours first).
+ */
 const closeSettings = async () => {
-  await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: /Piano/ }));
+  const back = () => within(screen.getByRole('main')).queryByRole('link', { name: /Piano/ });
+  if (!back()) {
+    await userEvent.click(
+      within(screen.getByRole('main')).getByRole('link', { name: /Il tuo profilo/ }),
+    );
+  }
+  await userEvent.click(back()!);
   await screen.findByRole('navigation', { name: 'Sezioni' });
 };
 
