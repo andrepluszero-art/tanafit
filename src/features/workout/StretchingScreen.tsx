@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/Button';
-import { buildStretchOnly } from '@/engine';
+import { buildStretchOnly, guidedSeconds } from '@/engine';
 import { navigate } from '@/lib/router';
 import { useWorkoutTheme } from '@/lib/workoutTheme';
 
@@ -10,7 +10,7 @@ import { GuidedSteps } from './GuidedSteps';
 import styles from './Workout.module.css';
 
 const STEPS = buildStretchOnly();
-const MINUTES = Math.round(STEPS.reduce((sum, step) => sum + step.seconds, 0) / 60);
+const MINUTES = Math.round(guidedSeconds(STEPS) / 60);
 
 /**
  * Guided stretching for rest days (and for who cannot train yet): intro, the moves and the

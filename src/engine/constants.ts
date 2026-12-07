@@ -286,6 +286,11 @@ export const WARM_COOL = {
   lightSetSeconds: 45,
   /** One static stretch (per side when unilateral). */
   stretchSeconds: 30,
+  /**
+   * The preparation before every step (announcement of the next move, then "3, 2, 1"): it counts
+   * inside the budget, once per step even when the step is done per side. stima: ~5 s + 3 s
+   */
+  prepSeconds: 8,
 } as const;
 
 /** Time model used to fit a session into its budget, in seconds. */

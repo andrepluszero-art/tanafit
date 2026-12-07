@@ -13,6 +13,22 @@ import { cueFor } from './cueFor';
 import { type Say, useVoice } from './useVoice';
 import styles from './Workout.module.css';
 
+/** Seconds of the "3, 2, 1" that ends every preparation. */
+const COUNT_SECONDS = 3;
+/** Shortest wait before the "3, 2, 1" (also with the voice off). stima */
+const MIN_ANNOUNCE_SECONDS = 5;
+/**
+ * Characters the voice reads in a second, to size the wait without listening to the end of the
+ * speech (`onend` of speechSynthesis is not reliable on phones). stima
+ */
+const CHARS_PER_SECOND = 14;
+/** The technique tip comes this many seconds after the start of the move. stima */
+const TIP_AT = 5;
+/** Steps shorter than this get no tip. stima */
+const TIP_MIN_SECONDS = 20;
+/** Seconds of margin kept free before the end of a step (and of a side). stima */
+const TIP_MARGIN = 5;
+
 /** One timed move of a warm-up, a cool-down or a stretching routine. */
 export type GuidedStep = { stretchId: string; seconds: number; perSide: boolean };
 
@@ -28,8 +44,12 @@ type Props = {
 };
 
 /**
- * Runs timed steps one after the other: name, photos, a big countdown and the voice. A step
- * moves on by itself when its time is over; "Next" moves on at once.
+ * Runs timed steps one after the other. Before every step, the first included, a preparation:
+ * name, photo and short explanation of the next move, the voice announcing it ("Done. Next
+ * exercise: ..."), then "3, 2, 1, go"; "I'm ready" skips the wait. Then the step: name, photos, a
+ * big countdown and the voice. A step moves on by itself when its time is over; "Next" moves on at
+ * once. The preparation lasts as long as the announcement (estimated from the length of the text,
+ * at least 5 s), and the time of the step starts only after "go".
  */
 export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false }: Props) {
   const { t } = useTranslation();
@@ -72,47 +92,87 @@ export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false }
       </div>
       <StepView
         key={index}
+        first={index === 0}
         step={step}
         onEnd={advance}
         onNext={locked ? undefined : advance}
         say={voice.say}
         locale={voice.locale}
+        voiceOn={voice.enabled}
       />
     </div>
   );
 }
 
+/** The short explanation of a move: the spoken cue (Italian) or its first instructions. */
+function explanationOf(
+  stretchId: string,
+  locale: string,
+  items: readonly string[],
+): { text: string; lang?: string } {
+  const cue = cueFor(stretchId, locale);
+  return cue ? { text: cue, lang: 'it' } : { text: items.slice(0, 2).join(' ') };
+}
+
 function StepView({
+  first,
   step,
   onEnd,
   onNext,
   say,
   locale,
+  voiceOn,
 }: {
+  first: boolean;
   step: GuidedStep;
   onEnd: () => void;
   onNext?: () => void;
   say: Say;
   locale: string;
+  voiceOn: boolean;
 }) {
   const { t } = useTranslation();
   const text = useExerciseText();
   const stretch = getStretch(step.stretchId);
   const [left, setLeft] = useState(step.seconds);
   const [paused, setPaused] = useState(false);
+  // Seconds of the preparation gone by, whole, while it is not paused.
+  const [prepared, setPrepared] = useState(0);
   // The name of a new step takes the focus, so screen readers announce it.
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
-  const switched = step.perSide && left <= step.seconds / 2;
 
-  // The clock counts whole seconds while it is not paused.
+  const instructions = stretch ? text.instructions(stretch) : undefined;
+  const explanation = stretch
+    ? explanationOf(stretch.id, locale, instructions?.items ?? [])
+    : { text: '' };
+  const announcement = stretch
+    ? [
+        first ? '' : t('workout.guided.speakFinished'),
+        t('workout.guided.speakNext', { name: text.name(stretch), text: explanation.text }),
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
+  // With the voice off the wait is the minimum; the voice waits as long as the text takes.
+  const [announce] = useState(() =>
+    Math.max(MIN_ANNOUNCE_SECONDS, voiceOn ? Math.ceil(announcement.length / CHARS_PER_SECOND) : 0),
+  );
+  const running = prepared >= announce + COUNT_SECONDS;
+  const counting = !running && prepared >= announce;
+  useEffect(() => heading.current?.focus(), [running]);
+  const switched = running && step.perSide && left <= step.seconds / 2;
+
+  // One clock: the preparation first, then the step itself.
   useEffect(() => {
     if (paused) return;
-    const timer = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    const timer = setInterval(() => {
+      if (running) setLeft((s) => Math.max(0, s - 1));
+      else setPrepared((p) => p + 1);
+    }, 1000);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [paused, running]);
 
-  const ended = left <= 0;
+  const ended = running && left <= 0;
   useEffect(() => {
     if (!ended) return;
     vibrate('go');
@@ -121,18 +181,67 @@ function StepView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended]);
 
-  // What is said when the step appears, and again when it is time to change side.
-  const opening = useRef(
-    [stretch && text.name(stretch), stretch && cueFor(stretch.id, locale)]
-      .filter(Boolean)
-      .join('. '),
-  );
+  // What is said: the announcement, "3, 2, 1, go", a tip, and when it is time to change side.
+  const opening = useRef(announcement);
   useEffect(() => say(opening.current), [say]);
+  useEffect(() => {
+    if (counting) say(String(announce + COUNT_SECONDS - prepared));
+  }, [counting, prepared, announce, say]);
+  useEffect(() => {
+    if (running) say(t('workout.speak.go'));
+  }, [running, say, t]);
   useEffect(() => {
     if (switched) say(t('workout.guided.switchSide'));
   }, [switched, say, t]);
 
+  // One tip of technique, taken from the instructions of the move (never invented). It must be
+  // finished before the change of side and before the last seconds, and the step must be long enough.
+  const tip = instructions?.items[2];
+  const tipFits =
+    !!tip &&
+    step.seconds >= TIP_MIN_SECONDS &&
+    TIP_AT + Math.ceil(tip.length / CHARS_PER_SECOND) + TIP_MARGIN <=
+      (step.perSide ? step.seconds / 2 : step.seconds);
+  const elapsed = step.seconds - left;
+  useEffect(() => {
+    if (running && tipFits && elapsed === TIP_AT && tip) say(tip);
+  }, [running, tipFits, elapsed, tip, say]);
+
   if (!stretch) return null;
+  if (!running) {
+    return (
+      <div className={styles.rest} role="timer" aria-label={t('workout.guided.prepare')}>
+        <p className={styles.secondary}>
+          {t('workout.guided.prepare')} · {t('workout.guided.nextExercise')}
+        </p>
+        <h1 className={styles.name} tabIndex={-1} ref={heading}>
+          {text.name(stretch)}
+        </h1>
+        <ExercisePhoto exercise={stretch} large className={styles.photo} />
+        <p className={styles.secondary} lang={explanation.lang ?? instructions?.lang}>
+          {explanation.text}
+        </p>
+        {counting && (
+          <output className={styles.value} aria-live="off">
+            {announce + COUNT_SECONDS - prepared}
+          </output>
+        )}
+        {paused && (
+          <p className={styles.notice} role="status">
+            {t('workout.guided.paused')}
+          </p>
+        )}
+        {!counting && (
+          <Button variant="primary" className={styles.main} onClick={() => setPrepared(announce)}>
+            {t('workout.guided.ready')}
+          </Button>
+        )}
+        <Button onClick={() => setPaused(!paused)}>
+          {t(paused ? 'workout.guided.resume' : 'workout.guided.pause')}
+        </Button>
+      </div>
+    );
+  }
   const steps = text.instructions(stretch);
   return (
     <div className={styles.rest} role="timer" aria-label={t('session.timer.label')}>

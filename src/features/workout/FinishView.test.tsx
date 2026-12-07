@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { navigate } from '@/lib/router';
@@ -195,7 +195,11 @@ describe('FinishView', () => {
     click('Start the cool-down');
     expect(screen.getByText(/^1 of \d+$/)).toBeVisible();
     const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
-    for (let i = 0; i < total; i++) click('Next');
+    for (let i = 0; i < total; i++) {
+      click("I'm ready"); // the preparation of every stretch: wait skipped, then 3, 2, 1
+      act(() => void vi.advanceTimersByTime(3000));
+      click('Next');
+    }
     expect(screen.getByText('Cool-down done. Well done!')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Start the cool-down' })).not.toBeInTheDocument();
     expect(useAppStore.getState().workouts).toHaveLength(1);

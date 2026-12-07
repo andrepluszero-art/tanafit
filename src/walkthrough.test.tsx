@@ -220,7 +220,10 @@ function warmUp() {
   click(/^Inizia il riscaldamento/);
   // A minor has no "Avanti": the moves run their whole time (fake timers needed then).
   while (!screen.queryByRole('button', { name: 'Fatto, iniziamo' })) {
-    if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
+    if (screen.queryByRole('button', { name: 'Sono pronto' })) {
+      click('Sono pronto'); // the preparation of each move: wait skipped, then 3, 2, 1
+      advance(3);
+    } else if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
     else advance(5);
   }
   if (screen.getByRole('button', { name: 'Fatto, iniziamo' }).hasAttribute('disabled')) advance(20);
@@ -517,11 +520,18 @@ describe.each(PROFILES)('walkthrough: $name', (p) => {
     expect(screen.getByText(/^Prossima volta: /)).toBeVisible();
 
     // Cool-down: the stretches one after the other, then back to the end of the workout
+    fakeTimers(); // each stretch has its preparation: 3, 2, 1
     click(/^Inizia il defaticamento/);
     scan('cool-down');
     expect(screen.getByRole('timer')).toBeVisible();
-    for (let i = 0; i < 20 && screen.queryByRole('button', { name: 'Avanti' }); i++)
-      click('Avanti');
+    for (let i = 0; i < 60; i++) {
+      if (screen.queryByRole('button', { name: 'Sono pronto' })) {
+        click('Sono pronto');
+        advance(3);
+      } else if (screen.queryByRole('button', { name: 'Avanti' })) click('Avanti');
+      else break;
+    }
+    realTimers();
     expect(screen.getByText(/^Defaticamento fatto/)).toBeVisible();
 
     // Share on Signal: first the name, then the system share sheet

@@ -509,7 +509,11 @@ describe('PairWorkoutScreen: end', () => {
     finishAfter(40);
     fireEvent.click(screen.getByRole('button', { name: 'Start the cool-down' }));
     const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
-    for (let i = 0; i < total; i++) click('Next');
+    for (let i = 0; i < total; i++) {
+      click("I'm ready"); // the preparation of every stretch: wait skipped, then 3, 2, 1
+      advance(3);
+      click('Next');
+    }
     expect(screen.getByText('Cool-down done. Well done!')).toBeVisible();
     const a = get().workouts.find((w) => w.id === `s:${ID}`)!;
     const b = get().partner!.workouts.find((w) => w.id === `s:${ID}`)!;

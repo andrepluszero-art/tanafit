@@ -46,39 +46,41 @@ export function buildWarmUp(
 ): { moves: WarmUpMove[]; lightSet: LightSet | null } {
   const lightSet = lightSetOf(session);
   const time = warmCoolSeconds(budgetMinutes).warmUp - (lightSet ? WARM_COOL.lightSetSeconds : 0);
-  const { moveSeconds, moveMaxSeconds } = WARM_COOL;
+  const { moveSeconds, moveMaxSeconds, prepSeconds } = WARM_COOL;
 
   const used = new Set<string>();
   for (const item of session.items) {
     const move = MOBILITY.find((m) => m.targets.some((t) => t === item.pattern));
     if (move) used.add(move.id);
   }
-  const fit = Math.floor(time / moveSeconds);
+  // Every move also costs its preparation (announcement and 3-2-1).
+  const fit = Math.floor(time / (moveSeconds + prepSeconds));
   const ids = [...used].slice(0, fit);
 
   let seconds: number = moveSeconds;
   if (ids.length > 0 && ids.length < fit) {
     // Fewer moves than the time holds: lengthen each (up to the maximum), then add general moves.
-    seconds = Math.min(moveMaxSeconds, Math.floor(time / ids.length));
+    seconds = Math.min(moveMaxSeconds, Math.floor(time / ids.length) - prepSeconds);
   }
   const moves: WarmUpMove[] = ids.map((stretchId) => ({ stretchId, seconds, perSide: false }));
-  let left = time - moves.reduce((sum, m) => sum + m.seconds, 0);
+  let left = time - moves.reduce((sum, m) => sum + m.seconds + prepSeconds, 0);
   const general = [
     ...MOBILITY.filter((m) => m.targets.length === 0),
     ...MOBILITY.filter((m) => m.targets.length > 0),
   ].filter((m) => !used.has(m.id));
   for (const move of general) {
     const cost = moveSeconds * (move.unilateral ? 2 : 1);
-    if (left < cost) continue;
+    if (left < cost + prepSeconds) continue;
     moves.push({ stretchId: move.id, seconds: cost, perSide: move.unilateral });
-    left -= cost;
+    left -= cost + prepSeconds;
   }
   return { moves, lightSet };
 }
 
 /**
  * Cool-down of a session (spec v2 §7.5): one static stretch per primary muscle worked, the most
- * worked first (ties by dataset order of the stretch), 30 s each and twice that when done per side.
+ * worked first (ties by dataset order of the stretch), 30 s each and twice that when done per side,
+ * plus the preparation of each one.
  * Stretches never repeat; it stops before the time runs out and does not pad.
  */
 export function buildCoolDown(
@@ -105,9 +107,9 @@ export function buildCoolDown(
     const stretch = STRETCHES[index];
     if (!stretch || result.some((r) => r.stretchId === stretch.id)) continue;
     const seconds = WARM_COOL.stretchSeconds * (stretch.unilateral ? 2 : 1);
-    if (seconds > left) break;
+    if (seconds + WARM_COOL.prepSeconds > left) break;
     result.push({ stretchId: stretch.id, seconds, perSide: stretch.unilateral });
-    left -= seconds;
+    left -= seconds + WARM_COOL.prepSeconds;
   }
   return result;
 }
@@ -129,4 +131,9 @@ export function buildStretchOnly(): CoolDownStretch[] {
       perSide: s.unilateral,
     })),
   ];
+}
+
+/** Seconds a list of guided steps takes: the time of each step plus its preparation. */
+export function guidedSeconds(steps: readonly { seconds: number }[]): number {
+  return steps.reduce((sum, step) => sum + step.seconds + WARM_COOL.prepSeconds, 0);
 }

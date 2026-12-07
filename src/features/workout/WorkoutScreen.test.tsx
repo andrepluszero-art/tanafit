@@ -80,7 +80,11 @@ describe('WorkoutScreen: start', () => {
     render(<WorkoutScreen sessionId={FIRST} />);
     click(/^Start the warm-up/);
     const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
-    for (let i = 0; i < total; i++) click('Next');
+    for (let i = 0; i < total; i++) {
+      click("I'm ready"); // the preparation of every move: wait skipped, then 3, 2, 1
+      advance(3);
+      click('Next');
+    }
     expect(screen.getByText('Light set', { selector: 'p' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
     expect(screen.queryByText('Set 1 of 3')).not.toBeInTheDocument();
