@@ -9,7 +9,15 @@ const sheets = import.meta.glob<string>('/src/**/*.css', {
 });
 
 /** Custom properties that components set themselves, as parameters of a component. */
-const LOCAL = new Set(['--gap', '--count', '--well', '--field-bg', '--tabs-track', '--series']);
+const LOCAL = new Set([
+  '--gap',
+  '--count',
+  '--well',
+  '--field-bg',
+  '--tabs-track',
+  '--series',
+  '--drift',
+]);
 
 const defined = new Set([...tokensCss.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1]));
 

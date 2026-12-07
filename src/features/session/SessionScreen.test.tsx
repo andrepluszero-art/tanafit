@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -475,8 +475,18 @@ describe('SessionScreen: cool-down after a reload', () => {
     render(<SessionScreen sessionId={FIRST} />);
     await userEvent.click(button()!);
     const total = Number(screen.getByText(/^1 of \d+$/).textContent?.split(' of ')[1]);
-    for (let i = 0; i < total; i++)
-      await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    vi.useFakeTimers({ now: new Date(2026, 9, 14, 12, 0) });
+    try {
+      for (let i = 0; i < total; i++) {
+        // the preparation of every stretch: wait skipped, then 3, 2, 1
+        fireEvent.click(screen.getByRole('button', { name: "I'm ready" }));
+        act(() => void vi.advanceTimersByTime(3000));
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+      }
+    } finally {
+      // Back to the global setup: only the date is faked.
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 14, 12, 0) });
+    }
     expect(useAppStore.getState().workouts[0]).toMatchObject({ minutes: 41, coolDown: 1 });
     expect(button()).toBeNull();
   });
