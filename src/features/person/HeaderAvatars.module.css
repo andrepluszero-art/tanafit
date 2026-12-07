@@ -1,0 +1,47 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The touch area is a full control; the circle inside is what shows. */
+.touch {
+  display: inline-grid;
+  flex: none;
+  width: var(--control);
+  height: var(--control);
+  place-items: center;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.touch:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-offset) * -1);
+}
+
+.avatar {
+  display: inline-grid;
+  width: 2.125rem;
+  height: 2.125rem;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-s);
+  font-weight: 700;
+}
+
+.small {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: var(--text-caption);
+}
+
+.me {
+  background: var(--person-me);
+  color: var(--on-person-me);
+}
+
+.partner {
+  background: var(--person-partner);
+  color: var(--on-person-partner);
+}

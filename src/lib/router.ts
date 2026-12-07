@@ -16,7 +16,10 @@ import { isIsoDate } from '@/engine';
  *   #/progress
  *   #/exercises?mode=plan&muscle=chest
  *   #/body
- *   #/settings                  opened from the header, not a tab
+ *   #/settings                  the app's settings (voice, theme, data), opened from the header, not a tab
+ *   #/profilo                   your profile: personal data, load scale, Signal link, couple card
+ *   #/partner                   the partner's profile (only with a partner)
+ *   #/modifica                  edit the plan: calendar, equipment, excluded exercises
  *   #/schede                    editor of the personal plan
  *   #/benvenuto?step=safety    first launch: age, safety questions, test (step: safety or test to redo)
  *   #/benvenuto?persona=p2     the same first launch for the partner of couple mode
@@ -37,6 +40,9 @@ export type Route =
   | { name: 'exercises'; mode?: MuscleMode; muscle?: MuscleId }
   | { name: 'body' }
   | { name: 'settings' }
+  | { name: 'profilo' }
+  | { name: 'partner' }
+  | { name: 'modifica' }
   | { name: 'schede' }
   | { name: 'benvenuto'; step?: OnboardingStep; person?: 'p2' };
 
@@ -54,7 +60,12 @@ export function tabOf(route: Route): TabName | undefined {
     route.name === 'stretching'
   )
     return 'plan';
-  return route.name === 'settings' || route.name === 'schede' || route.name === 'benvenuto'
+  return route.name === 'settings' ||
+    route.name === 'schede' ||
+    route.name === 'profilo' ||
+    route.name === 'partner' ||
+    route.name === 'modifica' ||
+    route.name === 'benvenuto'
     ? undefined
     : route.name;
 }
@@ -80,6 +91,9 @@ export function parseRoute(hash: string): Route {
     case 'body':
     case 'settings':
     case 'schede':
+    case 'profilo':
+    case 'partner':
+    case 'modifica':
       return { name };
     case 'benvenuto': {
       const step = oneOf(ONBOARDING_STEPS, params.get('step'));

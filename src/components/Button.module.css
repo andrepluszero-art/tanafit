@@ -56,8 +56,8 @@
 .icon {
   display: inline-grid;
   flex: none;
-  width: 42px;
-  height: 42px;
+  width: var(--control);
+  height: var(--control);
   place-items: center;
   border: 0;
   border-radius: 50%;

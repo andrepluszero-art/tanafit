@@ -6,6 +6,7 @@ import { Button, IconLink } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { useFrameTicker } from '@/features/exercise/useFrameTicker';
+import { HeaderAvatars } from '@/features/person/HeaderAvatars';
 import { useFormat } from '@/i18n/useFormat';
 import { cx } from '@/lib/cx';
 import { type Route, routeHref, tabOf, useRoute } from '@/lib/router';
@@ -76,6 +77,7 @@ export function AppShell({ children }: { children: (route: Route) => ReactNode }
             </a>
             <div className={styles.meta}>
               <time dateTime={today}>{format.date(today)}</time>
+              <HeaderAvatars />
               <IconLink
                 href={inSettings ? backHref : routeHref({ name: 'settings' })}
                 label={t(inSettings ? 'nav.closeSettings' : 'nav.openSettings')}

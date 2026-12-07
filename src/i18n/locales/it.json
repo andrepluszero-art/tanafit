@@ -518,6 +518,10 @@
       "end": "Fine",
       "startAlt": "Inizio del movimento",
       "endAlt": "Fine del movimento",
+      "position": "Posizione",
+      "otherView": "Altra vista",
+      "positionAlt": "Posizione da tenere",
+      "otherViewAlt": "Altra vista della posizione",
       "play": "Anima",
       "pause": "Pausa"
     },
@@ -1069,7 +1073,12 @@
       "pause": "Pausa",
       "resume": "Riprendi",
       "paused": "In pausa",
-      "howTo": "Come si fa"
+      "howTo": "Come si fa",
+      "prepare": "Preparati",
+      "nextExercise": "Prossimo esercizio",
+      "ready": "Sono pronto",
+      "speakFinished": "Fine.",
+      "speakNext": "Prossimo esercizio: {{name}}. {{text}}"
     },
     "warmup": {
       "intro": "Prima di cominciare: qualche movimento per scaldarti e una serie leggera.",
@@ -1404,5 +1413,9 @@
       "sets": "{{done}} di {{total}} serie",
       "feedbackFor": "Com'è andata per {{name}}?"
     }
+  },
+  "profile": {
+    "open": "Profilo di {{name}}",
+    "mine": "Il tuo profilo"
   }
 }

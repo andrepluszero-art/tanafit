@@ -518,6 +518,10 @@
       "end": "End",
       "startAlt": "Start of the movement",
       "endAlt": "End of the movement",
+      "position": "Position",
+      "otherView": "Other view",
+      "positionAlt": "Position to hold",
+      "otherViewAlt": "Another view of the position",
       "play": "Animate",
       "pause": "Pause"
     },
@@ -1069,7 +1073,12 @@
       "pause": "Pause",
       "resume": "Resume",
       "paused": "Paused",
-      "howTo": "How to do it"
+      "howTo": "How to do it",
+      "prepare": "Get ready",
+      "nextExercise": "Next exercise",
+      "ready": "I'm ready",
+      "speakFinished": "Done.",
+      "speakNext": "Next exercise: {{name}}. {{text}}"
     },
     "warmup": {
       "intro": "Before you start: a few moves to warm up and one light set.",
@@ -1404,5 +1413,9 @@
       "sets": "{{done}} of {{total}} sets",
       "feedbackFor": "How was it for {{name}}?"
     }
+  },
+  "profile": {
+    "open": "{{name}}’s profile",
+    "mine": "Your profile"
   }
 }

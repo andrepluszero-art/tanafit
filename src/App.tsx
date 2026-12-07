@@ -38,6 +38,9 @@ const PairWorkoutScreen = lazy(() =>
 const SettingsScreen = lazy(() =>
   import('@/features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })),
 );
+const ProfileScreen = lazy(() =>
+  import('@/features/settings/ProfileScreen').then((m) => ({ default: m.ProfileScreen })),
+);
 
 const PlanEditorScreen = lazy(() =>
   import('@/features/editor/PlanEditorScreen').then((m) => ({ default: m.PlanEditorScreen })),
@@ -79,6 +82,8 @@ function Screen({ route }: { route: Route }) {
       return <BodyScreen />;
     case 'settings':
       return <SettingsScreen />;
+    case 'profilo':
+      return <ProfileScreen />;
     case 'schede':
       return <PlanEditorScreen />;
     case 'benvenuto':
