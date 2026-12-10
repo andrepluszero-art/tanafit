@@ -938,6 +938,16 @@
     "eraseConfirm": "Yes, erase everything"
   },
   "workout": {
+    "startInfo": {
+      "needs": "You will need: {{list}}.",
+      "withWeights": "{{weights}} kg {{gear}}",
+      "need": {
+        "wall": "a wall",
+        "chair": "a chair",
+        "wallOrChair": "a wall or a chair"
+      },
+      "duration": "{{minutes}} min + {{extra}} min of warm-up and cool-down"
+    },
     "start": "Start workout",
     "finish": "Finish workout",
     "cancel": "Discard workout",

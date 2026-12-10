@@ -938,6 +938,16 @@
     "eraseConfirm": "Sì, cancella tutto"
   },
   "workout": {
+    "startInfo": {
+      "needs": "Ti serviranno: {{list}}.",
+      "withWeights": "{{gear}} da {{weights}} kg",
+      "need": {
+        "wall": "muro",
+        "chair": "sedia",
+        "wallOrChair": "muro o sedia"
+      },
+      "duration": "{{minutes}} min + {{extra}} min di riscaldamento e defaticamento"
+    },
     "start": "Inizia allenamento",
     "finish": "Concludi allenamento",
     "cancel": "Scarta allenamento",
