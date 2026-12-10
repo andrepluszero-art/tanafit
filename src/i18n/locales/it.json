@@ -1116,7 +1116,9 @@
       "body": "Qualche allungamento per far scendere il ritmo e sciogliere i muscoli usati.",
       "start": "Inizia il defaticamento",
       "skip": "Salta",
-      "done": "Defaticamento fatto. Ben fatto!"
+      "done": "Defaticamento fatto. Ben fatto!",
+      "finished": "Defaticamento finito, allenamento concluso.",
+      "finishedPair": "Defaticamento finito: allenamento concluso per tutti e due."
     }
   },
   "editor": {

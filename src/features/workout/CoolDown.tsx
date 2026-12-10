@@ -46,6 +46,7 @@ export function CoolDown({
       onDone={done}
       onSkip={onSkip}
       skipLabel={t('workout.cooldown.skip')}
+      endLine={t(people.length > 1 ? 'workout.cooldown.finishedPair' : 'workout.cooldown.finished')}
     />
   );
 }

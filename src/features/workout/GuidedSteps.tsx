@@ -41,6 +41,8 @@ type Props = {
   skipLabel?: string;
   /** No "Next": every step runs its whole time (the warm-up of a minor). */
   locked?: boolean;
+  /** Said when the last step is over, instead of a plain "Done" (the end of the cool-down). */
+  endLine?: string;
 };
 
 /**
@@ -52,7 +54,7 @@ type Props = {
  * ("Switch sides" and a short "3, 2, 1"); a step that reverses says so halfway through. The preparation lasts as long as the announcement (estimated from the length of the text,
  * at least 5 s), and the time of the step starts only after "go".
  */
-export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false }: Props) {
+export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false, endLine }: Props) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const voice = useVoice();
@@ -69,8 +71,14 @@ export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false }
   if (!step || !stretch) return null;
 
   const advance = () => {
-    if (index + 1 >= steps.length) onDone();
-    else setIndex(index + 1);
+    if (index + 1 < steps.length) {
+      setIndex(index + 1);
+      return;
+    }
+    // The last step is over: say so, so that nobody stays in position not knowing (the next
+    // steps start with "Done" in their announcement). Kept when this screen goes away.
+    voice.say(endLine ?? t('workout.guided.speakFinished'), { queue: true, keep: true });
+    onDone();
   };
 
   return (

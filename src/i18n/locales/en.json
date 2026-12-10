@@ -1116,7 +1116,9 @@
       "body": "A few stretches to slow down and loosen the muscles you used.",
       "start": "Start the cool-down",
       "skip": "Skip",
-      "done": "Cool-down done. Well done!"
+      "done": "Cool-down done. Well done!",
+      "finished": "Cool-down finished, workout complete.",
+      "finishedPair": "Cool-down finished: workout complete for both of you."
     }
   },
   "editor": {

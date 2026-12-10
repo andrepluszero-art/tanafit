@@ -231,6 +231,28 @@ describe('GuidedSteps', () => {
       voice.available = true;
     });
 
+    it('says "Done" when the last step is over, or the closing line it is given', () => {
+      const onDone = vi.fn();
+      const { unmount } = render(
+        <GuidedSteps steps={[{ stretchId: MOVE, seconds: 10, reverse: false }]} onDone={onDone} />,
+      );
+      click("I'm ready");
+      for (let i = 0; i < 3 + 10; i++) advance(1);
+      expect(onDone).toHaveBeenCalledTimes(1);
+      expect(voice.spoken.at(-1)).toBe('Done.');
+      unmount();
+      render(
+        <GuidedSteps
+          steps={[{ stretchId: MOVE, seconds: 10, reverse: false }]}
+          onDone={vi.fn()}
+          endLine="Cool-down finished, workout complete."
+        />,
+      );
+      click("I'm ready");
+      for (let i = 0; i < 3 + 10; i++) advance(1);
+      expect(voice.spoken.at(-1)).toBe('Cool-down finished, workout complete.');
+    });
+
     it('says "Done" only after the first step, then the next exercise, 3, 2, 1 and go', () => {
       render(<GuidedSteps steps={steps} onDone={vi.fn()} />);
       expect(voice.spoken[0]).toMatch(/^Next exercise: Standing Hip Circles\./);
