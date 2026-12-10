@@ -1,4 +1,3 @@
-
 import { readPref, writePref } from './storage';
 
 /** The speech synthesis of the browser, when there is one. */
