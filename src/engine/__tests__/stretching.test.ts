@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { STRETCHES } from '@/data/stretches';
 
+import { computeLoads } from '../loads';
+import { buildPlan } from '../plan';
 import {
   buildCoolDown,
   buildStretchOnly,
@@ -12,8 +14,6 @@ import {
   warmUpSeconds,
 } from '../stretching';
 import type { LoadedItem, LoadedSession, Prescription } from '../types';
-import { computeLoads } from '../loads';
-import { buildPlan } from '../plan';
 import { catalog, scenarios } from './helpers';
 
 const reps = (n: number): Prescription => ({ type: 'reps', reps: n, capacity: n, edited: false });
