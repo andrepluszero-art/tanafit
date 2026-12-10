@@ -7,6 +7,7 @@ import { Muted } from '@/components/Layout';
 import {
   buildWarmUp,
   type LoadedSession,
+  mergeSessions,
   nextSetTarget,
   restBeforeMate,
   warmUpSeconds,
@@ -155,9 +156,10 @@ function PairWorkout({
   const isMinor = (age: number | null) => age !== null && age < 18;
   const minor = isMinor(state.profile.age) || isMinor(partnerState.profile.age);
 
+  // The moves cover the patterns of both sessions; the light set is still each person's own.
   const warmUp = useMemo(
-    () => buildWarmUp(session, CATALOG, state.schedule.minutes),
-    [session, state.schedule.minutes],
+    () => buildWarmUp(mergeSessions(session, partnerSession), CATALOG, state.schedule.minutes),
+    [session, partnerSession, state.schedule.minutes],
   );
   const partnerWarmUp = useMemo(
     () => buildWarmUp(partnerSession, CATALOG, state.schedule.minutes),
@@ -322,7 +324,7 @@ function PairWorkout({
 
   if (phase === 'warmup') {
     const warmMinutes = Math.ceil(
-      Math.max(warmUpSeconds(session, CATALOG), warmUpSeconds(partnerSession, CATALOG)) / 60,
+      warmUpSeconds(mergeSessions(session, partnerSession), CATALOG) / 60,
     );
     const begin = (next: Phase) => {
       if (next === 'work') {

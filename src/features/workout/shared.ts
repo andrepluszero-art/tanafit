@@ -1,5 +1,5 @@
 import type { Exercise } from '@/data';
-import { type LoadedItem, type LoadedSession, warmUpSeconds } from '@/engine';
+import { type LoadedItem, type LoadedSession, mergeSessions, warmUpSeconds } from '@/engine';
 import { CATALOG, type SetLogs } from '@/store';
 
 /**
@@ -17,10 +17,14 @@ export const clampMinutes = (startedAt: number, planned: number) =>
 
 /**
  * The planned minutes of a session with its warm-up, which is outside the chosen minutes but
- * inside the clock of the workout: the base of the cap on the saved duration.
+ * inside the clock of the workout: the base of the cap on the saved duration. In a pair the longer
+ * session counts and the warm-up is the one of both.
  */
-export const plannedWithWarmUp = (session: LoadedSession) =>
-  session.minutes + Math.ceil(warmUpSeconds(session, CATALOG) / 60);
+export const plannedWithWarmUp = (session: LoadedSession, partnerSession?: LoadedSession) =>
+  Math.max(session.minutes, partnerSession?.minutes ?? 0) +
+  Math.ceil(
+    warmUpSeconds(partnerSession ? mergeSessions(session, partnerSession) : session, CATALOG) / 60,
+  );
 
 /** What was logged for each set of an exercise of a session; null where nothing was. */
 export const logsOf = (logs: SetLogs, sessionId: string, item: LoadedItem) =>

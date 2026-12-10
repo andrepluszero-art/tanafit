@@ -6,6 +6,7 @@ import {
   coolDownSeconds,
   implementOf,
   type LoadedSession,
+  mergeSessions,
   type OwnedEquipment,
   warmUpSeconds,
 } from '@/engine';
@@ -24,14 +25,14 @@ export type StartKit = {
   gear: GearLine[];
   /** What the warm-up and the cool-down need. */
   extras: StretchNeed[];
-  /** Seconds of warm-up and cool-down together (the longer of the sessions, when there are two). */
+  /** Seconds of warm-up and cool-down together (of both sessions together, when there are two). */
   warmCoolSeconds: number;
 };
 
 /**
  * The equipment the person really uses in a session (the alternative they own, for exercises
  * that accept a dumbbell or a kettlebell), the loads, what warm-up and cool-down need and
- * how long they take. With two sessions (a pair) the gear is the union and the time the longer.
+ * how long they take. With two sessions (a pair) the gear is the union and warm-up and cool-down cover both.
  */
 export function startKit(
   sessions: readonly LoadedSession[],
@@ -41,7 +42,6 @@ export function startKit(
   const used = new Set<EquipmentId>();
   const weights = new Map<EquipmentId, Set<number>>();
   const needs: (readonly ('wall' | 'chair')[])[] = [];
-  let warmCool = 0;
 
   const addWeight = (id: EquipmentId, kg: number | undefined) => {
     if (kg === undefined || kg <= 0) return;
@@ -67,21 +67,28 @@ export function startKit(
       }
     }
 
-    const { moves, lightSet } = buildWarmUp(session, catalog);
+    // The light set is each person's own.
+    const { lightSet } = buildWarmUp(session, catalog);
     const light = lightSet && catalog.byId.get(lightSet.exerciseId);
     if (light && lightSet.weight !== undefined) {
       const implement = implementOf(light, owned);
       if (implement === 'db' || implement === 'kb') addWeight(implement, lightSet.weight);
     }
-    for (const step of [...moves, ...buildCoolDown(session, catalog)]) {
-      const stretchNeeds = getStretch(step.stretchId)?.needs;
-      if (stretchNeeds?.length) needs.push(stretchNeeds);
-    }
-    warmCool = Math.max(
-      warmCool,
-      warmUpSeconds(session, catalog) + coolDownSeconds(session, catalog),
-    );
   }
+
+  // Warm-up and cool-down are done once, on the moves and stretches of all the sessions.
+  const [first, ...others] = sessions;
+  const together = first && mergeSessions(first, ...others);
+  const steps = together
+    ? [...buildWarmUp(together, catalog).moves, ...buildCoolDown(together, catalog)]
+    : [];
+  for (const step of steps) {
+    const stretchNeeds = getStretch(step.stretchId)?.needs;
+    if (stretchNeeds?.length) needs.push(stretchNeeds);
+  }
+  const warmCool = together
+    ? warmUpSeconds(together, catalog) + coolDownSeconds(together, catalog)
+    : 0;
 
   // A move that accepts a wall or a chair is satisfied by whichever is already needed.
   const singles = new Set<string>();

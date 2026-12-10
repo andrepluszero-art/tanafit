@@ -73,7 +73,9 @@ export function PairFinishView({
   const [fixing, setFixing] = useState(false);
   const [cooling, setCooling] = useState<'idle' | 'running' | 'done'>('idle');
   // One duration for both, fixed on arrival.
-  const [total] = useState(() => minutes ?? clampMinutes(startedAt, plannedWithWarmUp(session)));
+  const [total] = useState(
+    () => minutes ?? clampMinutes(startedAt, plannedWithWarmUp(session, partnerSession)),
+  );
 
   // Saved once, on arrival: finishing does nothing for a person with no workout running.
   useEffect(() => {
@@ -95,7 +97,7 @@ export function PairFinishView({
 
   const saved = workouts.find((w) => w.id === `s:${session.id}`);
   const partnerSaved = partnerWorkouts?.find((w) => w.id === `s:${session.id}`);
-  const { steps: coolDown, minutes: coolMinutes } = useCoolDownPlan(session);
+  const { steps: coolDown, minutes: coolMinutes } = useCoolDownPlan(session, partnerSession);
   const coolDone = cooling === 'done' || saved?.coolDown !== undefined;
 
   const fixPerson = last?.person;
@@ -113,6 +115,7 @@ export function PairFinishView({
     return (
       <CoolDown
         session={session}
+        partnerSession={partnerSession}
         people={PEOPLE}
         onDone={() => setCooling('done')}
         onSkip={() => setCooling('idle')}

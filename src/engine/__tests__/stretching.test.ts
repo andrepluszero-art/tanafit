@@ -10,6 +10,7 @@ import {
   buildWarmUp,
   coolDownSeconds,
   guidedSeconds,
+  mergeSessions,
   warmCoolSeconds,
   warmUpSeconds,
 } from '../stretching';
@@ -341,5 +342,40 @@ describe('coverage of every session of every scenario', () => {
       expect(seconds).toBeGreaterThanOrEqual(300);
       expect(seconds).toBeLessThanOrEqual(480);
     }
+  });
+});
+
+describe('mergeSessions: a pair', () => {
+  const mine = session([item('Pushups', 3)]);
+  const theirs = session([item('Bodyweight_Squat', 5)]);
+  const squat = catalog.byId.get('Bodyweight_Squat')!;
+  const position = (ids: string[], id: string) => (ids.includes(id) ? ids.indexOf(id) : Infinity);
+
+  it('the warm-up has the move of a pattern that only the partner trains', () => {
+    const move = STRETCHES.find(
+      (s) => s.kind === 'mobility' && s.targets.some((t) => t === squat.patterns[0]),
+    )!;
+    const alone = buildWarmUp(mine, catalog).moves.map((m) => m.stretchId);
+    const together = buildWarmUp(mergeSessions(mine, theirs), catalog).moves.map(
+      (m) => m.stretchId,
+    );
+    // Alone it can only come as a filler, after the moves of the session; together it is planned.
+    expect(together).toContain(move.id);
+    expect(position(together, move.id)).toBeLessThan(position(alone, move.id));
+  });
+
+  it('the cool-down has the stretch of a muscle that only the partner works', () => {
+    const stretch = STRETCHES.find(
+      (s) => s.kind === 'stretch' && s.targets.includes(squat.primary[0]!),
+    )!;
+    const alone = buildCoolDown(mine, catalog).map((m) => m.stretchId);
+    const together = buildCoolDown(mergeSessions(mine, theirs), catalog).map((m) => m.stretchId);
+    // The partner works it the most: first together, at best a filler alone.
+    expect(position(together, stretch.id)).toBe(0);
+    expect(position(alone, stretch.id)).toBeGreaterThan(0);
+  });
+
+  it('with one session it is that session', () => {
+    expect(mergeSessions(mine)).toBe(mine);
   });
 });

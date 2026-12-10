@@ -17,18 +17,21 @@ const ME: readonly Person[] = ['me'];
  */
 export function CoolDown({
   session,
+  partnerSession,
   onDone,
   onSkip,
   people = ME,
 }: {
   session: LoadedSession;
+  /** The partner's session in a pair workout: the stretches cover both people. */
+  partnerSession?: LoadedSession;
   onDone: () => void;
   onSkip: () => void;
   /** Whose workouts get the minutes: the owner by default, both people in a pair workout. */
   people?: readonly Person[];
 }) {
   const { t } = useTranslation();
-  const { steps, minutes } = useCoolDownPlan(session);
+  const { steps, minutes } = useCoolDownPlan(session, partnerSession);
   const [startedAt] = useState(() => Date.now());
   const done = useCallback(() => {
     for (const person of people) {

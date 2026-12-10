@@ -40,6 +40,16 @@ function stepsOf(stretch: Stretch, seconds: number): GuidedStep[] {
   ];
 }
 
+/**
+ * One session with the items of all the given ones (the first gives the rest): the warm-up moves
+ * and the cool-down stretches of a pair are worked out on it, so they cover both people. The light
+ * set stays that of the first session's first exercise.
+ */
+export function mergeSessions(first: LoadedSession, ...others: LoadedSession[]): LoadedSession {
+  if (others.length === 0) return first;
+  return { ...first, items: [first, ...others].flatMap((s) => s.items) };
+}
+
 const MOBILITY = STRETCHES.filter((s) => s.kind === 'mobility');
 
 /** The light set of the first exercise: half the reps or seconds (rounded up), a lighter weight. */
