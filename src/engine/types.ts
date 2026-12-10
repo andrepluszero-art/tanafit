@@ -189,7 +189,7 @@ export type TemplatePlan = {
    * (A1, A2, A1, A2...); it is the slot key of the first one, and they are next to each other.
    */
   items: (SlotPick & { sets: number; group?: SlotKey })[];
-  /** Estimated duration in minutes, warm-up and cool-down included. */
+  /** Estimated duration in minutes of the training; warm-up and cool-down are on top of it. */
   minutes: number;
 };
 
@@ -216,7 +216,7 @@ export type Session = {
   deload: boolean;
   /** Reps in reserve prescribed for this week. */
   rir: number;
-  /** Estimated duration in minutes, warm-up and cool-down included. */
+  /** Estimated duration in minutes of the training; warm-up and cool-down are on top of it. */
   minutes: number;
   items: PlanItem[];
 };

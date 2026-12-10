@@ -49,12 +49,12 @@ const item = (exerciseId: string, prescription: Prescription): LoadedItem => ({
   exerciseId,
   prescription,
 });
-const sessionOf = (...items: LoadedItem[]): LoadedSession => ({ ...base, items });
+const sessionOf = (...items: LoadedItem[]): LoadedSession => ({ ...base, minutes: 45, items });
 
 describe('StartInfo', () => {
   it('without equipment there is no "You will need" line, only the time', () => {
     const session = sessionOf(item('Pushups', reps), item('Plank', timed));
-    render(<StartInfo session={session} minutes={45} equipment={{}} />);
+    render(<StartInfo session={session} equipment={{}} />);
     expect(screen.queryByText(/You will need/)).not.toBeInTheDocument();
     // 360 + 300 s = 11 minutes
     expect(screen.getByText('45 min + 11 min of warm-up and cool-down')).toBeInTheDocument();
@@ -62,7 +62,9 @@ describe('StartInfo', () => {
 
   it('rounds the warm-up and cool-down up to the minute', () => {
     warm.seconds = { warmUp: 361, coolDown: 300 };
-    render(<StartInfo session={sessionOf(item('Pushups', reps))} minutes={30} equipment={{}} />);
+    render(
+      <StartInfo session={{ ...sessionOf(item('Pushups', reps)), minutes: 30 }} equipment={{}} />,
+    );
     expect(screen.getByText('30 min + 12 min of warm-up and cool-down')).toBeInTheDocument();
   });
 
@@ -76,7 +78,7 @@ describe('StartInfo', () => {
     render(
       <StartInfo
         session={session}
-        minutes={45}
+
         equipment={{ db: true, bench: true, bar: true, towel: true }}
       />,
     );
@@ -91,15 +93,28 @@ describe('StartInfo', () => {
       { stretchId: 'One_Arm_Against_Wall', seconds: 30 },
       { stretchId: 'Ankle_Circles', seconds: 35 },
     ];
-    render(<StartInfo session={sessionOf(item('Pushups', reps))} minutes={45} equipment={{}} />);
+    render(<StartInfo session={sessionOf(item('Pushups', reps))} equipment={{}} />);
     // Ankle circles accept a wall or a chair: the wall is already needed.
     expect(screen.getByText('You will need: a wall.')).toBeInTheDocument();
   });
 
   it('a move that accepts a wall or a chair asks for either when nothing else decides it', () => {
     warm.steps = [{ stretchId: 'Ankle_Circles', seconds: 35 }];
-    render(<StartInfo session={sessionOf(item('Pushups', reps))} minutes={45} equipment={{}} />);
+    render(<StartInfo session={sessionOf(item('Pushups', reps))} equipment={{}} />);
     expect(screen.getByText('You will need: a wall or a chair.')).toBeInTheDocument();
+  });
+
+  it('the time shown is the estimate of the session, not the minutes of the schedule', () => {
+    const long = { ...sessionOf(item('Pushups', reps)), minutes: 62 };
+    render(<StartInfo session={long} equipment={{}} />);
+    expect(screen.getByText('62 min + 11 min of warm-up and cool-down')).toBeInTheDocument();
+  });
+
+  it('a pair: the time is that of the longer session', () => {
+    const mine = { ...sessionOf(item('Pushups', reps)), minutes: 40 };
+    const theirs = { ...sessionOf(item('Pushups', reps)), minutes: 55 };
+    render(<StartInfo session={mine} partnerSession={theirs} equipment={{}} />);
+    expect(screen.getByText('55 min + 11 min of warm-up and cool-down')).toBeInTheDocument();
   });
 
   it('a pair: the gear of the two sessions in one line, loads together', () => {
@@ -109,7 +124,7 @@ describe('StartInfo', () => {
       <StartInfo
         session={mine}
         partnerSession={theirs}
-        minutes={45}
+
         equipment={{ db: true, bench: true, bar: true }}
       />,
     );

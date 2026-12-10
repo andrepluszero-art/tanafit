@@ -11,8 +11,6 @@ import { startKit } from './startKit';
 
 type Props = {
   session: LoadedSession;
-  /** The minutes chosen for the training (the warm-up and the cool-down come on top). */
-  minutes: number;
   /** The equipment the person owns (in a pair, the kit of the owner, shared). */
   equipment: OwnedEquipment;
   /** The partner's session when two people train together: the gear is the union of the two. */
@@ -24,7 +22,7 @@ type Props = {
  * Shown before "Start": what to get ready (equipment with the loads, a wall or a chair for the
  * warm-up and the cool-down) and how long it takes in all.
  */
-export function StartInfo({ session, minutes, equipment, partnerSession, className }: Props) {
+export function StartInfo({ session, equipment, partnerSession, className }: Props) {
   const { t } = useTranslation();
   const { locale, number } = useFormat();
 
@@ -47,6 +45,9 @@ export function StartInfo({ session, minutes, equipment, partnerSession, classNa
       t(`workout.startInfo.need.${need === 'wall|chair' ? 'wallOrChair' : need}`),
     ),
   ];
+  // The estimate of the session (in a pair the longer one), not the minutes of the schedule: a
+  // custom day can be longer than the budget.
+  const minutes = Math.max(session.minutes, partnerSession?.minutes ?? 0);
   const extraMinutes = Math.ceil(kit.warmCoolSeconds / 60);
 
   return (

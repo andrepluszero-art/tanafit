@@ -351,12 +351,7 @@ function PairWorkout({
             <SessionNotices session={partnerSession} />
           </>
         ) : null}
-        <StartInfo
-          session={session}
-          minutes={state.schedule.minutes}
-          equipment={state.equipment}
-          partnerSession={partnerSession}
-        />
+        <StartInfo session={session} equipment={state.equipment} partnerSession={partnerSession} />
         <div className={styles.grow} />
         <Button
           variant="ghost"

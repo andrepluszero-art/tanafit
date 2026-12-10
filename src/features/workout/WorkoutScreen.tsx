@@ -293,7 +293,7 @@ function Workout({
           <p className={styles.secondary}>{t('workout.run.alternateExplain')}</p>
         )}
         <SessionNotices session={session} />
-        <StartInfo session={session} minutes={state.schedule.minutes} equipment={state.equipment} />
+        <StartInfo session={session} equipment={state.equipment} />
         <div className={styles.grow} />
         <Button
           variant="ghost"
