@@ -336,7 +336,8 @@ function playPair(): string[] {
       const remaining = Number(document.querySelector('output')?.textContent);
       expect(remaining).toBeGreaterThan(0);
       fireEvent.click(go);
-      wait(remaining + 4);
+      // the 3-2-1 starts when the voice has finished the announcement
+      wait(remaining + 45);
       continue;
     }
     const done = screen.queryByRole('button', { name: /^(Fatte tutte|Tenuto tutto) \(/ });
@@ -364,7 +365,8 @@ function playSolo() {
     if (go) {
       const remaining = Number(document.querySelector('output')?.textContent);
       fireEvent.click(go);
-      wait(remaining + 4);
+      // the 3-2-1 starts when the voice has finished the announcement
+      wait(remaining + 45);
       continue;
     }
     const done = screen.queryByRole('button', { name: /^(Fatte tutte|Tenuto tutto) \(/ });

@@ -227,10 +227,13 @@ function play(end: () => boolean, couple: boolean) {
       expect(within(lead).getByText('3')).toBeVisible();
       expect(within(lead).getByRole('button', { name: 'Annulla' })).toBeVisible();
       scan('lead-in 3');
+      // With the voice on the numbers start when it has finished the announcement.
+      const shows = (n: number) =>
+        within(screen.getByRole('status', { name: 'Conto alla rovescia' })).queryByText(String(n));
+      for (let i = 0; i < 20 && !shows(2); i++) advance(1);
+      expect(shows(2)).toBeVisible();
       advance(1);
-      expect(within(screen.getByRole('status', { name: 'Conto alla rovescia' })).getByText('2'));
-      advance(1);
-      expect(within(screen.getByRole('status', { name: 'Conto alla rovescia' })).getByText('1'));
+      expect(shows(1)).toBeVisible();
       advance(1);
       expect(screen.queryByRole('status', { name: 'Conto alla rovescia' })).toBeNull();
       log.countdowns++;
