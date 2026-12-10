@@ -381,6 +381,38 @@ describe('levelUp', () => {
   });
 });
 
+describe('levelUp: chain exercise not doable', () => {
+  const zeros: Record<Zone, ZoneLevel> = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 };
+  const row = (id: string, date: string): HistoryEntry => ({
+    sessionId: date,
+    exerciseId: id,
+    date,
+    weight: null,
+    reps: 10,
+    sets: 2,
+    capacity: 10,
+    rating: null,
+  });
+  const person = (equipment: Record<string, boolean>) => ({
+    levels: zeros,
+    age: 30,
+    goal: 'hypertrophy' as const,
+    equipment,
+  });
+  const history = [
+    row('One-Arm_Dumbbell_Row', '2026-12-01'),
+    row('One-Arm_Dumbbell_Row', '2026-12-03'),
+  ];
+
+  it('without a towel a doable beginner pull exercise raises the zone', () => {
+    expect(levelUp(person({ db: true }), history, catalog).pull).toBe(1);
+  });
+
+  it('with the towel only the towel row counts, as before', () => {
+    expect(levelUp(person({ db: true, towel: true }), history, catalog).pull).toBe(0);
+  });
+});
+
 describe('levelUp: 14-17 year olds and holds', () => {
   const zeros: Record<Zone, ZoneLevel> = { push: 0, pull: 0, legs: 0, posterior: 0, core: 0 };
   const person = (age: number) => ({

@@ -34,7 +34,8 @@ type Person = {
 
 /**
  * The exercises whose completion raises a zone from `level`: for levels 0-1
- * the chain exercise of that level, from level 2 the hardest exercises that
+ * the chain exercise of that level (or, if none is doable, the doable beginner
+ * exercises of the zone), from level 2 the hardest exercises that
  * can be done with the owned equipment (spec v2 §6.3).
  */
 function hardest(zone: Zone, level: ZoneLevel, person: Person, catalog: Catalog): string[] {
@@ -45,7 +46,11 @@ function hardest(zone: Zone, level: ZoneLevel, person: Person, catalog: Catalog)
     const chain = Object.entries(LEVEL_CHAIN)
       .filter(([pattern]) => zoneOfPattern(pattern as PatternId) === zone)
       .map(([, ids]) => ids?.[level]);
-    return doable.filter((e) => chain.includes(e.id)).map((e) => e.id);
+    const onChain = doable.filter((e) => chain.includes(e.id));
+    // Nobody can do the chain exercise (e.g. no towel): the beginner exercises of the zone
+    // that are doable take its place, otherwise the zone would stay stuck at this level.
+    const pool = onChain.length > 0 ? onChain : doable.filter((e) => e.level === 'beginner');
+    return pool.map((e) => e.id);
   }
   const top = Math.max(...doable.map((e) => DIFFICULTY[e.level]));
   return doable.filter((e) => DIFFICULTY[e.level] === top).map((e) => e.id);
