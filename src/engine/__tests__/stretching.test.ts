@@ -12,7 +12,9 @@ import {
   warmUpSeconds,
 } from '../stretching';
 import type { LoadedItem, LoadedSession, Prescription } from '../types';
-import { catalog } from './helpers';
+import { computeLoads } from '../loads';
+import { buildPlan } from '../plan';
+import { catalog, scenarios } from './helpers';
 
 const reps = (n: number): Prescription => ({ type: 'reps', reps: n, capacity: n, edited: false });
 
@@ -295,5 +297,49 @@ describe('buildStretchOnly', () => {
     const minutes = guidedSeconds(moves) / 60;
     expect(minutes).toBeGreaterThanOrEqual(20);
     expect(minutes).toBeLessThanOrEqual(28);
+  });
+});
+
+describe('coverage of every session of every scenario', () => {
+  const sessions = scenarios.flatMap(({ input }) =>
+    computeLoads(buildPlan(input, catalog), input, catalog).sessions.map((s) => ({
+      s,
+      minutes: input.schedule.minutes,
+    })),
+  );
+  const stretchOf = (id: string) => STRETCHES.find((x) => x.id === id);
+
+  it('every worked muscle that has a stretch gets one, in 5 to 8 minutes', () => {
+    expect(sessions.length).toBeGreaterThan(100);
+    for (const { s, minutes } of sessions) {
+      const steps = buildCoolDown(s, catalog, minutes);
+      const covered = new Set(steps.flatMap((x) => stretchOf(x.stretchId)?.targets ?? []));
+      const worked = new Set(s.items.flatMap((i) => catalog.byId.get(i.exerciseId)?.primary ?? []));
+      for (const muscle of worked) {
+        if (!STRETCHES.some((x) => x.kind === 'stretch' && x.targets.includes(muscle))) continue;
+        expect(covered.has(muscle), `${s.id} ${s.template}: ${muscle}`).toBe(true);
+      }
+      expect(guidedSeconds(steps)).toBeGreaterThanOrEqual(300);
+      expect(guidedSeconds(steps)).toBeLessThanOrEqual(480);
+    }
+  });
+
+  it('every movement pattern of the session gets its mobility move, in 5 to 8 minutes', () => {
+    for (const { s, minutes } of sessions) {
+      const { moves, lightSet } = buildWarmUp(s, catalog, minutes);
+      const covered = new Set(moves.flatMap((x) => stretchOf(x.stretchId)?.targets ?? []));
+      for (const item of s.items) {
+        if (
+          !STRETCHES.some((x) => x.kind === 'mobility' && x.targets.some((p) => p === item.pattern))
+        )
+          continue;
+        expect(covered.has(item.pattern as never), `${s.id} ${s.template}: ${item.pattern}`).toBe(
+          true,
+        );
+      }
+      const seconds = guidedSeconds(moves) + (lightSet ? 45 : 0);
+      expect(seconds).toBeGreaterThanOrEqual(300);
+      expect(seconds).toBeLessThanOrEqual(480);
+    }
   });
 });
