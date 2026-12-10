@@ -1,3 +1,5 @@
+import { CHARS_PER_SECOND } from '@/features/workout/announcement';
+
 import { readPref, writePref } from './storage';
 
 /** The speech synthesis of the browser, when there is one. */
@@ -79,30 +81,144 @@ export function onVoicesChanged(listener: () => void): () => void {
   return () => speech?.removeEventListener?.('voiceschanged', listener);
 }
 
-/** Stops whatever is being said. Silent, and never throws, when speech is not available. */
-export function cancel(): void {
+/** What `speak` was asked to say and has not finished yet. */
+type Pending = {
+  utterance: SpeechSynthesisUtterance;
+  keep: boolean;
+  /** When the estimate says it is over, in ms of the clock. */
+  endsAt: number;
+  timer: ReturnType<typeof setTimeout>;
+  onEnd?: () => void;
+};
+
+let pending: Pending[] = [];
+const idleListeners = new Set<() => void>();
+/** Above zero while `speak` replaces what was said: nobody is told "silent" in between. */
+let replacing = 0;
+
+function notifyIfSilent(): void {
+  if (pending.length === 0 && replacing === 0)
+    for (const listener of [...idleListeners]) listener();
+}
+
+/** Seconds the voice takes to read `text`, estimated: the fallback when `onend` does not arrive. stima */
+const speechSeconds = (text: string) => text.length / CHARS_PER_SECOND + 1;
+
+/** Drops what the clock says is over already (an `onend` that never came, a stale test). */
+function prune(): void {
+  const now = Date.now();
+  for (const entry of pending.filter((p) => p.endsAt <= now)) finish(entry);
+}
+
+function finish(entry: Pending): void {
+  if (!pending.includes(entry)) return;
+  clearTimeout(entry.timer);
+  pending = pending.filter((p) => p !== entry);
+  try {
+    entry.onEnd?.();
+  } finally {
+    notifyIfSilent();
+  }
+}
+
+/** True while something is being said or is waiting its turn. */
+export function isSpeaking(): boolean {
+  prune();
+  return pending.length > 0;
+}
+
+/**
+ * Calls `listener` once, as soon as the voice has nothing left to say: straight away when it is
+ * silent (always so with the voice off). Returns the way to stop waiting.
+ */
+export function whenSilent(listener: () => void): () => void {
+  if (!isSpeaking()) {
+    listener();
+    return () => undefined;
+  }
+  const once = () => {
+    idleListeners.delete(once);
+    listener();
+  };
+  idleListeners.add(once);
+  return () => void idleListeners.delete(once);
+}
+
+/**
+ * Stops whatever is being said (what was waiting is dropped, and its `onEnd` called). With `keep`,
+ * a phrase said with `keep` is left alone, and so is everything before it. Silent, and never
+ * throws, when speech is not available.
+ */
+export function cancel({ keep = false }: { keep?: boolean } = {}): void {
+  if (keep && pending.some((p) => p.keep)) return;
   try {
     synth()?.cancel();
   } catch {
     // no voice is better than a broken workout
   }
+  for (const entry of [...pending]) finish(entry);
 }
 
+type SpeakOptions = {
+  lang: string;
+  /** Wait for what is being said to end instead of cutting it off. */
+  queue?: boolean;
+  /** Survive `cancel({ keep: true })` (the unmount of the screen that said it). */
+  keep?: boolean;
+  /** Called when the phrase ends, is cut off, or cannot be said at all. */
+  onEnd?: () => void;
+};
+
 /**
- * Says `text`, after cutting off the previous announcement so they never pile up.
- * Silent, and never throws, when speech is not available.
+ * Says `text`: after cutting off the previous announcement so they never pile up, or after it
+ * ends with `queue`. Silent, and never throws, when speech is not available (`onEnd` is called
+ * at once then).
  */
-export function speak(text: string, { lang }: { lang: string }): void {
+export function speak(
+  text: string,
+  { lang, queue = false, keep = false, onEnd }: SpeakOptions,
+): void {
   const speech = synth();
-  if (!speech || !text) return;
+  if (!speech || !text) {
+    onEnd?.();
+    return;
+  }
+  let entry: Pending | undefined;
   try {
-    speech.cancel();
+    if (!queue) {
+      replacing++;
+      try {
+        cancel();
+      } finally {
+        replacing--;
+      }
+    }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
     const voice = pickVoice(speech.getVoices(), lang);
     if (voice) utterance.voice = voice;
+    prune();
+    const now = Date.now();
+    const start = queue ? Math.max(now, ...pending.map((p) => p.endsAt)) : now;
+    const endsAt = start + speechSeconds(text) * 1000;
+    const own: Pending = {
+      utterance,
+      keep,
+      endsAt,
+      timer: setTimeout(() => finish(own), endsAt - now),
+      onEnd,
+    };
+    entry = own;
+    pending.push(own);
+    utterance.onend = () => finish(own);
+    utterance.onerror = () => finish(own);
     speech.speak(utterance);
   } catch {
     // no voice is better than a broken workout
+    if (entry) finish(entry);
+    else {
+      onEnd?.();
+      notifyIfSilent();
+    }
   }
 }

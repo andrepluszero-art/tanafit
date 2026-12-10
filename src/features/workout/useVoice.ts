@@ -26,18 +26,29 @@ export function useVoice() {
     live.current = { enabled, locale };
   });
 
-  const say = useCallback((text: string) => {
-    if (live.current.enabled) speak(text, { lang: VOICE_TAGS[live.current.locale] });
+  const say = useCallback<Say>((text, options) => {
+    if (live.current.enabled) speak(text, { ...options, lang: VOICE_TAGS[live.current.locale] });
+    else options?.onEnd?.();
   }, []);
+  const stop = useCallback(() => cancel(), []);
 
   useEffect(() => {
     if (!enabled) cancel();
   }, [enabled]);
-  // Leaving the workout silences it.
-  useEffect(() => cancel, []);
+  // Leaving the workout silences it, except a phrase said with `keep` (and what comes before it).
+  useEffect(() => () => cancel({ keep: true }), []);
 
   const toggle = () => actions.setVoice(!enabled);
-  return { available, enabled, locale, say, toggle };
+  return { available, enabled, locale, say, stop, toggle };
 }
 
-export type Say = (text: string) => void;
+/** What `say` can be asked besides the text. */
+export type SayOptions = {
+  /** Wait for what is being said instead of cutting it off. */
+  queue?: boolean;
+  /** Not cancelled when the screen that said it goes away. */
+  keep?: boolean;
+  /** Called when the phrase ends or is cut off; at once when the voice is off. */
+  onEnd?: () => void;
+};
+export type Say = (text: string, options?: SayOptions) => void;
