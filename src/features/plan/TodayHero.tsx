@@ -62,7 +62,9 @@ export function TodayHero({
 
   const exercises = session.items.flatMap((item) => CATALOG.byId.get(item.exerciseId) ?? []);
   const totalSets = session.items.reduce((sum, item) => sum + item.sets, 0);
-  const photos = visiblePhotos(exercises.length, thumbsWidth);
+  // Exercises with no photo take no tile: the row and its "+N" count only those with one.
+  const withPhoto = exercises.filter((exercise) => hasPhoto(exercise.id));
+  const photos = visiblePhotos(withPhoto.length, thumbsWidth);
 
   // The gear this session actually needs, from the alternative the user owns.
   const gear = new Set<EquipmentId>();
@@ -111,22 +113,19 @@ export function TodayHero({
         className={styles.thumbs}
         aria-label={t('units.exercises', { count: exercises.length })}
       >
-        {exercises
-          .slice(0, photos)
-          .filter((exercise) => hasPhoto(exercise.id))
-          .map((exercise) => (
-            <li key={exercise.id}>
-              <img
-                className={styles.thumb}
-                src={exercisePhotoUrl(exercise.id, 0)}
-                alt={format.exercise(exercise, equipment)}
-                loading="lazy"
-              />
-            </li>
-          ))}
-        {exercises.length > photos && (
+        {withPhoto.slice(0, photos).map((exercise) => (
+          <li key={exercise.id}>
+            <img
+              className={styles.thumb}
+              src={exercisePhotoUrl(exercise.id, 0)}
+              alt={format.exercise(exercise, equipment)}
+              loading="lazy"
+            />
+          </li>
+        ))}
+        {withPhoto.length > photos && (
           <li className={styles.more}>
-            {t('plan.hero.more', { count: exercises.length - photos })}
+            {t('plan.hero.more', { count: withPhoto.length - photos })}
           </li>
         )}
       </ul>
