@@ -54,9 +54,11 @@ describe('backup files', () => {
     expect(me?.personId).toBe('me');
     expect((me?.state as { loadScale: number }).loadScale).toBe(0.9);
     expect(me?.history).toHaveLength(6);
-    expect(me?.setLogs).toEqual([
-      { sessionId: '2026-10-19', sets: { Goblet_Squat: [expect.any(Number), null] } },
-    ]);
+    expect(me?.setLogs).toHaveLength(1);
+    expect(me?.setLogs[0]?.sessionId).toBe('2026-10-19');
+    const squat = me?.setLogs[0]?.sets.Goblet_Squat ?? [];
+    expect(squat[0]).toEqual(expect.any(Number));
+    expect(squat.slice(1).every((v) => v === null)).toBe(true);
     expect(me?.photos).toHaveLength(1);
     expect(me?.workouts).toEqual([WORKOUT]);
   });

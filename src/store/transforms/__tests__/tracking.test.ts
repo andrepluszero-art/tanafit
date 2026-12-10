@@ -10,6 +10,8 @@ const base = createIntermediateSnapshot('2026-10-14');
 const first = derivePlan(base.state).plan.sessions[0]!;
 const id = first.id;
 /** Planned reps of the first exercise: what a set done as planned stores. */
+/** Sets planned for the first exercise: derived, the plan may add sets. */
+const squatSets = first.items[0]!.sets;
 const squatReps = (first.items[0]!.prescription as { reps: number }).reps;
 
 /** Ticks a set as planned (its reps or seconds) or takes it back. */
@@ -44,7 +46,9 @@ function tickAll(snapshot: Snapshot, exerciseIds: string[]): Snapshot {
 describe('logSet: ticking sets as planned', () => {
   it('ticks a set without recording anything yet', () => {
     const next = apply(base, toggleSet(base, id, 'Goblet_Squat', 0));
-    expect(next.setLogs[id]).toEqual({ Goblet_Squat: [squatReps, null, null] });
+    expect(next.setLogs[id]).toEqual({
+      Goblet_Squat: [squatReps, ...Array<null>(squatSets - 1).fill(null)],
+    });
     expect(next.history).toEqual([]);
     expect(next.state.done).toEqual({});
   });
@@ -54,7 +58,7 @@ describe('logSet: ticking sets as planned', () => {
     expect(next.history).toHaveLength(1);
     expect(next.history[0]).toMatchObject({
       exerciseId: 'Goblet_Squat',
-      sets: 3,
+      sets: squatSets,
       weight: 2,
       reps: 6,
     });
@@ -77,23 +81,25 @@ describe('logSet: ticking sets as planned', () => {
   it('corrects the record when a set of a recorded exercise is unticked', () => {
     let next = tickAll(base, ['Goblet_Squat']);
     next = apply(next, toggleSet(next, id, 'Goblet_Squat', 2));
-    expect(next.setLogs[id]?.Goblet_Squat).toEqual([squatReps, squatReps, null]);
-    expect(next.history[0]?.sets).toBe(2);
+    expect(next.setLogs[id]?.Goblet_Squat?.[2]).toBeNull();
+    expect(next.history[0]?.sets).toBe(squatSets - 1);
 
-    next = apply(next, toggleSet(next, id, 'Goblet_Squat', 0));
-    next = apply(next, toggleSet(next, id, 'Goblet_Squat', 1));
+    for (let set = 0; set < squatSets; set++) {
+      if (next.setLogs[id]?.Goblet_Squat?.[set] != null)
+        next = apply(next, toggleSet(next, id, 'Goblet_Squat', set));
+    }
     expect(next.history).toEqual([]);
   });
 
   it('leaves the history alone when an unrecorded exercise is unticked', () => {
     let next = apply(base, toggleSet(base, id, 'Goblet_Squat', 0));
     next = apply(next, toggleSet(next, id, 'Goblet_Squat', 0));
-    expect(next.setLogs[id]?.Goblet_Squat).toEqual([null, null, null]);
+    expect(next.setLogs[id]?.Goblet_Squat).toEqual(Array<null>(squatSets).fill(null));
     expect(next.history).toBe(base.history);
   });
 
   it('ignores sets and sessions that do not exist', () => {
-    expect(toggleSet(base, id, 'Goblet_Squat', 3)).toEqual({});
+    expect(toggleSet(base, id, 'Goblet_Squat', squatSets)).toEqual({});
     expect(toggleSet(base, id, 'Goblet_Squat', -1)).toEqual({});
     expect(toggleSet(base, id, 'Barbell_Squat', 0)).toEqual({});
     expect(toggleSet(base, '2020-01-01', 'Goblet_Squat', 0)).toEqual({});

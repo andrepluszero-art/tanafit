@@ -24,7 +24,11 @@ describe('logSet', () => {
   it('stores the reps done and derives the override from the last set', () => {
     let s = log(base, 0, planned);
     s = log(s, 1, planned - 3);
-    expect(s.setLogs[id]?.Goblet_Squat).toEqual([planned, planned - 3, null]);
+    expect(s.setLogs[id]?.Goblet_Squat).toEqual([
+      planned,
+      planned - 3,
+      ...Array<null>(item.sets - 2).fill(null),
+    ]);
     expect(s.state.overrides[key]).toEqual({ reps: planned - 3 });
   });
 

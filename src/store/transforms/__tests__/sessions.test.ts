@@ -137,7 +137,7 @@ describe('toggleSessionDone', () => {
     const next = apply(ticked, toggleSessionDone(ticked, first.id));
     const sets = Object.fromEntries(next.history.map((e) => [e.exerciseId, e.sets]));
     expect(sets.Goblet_Squat).toBe(2);
-    expect(sets.Plank).toBe(2); // nothing ticked: counted in full
+    expect(sets.Plank).toBe(first.items.find((i) => i.exerciseId === 'Plank')!.sets); // nothing ticked: counted in full
   });
 
   it('un-skips a session that is marked as done', () => {
@@ -243,11 +243,14 @@ describe('session selectors', () => {
   it('counts ticked sets, never more than planned', () => {
     const squat = first.items[0]!;
     const logs = {
-      [first.id]: { Goblet_Squat: [10, 10, 10, 10, 10], Plank: [null, 10] },
+      [first.id]: { Goblet_Squat: Array(squat.sets + 2).fill(10), Plank: [null, 10] },
     };
-    expect(completedSets(logs, first.id, squat)).toBe(3);
+    expect(completedSets(logs, first.id, squat)).toBe(squat.sets);
     expect(completedSets({}, first.id, squat)).toBe(0);
-    expect(sessionProgress(first, logs)).toEqual({ done: 4, total: 14 });
+    expect(sessionProgress(first, logs)).toEqual({
+      done: squat.sets + 1,
+      total: first.items.reduce((n, i) => n + i.sets, 0),
+    });
   });
 
   it('knows when the block is over', () => {
