@@ -18,7 +18,7 @@ import { useSessionLabels } from '@/features/plan/useSessionLabels';
 import { ShareSheet } from '@/features/social/ShareSheet';
 import { CoolDown } from '@/features/workout/CoolDown';
 import { SetInput } from '@/features/workout/SetInput';
-import { clampMinutes } from '@/features/workout/shared';
+import { clampMinutes, plannedWithWarmUp } from '@/features/workout/shared';
 import { useCoolDownPlan } from '@/features/workout/useCoolDownPlan';
 import styles from '@/features/workout/Workout.module.css';
 import { navigate } from '@/lib/router';
@@ -73,7 +73,7 @@ export function PairFinishView({
   const [fixing, setFixing] = useState(false);
   const [cooling, setCooling] = useState<'idle' | 'running' | 'done'>('idle');
   // One duration for both, fixed on arrival.
-  const [total] = useState(() => minutes ?? clampMinutes(startedAt, session.minutes));
+  const [total] = useState(() => minutes ?? clampMinutes(startedAt, plannedWithWarmUp(session)));
 
   // Saved once, on arrival: finishing does nothing for a person with no workout running.
   useEffect(() => {

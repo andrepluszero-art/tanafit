@@ -1,5 +1,5 @@
 import type { Exercise } from '@/data';
-import type { LoadedItem, LoadedSession } from '@/engine';
+import { type LoadedItem, type LoadedSession, warmUpSeconds } from '@/engine';
 import { CATALOG, type SetLogs } from '@/store';
 
 /**
@@ -14,6 +14,13 @@ export const clampMinutes = (startedAt: number, planned: number) =>
     Math.max(1, planned) * MAX_DURATION_FACTOR,
     Math.max(1, Math.round((Date.now() - startedAt) / 60_000)),
   );
+
+/**
+ * The planned minutes of a session with its warm-up, which is outside the chosen minutes but
+ * inside the clock of the workout: the base of the cap on the saved duration.
+ */
+export const plannedWithWarmUp = (session: LoadedSession) =>
+  session.minutes + Math.ceil(warmUpSeconds(session, CATALOG) / 60);
 
 /** What was logged for each set of an exercise of a session; null where nothing was. */
 export const logsOf = (logs: SetLogs, sessionId: string, item: LoadedItem) =>

@@ -22,7 +22,7 @@ import { actions, CATALOG, plannedTarget, sessionProgress, useAppStore, usePlan 
 
 import { CoolDown } from './CoolDown';
 import { SetInput } from './SetInput';
-import { clampMinutes } from './shared';
+import { clampMinutes, plannedWithWarmUp } from './shared';
 import { useCoolDownPlan } from './useCoolDownPlan';
 import styles from './Workout.module.css';
 
@@ -76,7 +76,7 @@ export function FinishView({ session, startedAt, minutes, last, skipped = NONE_S
     actions.finishWorkout({
       now: Date.now(),
       rpe: null,
-      minutes: minutes ?? clampMinutes(startedAt, session.minutes),
+      minutes: minutes ?? clampMinutes(startedAt, plannedWithWarmUp(session)),
       label: labels.name(session),
     });
   }, [minutes, startedAt, session, labels, skipped]);

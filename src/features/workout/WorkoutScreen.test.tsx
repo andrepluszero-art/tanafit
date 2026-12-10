@@ -380,12 +380,14 @@ describe('WorkoutScreen: logging a set', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('Next: Dumbbell Goblet Squat');
   });
 
-  it('goes straight back to the first exercise when its rest already passed on the clock', () => {
+  it('goes back to the first exercise after only the 10 s to change equipment when its rest already passed', () => {
     begin();
     click('All done (6)');
     click('Skip');
     advance(110);
     click(/^All done/);
+    expect(screen.getByText('0:10', { selector: 'output' })).toBeVisible();
+    advance(10);
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Dumbbell Goblet Squat' })).toBeVisible();
   });

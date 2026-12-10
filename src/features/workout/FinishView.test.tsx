@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { warmUpSeconds } from '@/engine';
 import { navigate } from '@/lib/router';
-import { actions, derivePlan, plannedTarget, useAppStore } from '@/store';
+import { actions, CATALOG, derivePlan, plannedTarget, useAppStore } from '@/store';
 
 import { FinishView } from './FinishView';
 
@@ -51,8 +52,9 @@ describe('FinishView', () => {
   it('does not store an absurd duration for a workout left open', () => {
     const startedAt = workoutDone(5 * 60);
     render(<FinishView session={session()} startedAt={startedAt} />);
-    // Twice the planned 33 minutes at most.
-    expect(useAppStore.getState().workouts[0]?.minutes).toBe(66);
+    // Twice the planned 33 minutes and the warm-up at most.
+    const planned = 33 + Math.ceil(warmUpSeconds(session(), CATALOG) / 60);
+    expect(useAppStore.getState().workouts[0]?.minutes).toBe(2 * planned);
   });
 
   it('uses the duration it is given when the workout is saved as it is', () => {
