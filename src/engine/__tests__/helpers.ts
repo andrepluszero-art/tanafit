@@ -24,7 +24,7 @@ export function makeInput(patch: Partial<EngineInput> = {}): EngineInput {
     },
     schedule: { days: [0, 2, 4], minutes: 45, start: '2026-10-12', weeks: 4, deload: true },
     loadScale: 1,
-    equipment: { db: true, bench: true, bands: true, box: true, bar: true },
+    equipment: { db: true, bench: true, bands: true, box: true, bar: true, towel: true },
     equipmentConfig: {
       db: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24],
       kb: [8, 12, 16],
@@ -57,6 +57,7 @@ export const ALL_EQUIPMENT = {
   box: true,
   ball: true,
   medball: true,
+  towel: true,
 } as const;
 
 export type Scenario = { name: string; input: EngineInput };

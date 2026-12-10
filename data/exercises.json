@@ -4760,7 +4760,7 @@
       "it": "Tenuta del rematore con asciugamano"
     },
     "patterns": ["pull_horizontal"],
-    "equipment": [[]],
+    "equipment": [["towel"]],
     "type": "timed",
     "baseline": 40,
     "unilateral": false,

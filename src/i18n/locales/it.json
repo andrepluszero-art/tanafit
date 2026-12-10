@@ -163,6 +163,10 @@
       "name": "Palla da ginnastica",
       "inline": "palla da ginnastica"
     },
+    "towel": {
+      "name": "Asciugamano",
+      "inline": "asciugamano"
+    },
     "medball": {
       "name": "Palla medica",
       "inline": "palla medica"
@@ -553,7 +557,9 @@
       "easier": "Al posto di {{name}} c'è {{other}}: la tua stima è sotto le ripetizioni minime, quindi parti dalla variante più facile.",
       "restored": "Di nuovo in programma: {{name}}. Hai raggiunto le ripetizioni massime con {{other}}, riparti dal minimo.",
       "covered": "Tolto: {{name}}. La tua stima è sotto le ripetizioni minime e la variante più facile, {{other}}, è già in questa sessione.",
-      "displaced": "Tolto: {{name}}. {{other}} prende il suo posto nello stesso schema di movimento."
+      "displaced": "Tolto: {{name}}. {{other}} prende il suo posto nello stesso schema di movimento.",
+      "noEquipment": "{{name}} sostituito da {{other}}: non hai più l'attrezzo che serve.",
+      "noEquipmentDropped": "{{name}} tolto: non hai più l'attrezzo che serve e non c'è un'alternativa adatta."
     },
     "card": {
       "position": "{{index}} · {{kind}}",
@@ -1054,7 +1060,6 @@
       "seconds_one": "{{count}} secondo.",
       "seconds_other": "{{count}} secondi.",
       "go": "Via",
-      "end": "Fine",
       "rest_one": "Recupero {{count}} secondo",
       "rest_other": "Recupero {{count}} secondi",
       "tenSeconds": "10 secondi",
@@ -1072,8 +1077,10 @@
     },
     "guided": {
       "step": "{{n}} di {{total}}",
-      "side": "Lato {{n}} di 2",
-      "switchSide": "Cambia lato",
+      "sideLeft": "Lato sinistro",
+      "sideRight": "Lato destro",
+      "reverse": "Inverti il senso",
+      "switchSide": "Cambia lato: ora la destra",
       "next": "Avanti",
       "pause": "Pausa",
       "resume": "Riprendi",

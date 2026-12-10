@@ -34,7 +34,7 @@ export const MUSCLE_IDS = [
  *
  * db dumbbells · bench · bb barbell · rack · ez EZ bar · kb kettlebell ·
  * bar pull-up bar · dip dip bars · bands · box box/chair/step ·
- * ball exercise ball · medball medicine ball
+ * ball exercise ball · medball medicine ball · towel a towel
  */
 export const EQUIPMENT_IDS = [
   'db',
@@ -49,6 +49,7 @@ export const EQUIPMENT_IDS = [
   'box',
   'ball',
   'medball',
+  'towel',
 ] as const;
 
 /**

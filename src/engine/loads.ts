@@ -485,6 +485,19 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
         fresh.add(original.id);
         notices.push({ kind: 'restored', exerciseId: original.id, replacedBy: back.easierId });
       }
+      // The exercise needs equipment the person does not have (a saved custom day, equipment taken
+      // away): another exercise of the same zone that is doable, else none, always with a notice.
+      if (!hasEquipment(original, input.equipment)) {
+        const other = replacement(item, original);
+        if (!other) {
+          notices.push({ kind: 'noEquipmentDropped', exerciseId: original.id });
+          return [];
+        }
+        item = other;
+        exercise = catalog.byId.get(other.exerciseId) ?? original;
+        taken.add(exercise.id);
+        notices.push({ kind: 'noEquipment', exerciseId: original.id, replacedBy: exercise.id });
+      }
       let prescription = build(exercise, item);
       if (prescription.note === 'useEasierVariant' && prescription.type === 'weighted') {
         // Too heavy even with the lightest weight: an easier variant, else another exercise of the zone, else none.

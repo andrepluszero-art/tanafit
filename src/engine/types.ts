@@ -285,10 +285,20 @@ export type LoadedItem = PlanItem & { prescription: Prescription; change?: NextS
  * swapped for the easier one of its chain because the estimate is below the
  * range; `restored`: the original exercise is back after an easier-variant swap;
  * `displaced`: left out because an exercise measured by the fitness test went down its
- * chain onto the same movement pattern (`replacedBy` is that exercise).
+ * chain onto the same movement pattern (`replacedBy` is that exercise);
+ * `noEquipment`: the exercise needs equipment the person no longer has (`replacedBy` is the
+ * exercise of the same zone used instead); `noEquipmentDropped`: nothing doable was found, so it is left out.
  */
 export type SessionNotice = {
-  kind: 'replaced' | 'dropped' | 'easier' | 'restored' | 'covered' | 'displaced';
+  kind:
+    | 'replaced'
+    | 'dropped'
+    | 'easier'
+    | 'restored'
+    | 'covered'
+    | 'displaced'
+    | 'noEquipment'
+    | 'noEquipmentDropped';
   /** The exercise that was in the plan. */
   exerciseId: string;
   /** The exercise used instead (only when `kind` is "replaced"). */

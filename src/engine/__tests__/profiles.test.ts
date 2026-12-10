@@ -63,13 +63,17 @@ const womanTest = test({
 });
 const womanBase = makeInput({
   schedule: { ...base.schedule, days: [1, 4], minutes: 30 },
-  equipment: {},
+  equipment: { towel: true },
   bodyWeights: [{ date: '2026-10-11', kg: 60 }],
   profile: { ...base.profile, sex: 'female', heightCm: 165 },
 });
 const woman = withTest(womanBase, womanTest, 'female', 30);
 const womanDb2 = withTest(
-  { ...womanBase, equipment: { db: true }, equipmentConfig: { ...base.equipmentConfig, db: [2] } },
+  {
+    ...womanBase,
+    equipment: { db: true, towel: true },
+    equipmentConfig: { ...base.equipmentConfig, db: [2] },
+  },
   womanTest,
   'female',
   30,
@@ -77,7 +81,7 @@ const womanDb2 = withTest(
 
 const girl = withTest(
   makeInput({
-    equipment: { db: true },
+    equipment: { db: true, towel: true },
     equipmentConfig: { ...base.equipmentConfig, db: [2, 4, 6] },
     bodyWeights: [{ date: '2026-10-11', kg: 45 }],
     profile: { ...base.profile, sex: 'female', heightCm: 155 },
@@ -95,7 +99,7 @@ const girl = withTest(
 
 const boy = withTest(
   makeInput({
-    equipment: { db: true, box: true, bar: true },
+    equipment: { db: true, box: true, bar: true, towel: true },
     equipmentConfig: { ...base.equipmentConfig, db: [4, 6, 8, 10, 12, 14] },
     bodyWeights: [{ date: '2026-10-11', kg: 62 }],
     profile: { ...base.profile, heightCm: 172 },

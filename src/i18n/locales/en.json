@@ -163,6 +163,10 @@
       "name": "Exercise ball",
       "inline": "exercise ball"
     },
+    "towel": {
+      "name": "Towel",
+      "inline": "towel"
+    },
     "medball": {
       "name": "Medicine ball",
       "inline": "medicine ball"
@@ -553,7 +557,9 @@
       "easier": "{{name}} replaced by {{other}}: your estimate is below the minimum reps, so you start from the easier variant.",
       "restored": "{{name}} is back: you reached the maximum reps on {{other}}. Start again from the minimum.",
       "covered": "{{name}} left out: your estimate is below the minimum reps and the easier variant, {{other}}, is already in this session.",
-      "displaced": "Left out: {{name}}. {{other}} takes its movement pattern."
+      "displaced": "Left out: {{name}}. {{other}} takes its movement pattern.",
+      "noEquipment": "{{name}} replaced by {{other}}: you no longer have the equipment it needs.",
+      "noEquipmentDropped": "{{name}} removed: you no longer have the equipment it needs and nothing similar fits."
     },
     "card": {
       "position": "{{index}} · {{kind}}",
@@ -1054,7 +1060,6 @@
       "seconds_one": "{{count}} second.",
       "seconds_other": "{{count}} seconds.",
       "go": "Go",
-      "end": "Stop",
       "rest_one": "Rest {{count}} second",
       "rest_other": "Rest {{count}} seconds",
       "tenSeconds": "10 seconds",
@@ -1072,8 +1077,10 @@
     },
     "guided": {
       "step": "{{n}} of {{total}}",
-      "side": "Side {{n}} of 2",
-      "switchSide": "Switch sides",
+      "sideLeft": "Left side",
+      "sideRight": "Right side",
+      "reverse": "Reverse the direction",
+      "switchSide": "Switch sides: now the right side",
       "next": "Next",
       "pause": "Pause",
       "resume": "Resume",
