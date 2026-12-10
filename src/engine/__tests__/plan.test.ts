@@ -9,6 +9,7 @@ import {
   candidates,
   fillTemplate,
   fitToTime,
+  maxSets,
   repRange,
   restSeconds,
   setSeconds,
@@ -503,9 +504,22 @@ describe('fitToTime', () => {
 
   it('reserves a fourth set for compound exercises', () => {
     for (const item of fit(120).items) {
-      if (!requireExercise(item.exerciseId).compound) expect(item.sets).toBeLessThanOrEqual(3);
+      const e = requireExercise(item.exerciseId);
+      const coreHold = e.type === 'timed' && zoneOf(e) === 'core';
+      if (!e.compound && !coreHold) expect(item.sets).toBeLessThanOrEqual(3);
     }
     expect(fit(120).items.some((i) => i.sets === 4)).toBe(true);
+  });
+
+  it('gives the holds of the core zone (plank) four sets too, from level 2, but not for endurance', () => {
+    const plank = requireExercise('Plank');
+    expect(maxSets(2, plank, false, 'hypertrophy')).toBe(4);
+    expect(maxSets(3, plank, false, 'strength')).toBe(4);
+    expect(maxSets(1, plank, false, 'hypertrophy')).toBe(2);
+    expect(maxSets(2, plank, false, 'endurance')).toBe(3);
+    // Core exercises that are not holds keep the old limit.
+    expect(maxSets(2, requireExercise('Crunches'), false, 'hypertrophy')).toBe(3);
+    expect(fit(120).items.find((i) => i.pattern === 'core')?.sets).toBe(4);
   });
 
   it('never goes above three sets for the endurance goal', () => {
@@ -539,7 +553,7 @@ describe('fitToTime', () => {
         plan.items.find((i) => i.pattern === pattern)?.sets;
       expect(sets(fit(120), 'biceps')).toBe(3);
       expect(sets(fit(120, 'hypertrophy', 'FA', ['arms']), 'biceps')).toBe(4);
-      expect(sets(fit(120, 'hypertrophy', 'FA', ['arms']), 'core')).toBe(3);
+      expect(sets(fit(120, 'hypertrophy', 'FA', ['arms']), 'core')).toBe(4); // a hold of the core zone
     });
 
     it('adds weekly biceps sets within the time budget', () => {

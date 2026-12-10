@@ -374,11 +374,13 @@ export function sessionSeconds(
 
 /**
  * The most sets an exercise gets in a session: 2 at level 0-1 (ACSM, spec v2 §6.4), 3 above, 4 for
- * compounds and favored muscles unless the goal is endurance.
+ * compounds, favored muscles and the holds of the core zone (plank and the like) unless the goal is
+ * endurance.
  */
 export function maxSets(level: ZoneLevel, exercise: Exercise, focus: boolean, goal: Goal): number {
   if (level <= 1) return 2;
-  return (exercise.compound || focus) && goal !== 'endurance' ? 4 : 3;
+  const coreHold = exercise.type === 'timed' && zoneOf(exercise) === 'core';
+  return (exercise.compound || focus || coreHold) && goal !== 'endurance' ? 4 : 3;
 }
 
 /**
