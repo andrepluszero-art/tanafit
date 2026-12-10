@@ -655,6 +655,19 @@ export function computeLoads(plan: Plan, input: EngineInput, catalog: Catalog): 
       ];
     };
 
+    // A swap the person saved for an exercise they no longer have the equipment for: the plan fell
+    // back on another exercise in silence, so they are told which one it was.
+    for (const planned of session.items) {
+      const swapId = input.swaps[planned.key];
+      const swapped = swapId === undefined ? undefined : catalog.byId.get(swapId);
+      if (swapped && swapped.id !== planned.exerciseId && !hasEquipment(swapped, input.equipment))
+        notices.push({
+          kind: 'noEquipment',
+          exerciseId: swapped.id,
+          replacedBy: planned.exerciseId,
+        });
+    }
+
     // Measured exercises first, so what they push out is known before the rest is worked out; the session keeps its order.
     const loaded: LoadedItem[][] = [];
     session.items

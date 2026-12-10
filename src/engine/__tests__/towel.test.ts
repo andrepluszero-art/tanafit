@@ -65,4 +65,34 @@ describe('the towel', () => {
     expect(session.items.map((i) => i.exerciseId)).toEqual(['Towel_Row']);
     expect(session.notices).toBeUndefined();
   });
+
+  it('a saved swap to the towel row with no towel: the slot gets another exercise, with a notice', () => {
+    const withTowel = makeInput({ equipment: { ...noTowel, towel: true } });
+    const slot = buildPlan(withTowel, catalog).sessions[0]!.items.find(
+      (i) => i.pattern === 'pull_horizontal',
+    )!;
+    const input = makeInput({ equipment: noTowel, swaps: { [slot.key]: 'Towel_Row' } });
+    const session = computeLoads(buildPlan(input, catalog), input, catalog).sessions[0]!;
+    const filled = session.items.find((i) => i.key === slot.key);
+    expect(filled?.exerciseId).not.toBe('Towel_Row');
+    expect(session.notices).toContainEqual({
+      kind: 'noEquipment',
+      exerciseId: 'Towel_Row',
+      replacedBy: filled?.exerciseId,
+    });
+  });
+
+  it('with the towel the saved swap holds and there is no notice', () => {
+    const withTowel = makeInput({ equipment: { ...noTowel, towel: true } });
+    const slot = buildPlan(withTowel, catalog).sessions[0]!.items.find(
+      (i) => i.pattern === 'pull_horizontal',
+    )!;
+    const input = makeInput({
+      equipment: { ...noTowel, towel: true },
+      swaps: { [slot.key]: 'Towel_Row' },
+    });
+    const session = computeLoads(buildPlan(input, catalog), input, catalog).sessions[0]!;
+    expect(session.items.find((i) => i.key === slot.key)?.exerciseId).toBe('Towel_Row');
+    expect(session.notices).toBeUndefined();
+  });
 });
