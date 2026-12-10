@@ -9,7 +9,7 @@ import {
   type LoadedSession,
   nextSetTarget,
   restBeforeMate,
-  warmCoolSeconds,
+  warmUpSeconds,
 } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
@@ -25,6 +25,7 @@ import { GuidedSteps } from '@/features/workout/GuidedSteps';
 import { RestView } from '@/features/workout/RestView';
 import { SetInput } from '@/features/workout/SetInput';
 import { easierVariant, logsOf, neverStarted } from '@/features/workout/shared';
+import { StartInfo } from '@/features/workout/StartInfo';
 import { useVoice } from '@/features/workout/useVoice';
 import styles from '@/features/workout/Workout.module.css';
 import {
@@ -320,7 +321,9 @@ function PairWorkout({
   };
 
   if (phase === 'warmup') {
-    const warmMinutes = Math.round(warmCoolSeconds(state.schedule.minutes).warmUp / 60);
+    const warmMinutes = Math.ceil(
+      Math.max(warmUpSeconds(session, CATALOG), warmUpSeconds(partnerSession, CATALOG)) / 60,
+    );
     const begin = (next: Phase) => {
       if (next === 'work') {
         toWork();
@@ -346,6 +349,12 @@ function PairWorkout({
             <SessionNotices session={partnerSession} />
           </>
         ) : null}
+        <StartInfo
+          session={session}
+          minutes={state.schedule.minutes}
+          equipment={state.equipment}
+          partnerSession={partnerSession}
+        />
         <div className={styles.grow} />
         <Button
           variant="ghost"

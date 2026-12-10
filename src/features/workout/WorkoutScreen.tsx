@@ -12,7 +12,7 @@ import {
   mateIndex,
   nextSetTarget,
   restBeforeMate,
-  warmCoolSeconds,
+  warmUpSeconds,
 } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
@@ -37,6 +37,7 @@ import { GuidedSteps } from './GuidedSteps';
 import { RestView } from './RestView';
 import { Hold, SetInput } from './SetInput';
 import { easierVariant, logsOf, neverStarted } from './shared';
+import { StartInfo } from './StartInfo';
 import { type Say, useVoice } from './useVoice';
 import styles from './Workout.module.css';
 
@@ -274,7 +275,7 @@ function Workout({
   };
 
   if (phase === 'warmup') {
-    const warmMinutes = Math.round(warmCoolSeconds(state.schedule.minutes).warmUp / 60);
+    const warmMinutes = Math.ceil(warmUpSeconds(session, CATALOG) / 60);
     const begin = (next: Phase) => {
       if (next === 'work') {
         toWork();
@@ -292,6 +293,7 @@ function Workout({
           <p className={styles.secondary}>{t('workout.run.alternateExplain')}</p>
         )}
         <SessionNotices session={session} />
+        <StartInfo session={session} minutes={state.schedule.minutes} equipment={state.equipment} />
         <div className={styles.grow} />
         <Button
           variant="ghost"
