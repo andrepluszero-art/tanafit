@@ -177,7 +177,7 @@ describe('ExercisesScreen: overview', () => {
     expect(detail).toHaveTextContent('The pectoralis major.');
     expect(detail).toHaveTextContent('10–20');
     expect(within(detail).getByText('planned a week').previousElementSibling).toHaveTextContent(
-      '7',
+      '9.5',
     );
     expect(within(detail).getByText('since trained').previousElementSibling).toHaveTextContent('—');
     expect(
@@ -344,7 +344,7 @@ describe('ExercisesScreen: catalog', () => {
     expect(fact('Equipment')).toHaveTextContent('Dumbbells or kettlebell');
     expect(fact('Type')).toHaveTextContent('compound (multi-joint), with weight, tracks ≈1RM');
     expect(fact('Difficulty')).toHaveTextContent('beginner');
-    expect(fact('Next session')).toHaveTextContent('Mon, Oct 19: 3 × 6 · 2 kg');
+    expect(fact('Next session')).toHaveTextContent('Mon, Oct 19: 4 × 6 · 2 kg');
     expect(fact('≈1RM now')).toHaveTextContent('20 kg');
     expect(card).toHaveTextContent('Technique · 3 steps');
 
@@ -377,7 +377,7 @@ describe('ExercisesScreen: plan mode', () => {
     expect(ranked).toHaveTextContent('10–20 sets a week for a large muscle');
     const rows = within(ranked).getAllByRole('button');
     expect(rows).toHaveLength(17);
-    expect(rows[0]).toHaveTextContent('Shoulders13');
+    expect(rows[0]).toHaveTextContent('Shoulders17');
     expect(rows.at(-1)).toHaveTextContent('0');
   });
 

@@ -4,10 +4,12 @@ import { type Stretch, STRETCHES } from '@/data/stretches';
 import { WARM_COOL } from './constants';
 import type { Catalog, LoadedSession } from './types';
 
-/** Warm-up and cool-down seconds inside a session budget: 3 + 3 minutes up to 30, 5 + 5 above. */
-export function warmCoolSeconds(budgetMinutes: number): { warmUp: number; coolDown: number } {
-  const seconds = budgetMinutes <= WARM_COOL.shortMaxMinutes ? WARM_COOL.short : WARM_COOL.long;
-  return { warmUp: seconds, coolDown: seconds };
+/**
+ * The shortest warm-up and cool-down, in seconds. They are outside the minutes chosen for the
+ * training, so the budget does not matter: the parameter stays for the callers that pass it.
+ */
+export function warmCoolSeconds(_budgetMinutes?: number): { warmUp: number; coolDown: number } {
+  return { warmUp: WARM_COOL.minSeconds, coolDown: WARM_COOL.minSeconds };
 }
 
 /**
@@ -56,56 +58,91 @@ function lightSetOf(session: LoadedSession): LightSet | null {
 }
 
 /**
- * Warm-up of a session (spec v2 §7.5): one dynamic move per movement pattern in slot order, then one
- * light set of the first exercise. The light set takes its time out of the warm-up; moves never
- * repeat and never exceed what is left.
+ * Chooses the length of a list of moves so that it takes between `min` and `max` seconds, `extra`
+ * (the light set) included. Too long: every move is shortened by the same amount down to `floor`,
+ * then the least important (the last) are left out. Too short: every move is lengthened by the same
+ * amount up to `ceil`, then `fillers` are added in order, never repeating one.
+ */
+function fitSteps(
+  list: readonly Stretch[],
+  fillers: readonly Stretch[],
+  { base, floor, ceil, extra }: { base: number; floor: number; ceil: number; extra: number },
+): GuidedStep[] {
+  const { minSeconds, maxSeconds } = WARM_COOL;
+  const total = (moves: readonly Stretch[], seconds: number) =>
+    extra + guidedSeconds(moves.flatMap((m) => stepsOf(m, seconds)));
+  let chosen = [...list];
+  let seconds = base;
+  if (total(chosen, base) > maxSeconds) {
+    for (let n = chosen.length; n >= 0; n--) {
+      const part = chosen.slice(0, n);
+      let s = base;
+      while (s > floor && total(part, s) > maxSeconds) s--;
+      if (n === 0 || total(part, s) <= maxSeconds) {
+        chosen = part;
+        seconds = s;
+        break;
+      }
+    }
+  } else if (total(chosen, base) < minSeconds) {
+    while (seconds < ceil && total(chosen, seconds) < minSeconds) seconds++;
+    for (const filler of fillers) {
+      if (total(chosen, seconds) >= minSeconds) break;
+      if (chosen.some((m) => m.id === filler.id)) continue;
+      if (total([...chosen, filler], seconds) <= maxSeconds) chosen.push(filler);
+    }
+  }
+  return chosen.flatMap((m) => stepsOf(m, seconds));
+}
+
+/**
+ * Warm-up of a session (spec v2 §7.5): dynamic moves for the movement patterns, then one light set
+ * of the first exercise. It is outside the training minutes: 5 minutes at least and 8 at most,
+ * preparations, pauses between sides and the light set included.
  */
 export function buildWarmUp(
   session: LoadedSession,
   _catalog: Catalog,
-  budgetMinutes: number,
+  _budgetMinutes?: number,
 ): { moves: WarmUpMove[]; lightSet: LightSet | null } {
   const lightSet = lightSetOf(session);
-  const time = warmCoolSeconds(budgetMinutes).warmUp - (lightSet ? WARM_COOL.lightSetSeconds : 0);
-  const { moveSeconds } = WARM_COOL;
-
   const used = new Set<string>();
   for (const item of session.items) {
     const move = MOBILITY.find((m) => m.targets.some((t) => t === item.pattern));
     if (move) used.add(move.id);
   }
-  // Every move also costs its preparation, and a move per side costs both sides.
-  const moves: WarmUpMove[] = [];
-  for (const id of used) {
-    const move = MOBILITY.find((m) => m.id === id);
-    const added = move ? stepsOf(move, moveSeconds) : [];
-    if (guidedSeconds(moves) + guidedSeconds(added) <= time) moves.push(...added);
-  }
-  let left = time - guidedSeconds(moves);
   const general = [
     ...MOBILITY.filter((m) => m.targets.length === 0),
     ...MOBILITY.filter((m) => m.targets.length > 0),
-  ].filter((m) => !used.has(m.id));
-  for (const move of general) {
-    const added = stepsOf(move, moveSeconds);
-    const cost = guidedSeconds(added);
-    if (left < cost) continue;
-    moves.push(...added);
-    left -= cost;
-  }
+  ];
+  const moves = fitSteps(
+    [...used].flatMap((id) => MOBILITY.filter((m) => m.id === id)),
+    general,
+    {
+      base: WARM_COOL.moveSeconds,
+      floor: WARM_COOL.moveMinSeconds,
+      ceil: WARM_COOL.moveMaxSeconds,
+      extra: lightSet ? WARM_COOL.lightSetSeconds : 0,
+    },
+  );
   return { moves, lightSet };
+}
+
+/** Seconds of a warm-up: the moves with their preparations, and the light set. */
+export function warmUpSeconds(session: LoadedSession, catalog: Catalog): number {
+  const { moves, lightSet } = buildWarmUp(session, catalog);
+  return guidedSeconds(moves) + (lightSet ? WARM_COOL.lightSetSeconds : 0);
 }
 
 /**
  * Cool-down of a session (spec v2 §7.5): one static stretch per primary muscle worked, the most
- * worked first (ties by dataset order of the stretch), 30 s each and twice that when done per side,
- * plus the preparation of each one.
- * Stretches never repeat; it stops before the time runs out and does not pad.
+ * worked first (ties by dataset order of the stretch). It is outside the training minutes: 5
+ * minutes at least and 8 at most, preparations and pauses between sides included.
  */
 export function buildCoolDown(
   session: LoadedSession,
   catalog: Catalog,
-  budgetMinutes: number,
+  _budgetMinutes?: number,
 ): CoolDownStretch[] {
   const setsOf = new Map<MuscleId, number>();
   for (const item of session.items) {
@@ -119,19 +156,26 @@ export function buildCoolDown(
       return index < 0 ? [] : [{ index, sets }];
     })
     .sort((a, b) => b.sets - a.sets || a.index - b.index);
-
-  const result: CoolDownStretch[] = [];
-  let left = warmCoolSeconds(budgetMinutes).coolDown;
+  const list: Stretch[] = [];
   for (const { index } of ranked) {
     const stretch = STRETCHES[index];
-    if (!stretch || result.some((r) => r.stretchId === stretch.id)) continue;
-    const added = stepsOf(stretch, WARM_COOL.stretchSeconds);
-    const cost = guidedSeconds(added);
-    if (cost > left) break;
-    result.push(...added);
-    left -= cost;
+    if (stretch && !list.includes(stretch)) list.push(stretch);
   }
-  return result;
+  return fitSteps(
+    list,
+    STRETCHES.filter((s) => s.kind === 'stretch'),
+    {
+      base: WARM_COOL.stretchSeconds,
+      floor: WARM_COOL.stretchMinSeconds,
+      ceil: WARM_COOL.stretchMaxSeconds,
+      extra: 0,
+    },
+  );
+}
+
+/** Seconds of a cool-down: the stretches with their preparations and side pauses. */
+export function coolDownSeconds(session: LoadedSession, catalog: Catalog): number {
+  return guidedSeconds(buildCoolDown(session, catalog));
 }
 
 /**

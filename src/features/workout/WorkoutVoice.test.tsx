@@ -95,11 +95,11 @@ describe('Workout voice', () => {
   it('announces set, rest and next set in order, each after the previous one', () => {
     installSpeech();
     begin();
-    expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 3. 6 reps.']);
+    expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 4. 6 reps.']);
     click('All done (6)');
     // Alternating sets: the short switch, and the next exercise is announced with the rest.
     expect(said()).toEqual([
-      'Dumbbell Goblet Squat. Set 1 of 3. 6 reps.',
+      'Dumbbell Goblet Squat. Set 1 of 4. 6 reps.',
       'Rest 30 seconds. Next: Dumbbell Bench Press, set 1 of 2',
     ]);
     advance(20);
@@ -119,7 +119,7 @@ describe('Workout voice', () => {
     click('Skip');
     click(/^All done/);
     expect(said().at(-1)).toMatch(
-      /^[^.]+\. Rest \d+ seconds\. Next: Dumbbell Goblet Squat, set 2 of 3$/,
+      /^[^.]+\. Rest \d+ seconds\. Next: Dumbbell Goblet Squat, set 2 of 4$/,
     );
     advance(110);
     expect(said().filter((s) => /^\d$/.test(s))).toEqual(['3', '2', '1']);

@@ -328,7 +328,7 @@ describe('PairWorkoutScreen: turns', () => {
   });
 
   it('does the last sets of a pair when the partner has none of the second exercise, and ends the workout', () => {
-    logAllBut(3);
+    logAllBut(4);
     begin();
     expect(screen.getByText('Exercise 5 of 6', { selector: 'span' })).toBeVisible();
     for (let i = 0; i < 200 && !screen.queryByRole('heading', { name: /^Done together!/ }); i++) {
@@ -464,7 +464,7 @@ describe('PairWorkoutScreen: end', () => {
     expect(minutesInTitle()).toBeLessThanOrEqual(45);
     const andrea = screen.getByRole('region', { name: 'Andrea' });
     const giulia = screen.getByRole('region', { name: 'Giulia' });
-    expect(within(andrea).getByText('14 of 14 sets')).toBeVisible();
+    expect(within(andrea).getByText('17 of 17 sets')).toBeVisible();
     expect(within(giulia).getByText('10 of 10 sets')).toBeVisible();
     expect(within(giulia).getByText('G')).toBeVisible();
     expect(screen.getByText('Saved in both histories')).toBeVisible();

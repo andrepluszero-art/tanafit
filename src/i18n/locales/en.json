@@ -549,7 +549,7 @@
       "deloadTitle": "Light week.",
       "deloadBody": "Fewer sets and about 90% of the calculated weight. Finish every set with 4 reps in reserve: your joints and nervous system recover before the next block."
     },
-    "warmup": "A guided warm-up at the start and a cool-down at the end: both are included in the duration.",
+    "warmup": "A guided warm-up at the start and a cool-down at the end: both come on top of the minutes you chose, about 5 to 8 minutes each.",
     "alternateExplain": "Alternating sets: do one set of an exercise, then one of the other, and so on. While one muscle group rests the other works: the same work in less time. Each muscle still gets its planned rest.",
     "notice": {
       "replaced": "{{name}} replaced by {{other}}: the lightest weight, {{kg}} kg, is too heavy for now.",

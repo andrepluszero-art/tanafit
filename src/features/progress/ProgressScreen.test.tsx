@@ -33,10 +33,10 @@ describe('ProgressScreen', () => {
     const rows = within(table).getAllByRole('row');
     expect(rows.map((row) => row.textContent)).toEqual([
       'DateSetsLoad≈1RM',
-      'Oct 193 × 62 kg20',
-      'Oct 263 × 62 kg20',
-      'Nov 23 × 62 kg20',
-      'Nov 9 · light2 × 62 kg20',
+      'Oct 194 × 62 kg20',
+      'Oct 264 × 62 kg20',
+      'Nov 24 × 62 kg20',
+      'Nov 9 · light3 × 62 kg20',
     ]);
     expect(rows[1]).toHaveAttribute('aria-current', 'true');
     expect(within(table).getByRole('link', { name: 'Oct 26' })).toHaveAttribute(

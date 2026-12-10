@@ -164,11 +164,12 @@ describe('alternating sets in the plan', () => {
 
   it('the saved time shortens the session: sets are those of the straight model', () => {
     expect(SUPERSET_EXTRA_VOLUME).toBe(false);
-    // Reference config: 14 sets in every session, as before alternating sets.
+    // Reference config: the same sets in every session as in the straight model (the 45 minutes
+    // are all training, warm-up and cool-down are outside them).
     const reference = buildPlan(andreaInput([]), catalog);
     expect(
       Object.values(reference.templates).map((t) => t?.items.reduce((n, i) => n + i.sets, 0)),
-    ).toEqual([14, 14, 14]);
+    ).toEqual([19, 18, 17]);
     for (const [name, input] of inputs)
       for (const [id, template] of templatesOf(input)) {
         const exercises = template.items.map((i) => requireExercise(i.exerciseId));
@@ -178,7 +179,6 @@ describe('alternating sets in the plan', () => {
           sets,
           input.profile.goal,
           input.profile.age !== null && input.profile.age < 18,
-          input.schedule.minutes,
         ] as const;
         const straight = sessionSeconds(...args, undefined, true) / 60;
         const alternating = sessionSeconds(...args) / 60;

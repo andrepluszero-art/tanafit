@@ -273,23 +273,29 @@ export const BLOCK_WITHOUT_DELOAD: readonly (number | 'deload')[] = [3, 2, 1, 1]
 /** Reps in reserve during a deload week. */
 export const DELOAD_RIR = 4;
 
-/** Warm-up and cool-down time inside the session budget, in seconds (stime, spec v2 §7.5). */
+/**
+ * Warm-up and cool-down, in seconds. They are NOT part of the minutes the user chose for the
+ * training: those are all work. Every number here is a stima.
+ */
 export const WARM_COOL = {
-  /** Sessions up to this many minutes get the short version. */
-  shortMaxMinutes: 30,
-  short: 180,
-  long: 300,
-  /** One dynamic move, and the longest one when time is left over. */
+  /** The shortest warm-up and cool-down: preparations, side pauses and the light set included. */
+  minSeconds: 300,
+  /** The longest ones, with the same things included. */
+  maxSeconds: 480,
+  /** One dynamic move (per side when unilateral): normal, shortest when time is short, longest when it is spare. */
   moveSeconds: 35,
+  moveMinSeconds: 20,
   moveMaxSeconds: 40,
-  /** The light set of the first exercise, taken from the warm-up time. */
-  lightSetSeconds: 45,
-  /** One static stretch (per side when unilateral). */
+  /** One static stretch (per side when unilateral): normal, shortest, longest. */
   stretchSeconds: 30,
+  stretchMinSeconds: 20,
+  stretchMaxSeconds: 45,
+  /** The light set of the first exercise, inside the warm-up. */
+  lightSetSeconds: 45,
   /**
-   * The preparation before every step (announcement of the next move, then "3, 2, 1"): it counts
-   * inside the budget, once per step even when the step is done per side. stima: up to 7 s of
-   * announcement (at least 5 s) + 3 s of "3, 2, 1"
+   * The preparation before every move (announcement of the next move, then "3, 2, 1"), once per
+   * move even when it is done per side. stima: up to 7 s of announcement (at least 5 s) + 3 s of
+   * "3, 2, 1"
    */
   prepSeconds: 10,
   /**

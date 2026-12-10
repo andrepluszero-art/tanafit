@@ -26,7 +26,6 @@ import {
 import { addDays, weekday } from './dates';
 import { hasEquipment } from './equipment';
 import { canPlan, levelsAt, testedExercise } from './fitnessTest';
-import { warmCoolSeconds } from './stretching';
 import { alternatingSeconds, type BlockSide, pairBlocks } from './supersets';
 import type {
   AutoTemplateId,
@@ -333,20 +332,21 @@ function blocksOf(
   return blocks;
 }
 
-/** Estimated duration of a session in seconds: warm-up and cool-down, sets, rests, transitions. */
+/**
+ * Estimated duration of a session in seconds: sets, rests, transitions. The warm-up and the cool-down
+ * are not in it: the minutes the user chose are only for the training.
+ */
 export function sessionSeconds(
   exercises: readonly Exercise[],
   sets: readonly number[],
   goal: Goal,
   teen: boolean,
-  budgetMinutes: number,
   groups?: readonly (string | undefined)[],
   /** Count every exercise in a row, as if nothing were alternated. */
   straight = false,
 ): number {
   const firstHeavy = exercises.findIndex((e) => e.type === 'weighted' && e.compound);
-  const { warmUp, coolDown } = warmCoolSeconds(budgetMinutes);
-  let seconds = warmUp + coolDown;
+  let seconds = 0;
   const side = (i: number) => {
     const exercise = exercises[i]!;
     return {
@@ -407,15 +407,7 @@ export function fitToTime(
   // Which exercises and how many sets are decided by the cost of the sets in a row, unless the
   // time saved by alternating sets is meant to become extra volume (SUPERSET_EXTRA_VOLUME).
   const cost = (straight = !SUPERSET_EXTRA_VOLUME): number =>
-    sessionSeconds(
-      exercises,
-      sets,
-      goal,
-      isTeen(input.profile.age),
-      input.schedule.minutes,
-      undefined,
-      straight,
-    );
+    sessionSeconds(exercises, sets, goal, isTeen(input.profile.age), undefined, straight);
 
   // 1. Keep as many exercises as fit with two sets each, most important first.
   const lowZone = Math.min(...levels) <= 1;
@@ -524,7 +516,6 @@ export function balancePull(
       items.map((i) => i.sets),
       goal,
       teen,
-      input.schedule.minutes,
       items.map((i) => i.group),
       straight,
     );
@@ -597,8 +588,7 @@ function customTemplate(
   const items: TemplatePlan['items'] = [];
   const reps = new Map<string, RepRange>();
   const rest = new Map<string, number>();
-  const { warmUp, coolDown } = warmCoolSeconds(input.schedule.minutes);
-  let seconds = warmUp + coolDown;
+  let seconds = 0;
   day.items.forEach((item, index) => {
     const key = slotKey(template, index);
     const swapped = catalog.byId.get(input.swaps[key] ?? '');

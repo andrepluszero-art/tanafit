@@ -549,7 +549,7 @@
       "deloadTitle": "Settimana leggera.",
       "deloadBody": "Meno serie e circa il 90% del peso calcolato. Chiudi ogni serie con 4 ripetizioni di riserva: articolazioni e muscoli recuperano prima delle settimane successive."
     },
-    "warmup": "Riscaldamento guidato all'inizio e defaticamento alla fine: sono compresi nella durata.",
+    "warmup": "Riscaldamento guidato all'inizio e defaticamento alla fine: si aggiungono ai minuti che hai scelto, circa da 5 a 8 minuti ciascuno.",
     "alternateExplain": "Serie alternate: fai una serie di un esercizio, poi una dell'altro, e così via. Mentre un gruppo di muscoli riposa lavora l'altro: stesso lavoro in meno tempo. Ogni muscolo ha comunque il suo recupero.",
     "notice": {
       "replaced": "Al posto di {{name}} c'è {{other}}: il peso più leggero, {{kg}} kg, è troppo pesante per ora.",
