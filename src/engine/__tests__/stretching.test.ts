@@ -324,18 +324,18 @@ describe('coverage of every session of every scenario', () => {
     }
   });
 
-  it('every movement pattern of the session gets its mobility move, in 5 to 8 minutes', () => {
+  it('every movement pattern of the session, the slot and the exercise, gets its mobility move, in 5 to 8 minutes', () => {
     for (const { s, minutes } of sessions) {
       const { moves, lightSet } = buildWarmUp(s, catalog, minutes);
       const covered = new Set(moves.flatMap((x) => stretchOf(x.stretchId)?.targets ?? []));
-      for (const item of s.items) {
-        if (
-          !STRETCHES.some((x) => x.kind === 'mobility' && x.targets.some((p) => p === item.pattern))
-        )
+      const patterns = s.items.flatMap((i) => [
+        i.pattern,
+        ...(catalog.byId.get(i.exerciseId)?.patterns ?? []),
+      ]);
+      for (const pattern of patterns) {
+        if (!STRETCHES.some((x) => x.kind === 'mobility' && x.targets.some((p) => p === pattern)))
           continue;
-        expect(covered.has(item.pattern as never), `${s.id} ${s.template}: ${item.pattern}`).toBe(
-          true,
-        );
+        expect(covered.has(pattern as never), `${s.id} ${s.template}: ${pattern}`).toBe(true);
       }
       const seconds = guidedSeconds(moves) + (lightSet ? 45 : 0);
       expect(seconds).toBeGreaterThanOrEqual(300);

@@ -102,14 +102,23 @@ function fitSteps(
  */
 export function buildWarmUp(
   session: LoadedSession,
-  _catalog: Catalog,
+  catalog: Catalog,
   _budgetMinutes?: number,
 ): { moves: WarmUpMove[]; lightSet: LightSet | null } {
   const lightSet = lightSetOf(session);
+  // Every pattern of the session: that of the slot and those of the exercise that fills it. A pattern
+  // already covered by a move chosen before does not need another one.
   const used = new Set<string>();
+  const covered = new Set<string>();
   for (const item of session.items) {
-    const move = MOBILITY.find((m) => m.targets.some((t) => t === item.pattern));
-    if (move) used.add(move.id);
+    const own = catalog.byId.get(item.exerciseId)?.patterns ?? [];
+    for (const pattern of new Set<string>([item.pattern, ...own])) {
+      if (covered.has(pattern)) continue;
+      const move = MOBILITY.find((m) => m.targets.some((t) => t === pattern));
+      if (!move) continue;
+      used.add(move.id);
+      for (const target of move.targets) covered.add(target);
+    }
   }
   const general = [
     ...MOBILITY.filter((m) => m.targets.length === 0),
