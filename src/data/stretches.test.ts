@@ -19,6 +19,24 @@ describe('stretches', () => {
     }
   });
 
+  it('the texts do not tell to switch sides or reverse (the voice does), and a move per side says "left"', () => {
+    for (const s of STRETCHES) {
+      const all = [...s.instructions.en, ...s.instructions.it].join(' ');
+      expect(all).not.toMatch(/switch|reverse|other (side|way|leg)|cambia|inverti|altra parte/i);
+      if (s.unilateral && s.id !== 'Seated_Floor_Hamstring_Stretch') {
+        expect(s.instructions.en.join(' ')).toMatch(/left/);
+        expect(s.instructions.it.join(' ')).toMatch(/sinistr/);
+      }
+    }
+  });
+
+  it('only circles reverse, and only a wall or a chair is ever needed', () => {
+    for (const s of STRETCHES) {
+      if (s.reverses) expect(s.id).toMatch(/Circles$/);
+      for (const need of s.needs ?? []) expect(['wall', 'chair']).toContain(need);
+    }
+  });
+
   it('finds a stretch by id', () => {
     expect(getStretch('Childs_Pose')?.kind).toBe('stretch');
     expect(getStretch('Pushups')).toBeUndefined();

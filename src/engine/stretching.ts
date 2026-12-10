@@ -1,5 +1,5 @@
 import type { MuscleId } from '@/data/schema';
-import { STRETCHES } from '@/data/stretches';
+import { type Stretch, STRETCHES } from '@/data/stretches';
 
 import { WARM_COOL } from './constants';
 import type { Catalog, LoadedSession } from './types';
@@ -10,12 +10,33 @@ export function warmCoolSeconds(budgetMinutes: number): { warmUp: number; coolDo
   return { warmUp: seconds, coolDown: seconds };
 }
 
-/** `seconds` is the total, twice the move time when it is done one side at a time (`perSide`). */
-export type WarmUpMove = { stretchId: string; seconds: number; perSide: boolean };
+/**
+ * One timed step of a warm-up, a cool-down or a stretching routine. `seconds` is the time of this
+ * step only: a move done one side at a time is two consecutive steps, left then right, each with its
+ * whole time. `reverse`: the direction is reversed halfway through.
+ */
+export type GuidedStep = {
+  stretchId: string;
+  seconds: number;
+  side?: 'left' | 'right';
+  reverse: boolean;
+};
+
+export type WarmUpMove = GuidedStep;
 
 export type LightSet = { exerciseId: string; reps?: number; seconds?: number; weight?: number };
 
-export type CoolDownStretch = { stretchId: string; seconds: number; perSide: boolean };
+export type CoolDownStretch = GuidedStep;
+
+/** The steps of one move: a single one, or left then right when it is done one side at a time. */
+function stepsOf(stretch: Stretch, seconds: number): GuidedStep[] {
+  const reverse = stretch.reverses;
+  if (!stretch.unilateral) return [{ stretchId: stretch.id, seconds, reverse }];
+  return [
+    { stretchId: stretch.id, seconds, side: 'left', reverse },
+    { stretchId: stretch.id, seconds, side: 'right', reverse },
+  ];
+}
 
 const MOBILITY = STRETCHES.filter((s) => s.kind === 'mobility');
 
@@ -46,33 +67,31 @@ export function buildWarmUp(
 ): { moves: WarmUpMove[]; lightSet: LightSet | null } {
   const lightSet = lightSetOf(session);
   const time = warmCoolSeconds(budgetMinutes).warmUp - (lightSet ? WARM_COOL.lightSetSeconds : 0);
-  const { moveSeconds, moveMaxSeconds, prepSeconds } = WARM_COOL;
+  const { moveSeconds } = WARM_COOL;
 
   const used = new Set<string>();
   for (const item of session.items) {
     const move = MOBILITY.find((m) => m.targets.some((t) => t === item.pattern));
     if (move) used.add(move.id);
   }
-  // Every move also costs its preparation (announcement and 3-2-1).
-  const fit = Math.floor(time / (moveSeconds + prepSeconds));
-  const ids = [...used].slice(0, fit);
-
-  let seconds: number = moveSeconds;
-  if (ids.length > 0 && ids.length < fit) {
-    // Fewer moves than the time holds: lengthen each (up to the maximum), then add general moves.
-    seconds = Math.min(moveMaxSeconds, Math.floor(time / ids.length) - prepSeconds);
+  // Every move also costs its preparation, and a move per side costs both sides.
+  const moves: WarmUpMove[] = [];
+  for (const id of used) {
+    const move = MOBILITY.find((m) => m.id === id);
+    const added = move ? stepsOf(move, moveSeconds) : [];
+    if (guidedSeconds(moves) + guidedSeconds(added) <= time) moves.push(...added);
   }
-  const moves: WarmUpMove[] = ids.map((stretchId) => ({ stretchId, seconds, perSide: false }));
-  let left = time - moves.reduce((sum, m) => sum + m.seconds + prepSeconds, 0);
+  let left = time - guidedSeconds(moves);
   const general = [
     ...MOBILITY.filter((m) => m.targets.length === 0),
     ...MOBILITY.filter((m) => m.targets.length > 0),
   ].filter((m) => !used.has(m.id));
   for (const move of general) {
-    const cost = moveSeconds * (move.unilateral ? 2 : 1);
-    if (left < cost + prepSeconds) continue;
-    moves.push({ stretchId: move.id, seconds: cost, perSide: move.unilateral });
-    left -= cost + prepSeconds;
+    const added = stepsOf(move, moveSeconds);
+    const cost = guidedSeconds(added);
+    if (left < cost) continue;
+    moves.push(...added);
+    left -= cost;
   }
   return { moves, lightSet };
 }
@@ -106,10 +125,11 @@ export function buildCoolDown(
   for (const { index } of ranked) {
     const stretch = STRETCHES[index];
     if (!stretch || result.some((r) => r.stretchId === stretch.id)) continue;
-    const seconds = WARM_COOL.stretchSeconds * (stretch.unilateral ? 2 : 1);
-    if (seconds + WARM_COOL.prepSeconds > left) break;
-    result.push({ stretchId: stretch.id, seconds, perSide: stretch.unilateral });
-    left -= seconds + WARM_COOL.prepSeconds;
+    const added = stepsOf(stretch, WARM_COOL.stretchSeconds);
+    const cost = guidedSeconds(added);
+    if (cost > left) break;
+    result.push(...added);
+    left -= cost;
   }
   return result;
 }
@@ -120,20 +140,27 @@ export function buildCoolDown(
  */
 export function buildStretchOnly(): CoolDownStretch[] {
   return [
-    ...STRETCHES.filter((s) => s.kind === 'mobility').map((s) => ({
-      stretchId: s.id,
-      seconds: WARM_COOL.moveSeconds * (s.unilateral ? 2 : 1),
-      perSide: s.unilateral,
-    })),
-    ...STRETCHES.filter((s) => s.kind === 'stretch').map((s) => ({
-      stretchId: s.id,
-      seconds: WARM_COOL.stretchSeconds * (s.unilateral ? 2 : 1),
-      perSide: s.unilateral,
-    })),
+    ...STRETCHES.filter((s) => s.kind === 'mobility').flatMap((s) =>
+      stepsOf(s, WARM_COOL.moveSeconds),
+    ),
+    ...STRETCHES.filter((s) => s.kind === 'stretch').flatMap((s) =>
+      stepsOf(s, WARM_COOL.stretchSeconds),
+    ),
   ];
 }
 
-/** Seconds a list of guided steps takes: the time of each step plus its preparation. */
-export function guidedSeconds(steps: readonly { seconds: number }[]): number {
-  return steps.reduce((sum, step) => sum + step.seconds + WARM_COOL.prepSeconds, 0);
+/**
+ * Seconds a list of guided steps takes: the time of each step, the preparation (`prepSeconds`) of
+ * every move, and the short pause (`sideSwitchSeconds`) before the right side of a move.
+ */
+export function guidedSeconds(
+  steps: readonly { seconds: number; side?: 'left' | 'right' }[],
+): number {
+  return steps.reduce(
+    (sum, step) =>
+      sum +
+      step.seconds +
+      (step.side === 'right' ? WARM_COOL.sideSwitchSeconds : WARM_COOL.prepSeconds),
+    0,
+  );
 }

@@ -18,8 +18,14 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('butto
 const advance = (seconds: number) => act(() => void vi.advanceTimersByTime(seconds * 1000));
 
 const steps: GuidedStep[] = [
-  { stretchId: MOVE, seconds: 10, perSide: false },
-  { stretchId: SIDED, seconds: 20, perSide: true },
+  { stretchId: MOVE, seconds: 10, reverse: false },
+  { stretchId: SIDED, seconds: 20, side: 'left', reverse: false },
+];
+/** Both sides of a move, then another move. */
+const bothSides: GuidedStep[] = [
+  { stretchId: SIDED, seconds: 20, side: 'left', reverse: false },
+  { stretchId: SIDED, seconds: 20, side: 'right', reverse: false },
+  { stretchId: MOVE, seconds: 10, reverse: false },
 ];
 
 /** The preparation with the voice off: 5 s of wait and the "3, 2, 1". */
@@ -77,20 +83,55 @@ describe('GuidedSteps', () => {
     expect(screen.getByText('0:05', { selector: 'output' })).toBeVisible();
   });
 
-  it('tells to switch sides at half time of a step done per side', () => {
-    render(<GuidedSteps steps={[steps[1]!]} onDone={vi.fn()} />);
+  it('labels the side of a step, and the whole time is that of the step', () => {
+    render(<GuidedSteps steps={bothSides} onDone={vi.fn()} />);
     prepare();
-    expect(screen.getByText('Side 1 of 2')).toBeVisible();
-    expect(screen.queryByText('Switch sides')).not.toBeInTheDocument();
+    expect(screen.getByText('Left side')).toBeVisible();
+    expect(screen.getByText('0:20', { selector: 'output' })).toBeVisible();
     advance(10);
-    expect(screen.getByText('Side 2 of 2')).toBeVisible();
-    expect(screen.getByText('Switch sides')).toBeVisible();
+    expect(screen.queryByText('Reverse the direction')).not.toBeInTheDocument();
   });
 
-  it('shows no side hint for a step that is not per side', () => {
+  it('between the two sides of a move there is a 5 s pause, not the whole preparation', () => {
+    render(<GuidedSteps steps={bothSides} onDone={vi.fn()} />);
+    prepare();
+    advance(20);
+    expect(screen.getByText('2 of 3')).toBeVisible();
+    expect(screen.getByText('Switch sides: now the right side')).toBeVisible();
+    expect(screen.queryByText(/Next exercise/)).not.toBeInTheDocument();
+    expect(screen.queryByText('0:20', { selector: 'output' })).not.toBeInTheDocument();
+    advance(2);
+    expect(screen.getByText('3', { selector: 'output' })).toBeVisible();
+    advance(3);
+    expect(screen.getByText('Right side')).toBeVisible();
+    expect(screen.getByText('0:20', { selector: 'output' })).toBeVisible();
+    // after the right side, the next move has its whole preparation
+    advance(20);
+    expect(screen.getByText(/Next exercise/)).toBeVisible();
+  });
+
+  it('shows no side label for a step that has no side', () => {
     render(<GuidedSteps steps={[steps[0]!]} onDone={vi.fn()} />);
     prepare();
-    expect(screen.queryByText(/^Side \d of 2$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/side$/i)).not.toBeInTheDocument();
+  });
+
+  it('a step that reverses says so halfway through, with a vibration, and does not stop', () => {
+    const fake = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', { value: fake, configurable: true });
+    render(
+      <GuidedSteps
+        steps={[{ stretchId: MOVE, seconds: 20, side: 'left', reverse: true }]}
+        onDone={vi.fn()}
+      />,
+    );
+    prepare();
+    expect(screen.queryByText('Reverse the direction')).not.toBeInTheDocument();
+    advance(10);
+    expect(screen.getByText('Reverse the direction')).toBeVisible();
+    expect(screen.getByText('0:10', { selector: 'output' })).toBeVisible();
+    expect(fake).toHaveBeenCalledWith([200]);
+    Reflect.deleteProperty(navigator, 'vibrate');
   });
 
   it('hides the skip button without onSkip and shows it with its label', () => {
@@ -212,9 +253,9 @@ describe('GuidedSteps', () => {
 
     it('gives one tip from the instructions during a long step, never during a short one', () => {
       const tip =
-        'Slowly draw a big circle with your knee, opening the hip only as far as is comfortable, without pain.';
+        'Slowly draw a big circle with your left knee, opening the hip only as far as is comfortable, without pain.';
       render(
-        <GuidedSteps steps={[{ stretchId: MOVE, seconds: 35, perSide: false }]} onDone={vi.fn()} />,
+        <GuidedSteps steps={[{ stretchId: MOVE, seconds: 35, reverse: false }]} onDone={vi.fn()} />,
       );
       click("I'm ready");
       advance(3);
@@ -226,7 +267,7 @@ describe('GuidedSteps', () => {
     it('says the explanation right after "go" when it did not fit in the announcement', () => {
       const id = 'Shoulder_Circles';
       render(
-        <GuidedSteps steps={[{ stretchId: id, seconds: 35, perSide: false }]} onDone={vi.fn()} />,
+        <GuidedSteps steps={[{ stretchId: id, seconds: 35, reverse: false }]} onDone={vi.fn()} />,
       );
       expect(voice.spoken[0]).toBe('Next exercise: Shoulder Circles.');
       click("I'm ready");
@@ -245,7 +286,7 @@ describe('GuidedSteps', () => {
 
     it('gives no tip on a step under 20 s', () => {
       render(
-        <GuidedSteps steps={[{ stretchId: MOVE, seconds: 15, perSide: false }]} onDone={vi.fn()} />,
+        <GuidedSteps steps={[{ stretchId: MOVE, seconds: 15, reverse: false }]} onDone={vi.fn()} />,
       );
       click("I'm ready");
       advance(3 + 15);

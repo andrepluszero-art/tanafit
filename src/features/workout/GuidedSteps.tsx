@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/Button';
 import { getStretch } from '@/data/stretches';
+import { type GuidedStep, WARM_COOL } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { formatClock } from '@/i18n/format';
@@ -29,8 +30,7 @@ const TIP_MIN_SECONDS = 20;
 /** Seconds of margin kept free before the end of a step (and of a side). stima */
 const TIP_MARGIN = 5;
 
-/** One timed move of a warm-up, a cool-down or a stretching routine. */
-export type GuidedStep = { stretchId: string; seconds: number; perSide: boolean };
+export type { GuidedStep };
 
 type Props = {
   steps: readonly GuidedStep[];
@@ -48,7 +48,8 @@ type Props = {
  * name, photo and short explanation of the next move, the voice announcing it ("Done. Next
  * exercise: ..."), then "3, 2, 1, go"; "I'm ready" skips the wait. Then the step: name, photos, a
  * big countdown and the voice. A step moves on by itself when its time is over; "Next" moves on at
- * once. The preparation lasts as long as the announcement (estimated from the length of the text,
+ * once. Between the left and the right side of a move there is no preparation but a short pause
+ * ("Switch sides" and a short "3, 2, 1"); a step that reverses says so halfway through. The preparation lasts as long as the announcement (estimated from the length of the text,
  * at least 5 s), and the time of the step starts only after "go".
  */
 export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false }: Props) {
@@ -94,6 +95,7 @@ export function GuidedSteps({ steps, onDone, onSkip, skipLabel, locked = false }
         key={index}
         first={index === 0}
         step={step}
+        switching={step.side === 'right' && steps[index - 1]?.stretchId === step.stretchId}
         onEnd={advance}
         onNext={locked ? undefined : advance}
         say={voice.say}
@@ -118,6 +120,7 @@ function explanationOf(
 
 function StepView({
   first,
+  switching,
   step,
   onEnd,
   onNext,
@@ -126,6 +129,8 @@ function StepView({
   voiceOn,
 }: {
   first: boolean;
+  /** The right side of the move just done on the left: a short pause instead of the preparation. */
+  switching: boolean;
   step: GuidedStep;
   onEnd: () => void;
   onNext?: () => void;
@@ -150,19 +155,25 @@ function StepView({
     ? explanationOf(stretch.id, locale, instructions?.items ?? [])
     : { text: '', spoken: '' };
   // Said aloud: only the first sentence of the explanation (the whole text stays on screen).
-  const announcement = stretch
-    ? announcementFor(
-        first ? '' : t('workout.guided.speakFinished'),
-        t('workout.guided.speakNext', { name: text.name(stretch), text: '' }).trim(),
-        explanation.spoken,
-      )
-    : '';
+  const announcement = switching
+    ? t('workout.guided.switchSide')
+    : stretch
+      ? announcementFor(
+          first ? '' : t('workout.guided.speakFinished'),
+          t('workout.guided.speakNext', { name: text.name(stretch), text: '' }).trim(),
+          explanation.spoken,
+        )
+      : '';
   // With the voice off the wait is the minimum; the voice waits as long as the text takes (at most 7 s).
-  const [announce] = useState(() => announceSeconds(announcement, voiceOn));
+  const [announce] = useState(() =>
+    switching
+      ? WARM_COOL.sideSwitchSeconds - COUNT_SECONDS
+      : announceSeconds(announcement, voiceOn),
+  );
   const running = prepared >= announce + COUNT_SECONDS;
   const counting = !running && prepared >= announce;
   useEffect(() => heading.current?.focus(), [running]);
-  const switched = running && step.perSide && left <= step.seconds / 2;
+  const reversed = running && step.reverse && left <= step.seconds / 2;
 
   // One clock: the preparation first, then the step itself.
   useEffect(() => {
@@ -193,21 +204,30 @@ function StepView({
     if (running) say(t('workout.speak.go'));
   }, [running, say, t]);
   useEffect(() => {
-    if (switched) say(t('workout.guided.switchSide'));
-  }, [switched, say, t]);
+    if (reversed) {
+      say(t('workout.guided.reverse'));
+      vibrate('go');
+    }
+  }, [reversed, say, t]);
 
   // One tip of technique, taken from the texts of the move (never invented). When the short
   // explanation did not fit in the announcement, it is the tip, said right after "go"; otherwise a
   // line of the instructions a few seconds in. It must be finished before the change of side and
   // before the last seconds, and the step must be long enough.
-  const explanationLater = explanation.spoken && !announcement.includes(explanation.spoken);
-  const tip = explanationLater ? firstSentence(explanation.spoken) : instructions?.items[2];
+  const explanationLater =
+    !switching && explanation.spoken && !announcement.includes(explanation.spoken);
+  // The right side repeats the move just explained: no tip.
+  const tip = switching
+    ? undefined
+    : explanationLater
+      ? firstSentence(explanation.spoken)
+      : instructions?.items[2];
   const tipAt = explanationLater ? EXPLANATION_AT : TIP_AT;
   const tipFits =
     !!tip &&
     step.seconds >= TIP_MIN_SECONDS &&
     tipAt + Math.ceil(tip.length / CHARS_PER_SECOND) + TIP_MARGIN <=
-      (step.perSide ? step.seconds / 2 : step.seconds);
+      (step.reverse ? step.seconds / 2 : step.seconds);
   const elapsed = step.seconds - left;
   useEffect(() => {
     if (running && tipFits && elapsed === tipAt && tip) say(tip);
@@ -218,15 +238,19 @@ function StepView({
     return (
       <div className={styles.rest} role="timer" aria-label={t('workout.guided.prepare')}>
         <p className={styles.secondary}>
-          {t('workout.guided.prepare')} · {t('workout.guided.nextExercise')}
+          {switching
+            ? t('workout.guided.switchSide')
+            : `${t('workout.guided.prepare')} · ${t('workout.guided.nextExercise')}`}
         </p>
         <h1 className={styles.name} tabIndex={-1} ref={heading}>
           {text.name(stretch)}
         </h1>
         <ExercisePhoto exercise={stretch} large className={styles.photo} />
-        <p className={styles.secondary} lang={explanation.lang ?? instructions?.lang}>
-          {explanation.text}
-        </p>
+        {!switching && (
+          <p className={styles.secondary} lang={explanation.lang ?? instructions?.lang}>
+            {explanation.text}
+          </p>
+        )}
         {counting && (
           <output className={styles.value} aria-live="off">
             {announce + COUNT_SECONDS - prepared}
@@ -262,15 +286,17 @@ function StepView({
         {text.name(stretch)}
       </h1>
       <ExercisePhoto exercise={stretch} large className={styles.photo} />
-      {step.perSide && (
-        <p className={styles.setLabel}>{t('workout.guided.side', { n: switched ? 2 : 1 })}</p>
+      {step.side && (
+        <p className={styles.setLabel}>
+          {t(step.side === 'left' ? 'workout.guided.sideLeft' : 'workout.guided.sideRight')}
+        </p>
       )}
       <output className={styles.value} aria-live="off">
         {formatClock(left)}
       </output>
-      {switched && !paused && (
+      {reversed && !paused && (
         <p className={styles.notice} role="status">
-          {t('workout.guided.switchSide')}
+          {t('workout.guided.reverse')}
         </p>
       )}
       {paused && (

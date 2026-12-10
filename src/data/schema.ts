@@ -258,8 +258,12 @@ export const StretchSchema = z.discriminatedUnion('kind', [
     kind: z.literal('mobility'),
     targets: z.array(PatternIdSchema),
     primary: z.array(MuscleIdSchema),
-    /** Done one side at a time: the time is per side. */
+    /** Done one side at a time (left, then right): each side takes the whole time. */
     unilateral: z.boolean(),
+    /** Halfway through the time, the direction is reversed (circles). */
+    reverses: z.boolean(),
+    /** What it needs besides the floor: any one of these will do (a wall, a chair or support). */
+    needs: z.array(z.enum(['wall', 'chair'])).optional(),
     instructions: z.strictObject({ en: z.array(text).min(1), it: z.array(text).min(1) }),
   }),
   z.strictObject({
@@ -268,7 +272,12 @@ export const StretchSchema = z.discriminatedUnion('kind', [
     kind: z.literal('stretch'),
     targets: z.array(MuscleIdSchema).min(1),
     primary: z.array(MuscleIdSchema),
+    /** Done one side at a time (left, then right): each side takes the whole time. */
     unilateral: z.boolean(),
+    /** Halfway through the time, the direction is reversed (circles). */
+    reverses: z.boolean(),
+    /** What it needs besides the floor: any one of these will do (a wall, a chair or support). */
+    needs: z.array(z.enum(['wall', 'chair'])).optional(),
     instructions: z.strictObject({ en: z.array(text).min(1), it: z.array(text).min(1) }),
   }),
 ]);

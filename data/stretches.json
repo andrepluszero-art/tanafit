@@ -8,19 +8,21 @@
     "kind": "mobility",
     "targets": ["squat", "lunge", "adductors", "abductors"],
     "primary": ["abductors"],
-    "unilateral": false,
+    "unilateral": true,
+    "reverses": true,
+    "needs": ["chair"],
     "instructions": {
       "en": [
-        "Stand on one leg, holding on to a stable support.",
-        "Raise the free knee to about hip height. This is the starting position.",
-        "Slowly draw a big circle with your knee, opening the hip only as far as is comfortable, without pain.",
-        "Do a few slow circles, then switch legs."
+        "Stand on your right leg, holding on to a stable support.",
+        "Raise your left knee to about hip height. This is the starting position.",
+        "Slowly draw a big circle with your left knee, opening the hip only as far as is comfortable, without pain.",
+        "Do a few slow circles."
       ],
       "it": [
-        "Mettiti in piedi su una gamba sola, tenendoti a un appoggio stabile.",
-        "Solleva il ginocchio libero più o meno all'altezza dell'anca. Questa è la posizione di partenza.",
-        "Disegna lentamente un grande cerchio con il ginocchio, aprendo l'anca solo fin dove è comodo, senza dolore.",
-        "Fai qualche cerchio lento, poi cambia gamba."
+        "Mettiti in piedi sulla gamba destra, tenendoti a un appoggio stabile.",
+        "Solleva il ginocchio sinistro più o meno all'altezza dell'anca. Questa è la posizione di partenza.",
+        "Disegna lentamente un grande cerchio con il ginocchio sinistro, aprendo l'anca solo fin dove è comodo, senza dolore.",
+        "Fai qualche cerchio lento."
       ]
     }
   },
@@ -33,17 +35,17 @@
     "kind": "mobility",
     "targets": ["calves"],
     "primary": ["calves"],
-    "unilateral": false,
+    "unilateral": true,
+    "reverses": true,
+    "needs": ["wall", "chair"],
     "instructions": {
       "en": [
-        "Hold on to a stable support, like the back of a chair or a wall.",
-        "Lift your right leg off the floor (about 5 cm) and draw a big, slow circle with your big toe. Breathe normally throughout.",
-        "When you are done with the right foot, repeat with the left leg."
+        "Stand on your right leg, holding on to a stable support, like the back of a chair or a wall.",
+        "Lift your left foot off the floor (about 5 cm) and draw a big, slow circle with your big toe. Breathe normally throughout."
       ],
       "it": [
-        "Tieniti a un appoggio stabile, come lo schienale di una sedia o un muro.",
-        "Solleva la gamba destra da terra (circa 5 cm) e disegna con l'alluce un cerchio ampio e lento. Respira normalmente durante il movimento.",
-        "Quando hai finito con il piede destro, ripeti con la gamba sinistra."
+        "Mettiti in piedi sulla gamba destra, tenendoti a un appoggio stabile, come lo schienale di una sedia o un muro.",
+        "Solleva il piede sinistro da terra (circa 5 cm) e disegna con l'alluce un cerchio ampio e lento. Respira normalmente durante il movimento."
       ]
     }
   },
@@ -57,6 +59,7 @@
     "targets": ["push_horizontal", "chest_fly"],
     "primary": ["chest"],
     "unilateral": false,
+    "reverses": false,
     "instructions": {
       "en": [
         "Stand with your hands together and your arms extended in front of you. This is the starting position.",
@@ -78,16 +81,15 @@
     "targets": ["push_vertical", "delts"],
     "primary": ["shoulders"],
     "unilateral": false,
+    "reverses": true,
     "instructions": {
       "en": [
         "Stand up and extend your arms straight out by the sides. The arms should be parallel to the floor and perpendicular (90-degree angle) to your torso. This will be your starting position.",
-        "Slowly start to make circles of about 1 foot in diameter with each outstretched arm. Breathe normally as you perform the movement.",
-        "Continue the circular motion of the outstretched arms for about ten seconds. Then reverse the movement, going the opposite direction."
+        "Slowly start to make circles of about 1 foot in diameter with each outstretched arm. Breathe normally as you perform the movement."
       ],
       "it": [
         "Mettiti in piedi e distendi le braccia di lato. Le braccia devono essere parallele al pavimento e perpendicolari (angolo di 90 gradi) al busto. Questa è la posizione di partenza.",
-        "Inizia lentamente a fare cerchi di circa 30 cm di diametro con ogni braccio teso. Respira normalmente durante il movimento.",
-        "Continua a far ruotare le braccia tese per circa dieci secondi. Poi inverti il movimento, girando nella direzione opposta."
+        "Inizia lentamente a fare cerchi di circa 30 cm di diametro con ogni braccio teso. Respira normalmente durante il movimento."
       ]
     }
   },
@@ -101,6 +103,7 @@
     "targets": ["triceps", "biceps"],
     "primary": ["shoulders"],
     "unilateral": false,
+    "reverses": true,
     "instructions": {
       "en": [
         "Sit or stand with your feet slightly apart.",
@@ -124,14 +127,13 @@
     "targets": ["pull_horizontal", "rear_delts", "traps"],
     "primary": ["shoulders"],
     "unilateral": false,
+    "reverses": true,
     "instructions": {
       "en": [
-        "With shoulders relaxed and arms resting loosely at your sides (or in your lap if you're seated), gently roll your shoulders forward, up, back, and down.",
-        "Reverse direction. You can do this exercise alternating shoulders or both at the same time."
+        "With shoulders relaxed and arms resting loosely at your sides (or in your lap if you're seated), gently roll your shoulders forward, up, back, and down. You can do this exercise alternating shoulders or both at the same time."
       ],
       "it": [
-        "Con le spalle rilassate e le braccia abbandonate lungo i fianchi (o in grembo se sei seduto), ruota delicatamente le spalle in avanti, in alto, indietro e in basso.",
-        "Inverti la direzione. Puoi fare l'esercizio alternando le spalle oppure muovendole insieme."
+        "Con le spalle rilassate e le braccia abbandonate lungo i fianchi (o in grembo se sei seduto), ruota delicatamente le spalle in avanti, in alto, indietro e in basso. Puoi fare l'esercizio alternando le spalle oppure muovendole insieme."
       ]
     }
   },
@@ -145,6 +147,7 @@
     "targets": ["pull_vertical"],
     "primary": ["lats"],
     "unilateral": false,
+    "reverses": false,
     "instructions": {
       "en": [
         "Stand with your feet shoulder width apart. This is the starting position.",
@@ -166,6 +169,7 @@
     "targets": ["hinge"],
     "primary": ["hamstrings"],
     "unilateral": false,
+    "reverses": false,
     "instructions": {
       "en": [
         "Stand with your feet close together. Bend forward and put your hands on the floor in front of you; if you cannot reach, bend your knees a little. This is the starting position.",
@@ -193,6 +197,7 @@
     "targets": ["glute", "core"],
     "primary": ["lower_back"],
     "unilateral": false,
+    "reverses": false,
     "instructions": {
       "en": [
         "Position yourself on the floor on your hands and knees.",
@@ -216,16 +221,15 @@
     "targets": ["forearms"],
     "primary": ["forearms"],
     "unilateral": false,
+    "reverses": true,
     "instructions": {
       "en": [
         "Stand straight with your feet shoulder width apart. Raise your arms to the sides, parallel to the floor at shoulder height, palms facing down. This is the starting position.",
-        "Keeping the rest of your body still, slowly circle both wrists forward, as if drawing circles with your hands. Breathe normally.",
-        "Halfway through, circle them the other way."
+        "Keeping the rest of your body still, slowly circle both wrists forward, as if drawing circles with your hands. Breathe normally."
       ],
       "it": [
         "Mettiti in piedi con la schiena dritta e i piedi alla larghezza delle spalle. Solleva le braccia di lato, parallele al pavimento e all'altezza delle spalle, con i palmi verso il basso. Questa è la posizione di partenza.",
-        "Tenendo fermo il resto del corpo, ruota lentamente entrambi i polsi in avanti, come se disegnassi dei cerchi con le mani. Respira normalmente.",
-        "A metà tempo, ruotali nell'altro senso."
+        "Tenendo fermo il resto del corpo, ruota lentamente entrambi i polsi in avanti, come se disegnassi dei cerchi con le mani. Respira normalmente."
       ]
     }
   },
@@ -239,14 +243,16 @@
     "targets": [],
     "primary": ["hamstrings"],
     "unilateral": true,
+    "reverses": false,
+    "needs": ["chair"],
     "instructions": {
       "en": [
-        "Stand next to a chair or other support, holding on with one hand.",
-        "Swing your straight leg forward and back in a small, controlled movement, keeping your torso still and without arching your back. Repeat 5-10 times, then switch legs."
+        "Stand next to a chair or other support, holding on with your right hand.",
+        "Swing your straight left leg forward and back in a small, controlled movement, keeping your torso still and without arching your back. Repeat 5-10 times."
       ],
       "it": [
-        "Mettiti in piedi accanto a una sedia o a un altro appoggio, tenendoti con una mano.",
-        "Fai oscillare la gamba dritta in avanti e poi indietro, con un movimento piccolo e controllato e il busto fermo, senza inarcare la schiena. Ripeti 5-10 volte, poi cambia gamba."
+        "Mettiti in piedi accanto a una sedia o a un altro appoggio, tenendoti con la mano destra.",
+        "Fai oscillare la gamba sinistra dritta in avanti e poi indietro, con un movimento piccolo e controllato e il busto fermo, senza inarcare la schiena. Ripeti 5-10 volte."
       ]
     }
   },
@@ -260,14 +266,15 @@
     "targets": ["quads"],
     "primary": ["quads"],
     "unilateral": true,
+    "reverses": false,
     "instructions": {
       "en": [
         "Lie on your right side, with your right knee bent at a 90-degree angle resting on the floor in front of you (this keeps your torso steady).",
-        "Bend your left knee behind you and hold your left foot with your left hand. Gently bring the heel towards your glute until you feel a light stretch in the front of the thigh, never pain. Then switch sides."
+        "Bend your left knee behind you and hold your left foot with your left hand. Gently bring the heel towards your glute until you feel a light stretch in the front of the thigh, never pain."
       ],
       "it": [
         "Sdraiati sul fianco destro, con il ginocchio destro piegato a 90 gradi e appoggiato a terra davanti a te (così il busto resta stabile).",
-        "Piega il ginocchio sinistro dietro di te e afferra il piede sinistro con la mano sinistra. Avvicina piano il tallone al gluteo finché senti un leggero allungamento davanti alla coscia, mai dolore. Poi cambia lato."
+        "Piega il ginocchio sinistro dietro di te e afferra il piede sinistro con la mano sinistra. Avvicina piano il tallone al gluteo finché senti un leggero allungamento davanti alla coscia, mai dolore."
       ]
     }
   },
@@ -281,14 +288,15 @@
     "targets": ["hamstrings"],
     "primary": ["hamstrings"],
     "unilateral": true,
+    "reverses": false,
     "instructions": {
       "en": [
-        "Sit on a mat with your right leg extended in front of you and your left leg bent with your foot against your right inner thigh.",
-        "Lean forward from your hips and reach towards your ankle until you feel a light stretch in your hamstring, never pain. Hold while breathing, then repeat on the other side."
+        "Sit on a mat with your left leg extended in front of you and your right leg bent with your foot against your left inner thigh.",
+        "Lean forward from your hips and reach towards your left ankle until you feel a light stretch in the back of your left thigh, never pain. Hold while breathing."
       ],
       "it": [
-        "Siediti su un tappetino con la gamba destra distesa davanti a te e la sinistra piegata, con la pianta del piede contro l'interno della coscia destra.",
-        "Piegati in avanti dalle anche e allunga le mani verso la caviglia finché senti un leggero allungamento dietro la coscia, mai dolore. Tieni respirando, poi cambia lato."
+        "Siediti su un tappetino con la gamba sinistra distesa davanti a te e la destra piegata, con la pianta del piede contro l'interno della coscia sinistra.",
+        "Piegati in avanti dalle anche e allunga le mani verso la caviglia sinistra finché senti un leggero allungamento dietro la coscia sinistra, mai dolore. Tieni respirando."
       ]
     }
   },
@@ -302,14 +310,15 @@
     "targets": ["glutes", "abductors"],
     "primary": ["glutes"],
     "unilateral": true,
+    "reverses": false,
     "instructions": {
       "en": [
-        "Lie on the floor with your right leg straight. Bend your left leg and bring it across your body, guiding the knee towards the floor with your right hand. (The knee does not have to touch the floor if you are stiff.)",
-        "Rest your left arm comfortably out to the side and turn your head to the left. Stop when you feel a light stretch in your glute and back, never pain. Then switch sides."
+        "Lie on the floor with your right leg straight. Bend your left leg and bring it across your body, guiding the left knee towards the floor with your right hand. (The knee does not have to touch the floor if you are stiff.)",
+        "Rest your left arm comfortably out to the side and turn your head to the left. Stop when you feel a light stretch in your left glute and back, never pain."
       ],
       "it": [
-        "Sdraiati a terra con la gamba destra distesa. Piega la gamba sinistra e portala sopra il corpo, accompagnando il ginocchio verso il pavimento con la mano destra. (Il ginocchio non deve per forza toccare terra se sei rigido.)",
-        "Appoggia comodamente il braccio sinistro di lato e gira la testa a sinistra. Fermati quando senti un leggero allungamento nel gluteo e nella schiena, mai dolore. Poi cambia lato."
+        "Sdraiati a terra con la gamba destra distesa. Piega la gamba sinistra e portala sopra il corpo, accompagnando il ginocchio sinistro verso il pavimento con la mano destra. (Il ginocchio non deve per forza toccare terra se sei rigido.)",
+        "Appoggia comodamente il braccio sinistro di lato e gira la testa a sinistra. Fermati quando senti un leggero allungamento nel gluteo sinistro e nella schiena, mai dolore."
       ]
     }
   },
@@ -323,16 +332,18 @@
     "targets": ["calves"],
     "primary": ["calves"],
     "unilateral": true,
+    "reverses": false,
+    "needs": ["wall"],
     "instructions": {
       "en": [
-        "Stand facing a wall about one metre away. Stagger your stance, placing one foot forward.",
-        "Lean forward and rest your hands on the wall, keeping the back heel, hip and head in a straight line.",
-        "Keep the back heel on the ground until you feel a light stretch in the calf, never pain. Hold while breathing, then switch sides."
+        "Stand facing a wall about one metre away. Stagger your stance, placing your right foot forward and your left foot back.",
+        "Lean forward and rest your hands on the wall, keeping the back (left) heel, hip and head in a straight line.",
+        "Keep the left heel on the ground until you feel a light stretch in the left calf, never pain. Hold while breathing."
       ],
       "it": [
-        "Mettiti di fronte a un muro, a circa un metro di distanza. Sfalsa i piedi, mettendone uno avanti.",
-        "Inclinati in avanti e appoggia le mani al muro, tenendo il tallone dietro, le anche e la testa su una linea retta.",
-        "Tieni il tallone dietro a terra finché senti un leggero allungamento nel polpaccio, mai dolore. Mantieni respirando, poi cambia lato."
+        "Mettiti di fronte a un muro, a circa un metro di distanza. Sfalsa i piedi: il destro avanti e il sinistro dietro.",
+        "Inclinati in avanti e appoggia le mani al muro, tenendo il tallone dietro (il sinistro), le anche e la testa su una linea retta.",
+        "Tieni il tallone sinistro a terra finché senti un leggero allungamento nel polpaccio sinistro, mai dolore. Mantieni respirando."
       ]
     }
   },
@@ -346,6 +357,7 @@
     "targets": ["chest", "biceps"],
     "primary": ["chest"],
     "unilateral": false,
+    "reverses": false,
     "instructions": {
       "en": [
         "Stand up straight.",
@@ -369,12 +381,13 @@
     "targets": ["shoulders"],
     "primary": ["shoulders"],
     "unilateral": true,
+    "reverses": false,
     "instructions": {
       "en": [
-        "Bring your straight left arm across your chest and draw it in gently with the other hand above the elbow until you feel a light stretch in the shoulder; then switch arms."
+        "Bring your straight left arm across your chest and draw it in gently with your right hand above the elbow until you feel a light stretch in the left shoulder."
       ],
       "it": [
-        "Porta il braccio sinistro disteso davanti al petto e avvicinalo piano con l'altra mano appoggiata sopra il gomito, finché senti un leggero allungamento nella spalla; poi cambia braccio."
+        "Porta il braccio sinistro disteso davanti al petto e avvicinalo piano con la mano destra appoggiata sopra il gomito, finché senti un leggero allungamento nella spalla sinistra."
       ]
     }
   },
@@ -388,12 +401,13 @@
     "targets": ["triceps"],
     "primary": ["triceps"],
     "unilateral": true,
+    "reverses": false,
     "instructions": {
       "en": [
-        "Reach your hand behind your head, hold the elbow with the other hand and gently pull until you feel a light stretch, never pain. Hold while breathing, then switch sides."
+        "Reach your left hand behind your head, hold your left elbow with your right hand and gently pull until you feel a light stretch, never pain. Hold while breathing."
       ],
       "it": [
-        "Porta la mano dietro la testa, afferra il gomito con l'altra mano e tira piano finché senti un leggero allungamento, mai dolore. Mantieni respirando, poi cambia lato."
+        "Porta la mano sinistra dietro la testa, afferra il gomito sinistro con la mano destra e tira piano finché senti un leggero allungamento, mai dolore. Mantieni respirando."
       ]
     }
   },
@@ -407,14 +421,16 @@
     "targets": ["lats"],
     "primary": ["lats"],
     "unilateral": true,
+    "reverses": false,
+    "needs": ["wall"],
     "instructions": {
       "en": [
-        "From a standing position, place a bent arm against a wall or doorway.",
-        "Slowly lean towards your arm until you feel a light stretch along your side, without forcing. Hold while breathing, then switch sides."
+        "From a standing position, place your bent left arm against a wall or doorway.",
+        "Slowly lean towards your arm until you feel a light stretch along your left side, without forcing. Hold while breathing."
       ],
       "it": [
-        "Da in piedi, appoggia un braccio piegato contro un muro o uno stipite.",
-        "Inclinati lentamente verso il braccio finché senti un leggero allungamento sul fianco, senza forzare. Mantieni respirando, poi cambia lato."
+        "Da in piedi, appoggia il braccio sinistro piegato contro un muro o uno stipite.",
+        "Inclinati lentamente verso il braccio finché senti un leggero allungamento sul fianco sinistro, senza forzare. Mantieni respirando."
       ]
     }
   },
@@ -427,15 +443,16 @@
     "kind": "stretch",
     "targets": ["middle_back"],
     "primary": ["middle_back"],
-    "unilateral": false,
+    "unilateral": true,
+    "reverses": false,
     "instructions": {
       "en": [
         "Stand with your feet shoulder width apart and your hands on your hips.",
-        "Slowly twist your torso at the waist until you feel a light stretch, without forcing. Hold while breathing, then twist the other way."
+        "Slowly twist your torso to the left, turning at the waist, until you feel a light stretch, without forcing. Hold while breathing."
       ],
       "it": [
         "Mettiti in piedi con i piedi alla larghezza delle spalle e le mani sui fianchi.",
-        "Ruota piano il busto all'altezza della vita finché senti un leggero allungamento, senza forzare. Tieni la posizione respirando, poi ruota dall'altra parte."
+        "Ruota piano il busto verso sinistra, girando all'altezza della vita, finché senti un leggero allungamento, senza forzare. Tieni la posizione respirando."
       ]
     }
   },
@@ -449,6 +466,7 @@
     "targets": ["lower_back"],
     "primary": ["lower_back"],
     "unilateral": false,
+    "reverses": false,
     "instructions": {
       "en": [
         "Get on your hands and knees and walk your hands forward.",
@@ -472,6 +490,7 @@
     "targets": ["abs"],
     "primary": ["abs"],
     "unilateral": false,
+    "reverses": false,
     "instructions": {
       "en": [
         "Standing straight up, lace your fingers together and open your palms to the ceiling. Keep your shoulders down as you extend your arms up.",
@@ -493,16 +512,17 @@
     "targets": ["adductors"],
     "primary": ["adductors"],
     "unilateral": true,
+    "reverses": false,
     "instructions": {
       "en": [
         "Lie on your right side and bend your right knee in front of you to keep your torso steady.",
         "Rest your head on your right hand or arm. Lift your left leg and hold it behind the knee.",
-        "Gently bring your left knee towards your left shoulder until you feel a light stretch on the inside of the thigh, never pain. Hold while breathing, then switch sides."
+        "Gently bring your left knee towards your left shoulder until you feel a light stretch on the inside of the left thigh, never pain. Hold while breathing."
       ],
       "it": [
         "Sdraiati sul fianco destro e piega il ginocchio destro davanti a te, così il busto resta stabile.",
         "Appoggia la testa sulla mano o sul braccio destro. Solleva la gamba sinistra e tienila da dietro il ginocchio.",
-        "Porta piano il ginocchio sinistro verso la spalla sinistra finché senti un leggero allungamento all'interno della coscia, mai dolore. Mantieni respirando, poi cambia lato."
+        "Porta piano il ginocchio sinistro verso la spalla sinistra finché senti un leggero allungamento all'interno della coscia sinistra, mai dolore. Mantieni respirando."
       ]
     }
   },
@@ -516,14 +536,15 @@
     "targets": ["neck", "traps"],
     "primary": ["neck"],
     "unilateral": true,
+    "reverses": false,
     "instructions": {
       "en": [
-        "Start with your shoulders relaxed and gently tilt your head towards your shoulder.",
-        "If you like, rest your hand on the side of your head with just its weight, without pulling. Stop at once if you feel pain or tingling; then switch sides."
+        "Start with your shoulders relaxed and gently tilt your head towards your left shoulder.",
+        "If you like, rest your left hand on the left side of your head with just its weight, without pulling. Stop at once if you feel pain or tingling."
       ],
       "it": [
-        "Parti con le spalle rilassate e inclina piano la testa verso la spalla.",
-        "Se vuoi, appoggia la mano sul lato della testa lasciando solo il suo peso, senza tirare. Fermati subito se senti dolore o formicolio; poi cambia lato."
+        "Parti con le spalle rilassate e inclina piano la testa verso la spalla sinistra.",
+        "Se vuoi, appoggia la mano sinistra sul lato sinistro della testa lasciando solo il suo peso, senza tirare. Fermati subito se senti dolore o formicolio."
       ]
     }
   }

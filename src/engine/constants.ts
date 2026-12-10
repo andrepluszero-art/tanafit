@@ -292,6 +292,11 @@ export const WARM_COOL = {
    * announcement (at least 5 s) + 3 s of "3, 2, 1"
    */
   prepSeconds: 10,
+  /**
+   * The pause between the two sides of a move: timer stopped, "Switch sides" and a short "3, 2, 1".
+   * stima
+   */
+  sideSwitchSeconds: 5,
 } as const;
 
 /** Time model used to fit a session into its budget, in seconds. */
