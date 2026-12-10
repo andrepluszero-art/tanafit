@@ -73,7 +73,8 @@ function Frame({ children, leave = true }: { children: ReactNode; leave?: boolea
   const { t } = useTranslation();
   const person = usePerson();
   return (
-    <Page>
+    // Centred in the height of the screen (data-center lets the shell give it all the height).
+    <Page data-center="" className={styles.centered}>
       {person.isPartner && <PersonBand person={person} />}
       {children}
       {person.isPartner && leave && (

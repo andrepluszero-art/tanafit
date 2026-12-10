@@ -8,7 +8,7 @@
  *
  * Usage: `corepack pnpm check:width` (set CHROME=<path> if Chrome or Edge is elsewhere).
  * With `--shots <folder>` it also saves a PNG of every screen at 360 px, light and dark;
- * `--width <px>` checks one width only.
+ * `--width <px>` checks one width only, `--height <px>` sets the screen height (default 780).
  * Uses only Node (24+: global fetch and WebSocket) and the browser already on the PC.
  */
 import { spawn } from 'node:child_process';
@@ -21,6 +21,10 @@ const ONLY_WIDTH = process.argv.includes('--width')
   : null;
 const WIDTHS = ONLY_WIDTH ? [ONLY_WIDTH] : [360, 412, 1024];
 const SHOT_WIDTH = 360;
+/** Height of the phone screen; `--height 915` checks a tall one. */
+const HEIGHT = process.argv.includes('--height')
+  ? Number(process.argv[process.argv.indexOf('--height') + 1])
+  : 780;
 const shotsAt = process.argv.includes('--shots')
   ? process.argv[process.argv.indexOf('--shots') + 1]
   : null;
@@ -282,6 +286,8 @@ const ROUTES = [
   '#/settings',
   '#/profilo',
   '#/modifica',
+  '#/benvenuto?step=safety',
+  '#/benvenuto?step=test',
 ];
 const PAIR_ROUTES = [
   '#/',
@@ -360,7 +366,7 @@ for (const width of WIDTHS) {
     for (const withPartner of [false, true]) {
       await send('Emulation.setDeviceMetricsOverride', {
         width,
-        height: 780,
+        height: HEIGHT,
         deviceScaleFactor: 2,
         mobile: width < 600,
       });

@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: 18px;
   max-width: var(--content-width);
+  min-height: 100dvh;
   margin: 0 auto;
   padding: 22px var(--space-5)
     calc(var(--tab-bar-height) + var(--space-6) + env(safe-area-inset-bottom, 0px));
@@ -58,6 +59,12 @@
 
 .main {
   min-width: 0;
+}
+
+.main:has(> [data-center]) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 
 .main:focus {
