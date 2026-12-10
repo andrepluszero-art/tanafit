@@ -52,11 +52,11 @@ describe('speak', () => {
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to the estimate (length / 14 characters a second, plus one) without onend', () => {
+  it('falls back to the estimate (length / 10 characters a second, plus two) without onend', () => {
     const onEnd = vi.fn();
-    const text = 'x'.repeat(28); // 2 s of speech + 1 s
+    const text = 'x'.repeat(30); // 3 s of speech + 2 s
     speak(text, { ...lang, onEnd });
-    vi.advanceTimersByTime(2900);
+    vi.advanceTimersByTime(4900);
     expect(onEnd).not.toHaveBeenCalled();
     vi.advanceTimersByTime(200);
     expect(onEnd).toHaveBeenCalledTimes(1);
@@ -76,9 +76,9 @@ describe('speak', () => {
 
   it('times a queued phrase after the ones before it', () => {
     const onEnd = vi.fn();
-    speak('x'.repeat(14), lang); // 2 s
-    speak('x'.repeat(14), { ...lang, queue: true, onEnd }); // 2 s more
-    vi.advanceTimersByTime(3900);
+    speak('x'.repeat(10), lang); // 3 s
+    speak('x'.repeat(10), { ...lang, queue: true, onEnd }); // 3 s more
+    vi.advanceTimersByTime(5900);
     expect(onEnd).not.toHaveBeenCalled();
     vi.advanceTimersByTime(200);
     expect(onEnd).toHaveBeenCalledTimes(1);

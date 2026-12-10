@@ -1,4 +1,3 @@
-import { CHARS_PER_SECOND } from '@/features/workout/announcement';
 
 import { readPref, writePref } from './storage';
 
@@ -101,8 +100,15 @@ function notifyIfSilent(): void {
     for (const listener of [...idleListeners]) listener();
 }
 
-/** Seconds the voice takes to read `text`, estimated: the fallback when `onend` does not arrive. stima */
-const speechSeconds = (text: string) => text.length / CHARS_PER_SECOND + 1;
+/**
+ * Seconds the voice takes to read `text`, estimated: the fallback when `onend` does not arrive. It
+ * is generous (slower than the 14 characters a second the announcements are sized on) so that a
+ * slow real voice ends its phrase with `onend`, not with this timer. stima
+ */
+const FALLBACK_CHARS_PER_SECOND = 10;
+const FALLBACK_EXTRA_SECONDS = 2;
+const speechSeconds = (text: string) =>
+  text.length / FALLBACK_CHARS_PER_SECOND + FALLBACK_EXTRA_SECONDS;
 
 /** Drops what the clock says is over already (an `onend` that never came, a stale test). */
 function prune(): void {
