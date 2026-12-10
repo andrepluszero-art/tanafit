@@ -118,4 +118,9 @@
   .card > :nth-child(n + 3) {
     grid-column: 1 / -1;
   }
+
+  /* No photo: the card is one column instead of leaving the photo column empty. */
+  .card.noPhoto {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

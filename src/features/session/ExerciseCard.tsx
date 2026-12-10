@@ -5,7 +5,7 @@ import { Banner } from '@/components/Banner';
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Eyebrow, Muted } from '@/components/Layout';
-import type { Exercise } from '@/data';
+import { type Exercise, hasPhoto } from '@/data';
 import { e1rm, implementOf, type LoadedItem, type LoadedSession } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { PlateStack } from '@/features/exercise/PlateStack';
@@ -74,7 +74,11 @@ export function ExerciseCard({
 
   return (
     <article
-      className={cx(styles.card, complete && styles.complete)}
+      className={cx(
+        styles.card,
+        complete && styles.complete,
+        !hasPhoto(exercise.id) && styles.noPhoto,
+      )}
       aria-labelledby={`exercise-${item.key}`}
     >
       <ExercisePhoto exercise={exercise} />

@@ -47,5 +47,6 @@ builder prefers the earlier ones. Add new exercises at the end and mark them
 
 `Wall_Push-Up`, `Knee_Push-Up`, `Chair_Sit_To_Stand`, `Knee_Plank` and `Towel_Row` have no upstream
 record: they were written by hand, and their photos are the ones of the nearest
-harder variant (the last instruction line says so). Their `baseline` values are
+harder variant (the last instruction line says so). `Towel_Row` has no photo at all (the
+nearest one shows a different exercise): only the explanation; see `hasPhoto`. Their `baseline` values are
 estimates, comparable to the harder sibling of their chain.

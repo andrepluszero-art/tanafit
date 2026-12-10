@@ -16,7 +16,6 @@ export const HOLD_PHOTOS: Readonly<Record<string, HoldPhotoMode>> = {
   Plank: 'singleEnd',
   Knee_Plank: 'singleEnd',
   Side_Bridge: 'singleEnd',
-  Towel_Row: 'singleEnd',
   'Isometric_Neck_Exercise_-_Front_And_Back': 'single',
   'Isometric_Neck_Exercise_-_Sides': 'single',
   // Static stretches
@@ -43,4 +42,15 @@ export function holdPhotoMode(id: string): HoldPhotoMode | undefined {
 /** The photo frame that shows the held position, for the single-photo modes. */
 export function holdFrame(mode: HoldPhotoMode): 0 | 1 {
   return mode === 'singleEnd' ? 1 : 0;
+}
+
+/**
+ * Exercises with no photo: the photo of the nearest exercise would be wrong, so they only have
+ * the written explanation. Screens leave the photo out instead of showing an empty frame.
+ */
+const WITHOUT_PHOTO: ReadonlySet<string> = new Set(['Towel_Row']);
+
+/** False for an exercise that has no photo (only its explanation). */
+export function hasPhoto(id: string): boolean {
+  return !WITHOUT_PHOTO.has(id);
 }

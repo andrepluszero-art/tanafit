@@ -6,7 +6,7 @@ import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { Eyebrow, Row } from '@/components/Layout';
 import { Stat, StatGrid } from '@/components/Stat';
-import { type EquipmentId, exercisePhotoUrl } from '@/data';
+import { type EquipmentId, exercisePhotoUrl, hasPhoto } from '@/data';
 import type { IsoDate, LoadedSession } from '@/engine';
 import { PersonBadge } from '@/features/person/PersonBadge';
 import { useCouple, useCoupleOpenSession, useCoupleSkipped } from '@/features/person/useCouple';
@@ -111,16 +111,19 @@ export function TodayHero({
         className={styles.thumbs}
         aria-label={t('units.exercises', { count: exercises.length })}
       >
-        {exercises.slice(0, photos).map((exercise) => (
-          <li key={exercise.id}>
-            <img
-              className={styles.thumb}
-              src={exercisePhotoUrl(exercise.id, 0)}
-              alt={format.exercise(exercise, equipment)}
-              loading="lazy"
-            />
-          </li>
-        ))}
+        {exercises
+          .slice(0, photos)
+          .filter((exercise) => hasPhoto(exercise.id))
+          .map((exercise) => (
+            <li key={exercise.id}>
+              <img
+                className={styles.thumb}
+                src={exercisePhotoUrl(exercise.id, 0)}
+                alt={format.exercise(exercise, equipment)}
+                loading="lazy"
+              />
+            </li>
+          ))}
         {exercises.length > photos && (
           <li className={styles.more}>
             {t('plan.hero.more', { count: exercises.length - photos })}

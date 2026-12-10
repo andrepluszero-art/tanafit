@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EXERCISES, getExercise } from './exercises';
-import { HOLD_PHOTOS, holdFrame, holdPhotoMode } from './holdPhotos';
+import { hasPhoto, HOLD_PHOTOS, holdFrame, holdPhotoMode } from './holdPhotos';
 import { getStretch, STRETCHES } from './stretches';
 
 describe('hold photos', () => {
@@ -17,7 +17,9 @@ describe('hold photos', () => {
 
   it('every timed exercise and every static stretch has an entry; mobility moves have none', () => {
     for (const e of EXERCISES.filter((x) => x.type === 'timed')) {
-      expect(holdPhotoMode(e.id), e.id).toBeDefined();
+      // An exercise without a photo has nothing to choose.
+      if (hasPhoto(e.id)) expect(holdPhotoMode(e.id), e.id).toBeDefined();
+      else expect(holdPhotoMode(e.id), e.id).toBeUndefined();
     }
     for (const s of STRETCHES) {
       if (s.kind === 'stretch') expect(holdPhotoMode(s.id), s.id).toBeDefined();

@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Dialog } from '@/components/Dialog';
-import { type Exercise, exercisePhotoUrl, holdFrame, holdPhotoMode } from '@/data';
+import { type Exercise, exercisePhotoUrl, hasPhoto, holdFrame, holdPhotoMode } from '@/data';
 import type { Stretch } from '@/data/stretches';
 
 import styles from './ExerciseViewer.module.css';
@@ -66,51 +66,54 @@ export function ExerciseViewer({
   }, [single]);
 
   const steps = text.instructions(exercise);
+  const photo = hasPhoto(exercise.id);
 
   return (
     <Dialog title={text.name(exercise)} onClose={onClose}>
       <div className={styles.layout}>
-        <div className={styles.media}>
-          {/* The image is a convenience target; the buttons below do the same for keyboards. */}
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
-          <div className={styles.stage} onClick={single ? undefined : flip}>
-            <img
-              className={styles.image}
-              src={exercisePhotoUrl(exercise.id, shown)}
-              alt={t(altKeys[single ? 0 : shown])}
-            />
-          </div>
-          {single ? (
-            <p className={styles.caption}>{t('exercise.photo.position')}</p>
-          ) : (
-            <div className={styles.controls}>
-              <button
-                type="button"
-                className={styles.control}
-                aria-pressed={!playing && frame === 0}
-                onClick={() => hold(0)}
-              >
-                {t(labelKeys[0])}
-              </button>
-              <button
-                type="button"
-                className={styles.control}
-                aria-pressed={!playing && frame === 1}
-                onClick={() => hold(1)}
-              >
-                {t(labelKeys[1])}
-              </button>
-              <button
-                type="button"
-                className={styles.control}
-                aria-pressed={playing}
-                onClick={() => setPlaying((p) => !p)}
-              >
-                {t(playing ? 'exercise.photo.pause' : 'exercise.photo.play')}
-              </button>
+        {photo && (
+          <div className={styles.media}>
+            {/* The image is a convenience target; the buttons below do the same for keyboards. */}
+            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
+            <div className={styles.stage} onClick={single ? undefined : flip}>
+              <img
+                className={styles.image}
+                src={exercisePhotoUrl(exercise.id, shown)}
+                alt={t(altKeys[single ? 0 : shown])}
+              />
             </div>
-          )}
-        </div>
+            {single ? (
+              <p className={styles.caption}>{t('exercise.photo.position')}</p>
+            ) : (
+              <div className={styles.controls}>
+                <button
+                  type="button"
+                  className={styles.control}
+                  aria-pressed={!playing && frame === 0}
+                  onClick={() => hold(0)}
+                >
+                  {t(labelKeys[0])}
+                </button>
+                <button
+                  type="button"
+                  className={styles.control}
+                  aria-pressed={!playing && frame === 1}
+                  onClick={() => hold(1)}
+                >
+                  {t(labelKeys[1])}
+                </button>
+                <button
+                  type="button"
+                  className={styles.control}
+                  aria-pressed={playing}
+                  onClick={() => setPlaying((p) => !p)}
+                >
+                  {t(playing ? 'exercise.photo.pause' : 'exercise.photo.play')}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {/* Focusable so that a keyboard can scroll the steps. */}
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
         <section className={styles.technique} aria-labelledby={techniqueId} tabIndex={0}>

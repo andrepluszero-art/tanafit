@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getExercise, getStretch } from '@/data';
 
 import { ExercisePhoto } from './ExercisePhoto';
+import { ExerciseViewer } from './ExerciseViewer';
 
 /** The text of the pill over the photo. */
 const pill = (container: HTMLElement) =>
@@ -70,5 +71,18 @@ describe('ExercisePhoto', () => {
     await user.click(screen.getByRole('button', { name: /full screen/i }));
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'End' })).toBeInTheDocument();
+  });
+
+  it('an exercise without a photo draws nothing: no frame, no button', () => {
+    const { container } = render(<ExercisePhoto exercise={getExercise('Towel_Row')!} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('the viewer of an exercise without a photo shows only the explanation', () => {
+    const { container } = render(
+      <ExerciseViewer exercise={getExercise('Towel_Row')!} onClose={vi.fn()} />,
+    );
+    expect(container.ownerDocument.querySelector('img')).toBeNull();
+    expect(screen.getByText(/Squeeze your shoulder blades together and down/)).toBeInTheDocument();
   });
 });

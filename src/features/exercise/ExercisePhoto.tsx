@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/components/Icon';
-import { type Exercise, exercisePhotoUrl, holdFrame, holdPhotoMode } from '@/data';
+import { type Exercise, exercisePhotoUrl, hasPhoto, holdFrame, holdPhotoMode } from '@/data';
 import type { Stretch } from '@/data/stretches';
 import { cx } from '@/lib/cx';
 
@@ -32,6 +32,9 @@ export function ExercisePhoto({ exercise, still = false, large = false, classNam
   const hold = holdPhotoMode(exercise.id);
   const single = hold === 'single' || hold === 'singleEnd';
   const firstFrame = hold ? holdFrame(hold) : 0;
+
+  // No photo (only the explanation): nothing is drawn, no empty frame.
+  if (!hasPhoto(exercise.id)) return null;
 
   return (
     <>

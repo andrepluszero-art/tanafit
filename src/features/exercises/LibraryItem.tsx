@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { Disclosure } from '@/components/Disclosure';
-import { type Exercise, exercisePhotoUrl, type MuscleId } from '@/data';
+import { type Exercise, exercisePhotoUrl, hasPhoto, type MuscleId } from '@/data';
 import { exerciseSessions, hasEquipment, type IsoDate, type LoadedPlan } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { ExerciseViewer } from '@/features/exercise/ExerciseViewer';
@@ -65,12 +65,14 @@ export function LibraryItem({ exercise, density, inPlan, muscle, plan, today }: 
           aria-label={t('library.open', { name })}
           onClick={() => setViewing(true)}
         >
-          <img
-            className={styles.image}
-            src={exercisePhotoUrl(exercise.id, 0)}
-            alt=""
-            loading="lazy"
-          />
+          {hasPhoto(exercise.id) && (
+            <img
+              className={styles.image}
+              src={exercisePhotoUrl(exercise.id, 0)}
+              alt=""
+              loading="lazy"
+            />
+          )}
           <span className={styles.text}>
             <span className={styles.name}>{name}</span>
             <span className={styles.muscles}>{text.muscles(exercise)}</span>

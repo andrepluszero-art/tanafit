@@ -4,7 +4,7 @@ import { Sparkline } from '@/components/chart/TsChart';
 import { Chip } from '@/components/Chip';
 import { Num } from '@/components/Layout';
 import { Panel } from '@/components/Panel';
-import { type Exercise, exercisePhotoUrl } from '@/data';
+import { type Exercise, exercisePhotoUrl, hasPhoto } from '@/data';
 import type { LoadedSession } from '@/engine';
 import { ExercisePhoto } from '@/features/exercise/ExercisePhoto';
 import { useExerciseText } from '@/features/exercise/useExerciseText';
@@ -94,6 +94,7 @@ export function ExerciseProgress({ exercise, sessions, expanded, onExpand, edite
 }
 
 function ExerciseThumb({ exercise }: { exercise: Exercise }) {
+  if (!hasPhoto(exercise.id)) return null;
   return (
     <img className={styles.thumb} src={exercisePhotoUrl(exercise.id, 0)} alt="" loading="lazy" />
   );

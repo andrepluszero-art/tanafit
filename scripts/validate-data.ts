@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { hasPhoto } from '../src/data/holdPhotos.ts';
 import {
   ExerciseListSchema,
   PATTERN_IDS,
@@ -57,6 +58,7 @@ if (!result.success) {
   const ids = new Set([...exercises.map((e) => e.id), ...stretchIds]);
 
   for (const exercise of [...exercises, ...[...stretchIds].map((id) => ({ id }))]) {
+    if (!hasPhoto(exercise.id)) continue;
     for (let frame = 0; frame < PHOTO_FRAMES; frame++) {
       const file = join(photosDir, exercise.id, `${frame}.webp`);
       if (!existsSync(file)) {

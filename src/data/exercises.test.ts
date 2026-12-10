@@ -8,6 +8,7 @@ import {
   requireExercise,
   zoneOf,
 } from './exercises';
+import { hasPhoto } from './holdPhotos';
 import { ExerciseSchema, MUSCLE_IDS, PATTERN_IDS } from './schema';
 
 describe('exercise catalog', () => {
@@ -129,13 +130,15 @@ describe('level-0 exercises', () => {
   const photos = Object.keys(import.meta.glob('../../public/exercises/*/*.webp'));
   const ids = ['Wall_Push-Up', 'Knee_Push-Up', 'Chair_Sit_To_Stand', 'Knee_Plank', 'Towel_Row'];
 
-  it('exist with Italian text and both photos', () => {
+  it('exist with Italian text and both photos (Towel_Row has none: its explanation only)', () => {
     for (const id of ids) {
       const e = requireExercise(id);
       expect(e.name.it.trim(), id).not.toBe('');
       expect(e.instructions.it.length, id).toBe(e.instructions.en.length);
       for (const frame of [0, 1] as const) {
-        expect(photos, `${id} ${frame}`).toContain(`../../public/exercises/${id}/${frame}.webp`);
+        const file = `../../public/exercises/${id}/${frame}.webp`;
+        if (hasPhoto(id)) expect(photos, `${id} ${frame}`).toContain(file);
+        else expect(photos, `${id} ${frame}`).not.toContain(file);
       }
     }
   });
