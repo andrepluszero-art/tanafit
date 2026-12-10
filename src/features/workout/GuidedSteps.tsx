@@ -9,6 +9,7 @@ import { useExerciseText } from '@/features/exercise/useExerciseText';
 import { formatClock } from '@/i18n/format';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { vibrate } from '@/lib/vibrate';
+import { isSpeaking } from '@/lib/voice';
 
 import {
   announcementFor,
@@ -188,10 +189,11 @@ function StepView({
     if (paused) return;
     const timer = setInterval(() => {
       if (running) setLeft((s) => Math.max(0, s - 1));
-      else setPrepared((p) => p + 1);
+      // The "3, 2, 1" never starts over the announcement: the wait holds while the voice speaks.
+      else setPrepared((p) => (p + 1 === announce && isSpeaking() ? p : p + 1));
     }, 1000);
     return () => clearInterval(timer);
-  }, [paused, running, restart]);
+  }, [paused, running, restart, announce]);
 
   const ended = running && left <= 0;
   useEffect(() => {

@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const voice = vi.hoisted(() => ({ available: false, spoken: [] as string[] }));
+const voice = vi.hoisted(() => ({ available: false, speaking: false, spoken: [] as string[] }));
 vi.mock('@/lib/voice', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   isVoiceAvailable: () => voice.available,
+  isSpeaking: () => voice.speaking,
   speak: (text: string) => void voice.spoken.push(text),
   cancel: () => undefined,
 }));
@@ -34,6 +35,7 @@ const prepare = () => advance(8);
 beforeEach(() => {
   vi.useFakeTimers();
   voice.available = false;
+  voice.speaking = false;
   voice.spoken.length = 0;
 });
 afterEach(() => vi.useRealTimers());
@@ -262,6 +264,16 @@ describe('GuidedSteps', () => {
       expect(voice.spoken.slice(1, 5)).toEqual(['3', '2', '1', 'Go']);
       advance(10);
       expect(voice.spoken.at(-1)).toMatch(/^Done\. Next exercise: On Your Side Quad Stretch\./);
+    });
+
+    it('never starts the 3, 2, 1 while the announcement is still being said', () => {
+      render(<GuidedSteps steps={steps} onDone={vi.fn()} />);
+      voice.speaking = true;
+      for (let i = 0; i < 20; i++) advance(1);
+      expect(screen.queryByText('3', { selector: 'output' })).not.toBeInTheDocument();
+      voice.speaking = false;
+      advance(1);
+      expect(screen.getByText('3', { selector: 'output' })).toBeVisible();
     });
 
     it('waits at least as long as the announcement before the 3, 2, 1', () => {
