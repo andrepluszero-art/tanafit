@@ -89,7 +89,7 @@ export function SetInput({ target, max, timed, countdown, onConfirm, say }: Prop
 
 /**
  * A timed set: "Go" starts a 3-2-1-go countdown (voice and big numbers), then the countdown of the
- * set itself, with a beep at 3-2-1 and at zero.
+ * set itself, with a beep at 3-2-1 and at zero, where the voice says "Done" and the phone vibrates.
  */
 export function Hold({
   seconds,
@@ -116,12 +116,13 @@ export function Hold({
     if (!started) return;
     if (remaining > 0 && remaining <= 3) {
       beep('tick');
-      say?.(String(remaining));
+      say?.(String(remaining), { queue: true });
     }
     if (remaining === 0) {
       beep('end');
       vibrate('go');
-      say?.(t('workout.speak.end'));
+      // "Done", after the last number and never cut by what comes next (which also queues).
+      say?.(t('workout.guided.speakFinished'), { queue: true });
       onDone();
     }
   }, [started, remaining, onDone, say, t]);

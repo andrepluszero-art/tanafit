@@ -227,4 +227,25 @@ describe('Workout voice', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('0:10');
     expect(screen.getByRole('button', { name: 'Skip' })).toBeVisible();
   });
+
+  it('says "Done" and vibrates at the end of a timed set, and nothing cuts it off', () => {
+    const fake = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: fake, configurable: true });
+    installSpeech();
+    begin();
+    for (let i = 0; i < 5; i++) click('Next');
+    click('Go');
+    for (let i = 0; i < 20 && said().at(-1) !== 'Go'; i++) advance(1);
+    fake.mockClear();
+    cutOff = [];
+    advance(29);
+    expect(said().at(-1)).toBe('1');
+    advance(1);
+    expect(said().at(-1)).toBe('Done.');
+    expect(fake).toHaveBeenCalledWith([200]);
+    // confirmed at once: the next announcement waits for "Done"
+    click(/^Held it all/);
+    expect(cutOff).toEqual([]);
+    Reflect.deleteProperty(navigator, 'vibrate');
+  });
 });
