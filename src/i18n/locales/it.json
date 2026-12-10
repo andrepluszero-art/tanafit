@@ -1100,7 +1100,10 @@
       "nextExercise": "Prossimo esercizio",
       "ready": "Sono pronto",
       "speakFinished": "Fine.",
-      "speakNext": "Prossimo esercizio: {{name}}. {{text}}"
+      "speakNext": "Prossimo esercizio: {{name}}. {{text}}",
+      "speakNextSide": "Prossimo esercizio: {{name}}, {{side}}.",
+      "speakSideLeft": "lato sinistro",
+      "speakSideRight": "lato destro"
     },
     "warmup": {
       "intro": "Prima di cominciare: qualche movimento per scaldarti e una serie leggera.",

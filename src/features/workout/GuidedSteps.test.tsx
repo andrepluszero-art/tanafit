@@ -10,7 +10,7 @@ vi.mock('@/lib/voice', async (original) => ({
   cancel: () => undefined,
 }));
 
-import { firstSentence } from './announcement';
+import { firstSentence, MAX_ANNOUNCE_CHARS } from './announcement';
 import { type GuidedStep, GuidedSteps } from './GuidedSteps';
 
 const MOVE = 'Standing_Hip_Circles';
@@ -263,7 +263,23 @@ describe('GuidedSteps', () => {
       for (let i = 0; i < 3; i++) advance(1);
       expect(voice.spoken.slice(1, 5)).toEqual(['3', '2', '1', 'Go']);
       advance(10);
-      expect(voice.spoken.at(-1)).toMatch(/^Done\. Next exercise: On Your Side Quad Stretch\./);
+      expect(voice.spoken.at(-1)).toMatch(
+        /^Done\. Next exercise: On Your Side Quad Stretch, left side\./,
+      );
+    });
+
+    it('a step that starts on the left says the side in the announcement and shows it while preparing', () => {
+      render(<GuidedSteps steps={bothSides} onDone={vi.fn()} />);
+      expect(voice.spoken[0]).toMatch(/^Next exercise: On Your Side Quad Stretch, left side\./);
+      expect(screen.getByText('Left side')).toBeVisible();
+      // the announcement still fits the wait of the preparation
+      expect(voice.spoken[0]!.length).toBeLessThanOrEqual(MAX_ANNOUNCE_CHARS);
+    });
+
+    it('a step with no side says no side', () => {
+      render(<GuidedSteps steps={steps} onDone={vi.fn()} />);
+      expect(voice.spoken[0]).not.toMatch(/side/);
+      expect(screen.queryByText('Left side')).not.toBeInTheDocument();
     });
 
     it('never starts the 3, 2, 1 while the announcement is still being said', () => {

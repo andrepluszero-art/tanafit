@@ -163,15 +163,23 @@ function StepView({
   const explanation = stretch
     ? explanationOf(stretch.id, locale, instructions?.items ?? [])
     : { text: '', spoken: '' };
+  // A move that starts on one side says which, so the person is in position before the "3, 2, 1".
+  const startSide = !switching && step.side ? step.side : undefined;
+  const named = stretch
+    ? startSide
+      ? t('workout.guided.speakNextSide', {
+          name: text.name(stretch),
+          side: t(
+            startSide === 'left' ? 'workout.guided.speakSideLeft' : 'workout.guided.speakSideRight',
+          ),
+        })
+      : t('workout.guided.speakNext', { name: text.name(stretch), text: '' }).trim()
+    : '';
   // Said aloud: only the first sentence of the explanation (the whole text stays on screen).
   const announcement = switching
     ? t('workout.guided.switchSide')
     : stretch
-      ? announcementFor(
-          first ? '' : t('workout.guided.speakFinished'),
-          t('workout.guided.speakNext', { name: text.name(stretch), text: '' }).trim(),
-          explanation.spoken,
-        )
+      ? announcementFor(first ? '' : t('workout.guided.speakFinished'), named, explanation.spoken)
       : '';
   // With the voice off the wait is the minimum; the voice waits as long as the text takes (at most 7 s).
   const [announce] = useState(() =>
@@ -256,6 +264,11 @@ function StepView({
           {text.name(stretch)}
         </h1>
         <ExercisePhoto exercise={stretch} large className={styles.photo} />
+        {startSide && (
+          <p className={styles.setLabel}>
+            {t(startSide === 'left' ? 'workout.guided.sideLeft' : 'workout.guided.sideRight')}
+          </p>
+        )}
         {!switching && (
           <p className={styles.secondary} lang={explanation.lang ?? instructions?.lang}>
             {explanation.text}

@@ -1100,7 +1100,10 @@
       "nextExercise": "Next exercise",
       "ready": "I'm ready",
       "speakFinished": "Done.",
-      "speakNext": "Next exercise: {{name}}. {{text}}"
+      "speakNext": "Next exercise: {{name}}. {{text}}",
+      "speakNextSide": "Next exercise: {{name}}, {{side}}.",
+      "speakSideLeft": "left side",
+      "speakSideRight": "right side"
     },
     "warmup": {
       "intro": "Before you start: a few moves to warm up and one light set.",
