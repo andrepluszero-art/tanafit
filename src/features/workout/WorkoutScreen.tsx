@@ -46,6 +46,8 @@ export const RESUME_HOURS = 12;
 export const MAX_SET = 60;
 /** How many encouragement variants there are in the texts. stima (spec v2 §7.3) */
 export const CHEERS = 4;
+/** Least seconds between two different exercises, even with no rest: time to change equipment. stima */
+export const CHANGE_SECONDS = 10;
 
 type Position = { ex: number; set: number };
 /** What the end of the workout needs: when it started, the set to correct and the skipped exercises. */
@@ -490,7 +492,9 @@ function Workout({
       return;
     }
     const after = afterText(pos, logsNow);
-    const restTime = restBefore(upcoming, endedAt);
+    const restFor = restBefore(upcoming, endedAt);
+    // Another exercise, another equipment: never less than the time to change it (the skip button stays).
+    const restTime = upcoming.ex === pos.ex ? restFor : Math.max(restFor, CHANGE_SECONDS);
     ends.current[item.exerciseId] = { at: endedAt, rest: item.rest };
     setLast({ pos, upcoming, after, rest: restTime });
     // What the next set will be: lowered when the last set of that exercise fell far short.
@@ -533,6 +537,7 @@ function Workout({
   };
 
   const go = (ex: number) => {
+    voice.stop();
     rest.stop();
     setNotice(null);
     setPos(enter(session, setLogs, ex));
@@ -566,6 +571,7 @@ function Workout({
           after={rest.state.target.detail}
           onAdjust={rest.adjust}
           onSkip={() => {
+            voice.stop();
             rest.stop();
             setPhase('work');
           }}
@@ -575,6 +581,7 @@ function Workout({
           photo={<ExercisePhoto exercise={exercise} large className={styles.photo} />}
           onFix={() => {
             if (!last) return;
+            voice.stop();
             rest.stop();
             setPos(last.pos);
             setNotice(null);
@@ -725,7 +732,8 @@ function Workout({
 /** Says the exercise and set when it appears on screen; the key makes it say it again for the next one. */
 export function Announce({ text, say }: { text: string; say: Say }) {
   const first = useRef(text);
-  useEffect(() => say(first.current), [say]);
+  // After what is being said (a "Done", the rest), never cutting it: leaving the screen by hand stops the voice first.
+  useEffect(() => say(first.current, { queue: true }), [say]);
   return null;
 }
 

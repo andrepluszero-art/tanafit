@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { navigate } from '@/lib/router';
+import { cancel } from '@/lib/voice';
 import { actions, useAppStore } from '@/store';
 
 import { WorkoutScreen } from './WorkoutScreen';
@@ -18,18 +19,52 @@ const advance = (seconds: number) => {
 class FakeUtterance {
   voice: unknown = null;
   lang = '';
+  onend: (() => void) | null = null;
+  onerror: (() => void) | null = null;
   constructor(public text: string) {}
 }
 
 let events: string[];
 const said = () => events.filter((e) => e.startsWith('speak:')).map((e) => e.slice(6));
+/** What was cut off while it was still being said: the voice never finishes these. */
+let cutOff: string[];
+/** How long a phrase takes to say, in ms (as the real voice: about 14 characters a second). */
+const lasts = (text: string) => (text.length / 14) * 1000;
 
-function installSpeech() {
+/**
+ * A voice that takes its time: phrases are said one after the other, `cancel` cuts what is being
+ * said and drops what waits, and `onend` arrives when the phrase is over.
+ */
+function installSpeech({ withEnd = true } = {}) {
   events = [];
+  cutOff = [];
+  let queue: FakeUtterance[] = [];
+  let current: FakeUtterance | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const next = () => {
+    current = queue.shift() ?? null;
+    if (!current) return;
+    const utterance = current;
+    timer = setTimeout(() => {
+      current = null;
+      if (withEnd) utterance.onend?.();
+      next();
+    }, lasts(utterance.text));
+  };
   vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
   vi.stubGlobal('speechSynthesis', {
-    cancel: () => events.push('cancel'),
-    speak: (u: FakeUtterance) => events.push(`speak:${u.text}`),
+    cancel: () => {
+      events.push('cancel');
+      if (current) cutOff.push(current.text);
+      clearTimeout(timer);
+      current = null;
+      queue = [];
+    },
+    speak: (u: FakeUtterance) => {
+      events.push(`speak:${u.text}`);
+      queue.push(u);
+      if (!current) next();
+    },
     getVoices: () => [],
   });
 }
@@ -45,6 +80,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cancel();
   vi.unstubAllGlobals();
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 14, 12, 0) });
   Reflect.deleteProperty(navigator, 'wakeLock');
@@ -56,7 +92,7 @@ describe('Workout voice', () => {
     expect(screen.getByText(/Keep the screen on/)).toBeVisible();
   });
 
-  it('announces set, rest and next set in order, cutting off the previous one', () => {
+  it('announces set, rest and next set in order, each after the previous one', () => {
     installSpeech();
     begin();
     expect(said()).toEqual(['Dumbbell Goblet Squat. Set 1 of 3. 6 reps.']);
@@ -71,10 +107,9 @@ describe('Workout voice', () => {
     advance(9);
     expect(said().slice(3)).toEqual(['3', '2', '1']);
     advance(1);
-    expect(said().at(-1)).toMatch(/^Dumbbell Bench Press\. Set 1 of 2\. /);
-    // every announcement cuts off the previous one
-    expect(events.filter((e) => e === 'cancel')).toHaveLength(said().length);
-    expect(events.at(-2)).toBe('cancel');
+    expect(said().at(-1)).toMatch(/^Dumbbell Bench Press\. Set 1 of \d\. /);
+    // every announcement waits for the previous one: nothing is cut off
+    expect(cutOff).toEqual([]);
   });
 
   it('adds an encouragement to every second rest, never to the countdown numbers', () => {
@@ -94,7 +129,7 @@ describe('Workout voice', () => {
     installSpeech();
     begin();
     click('Next');
-    expect(said().at(-1)).toMatch(/^Dumbbell Bench Press\. Set 1 of 2\./);
+    expect(said().at(-1)).toMatch(/^Dumbbell Bench Press\. Set 1 of \d\./);
     expect(events.at(-2)).toBe('cancel');
   });
 
@@ -102,9 +137,10 @@ describe('Workout voice', () => {
     installSpeech();
     begin();
     for (let i = 0; i < 5; i++) click('Next');
-    expect(said().at(-1)).toMatch(/^Plank\. Set 1 of 2\. 30 seconds\./);
+    expect(said().at(-1)).toMatch(/^Plank\. Set 1 of \d\. 30 seconds\./);
     click('Go');
-    advance(3);
+    // the numbers wait for the end of the announcement
+    for (let i = 0; i < 20 && said().at(-1) !== 'Go'; i++) advance(1);
     expect(said().slice(-4)).toEqual(['3', '2', '1', 'Go']);
     advance(1);
     expect(screen.getByText('29', { selector: 'output' })).toBeVisible();
@@ -142,5 +178,53 @@ describe('Workout voice', () => {
       click('All done (6)');
       advance(110);
     }).not.toThrow();
+  });
+
+  it('never cuts the announcement of the next set with the 3-2-1 of a timed set', () => {
+    installSpeech();
+    begin();
+    for (let i = 0; i < 5; i++) click('Next');
+    const announcement = said().at(-1) ?? '';
+    expect(announcement).toMatch(/^Plank\. Set 1 of \d\./);
+    cutOff = [];
+    // "Go" while the voice is still reading the announcement
+    click('Go');
+    advance(2);
+    expect(said().at(-1)).toBe(announcement);
+    advance(30);
+    expect(cutOff).not.toContain(announcement);
+    expect(
+      said().slice(said().indexOf(announcement) + 1, said().indexOf(announcement) + 5),
+    ).toEqual(['3', '2', '1', 'Go']);
+  });
+
+  it('stretches a short rest until the voice has said what comes next, then counts 3-2-1', () => {
+    installSpeech();
+    begin();
+    click('All done (6)');
+    // shorten the rest to a single second
+    click('15 seconds less');
+    click('15 seconds less');
+    const rest = said().find((text) => text.startsWith('Rest 30 seconds.')) ?? '';
+    expect(rest).not.toBe('');
+    advance(1);
+    // the rest is not over while the voice is still on it
+    expect(screen.getByRole('timer')).toBeVisible();
+    advance(20);
+    expect(cutOff).not.toContain(rest);
+    expect(said().at(-1)).toMatch(/^Dumbbell Bench Press\. Set 1 of \d\. /);
+  });
+
+  it('gives time to change equipment between two exercises even with no rest left', () => {
+    installSpeech();
+    begin();
+    click('All done (6)');
+    click('Skip');
+    // a long time passes: the first exercise of the pair has rested more than its planned rest
+    advance(120);
+    click(/^All done/);
+    // another exercise comes next: at least 10 seconds, with the skip button still there
+    expect(screen.getByRole('timer')).toHaveTextContent('0:10');
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeVisible();
   });
 });

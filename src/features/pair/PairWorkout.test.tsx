@@ -202,7 +202,8 @@ describe('PairWorkoutScreen: countdown', () => {
     const before = spoken.length;
     expect(spoken.at(-1)).toMatch(/^\w+'s turn, set \d of \d\. .+ \d+ seconds\./);
     click('Go');
-    advance(3);
+    // the numbers wait for the voice to finish the announcement
+    for (let i = 0; i < 20 && spoken.at(-1) !== 'Go'; i++) advance(1);
     expect(spoken.slice(before)).toEqual(['3', '2', '1', 'Go']);
   });
 });

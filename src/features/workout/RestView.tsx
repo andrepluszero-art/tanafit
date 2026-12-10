@@ -44,11 +44,11 @@ export function RestView({
   const opening = useRef([cheer, t('workout.speak.rest', { count: remaining }), spokenNext]);
 
   // "Recupero 90 secondi" once, then "10 secondi" and "3, 2, 1"; no encouragement near the end.
-  useEffect(() => say?.(opening.current.filter(Boolean).join('. ')), [say]);
+  useEffect(() => say?.(opening.current.filter(Boolean).join('. '), { queue: true }), [say]);
   useEffect(() => {
     if (remaining >= first.current) return;
-    if (remaining === 10) say?.(t('workout.speak.tenSeconds'));
-    else if (remaining >= 1 && remaining <= 3) say?.(String(remaining));
+    if (remaining === 10) say?.(t('workout.speak.tenSeconds'), { queue: true });
+    else if (remaining >= 1 && remaining <= 3) say?.(String(remaining), { queue: true });
   }, [remaining, say, t]);
 
   return (

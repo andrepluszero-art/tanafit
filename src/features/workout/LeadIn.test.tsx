@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { beep } from '@/lib/beep';
+import { cancel, speak } from '@/lib/voice';
 
 import { LeadIn } from './LeadIn';
 import { Hold } from './SetInput';
@@ -53,6 +54,36 @@ describe('LeadIn', () => {
     unmount();
     advance(5);
     expect(onDone).not.toHaveBeenCalled();
+  });
+});
+
+describe('LeadIn and the voice', () => {
+  it('waits for the voice to finish what it is saying before counting', () => {
+    class Utterance {
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(public text: string) {}
+    }
+    const heard: Utterance[] = [];
+    vi.stubGlobal('SpeechSynthesisUtterance', Utterance);
+    vi.stubGlobal('speechSynthesis', {
+      cancel: vi.fn(),
+      speak: (u: Utterance) => void heard.push(u),
+      getVoices: () => [],
+    });
+    speak('Plank. Set 1 of 2. 30 seconds.', { lang: 'en-US' });
+    const say = vi.fn<(text: string) => void>();
+    const onDone = vi.fn();
+    render(<LeadIn say={say} onDone={onDone} onCancel={vi.fn()} />);
+    advance(2);
+    expect(say).not.toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
+    act(() => heard[0]?.onend?.());
+    advance(3);
+    expect(say.mock.calls.map(([text]) => text)).toEqual(['3', '2', '1', 'Go']);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    cancel();
+    vi.unstubAllGlobals();
   });
 });
 

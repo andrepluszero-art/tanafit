@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { isSpeaking } from '@/lib/voice';
+
 /** What the timer says is coming after the rest. */
 export type RestTarget = { title: string; detail: string };
 
@@ -13,6 +15,8 @@ export type RestTimerState = {
 
 /** How long the "go" state stays on screen before the timer hides itself. */
 const LINGER_SECONDS = 30;
+/** The rest waits at this many seconds while the voice is still on the announcement, then counts down. */
+const HOLD_SECONDS = 3;
 
 let audio: AudioContext | null = null;
 
@@ -67,12 +71,23 @@ export function useRestTimer(now: () => number = Date.now) {
   );
   const [, setTick] = useState(0);
   const signalled = useRef(false);
+  // The wait for the announcement happens once per rest.
+  const held = useRef(false);
 
   const remaining = timer ? Math.ceil((timer.endsAt - now()) / 1000) : 0;
 
   useEffect(() => {
     if (!timer) return;
     const interval = setInterval(() => {
+      // Three seconds before the end the voice is still on the announcement: the rest waits for it.
+      const hold = Math.min(HOLD_SECONDS, timer.total) * 1000;
+      if (!held.current && timer.endsAt - now() <= hold) {
+        if (isSpeaking()) {
+          setTimer({ ...timer, endsAt: now() + hold });
+          return;
+        }
+        held.current = true;
+      }
       const left = Math.ceil((timer.endsAt - now()) / 1000);
       if (left <= 0 && !signalled.current) {
         signalled.current = true;
@@ -90,6 +105,7 @@ export function useRestTimer(now: () => number = Date.now) {
     (seconds: number, target: RestTarget) => {
       unlockAudio();
       signalled.current = false;
+      held.current = false;
       setTimer({ endsAt: now() + seconds * 1000, total: seconds, target });
     },
     [now],

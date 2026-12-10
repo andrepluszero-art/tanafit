@@ -29,6 +29,7 @@ import { useVoice } from '@/features/workout/useVoice';
 import styles from '@/features/workout/Workout.module.css';
 import {
   Announce,
+  CHANGE_SECONDS,
   CHEERS,
   LightSetDone,
   MAX_SET,
@@ -570,7 +571,9 @@ function PairWorkout({
   /** Next turn: straight away, or after what is left of the rest of the person who goes now. */
   const proceed = (upcoming: TurnPos, after: string) => {
     setPos(upcoming);
-    const seconds = restLeft(lastSet.current[upcoming.person], clock());
+    const left = restLeft(lastSet.current[upcoming.person], clock());
+    // Another exercise, another equipment: never less than the time to change it.
+    const seconds = upcoming.slot === pos.slot ? left : Math.max(left, CHANGE_SECONDS);
     if (seconds > 0) {
       rest.start(seconds, { title: '', detail: after });
       setPhase('rest');
@@ -629,6 +632,7 @@ function PairWorkout({
   };
 
   const go = (slot: number) => {
+    voice.stop();
     rest.stop();
     setNotice(null);
     const target = enterSlot(turns, slot, session.id, logs, skipped);
@@ -666,6 +670,7 @@ function PairWorkout({
           after={nextUp}
           onAdjust={rest.adjust}
           onSkip={() => {
+            voice.stop();
             rest.stop();
             setPhase('work');
           }}
@@ -674,6 +679,7 @@ function PairWorkout({
           photo={<ExercisePhoto exercise={exercise} large className={styles.photo} />}
           onFix={() => {
             if (!last) return;
+            voice.stop();
             rest.stop();
             setPos(last.pos);
             setNotice(null);
